@@ -258,7 +258,7 @@ struct RoomPage: View {
     private func content(_ room: Room, _ l: Localizer) -> some View {
         let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
         let cameras = NvrAccess.client(session)
-        let built = Rooms.sections(room, entities: session.entities, settings: session.settings, editMode: editing, sentinel: cameras != nil,
+        let built = Rooms.sections(room, entity: { session.entities[$0] }, settings: session.settings, editMode: editing, sentinel: cameras != nil,
                                    cameraIds: cameras == nil ? [] : NvrRoomCameras.ids(room.id, sentinel, session),
                                    heatingPlan: plan != nil)
         let sections = built.sections.filter { Self.titleKey($0.key) != nil }

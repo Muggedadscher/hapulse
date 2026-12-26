@@ -390,14 +390,13 @@ struct ScenesCard: View {
 
     @MainActor
     static func scenes(_ session: HomeSession) -> [HAEntity] {
-        Set(session.settings.favorites).filter { $0.hasPrefix("scene.") }.sorted().compactMap { session.entities.entities[$0] }
+        Set(session.settings.favorites).filter { $0.hasPrefix("scene.") }.sorted().compactMap { session.entities[$0] }
     }
 
     var body: some View {
         let l = model.localizer
-        let all = session.entities.entities
         TimelineView(.everyMinute) { context in
-            let active = ActiveScenes.ids(scenes, states: { all[$0] }, now: max(context.date, Date.now))
+            let active = ActiveScenes.ids(scenes, states: { session.entities[$0] }, now: max(context.date, Date.now))
             VStack(alignment: .leading, spacing: 6) {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
                     nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
@@ -506,11 +505,14 @@ struct FavoritesSection: View {
 /// the climate: what the web's `GlasRoomTile` says) and the room's switchable devices; last, without a link, the
 /// devices without a room.
 struct RoomsOverview: View {
+    struct Shown: Equatable {
+        let rooms: [Room]
+        let devices: [ShellDevice]
+    }
+
     let rooms: [Room]
     let devices: [ShellDevice]
     @Environment(AppModel.self) private var model
-    @Environment(HomeSession.self) private var session
-    @Environment(WindowNav.self) private var nav
 
     /// The rooms with devices in the stored order (`roomsWithDevices`; hidden rooms stay, like the web's overview).
     @MainActor
@@ -534,7 +536,7 @@ struct RoomsOverview: View {
     private func list(_ byRoom: [String?: [ShellDevice]], _ l: Localizer) -> some View {
         ForEach(rooms) { room in
             VStack(alignment: .leading, spacing: 6) {
-                head(room, l)
+                RoomsOverviewHead(room: room)
                 if let list = byRoom[room.id] { grid(list) }
             }
         }
@@ -551,14 +553,22 @@ struct RoomsOverview: View {
             ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName, place: "room") }
         }
     }
+}
 
-    private func head(_ room: Room, _ l: Localizer) -> some View {
+/// A room's heading. It reads the room's entities itself, so a new temperature draws this line, not all rooms.
+private struct RoomsOverviewHead: View {
+    let room: Room
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+
+    var body: some View {
         let look = RoomTileLook(room, session: session)
-        let lines = look.lines(l, name: room.name)
-        return HPRoomHead(name: room.name, icon: "lucide.\(look.iconName)", status: lines.isStatus ? lines.line2 : nil,
-                          // without a climate line 1 counts the devices, which stand right below
-                          climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
-                          tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
+        let lines = look.lines(model.localizer, name: room.name)
+        HPRoomHead(name: room.name, icon: "lucide.\(look.iconName)", status: lines.isStatus ? lines.line2 : nil,
+                   // without a climate line 1 counts the devices, which stand right below
+                   climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
+                   tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
             // back from the room leads to the overview again (like the web and Apple Home)
             nav.openRoom(room.id)
         }

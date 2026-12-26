@@ -44,7 +44,7 @@ struct SettingsTafelCard: View {
 
     private func head(_ l: Localizer) -> some View {
         let demo = app.isDemo
-        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.entities, base: app.address) }
+        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.domain("person"), base: app.address) }
         let name = demo ? l.t("settings.connection.demoUser") : (avatar?.name ?? "Home Assistant")
         return HStack(spacing: 14) {
             HPAvatar(initial: demo ? UserAvatar.initial(of: name) : (avatar?.initial ?? UserAvatar.initial(of: name)),

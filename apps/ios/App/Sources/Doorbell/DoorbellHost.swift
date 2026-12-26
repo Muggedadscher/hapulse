@@ -30,10 +30,8 @@ final class DoorbellModel {
 
     /// All of them, also the ones an admin switched off (settings).
     func found(_ session: HomeSession, locale: Locale) -> [Doorbell.Found] {
-        let all = session.entities.entities
         // the web keeps Home Assistant's order of the entities; the app has none and goes by entity id
-        let list = all.keys.sorted().compactMap { all[$0] }
-        return Doorbell.find(list, session.registries, cameras: cameras, locale: locale)
+        Doorbell.find(session.allSorted, session.registries, cameras: cameras, locale: locale)
     }
 
     func sentinel(_ session: HomeSession) -> SentinelClient? { NvrAccess.client(session) }

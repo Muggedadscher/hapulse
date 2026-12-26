@@ -21,11 +21,18 @@ public final class HomeSession {
 
     public private(set) var status: HAConnectionStatus = .idle
     /// The states as the views see them: `feed` holds the newest and passes them on in bundles.
-    public private(set) var entities = EntityStore()
+    public var entities: LiveEntities { LiveEntities(session: self) }
+    private(set) var store = EntityStore()
+    /// The ids per domain; changes only when an entity comes or goes.
+    private(set) var idsByDomain: [String: [String]] = [:]
+    /// `store` for `entity(_:)`: reading `store` itself would make the view follow all of them.
+    @ObservationIgnored private var shownStore = EntityStore()
+    @ObservationIgnored private var boxes: [String: EntityBox] = [:]
     @ObservationIgnored private var feed = EntityFeed()
     @ObservationIgnored private var showTask: (due: ContinuousClock.Instant, task: Task<Void, Never>)?
-    /// Counts the changes of `entities`, for what is worked out from them once per change (`visible`).
+    /// Counts the changes of `store`, for what is worked out from them once per change (`visible`).
     @ObservationIgnored private var entitiesShown = 0
+    @ObservationIgnored private var allOnce: (shown: Int, sorted: [HAEntity])?
     @ObservationIgnored private var visibleOnce: (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?)?
     public private(set) var user: HAUser?
     public private(set) var settings = SettingsState()
@@ -157,7 +164,7 @@ public final class HomeSession {
     }
 
     private func rebuildRooms() {
-        rooms = registries.map { Rooms.build($0, entities: entities) } ?? []
+        rooms = registries.map { Rooms.build($0, entities: store) } ?? []
     }
 
     // MARK: Home Assistant's notifications
@@ -1477,11 +1484,12 @@ public final class HomeSession {
         let now = ContinuousClock.now
         guard let due = feed.take(ev, now: now) else { return }
         if due <= now { showEntities() } else { showEntities(at: due) }
+        if ev["a"] != nil || ev["r"] != nil { idsByDomain = Dictionary(grouping: store.entities.keys.sorted(), by: Rooms.domainOf) }
         // added or removed entities can change the rooms; a plain state change cannot
         if registries != nil, ev["a"] != nil || ev["r"] != nil { rebuildRooms() }
         if !loaded, ev["a"] != nil {
             loaded = true
-            log.info("entities loaded: \(entities.entities.count)")
+            log.info("entities loaded: \(store.entities.count)")
         }
     }
 
@@ -1489,8 +1497,22 @@ public final class HomeSession {
         showTask?.task.cancel()
         showTask = nil
         entitiesShown += 1
-        entities = feed.store
+        shownStore = feed.store
+        store = shownStore
+        for id in feed.waiting {
+            guard let box = boxes[id], box.entity != shownStore[id] else { continue }
+            box.entity = shownStore[id]
+        }
         feed.shown(at: .now)
+    }
+
+    /// One entity; the view that asks follows this one only.
+    func entity(_ id: String) -> HAEntity? {
+        if let box = boxes[id] { return box.entity }
+        // `feed.waiting` brings it up to date when it is shown the next time; until then as the others see it
+        let box = EntityBox(shownStore[id])
+        boxes[id] = box
+        return box.entity
     }
 
     /// Later, unless they are shown before that anyway.
@@ -1520,12 +1542,21 @@ public final class HomeSession {
 
     private func visible() -> (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?) {
         // read first, also when the answer is ready: a view that asks must learn of the next change
-        let all = entities.entities, hidden = settings.hiddenEntities
+        let all = store.entities, hidden = settings.hiddenEntities
         if let v = visibleOnce, v.shown == entitiesShown, v.hidden == hidden { return v }
         let gone = Set(hidden)
         let v = (shown: entitiesShown, hidden: hidden, byId: gone.isEmpty ? all : all.filter { !gone.contains($0.key) }, sorted: [HAEntity]?.none)
         visibleOnce = v
         return v
+    }
+
+    /// All entities, the hidden ones too, in the order of their ids.
+    public var allSorted: [HAEntity] {
+        let all = store.entities // read first, see `visible`
+        if let a = allOnce, a.shown == entitiesShown { return a.sorted }
+        let sorted = all.values.sorted { $0.entityId < $1.entityId }
+        allOnce = (entitiesShown, sorted)
+        return sorted
     }
 
     /// The registry's entries by entity id; empty until the registries have arrived.

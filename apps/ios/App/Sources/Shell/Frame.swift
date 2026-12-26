@@ -67,7 +67,7 @@ struct AvatarMenuButton: View {
         let demoName = l.t("settings.connection.demoUser")
         let avatar = session.user.map {
             app.isDemo ? UserAvatar(name: demoName, initial: UserAvatar.initial(of: demoName), picture: nil)
-                : UserAvatar.make(user: $0, entities: session.entities.entities, base: app.address)
+                : UserAvatar.make(user: $0, entities: session.entities.domain("person"), base: app.address)
         }
         let account = avatar.map { l.t("glas.avatar.account", ["name": .text($0.name)]) } ?? l.t("glas.avatar.accountNoName")
         let label = count > 0

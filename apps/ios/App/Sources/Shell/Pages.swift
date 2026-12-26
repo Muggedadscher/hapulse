@@ -111,7 +111,7 @@ struct OverviewPage: View {
         }
         // the home's name as in Apple's Home app, no greeting; nothing before the entities are in, so no other name
         // flashes up first
-        .navigationTitle(session.loaded ? HomeName.title(entities: session.entities.entities, appName: session.settings.appName) : "")
+        .navigationTitle(session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "")
         .toolbarTitleDisplayMode(.inlineLarge)
         .hpRefreshable()
         .sheet(item: $openBin) { open in
@@ -139,6 +139,18 @@ struct OverviewPage: View {
 
     private var editing: Bool { nav.overviewEditing }
 
+    /// What the cards "Aktivität" and "Energie" show (`Steady`).
+    private struct ActivityShown: Equatable {
+        let items: [RecentActivity.Item]
+        let language: AppLocale
+    }
+
+    private struct EnergyShown: Equatable {
+        let data: EnergyStore.Loaded
+        let stale: Bool
+        let period: EnergyPeriod
+    }
+
     private var connected: Bool {
         if case .connected = session.status { true } else { false }
     }
@@ -163,6 +175,7 @@ struct OverviewPage: View {
         let c = session.settings
         let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
         let activity = ActivityCard.items(session, l, limit: PageLayout.home.isTall("activity", in: c.customization, compact: sizeClass == .compact) ? 10 : 5)
+        let phone = sizeClass == .compact
         let shownEnergy = energy.shown(energyPeriod, now: now)
         // while editing every card, the hidden ones and those without content, too
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
@@ -189,7 +202,7 @@ struct OverviewPage: View {
             // one block, so a card can go past the rooms
             ForEach(Array((editing ? [sections] : HomeGrid.blocks(sections)).enumerated()), id: \.offset) { _, block in
                 if block == ["rooms"], !editing {
-                    RoomsOverview(rooms: rooms, devices: devices)
+                    Steady(RoomsOverview.Shown(rooms: rooms, devices: devices), phone: phone) { RoomsOverview(rooms: rooms, devices: devices) }
                 } else {
                     let spans = block.map { HomeGrid.span($0, stored: c.customization["homeSectionSpans"]) }
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans) {
@@ -200,42 +213,42 @@ struct OverviewPage: View {
                                     if hints.isEmpty {
                                         emptyCard("hints.title", "lucide.bell", "hints.empty", l)
                                     } else {
-                                        HintsCard(hints: hints) { openBin = $0 }
+                                        Steady(hints, phone: phone, now: now) { HintsCard(hints: hints) { openBin = $0 } }
                                     }
                                 case "hero":
                                     if rooms.isEmpty {
                                         emptyCard("glas.hero.main", "lucide.house", "home.hero.emptyText", l)
                                     } else {
-                                        MainRoomCard(rooms: rooms)
+                                        Steady(rooms, phone: phone) { MainRoomCard(rooms: rooms) }
                                     }
                                 case "climate":
                                     if climate.isEmpty {
                                         emptyCard("home.climate.title", "lucide.thermometer", "home.climate.emptyTitle", l)
                                     } else {
-                                        ClimateOverviewCard(content: climate)
+                                        Steady(climate, phone: phone) { ClimateOverviewCard(content: climate) }
                                     }
                                 case "blinds":
                                     if blinds.isEmpty {
                                         emptyCard("home.blinds.title", "lucide.blinds", "home.blinds.emptyTitle", l)
                                     } else {
-                                        BlindsOverviewCard(rooms: blinds)
+                                        Steady(blinds, phone: phone) { BlindsOverviewCard(rooms: blinds) }
                                     }
                                 case "scenes":
                                     if scenes.isEmpty {
                                         emptyCard("home.scenes.title", "lucide.sparkles", "home.scenes.emptyTitle", l)
                                     } else {
-                                        ScenesCard(scenes: scenes)
+                                        Steady(scenes, phone: phone) { ScenesCard(scenes: scenes) }
                                     }
                                 case "devices":
                                     if favorites.isEmpty {
                                         emptyCard("home.favorites.title", "lucide.star", "home.favorites.empty", l)
                                     } else {
-                                        FavoritesSection(devices: favorites)
+                                        Steady(favorites, phone: phone) { FavoritesSection(devices: favorites) }
                                     }
                                 case "security":
                                     if let security {
-                                        SecurityCard(card: security) {
-                                            nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+                                        Steady(security, phone: phone) {
+                                            SecurityCard(card: security) { nav.open(.security, compact: phone, more: session.nav.more) }
                                         }
                                     } else {
                                         emptyCard("home.security.title", "lucide.shield", "home.security.notConfigured", l)
@@ -244,30 +257,37 @@ struct OverviewPage: View {
                                     if activity.isEmpty {
                                         emptyCard("home.activity.title", "lucide.activity", "entityDetail.activityEmpty", l)
                                     } else {
-                                        ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
-                                            nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
+                                        Steady(ActivityShown(items: activity, language: l.locale), phone: phone, now: now) {
+                                            ActivityCard(items: activity, now: now, link: l.t("home.activity.details")) {
+                                                nav.open(.system, compact: phone, more: session.nav.more)
+                                            }
                                         }
                                     }
                                 case "energy":
                                     if let shownEnergy {
-                                        EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
-                                            nav.open(.energy, compact: sizeClass == .compact, more: session.nav.more)
+                                        Steady(EnergyShown(data: shownEnergy.data, stale: shownEnergy.stale, period: energyPeriod), phone: phone) {
+                                            EnergyCard(data: shownEnergy.data, stale: shownEnergy.stale, period: $energyPeriod) {
+                                                nav.open(.energy, compact: phone, more: session.nav.more)
+                                            }
                                         }
                                     } else {
                                         emptyCard("home.energy.title", "lucide.zap", "glas.energy.noData", l)
                                     }
-                                case "waste": WasteCard(bins: bins) { openBin = $0 }
+                                case "waste": Steady(bins, phone: phone, now: now) { WasteCard(bins: bins) { openBin = $0 } }
                                 case "nvr":
                                     if let cameras {
-                                        NvrHomeCard(client: cameras, now: now.timeIntervalSince1970 * 1000) {
-                                            nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
+                                        // it reads the cameras and events itself
+                                        Steady([cameras.origin, cameras.base, cameras.token], phone: phone, now: now) {
+                                            NvrHomeCard(client: cameras, now: now.timeIntervalSince1970 * 1000) {
+                                                nav.open(.nvr, compact: phone, more: session.nav.more)
+                                            }
                                         }
                                     }
                                 case "rooms": // only while editing
                                     if rooms.isEmpty, devices.isEmpty {
                                         emptyCard("glas.edit.card.rooms", "lucide.layout-grid", "home.hero.emptyText", l)
                                     } else {
-                                        RoomsOverview(rooms: rooms, devices: devices)
+                                        Steady(RoomsOverview.Shown(rooms: rooms, devices: devices), phone: phone) { RoomsOverview(rooms: rooms, devices: devices) }
                                     }
                                 default: EmptyView()
                                 }

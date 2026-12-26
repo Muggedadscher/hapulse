@@ -213,7 +213,7 @@ struct HomeSessionTests {
         let s = try connectedDemo(DemoHA(home: home))
         await s.start()
         try await eventuallyMain("loaded") { s.loaded }
-        let counter = ViewStandIn(s)
+        let counter = ViewStandIn(s) { _ = $0.visibleEntities }
         counter.watch()
         let before = s.entities[light]?.state
         for _ in 0..<21 { _ = try await s.client.callService("light", "toggle", target: ["entity_id": .string(light)]) }
@@ -222,6 +222,34 @@ struct HomeSessionTests {
         #expect(s.entities[light]?.state != before)
         #expect(counter.seen >= 1)
         #expect(counter.seen < 21)
+        await s.stop()
+    }
+
+    /// A view that shows one lamp is drawn anew for that lamp, not for the others; one that asks for all for each.
+    @Test func aViewFollowsWhatItAsksFor() async throws {
+        let home = try DemoHome.load()
+        let lights = home.entities.keys.sorted().filter { $0.hasPrefix("light.") }
+        let mine = try #require(lights.first), other = try #require(lights.last)
+        try #require(mine != other)
+        let s = try connectedDemo(DemoHA(home: home))
+        let early = ViewStandIn(s) { _ = $0.entities[mine] }
+        early.watch() // asked before anything is there
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded }
+        try await eventuallyMain("the first state") { early.seen == 1 }
+        #expect(s.entities.domain("light").keys.sorted() == lights)
+        let one = ViewStandIn(s) { _ = $0.entities[mine] }, kind = ViewStandIn(s) { _ = $0.entities.domain("light") }
+        let foreign = ViewStandIn(s) { _ = $0.entities.domain("person") }, all = ViewStandIn(s) { _ = $0.entities.entities }
+        for v in [one, kind, foreign, all] { v.watch() }
+        let before = s.entities[other]?.state
+        _ = try await s.client.callService("light", "toggle", target: ["entity_id": .string(other)])
+        try await eventuallyMain("toggled") { s.entities[other]?.state != before && all.seen > 0 && kind.seen > 0 }
+        #expect(one.seen == 0 && foreign.seen == 0)
+        let mineBefore = s.entities[mine]?.state
+        _ = try await s.client.callService("light", "toggle", target: ["entity_id": .string(mine)])
+        try await eventuallyMain("toggled") { s.entities[mine]?.state != mineBefore && one.seen > 0 }
+        #expect(s.entities[mine] == s.entities.entities[mine])
+        #expect(foreign.seen == 0)
         await s.stop()
     }
 
@@ -295,10 +323,14 @@ struct HomeSessionTests {
 private final class ViewStandIn {
     let session: HomeSession
     private(set) var seen = 0
-    init(_ session: HomeSession) { self.session = session }
+    private let read: (HomeSession) -> Void
+    init(_ session: HomeSession, _ read: @escaping (HomeSession) -> Void) {
+        self.session = session
+        self.read = read
+    }
 
     func watch() {
-        withObservationTracking { _ = session.visibleEntities } onChange: { [weak self] in
+        withObservationTracking { read(session) } onChange: { [weak self] in
             Task { @MainActor in
                 self?.seen += 1
                 self?.watch()

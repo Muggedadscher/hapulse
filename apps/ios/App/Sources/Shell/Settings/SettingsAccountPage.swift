@@ -23,7 +23,7 @@ struct SettingsAccountPage: View {
     @ViewBuilder
     private func connectionSection(_ l: Localizer) -> some View {
         let demo = app.isDemo
-        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.entities, base: app.address) }
+        let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.domain("person"), base: app.address) }
         let name = session.user != nil
             ? (demo ? l.t("settings.connection.demoUser") : (avatar?.name ?? "Home Assistant"))
             : (demo ? l.t("settings.connection.demoHome") : "Home Assistant")
