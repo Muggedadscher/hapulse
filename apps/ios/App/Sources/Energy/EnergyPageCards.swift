@@ -561,13 +561,15 @@ private struct OriginChart: View {
             ForEach(bars.indices, id: \.self) { i in
                 ZStack {
                     Color.clear.frame(height: 1)
-                    if let text = byIndex[i] { Text(verbatim: text).fixedSize() }
+                    // no width of its own: it would push the columns apart
+                    if let text = byIndex[i] { Text(verbatim: text).fixedSize().frame(width: 0) }
                 }
                 .frame(maxWidth: .infinity)
             }
         }
         .hpText(.caption1)
         .foregroundStyle(.glas(.label2))
+        .dynamicTypeSize(...ChartAxis.largest)
         .padding(.trailing, axisWidth)
         .accessibilityHidden(true)
     }
