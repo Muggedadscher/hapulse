@@ -66,43 +66,43 @@
   },
   {
     "locale": "en",
-    "key": "music.control.play",
-    "out": "Play"
+    "key": "music.control.pause",
+    "out": "Pause"
   },
   {
     "locale": "en",
-    "key": "nav.devices",
-    "out": "Devices"
+    "key": "nav.automations",
+    "out": "Automations"
   },
   {
     "locale": "en",
-    "key": "nvr.player.fullscreen",
-    "out": "Fullscreen"
+    "key": "nvr.player.fallbackMode",
+    "out": "compatibility mode"
   },
   {
     "locale": "en",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Redirecting to Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Sign in with Home Assistant"
   },
   {
     "locale": "en",
-    "key": "pool.times.from",
-    "out": "On from"
+    "key": "pool.times.empty",
+    "out": "Off all day"
   },
   {
     "locale": "en",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Alarm"
+    "key": "security.empty.title",
+    "out": "Nothing to secure yet"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Lightning"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Star"
   },
   {
     "locale": "en",
-    "key": "system.batteries.chartAria",
-    "out": "Battery over the last six months"
+    "key": "settings.version.copyAria",
+    "out": "Copy version"
   },
   {
     "locale": "en",
@@ -1387,43 +1387,43 @@
   },
   {
     "locale": "de",
-    "key": "music.control.play",
-    "out": "Wiedergabe"
+    "key": "music.control.pause",
+    "out": "Pause"
   },
   {
     "locale": "de",
-    "key": "nav.devices",
-    "out": "Geräte"
+    "key": "nav.automations",
+    "out": "Automationen"
   },
   {
     "locale": "de",
-    "key": "nvr.player.fullscreen",
-    "out": "Vollbild"
+    "key": "nvr.player.fallbackMode",
+    "out": "Kompatibilitätsmodus"
   },
   {
     "locale": "de",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Weiterleitung zu Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Mit Home Assistant anmelden"
   },
   {
     "locale": "de",
-    "key": "pool.times.from",
-    "out": "An ab"
+    "key": "pool.times.empty",
+    "out": "Den ganzen Tag aus"
   },
   {
     "locale": "de",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Alarm"
+    "key": "security.empty.title",
+    "out": "Noch nichts zu sichern"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Blitz"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Stern"
   },
   {
     "locale": "de",
-    "key": "system.batteries.chartAria",
-    "out": "Verlauf der Batterie im letzten halben Jahr"
+    "key": "settings.version.copyAria",
+    "out": "Version kopieren"
   },
   {
     "locale": "de",
@@ -2708,43 +2708,43 @@
   },
   {
     "locale": "es",
-    "key": "music.control.play",
-    "out": "Reproducir"
+    "key": "music.control.pause",
+    "out": "Pausar"
   },
   {
     "locale": "es",
-    "key": "nav.devices",
-    "out": "Dispositivos"
+    "key": "nav.automations",
+    "out": "Automatizaciones"
   },
   {
     "locale": "es",
-    "key": "nvr.player.fullscreen",
-    "out": "Pantalla completa"
+    "key": "nvr.player.fallbackMode",
+    "out": "modo de compatibilidad"
   },
   {
     "locale": "es",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Redirigiendo a Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Iniciar sesión con Home Assistant"
   },
   {
     "locale": "es",
-    "key": "pool.times.from",
-    "out": "Encendida desde"
+    "key": "pool.times.empty",
+    "out": "Apagada todo el día"
   },
   {
     "locale": "es",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Alarma"
+    "key": "security.empty.title",
+    "out": "Aún no hay nada que proteger"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Rayo"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Estrella"
   },
   {
     "locale": "es",
-    "key": "system.batteries.chartAria",
-    "out": "Batería en los últimos seis meses"
+    "key": "settings.version.copyAria",
+    "out": "Copiar la versión"
   },
   {
     "locale": "es",
@@ -4029,43 +4029,43 @@
   },
   {
     "locale": "fr",
-    "key": "music.control.play",
-    "out": "Lecture"
+    "key": "music.control.pause",
+    "out": "Pause"
   },
   {
     "locale": "fr",
-    "key": "nav.devices",
-    "out": "Appareils"
+    "key": "nav.automations",
+    "out": "Automatisations"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.fullscreen",
-    "out": "Plein écran"
+    "key": "nvr.player.fallbackMode",
+    "out": "mode compatibilité"
   },
   {
     "locale": "fr",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Redirection vers Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Se connecter avec Home Assistant"
   },
   {
     "locale": "fr",
-    "key": "pool.times.from",
-    "out": "Marche à partir de"
+    "key": "pool.times.empty",
+    "out": "Arrêt toute la journée"
   },
   {
     "locale": "fr",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Alarme"
+    "key": "security.empty.title",
+    "out": "Rien à sécuriser pour l’instant"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Éclair"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Étoile"
   },
   {
     "locale": "fr",
-    "key": "system.batteries.chartAria",
-    "out": "Batterie sur les six derniers mois"
+    "key": "settings.version.copyAria",
+    "out": "Copier la version"
   },
   {
     "locale": "fr",
@@ -5350,43 +5350,43 @@
   },
   {
     "locale": "it",
-    "key": "music.control.play",
-    "out": "Riproduci"
+    "key": "music.control.pause",
+    "out": "Pausa"
   },
   {
     "locale": "it",
-    "key": "nav.devices",
-    "out": "Dispositivi"
+    "key": "nav.automations",
+    "out": "Automazioni"
   },
   {
     "locale": "it",
-    "key": "nvr.player.fullscreen",
-    "out": "Schermo intero"
+    "key": "nvr.player.fallbackMode",
+    "out": "modalità compatibilità"
   },
   {
     "locale": "it",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Reindirizzamento a Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Accedi con Home Assistant"
   },
   {
     "locale": "it",
-    "key": "pool.times.from",
-    "out": "Accesa dalle"
+    "key": "pool.times.empty",
+    "out": "Spenta tutto il giorno"
   },
   {
     "locale": "it",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Allarme"
+    "key": "security.empty.title",
+    "out": "Ancora nulla da proteggere"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Fulmine"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Stella"
   },
   {
     "locale": "it",
-    "key": "system.batteries.chartAria",
-    "out": "Batteria negli ultimi sei mesi"
+    "key": "settings.version.copyAria",
+    "out": "Copia la versione"
   },
   {
     "locale": "it",
@@ -6671,43 +6671,43 @@
   },
   {
     "locale": "pt",
-    "key": "music.control.play",
-    "out": "Reproduzir"
+    "key": "music.control.pause",
+    "out": "Pausar"
   },
   {
     "locale": "pt",
-    "key": "nav.devices",
-    "out": "Dispositivos"
+    "key": "nav.automations",
+    "out": "Automações"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.fullscreen",
-    "out": "Ecrã inteiro"
+    "key": "nvr.player.fallbackMode",
+    "out": "modo de compatibilidade"
   },
   {
     "locale": "pt",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "A redirecionar para o Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Iniciar sessão com o Home Assistant"
   },
   {
     "locale": "pt",
-    "key": "pool.times.from",
-    "out": "Ligada a partir das"
+    "key": "pool.times.empty",
+    "out": "Desligada todo o dia"
   },
   {
     "locale": "pt",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Alarme"
+    "key": "security.empty.title",
+    "out": "Ainda não há nada para proteger"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Relâmpago"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Estrela"
   },
   {
     "locale": "pt",
-    "key": "system.batteries.chartAria",
-    "out": "Bateria nos últimos seis meses"
+    "key": "settings.version.copyAria",
+    "out": "Copiar a versão"
   },
   {
     "locale": "pt",
@@ -7992,43 +7992,43 @@
   },
   {
     "locale": "sv",
-    "key": "music.control.play",
-    "out": "Spela"
+    "key": "music.control.pause",
+    "out": "Pausa"
   },
   {
     "locale": "sv",
-    "key": "nav.devices",
-    "out": "Enheter"
+    "key": "nav.automations",
+    "out": "Automatiseringar"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.fullscreen",
-    "out": "Helskärm"
+    "key": "nvr.player.fallbackMode",
+    "out": "kompatibilitetsläge"
   },
   {
     "locale": "sv",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Omdirigerar till Home Assistant…"
+    "key": "onboarding.oauthSubmit",
+    "out": "Logga in med Home Assistant"
   },
   {
     "locale": "sv",
-    "key": "pool.times.from",
-    "out": "På från"
+    "key": "pool.times.empty",
+    "out": "Av hela dagen"
   },
   {
     "locale": "sv",
-    "key": "security.hero.alarmFallbackName",
-    "out": "Larm"
+    "key": "security.empty.title",
+    "out": "Inget att säkra ännu"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.zap",
-    "out": "Blixt"
+    "key": "settings.appearance.appIcon.star",
+    "out": "Stjärna"
   },
   {
     "locale": "sv",
-    "key": "system.batteries.chartAria",
-    "out": "Batteriet under det senaste halvåret"
+    "key": "settings.version.copyAria",
+    "out": "Kopiera versionen"
   },
   {
     "locale": "sv",
