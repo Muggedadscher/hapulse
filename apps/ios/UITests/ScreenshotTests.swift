@@ -890,6 +890,7 @@ final class ScreenshotTests: XCTestCase {
         any["hp.door.finger.0"].firstMatch.tap()
         let name = app.textFields["hp.door.finger.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 5), "the finger did not open")
+        XCTAssertTrue(any["hp.door.finger.used"].firstMatch.waitForExistence(timeout: 5), "no Zuletzt benutzt")
         settle()
         try save(app, "door-finger-de-light")
         name.tap()

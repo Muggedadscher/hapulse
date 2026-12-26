@@ -434,12 +434,19 @@ private struct DoorFingerView: View {
         DoorScreen(height: height) {
             DoorNameField(title: l.t("door.fp.name"), foot: l.t("door.fp.nameFoot"), text: Binding(get: { typed ?? shown }, set: { typed = $0 }),
                           problem: problem, id: "hp.door.finger.name")
-            if finger.enrolledAt != nil || !finger.print {
+            let use = session.door.use(of: finger, person: person, fingers: others + [finger.name])
+            if finger.enrolledAt != nil || !finger.print || use != nil {
                 HPListGroup {
                     if let at = finger.enrolledAt {
                         PoolLine(title: l.t("door.fp.enrolled")) {
                             Text(t.date(Date(timeIntervalSince1970: at / 1000), now: .now)).hpText(.body).foregroundStyle(.glas(.label2))
                         }
+                    }
+                    if let use {
+                        PoolLine(title: l.t("door.fp.used")) {
+                            Text(t.use(use, now: .now)).hpText(.body).foregroundStyle(.glas(.label2))
+                        }
+                        .accessibilityIdentifier("hp.door.finger.used")
                     }
                     if !finger.print {
                         Text(l.t("door.fp.noPrint")).hpText(.body).foregroundStyle(.glas(.warnInk))
