@@ -30,6 +30,10 @@ struct AutomationsPage: View {
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
+            if sizeClass != .compact, !editing {
+                // "Bearbeiten" stands to the left: else the filter shares one surface with it and jumps when a filter fills it
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
             if filter.hasChoice {
                 // the filled button brings its own surface (see `FilledFilterFace`)
                 ToolbarItem(placement: .topBarTrailing) { filterMenu(l) { FilledFilterFace() } }
@@ -40,10 +44,6 @@ struct AutomationsPage: View {
                         Label(l.t("automations.toolbar.filterAria"), systemImage: "line.3.horizontal.decrease").foregroundStyle(.glas(.label))
                     }
                 }
-            }
-            if sizeClass != .compact, !editing {
-                // else the filter shares one surface with "Bearbeiten" and jumps when a filter fills it
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
         }
         .pageEditButton($editing, available: canEdit, scope: "hp.automations")

@@ -2121,7 +2121,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
-        let chip = app.buttons["6 an"].firstMatch
+        let chip = app.buttons["hp.chip.lights"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
         // any type: with its context menu the head reports itself now as a button, now as a pop-up button
         let bedroom = any["hp.roomhead.bedroom"].firstMatch
@@ -2149,13 +2149,13 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(roomOff.exists, "the room's menu does not turn its lights off")
         try save(app, "menu-room-de-light")
         roomOff.tap()
-        XCTAssertTrue(app.buttons["5 an"].firstMatch.waitForExistence(timeout: 10), "the room's light stayed on")
-        scrollUp(to: app.buttons["5 an"].firstMatch, app)
-        app.buttons["5 an"].firstMatch.press(forDuration: 1.2)
+        XCTAssertTrue(waitFor { chip.exists && chip.label.hasSuffix("5 an") }, "the room's light stayed on")
+        scrollUp(to: chip, app)
+        chip.press(forDuration: 1.2)
         let allOff = app.buttons["Alle ausschalten"].firstMatch
         XCTAssertTrue(allOff.waitForExistence(timeout: 5), "the lights chip has no menu")
         allOff.tap()
-        XCTAssertTrue(waitFor { !app.buttons["5 an"].exists }, "the lights stayed on")
+        XCTAssertTrue(waitFor { !chip.exists || !chip.label.hasSuffix("5 an") }, "the lights stayed on")
         app.terminate()
     }
 
@@ -3924,7 +3924,7 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         XCTAssertTrue(any["hp.scene.shell"].firstMatch.waitForExistence(timeout: 20), "no overview")
-        let chip = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ (läuft|laufen)")).firstMatch
+        let chip = app.buttons["hp.chip.media"].firstMatch
         for _ in 0..<6 where !chip.isHittable { app.scrollViews.scrollViews.firstMatch.swipeLeft(velocity: .slow) }
         chip.tap()
         XCTAssertTrue(app.buttons["hp.media.openPage"].firstMatch.waitForExistence(timeout: 5), "the window \"Medien\" does not open")

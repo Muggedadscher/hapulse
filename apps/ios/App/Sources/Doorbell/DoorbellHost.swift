@@ -164,16 +164,31 @@ struct DoorbellHost: ViewModifier {
 /// an incoming call; swiped away counts as "Schließen".
 @MainActor
 final class RingPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
-    weak var window: UIWindow?
+    weak var window: UIWindow? {
+        didSet {
+            guard window != nil, waiting != nil else { return }
+            // not inside UIKit's pass that moves the view into the window
+            Task { @MainActor in
+                guard let view = waiting else { return }
+                waiting = nil
+                show(view)
+            }
+        }
+    }
     var onSwipedAway: () -> Void = {}
     private var host: UIHostingController<AnyView>?
+    /// A ring that came before the window was known: shown once it is.
+    private var waiting: AnyView?
 
     func show(_ view: some View) {
         if let host, host.presentingViewController != nil {
             host.rootView = AnyView(view)
             return
         }
-        guard var top = window?.rootViewController else { return }
+        guard var top = window?.rootViewController else {
+            waiting = AnyView(view)
+            return
+        }
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
         let vc = UIHostingController(rootView: AnyView(view))
         vc.overrideUserInterfaceStyle = .dark
@@ -186,6 +201,7 @@ final class RingPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
     }
 
     func hide() {
+        waiting = nil
         guard let host else { return }
         self.host = nil
         host.presentingViewController?.dismiss(animated: true)
@@ -197,15 +213,16 @@ final class RingPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
     }
 }
 
-/// Hands the view's window to the ring presenter.
+/// Hands the view's window to the ring presenter. Only a window, never its loss: when the iPad builds its tabs anew the old
+/// probe can leave after the new one has come, and no ring found a window any more. (The presenter holds it weakly.)
 private struct WindowReader: UIViewRepresentable {
-    let found: (UIWindow?) -> Void
+    let found: (UIWindow) -> Void
     func makeUIView(context: Context) -> Probe { Probe(found: found) }
     func updateUIView(_ uiView: Probe, context: Context) {}
 
     final class Probe: UIView {
-        let found: (UIWindow?) -> Void
-        init(found: @escaping (UIWindow?) -> Void) {
+        let found: (UIWindow) -> Void
+        init(found: @escaping (UIWindow) -> Void) {
             self.found = found
             super.init(frame: .zero)
             isUserInteractionEnabled = false
@@ -213,7 +230,7 @@ private struct WindowReader: UIViewRepresentable {
         required init?(coder: NSCoder) { nil }
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            found(window)
+            if let window { found(window) }
         }
     }
 }
