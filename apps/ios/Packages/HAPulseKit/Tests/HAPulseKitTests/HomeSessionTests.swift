@@ -253,6 +253,37 @@ struct HomeSessionTests {
         await s.stop()
     }
 
+    /// The doorbells are looked for anew when an entity or the registries change, not with every state.
+    @Test func theInventoryLeavesStatesAlone() async throws {
+        let home = try DemoHome.load()
+        let light = try #require(home.entities.keys.sorted().first { $0.hasPrefix("light.") })
+        let s = try connectedDemo(DemoHA(home: home))
+        let early = ViewStandIn(s) { _ = $0.inventorySorted }
+        early.watch()
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded && s.registries != nil && early.seen > 0 }
+        #expect(s.inventorySorted.map(\.entityId) == s.entities.entities.keys.sorted())
+        let later = ViewStandIn(s) { _ = $0.inventorySorted }
+        later.watch()
+        let count = s.inventory, before = s.entities[light]?.state
+        _ = try await s.client.callService("light", "toggle", target: ["entity_id": .string(light)])
+        try await eventuallyMain("toggled") { s.entities[light]?.state != before }
+        #expect(s.inventory == count && later.seen == 0)
+        try await s.readRegistries() // the same as before
+        #expect(s.inventory == count && later.seen == 0)
+        await s.stop()
+
+        let e = try #require(s.entities[light])
+        var on = e, named = e, kind = e
+        on.state = "other"
+        on.attributes["brightness"] = 7
+        named.attributes["friendly_name"] = "Klingel"
+        kind.attributes["device_class"] = "doorbell"
+        #expect(!HomeSession.isAnother(e, on) && !HomeSession.isAnother(nil, nil))
+        #expect(HomeSession.isAnother(e, named) && HomeSession.isAnother(e, kind))
+        #expect(HomeSession.isAnother(nil, e) && HomeSession.isAnother(e, nil))
+    }
+
     /// What a page asks for several times while it is drawn follows the states, the hidden list and the registries.
     @Test func derivedListsFollowTheirSources() async throws {
         let home = try DemoHome.load()

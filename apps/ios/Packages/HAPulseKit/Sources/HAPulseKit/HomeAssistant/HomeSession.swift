@@ -32,7 +32,9 @@ public final class HomeSession {
     @ObservationIgnored private var showTask: (due: ContinuousClock.Instant, task: Task<Void, Never>)?
     /// Counts the changes of `store`, for what is worked out from them once per change (`visible`).
     @ObservationIgnored private var entitiesShown = 0
-    @ObservationIgnored private var allOnce: (shown: Int, sorted: [HAEntity])?
+    /// Grows when an entity comes, goes or gets another name or kind, or the registries change, not with a state.
+    /// For what depends on nothing else (the doorbells of the home).
+    public private(set) var inventory = 0
     @ObservationIgnored private var visibleOnce: (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?)?
     public private(set) var user: HAUser?
     public private(set) var settings = SettingsState()
@@ -41,7 +43,7 @@ public final class HomeSession {
     /// false until the first full entity list has arrived (the UI shows its loading state until then).
     public private(set) var loaded = false
     /// Areas, devices and entities of Home Assistant's registries, fetched after every connect (rooms, names).
-    public private(set) var registries: Registries? { didSet { entriesOnce = nil } }
+    public private(set) var registries: Registries? { didSet { entriesOnce = nil; inventory += 1 } }
     @ObservationIgnored private var entriesOnce: [String: EntityEntry]?
 
     /// Home Assistant's own state words in the UI language (`frontend/get_translations`), empty until loaded.
@@ -1497,13 +1499,21 @@ public final class HomeSession {
         showTask?.task.cancel()
         showTask = nil
         entitiesShown += 1
+        let before = shownStore
         shownStore = feed.store
         store = shownStore
+        if feed.waiting.contains(where: { Self.isAnother(before[$0], shownStore[$0]) }) { inventory += 1 }
         for id in feed.waiting {
             guard let box = boxes[id], box.entity != shownStore[id] else { continue }
             box.entity = shownStore[id]
         }
         feed.shown(at: .now)
+    }
+
+    /// Came, went, or has another name or kind.
+    static func isAnother(_ a: HAEntity?, _ b: HAEntity?) -> Bool {
+        guard let a, let b else { return (a == nil) != (b == nil) }
+        return ["friendly_name", "device_class"].contains { a.attributes[$0] != b.attributes[$0] }
     }
 
     /// One entity; the view that asks follows this one only.
@@ -1550,13 +1560,11 @@ public final class HomeSession {
         return v
     }
 
-    /// All entities, the hidden ones too, in the order of their ids.
-    public var allSorted: [HAEntity] {
-        let all = store.entities // read first, see `visible`
-        if let a = allOnce, a.shown == entitiesShown { return a.sorted }
-        let sorted = all.values.sorted { $0.entityId < $1.entityId }
-        allOnce = (entitiesShown, sorted)
-        return sorted
+    /// All entities, the hidden ones too, in the order of their ids, for what looks at names and kinds only: a view that
+    /// asks follows `inventory` and is not drawn anew when just a state changes.
+    public var inventorySorted: [HAEntity] {
+        _ = inventory
+        return shownStore.entities.values.sorted { $0.entityId < $1.entityId }
     }
 
     /// The registry's entries by entity id; empty until the registries have arrived.
