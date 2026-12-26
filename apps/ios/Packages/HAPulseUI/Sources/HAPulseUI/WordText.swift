@@ -9,8 +9,8 @@ import UIKit
 /// Only if it does not fit even at 80 % does the text fall back to the system's break. Where names of any length stand
 /// at the largest text sizes, `smallest` lets it go on to 65 % and 50 %.
 ///
-/// Every tile has one, the overview over a hundred: the words are measured once and remembered (`WordWidth`), not laid
-/// out as hidden texts beside each size.
+/// Every tile has one, the overview over a hundred: the longest word of a longer name is measured once and remembered
+/// (`WordWidth`), not laid out as a hidden text beside each size; a name of one word needs no second measure at all.
 public struct HPWordText: View {
     let text: String
     let style: HPText
@@ -70,8 +70,8 @@ private struct WordCandidate: View {
     }
 
     var body: some View {
-        WordFloor(word: WordWidth.of(word, size: size * scale, weight: weight ?? style.spec.weight, tracking: style.spec.tracking,
-                                     bold: legibility == .bold)) {
+        WordFloor(word: word == text ? nil : WordWidth.of(word, size: size * scale, weight: weight ?? style.spec.weight,
+                                                          tracking: style.spec.tracking, bold: legibility == .bold)) {
             Text(verbatim: text)
                 .modifier(HPTextModifier(style, weight: weight, scale: scale))
                 .lineLimit(lineLimit)
@@ -81,13 +81,23 @@ private struct WordCandidate: View {
 
 /// Asked for its ideal width it answers with the longest word's, which is the narrowest width at which no word must
 /// break; given a width it lays the text out in it. So `ViewThatFits` takes the first size whose longest word fits.
+///
+/// Its answers must agree with each other: containers propose again the very width they were given as an answer, and
+/// where that is a hair less than the ideal one, `ViewThatFits` goes one size smaller although there is room.
 private struct WordFloor: Layout {
-    let word: CGSize
+    /// The longest word of several; nil: the text is one word, then its own ideal size is the exact measure.
+    let word: CGSize?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let text = subviews.first else { return .zero }
-        guard proposal.width != nil else { return word }
-        return text.sizeThatFits(proposal)
+        guard let word else {
+            let ideal = text.sizeThatFits(.unspecified)
+            guard let width = proposal.width, width < ideal.width else { return ideal }
+            return text.sizeThatFits(proposal)
+        }
+        guard let width = proposal.width else { return word }
+        let size = text.sizeThatFits(proposal)
+        return CGSize(width: max(size.width, min(word.width, width)), height: size.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -125,8 +135,9 @@ private enum WordWidth {
         // "Bold Text" in the system settings: SwiftUI draws the next weights up
         let font = UIFont.monospacedDigitSystemFont(ofSize: k.size, weight: k.bold ? .heavy : uiWeight(k.weight))
         let size = (k.word as NSString).size(withAttributes: [.font: font, .kern: k.tracking])
-        // a hair more than measured: a word taken for fitting that does not would break in its middle
-        return CGSize(width: size.width.rounded(.up) + 0.5, height: size.height.rounded(.up))
+        // a hair more than measured: a word taken for fitting that does not would break in its middle; in half points, which
+        // containers add and subtract without a rounding error
+        return CGSize(width: ((size.width + 0.25) * 2).rounded(.up) / 2, height: size.height.rounded(.up))
         #else
         return CGSize(width: CGFloat(k.word.count) * k.size * 0.6, height: k.size * 1.2)
         #endif
