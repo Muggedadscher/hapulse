@@ -169,14 +169,17 @@ private struct OverviewBar: ViewModifier {
         return full.count <= 32 ? full : part.greeting(l, name: nil)
     }
 
-    func body(content: Content) -> some View {
-        content
-            .scrollEdgeEffectHidden(!scrolled, for: .top)
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 24 } action: { scrolled = $1 }
-            .navigationTitle(taken ? greeting : title)
-            .toolbarTitleDisplayMode(taken ? .inlineLarge : .inline)
-            .toolbar {
-                if !taken {
+    @ViewBuilder func body(content: Content) -> some View {
+        if taken {
+            // exactly what the other pages have, nothing more in the bar: only then iOS gives the title its own row
+            content.pageTitle(greeting)
+        } else {
+            content
+                .scrollEdgeEffectHidden(!scrolled, for: .top)
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 24 } action: { scrolled = $1 }
+                .navigationTitle(title)
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
                     ToolbarItem(placement: .principal) {
                         Text(title).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(1)
                             .opacity(scrolled ? 1 : 0)
@@ -184,7 +187,7 @@ private struct OverviewBar: ViewModifier {
                             .accessibilityHidden(!scrolled)
                     }
                 }
-            }
+        }
     }
 }
 
@@ -201,6 +204,8 @@ struct OverviewPage: View {
     /// opened from "Mehr": the way back stands in the bar
     var pushed = false
     @Environment(\.tabsInBar) private var tabsInBar
+    /// for the bar, which stands outside the page's clock
+    @State private var dayPart = DayPart(.now)
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -235,10 +240,11 @@ struct OverviewPage: View {
                     LoadingCard()
                 }
             }
-            // the home's name; nothing before the entities are in, so no other name flashes up first
-            .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
-                                  part: part, taken: tabsInBar))
+            .onChange(of: part, initial: true) { dayPart = part }
         }
+        // the home's name; nothing before the entities are in, so no other name flashes up first
+        .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
+                              part: dayPart, taken: tabsInBar))
         .hpRefreshable()
         .sheet(item: $openBin) { open in
             WasteBinSheet(bin: open.bin) { openBin = nil }
