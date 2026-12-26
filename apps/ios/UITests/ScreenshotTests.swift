@@ -3738,8 +3738,13 @@ final class ScreenshotTests: XCTestCase {
     /// Slides a card's strip until `chip` stands whole in it.
     private func slide(to chip: XCUIElement, in card: XCUIElement, _ app: XCUIApplication) {
         let origin = app.coordinate(withNormalizedOffset: .zero)
-        // not at the very bottom, where the tab bar takes the finger
-        for _ in 0..<4 where chip.exists && chip.frame.maxY > app.frame.height - 120 { app.swipeUp(velocity: .slow) }
+        // not at the very bottom, where the tab bar takes the finger; only as far as needed (a swipe would push the card's
+        // picture under the title), beside the cards and held at the end, so that nothing rolls on
+        for _ in 0..<4 where chip.exists && chip.frame.maxY > app.frame.height - 120 {
+            let far = min(chip.frame.maxY - (app.frame.height - 120) + 30, 200)
+            origin.withOffset(CGVector(dx: 6, dy: app.frame.midY + 100))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 6, dy: app.frame.midY + 100 - far)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
         for _ in 0..<6 where chip.exists && !(chip.isHittable && chip.frame.maxX <= card.frame.maxX) {
             let y = chip.frame.midY
             origin.withOffset(CGVector(dx: card.frame.maxX - 40, dy: y))
