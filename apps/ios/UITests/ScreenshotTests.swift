@@ -2173,15 +2173,17 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "heating-times-de-light")
         // an end before the start is not possible: the field ends on the nearest time it can be, and shows that one
         func setEnd(_ hour: String, _ minute: String, picture: String? = nil, confirm: Bool = false) throws {
-            let field = app.datePickers.element(boundBy: 1)
+            let field = app.buttons["hp.heating.times.to.0"].firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: 5), "no time field")
-            field.buttons.firstMatch.tap()
+            field.tap()
             let wheels = app.pickerWheels
             XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5), "the clock did not open")
             wheels.element(boundBy: 1).adjust(toPickerWheelValue: minute)
             wheels.element(boundBy: 0).adjust(toPickerWheelValue: hour)
             if let picture { try save(app, picture) }
-            if confirm { app.buttons["hp.heating.times.save"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.navigationBars.firstMatch.tap() }
+            // beside the open wheel; at a point, because what lies behind it counts as covered
+            (confirm ? app.buttons["hp.heating.times.save"].firstMatch : app.navigationBars.firstMatch)
+                .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             XCTAssertTrue(waitFor { !wheels.firstMatch.exists }, "the clock stayed open")
         }
         // the length in the ring's middle, hours and minutes on lines of their own

@@ -2,60 +2,109 @@
 import SwiftUI
 import UIKit
 
-/// A time of day as the compact clock field of iOS, in steps of 5 minutes. SwiftUI's `DatePicker` has no steps and
-/// keeps showing a time its owner did not take; here the field always ends on what `resolve` makes of it. While the
-/// wheel is open, a time that is not possible yet waits (22:30 → 00:00 goes over 00:30 when the hour is set first);
-/// the nearest possible one is taken when the field closes.
-public struct HPTimeField: UIViewRepresentable {
+/// A time of day in large digits; a tap opens the wheel of iOS in steps of 5 minutes. The digits always end on what
+/// `resolve` makes of the wheel. While it is open, a time that is not possible yet waits (22:30 → 00:00 goes over 00:30
+/// when the hour is set first); the nearest possible one is taken when it closes.
+public struct HPTimeField: View {
     let minutes: Int
     let label: String
     let locale: Locale
+    let text: (Int) -> String
     let resolve: (Int) -> Int
     let commit: (Int) -> Void
     @Binding var unsettled: Bool
+    @State private var open = false
+    /// what the wheel shows while that is not possible as it is
+    @State private var waiting: Int?
 
     /// - Parameters:
-    ///   - minutes: 0…1440; the end of the day shows as 00:00
+    ///   - minutes: 0…1440
+    ///   - text: the time in words of the language
     ///   - resolve: the possible time for a chosen one
     ///   - commit: takes a chosen time (the owner resolves it the same way)
-    ///   - unsettled: true while the field shows a time that is not possible; the owner must not save then (a tap on
-    ///     its button goes through the open wheel)
-    public init(minutes: Int, label: String, locale: Locale, unsettled: Binding<Bool>, resolve: @escaping (Int) -> Int, commit: @escaping (Int) -> Void) {
+    ///   - unsettled: true while the field shows a time that is not possible; the owner must not save then
+    public init(minutes: Int, label: String, locale: Locale, unsettled: Binding<Bool>, text: @escaping (Int) -> String,
+                resolve: @escaping (Int) -> Int, commit: @escaping (Int) -> Void) {
         self.minutes = minutes
         self.label = label
         self.locale = locale
+        self.text = text
         self.resolve = resolve
         self.commit = commit
         _unsettled = unsettled
     }
 
-    public func makeCoordinator() -> Coordinator { Coordinator(self) }
+    public var body: some View {
+        let shown = text(waiting ?? minutes)
+        Button { open = true } label: {
+            Text(shown)
+                .hpText(.title1, weight: .semibold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(open ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label)))
+                // 44 points to tap on
+                .contentShape(Rectangle().inset(by: -6))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityValue(shown)
+        .popover(isPresented: $open) {
+            TimeWheel(minutes: waiting ?? minutes, label: label, locale: locale, turned: turned)
+                .padding(.horizontal, 8)
+                .presentationCompactAdaptation(.popover)
+        }
+        .onChange(of: open) { _, open in
+            if !open, let waiting { settle(waiting) }
+        }
+        .onChange(of: waiting) { _, waiting in unsettled = waiting != nil }
+    }
 
-    public func makeUIView(context: Context) -> UIDatePicker {
+    private func turned(_ m: Int) {
+        if resolve(m) % 1440 == m {
+            waiting = nil
+            commit(m)
+        } else if open {
+            waiting = m
+        } else {
+            settle(m) // it was still turning when it closed
+        }
+    }
+
+    private func settle(_ m: Int) {
+        waiting = nil
+        commit(m)
+    }
+}
+
+private struct TimeWheel: UIViewRepresentable {
+    let minutes: Int
+    let label: String
+    let locale: Locale
+    let turned: (Int) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(turned) }
+
+    func makeUIView(context: Context) -> UIDatePicker {
         let p = UIDatePicker()
         p.datePickerMode = .time
-        p.preferredDatePickerStyle = .compact
+        p.preferredDatePickerStyle = .wheels
         p.minuteInterval = 5
         // a day without a shifted hour
         p.calendar = Self.calendar
         p.timeZone = Self.calendar.timeZone
         p.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
-        p.addTarget(context.coordinator, action: #selector(Coordinator.began(_:)), for: .editingDidBegin)
-        p.addTarget(context.coordinator, action: #selector(Coordinator.ended(_:)), for: .editingDidEnd)
-        p.setContentHuggingPriority(.required, for: .horizontal)
-        p.setContentCompressionResistancePriority(.required, for: .horizontal)
         return p
     }
 
-    public func updateUIView(_ p: UIDatePicker, context: Context) {
-        context.coordinator.field = self
+    func updateUIView(_ p: UIDatePicker, context: Context) {
+        context.coordinator.turned = turned
         p.locale = locale
-        p.isEnabled = context.environment.isEnabled
         p.accessibilityLabel = label
-        if !context.coordinator.waiting { Self.show(minutes, p) }
+        let date = Date(timeIntervalSinceReferenceDate: Double(minutes % 1440) * 60)
+        if p.date != date { p.date = date }
     }
 
-    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIDatePicker, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIDatePicker, context: Context) -> CGSize? {
         uiView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
     }
 
@@ -65,43 +114,14 @@ public struct HPTimeField: UIViewRepresentable {
         return c
     }()
 
-    static func show(_ minutes: Int, _ p: UIDatePicker) {
-        let date = Date(timeIntervalSinceReferenceDate: Double(minutes % 1440) * 60)
-        if p.date != date { p.date = date }
-    }
-
-    static func minutes(_ p: UIDatePicker) -> Int {
-        let c = calendar.dateComponents([.hour, .minute], from: p.date)
-        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
-    }
-
     @MainActor
-    public final class Coordinator: NSObject {
-        var field: HPTimeField
-        /// the field shows a time that is not possible as it is
-        private(set) var waiting = false { didSet { if waiting != oldValue { field.unsettled = waiting } } }
-        /// the wheel is open; a change that arrives later (it was still turning) is settled at once
-        private var open = false
-        init(_ field: HPTimeField) { self.field = field }
-
-        @objc func began(_ p: UIDatePicker) { open = true }
+    final class Coordinator: NSObject {
+        var turned: (Int) -> Void
+        init(_ turned: @escaping (Int) -> Void) { self.turned = turned }
 
         @objc func changed(_ p: UIDatePicker) {
-            let m = HPTimeField.minutes(p)
-            waiting = field.resolve(m) % 1440 != m
-            if !waiting { field.commit(m) } else if !open { settle(p) }
-        }
-
-        @objc func ended(_ p: UIDatePicker) {
-            open = false
-            if waiting { settle(p) }
-        }
-
-        private func settle(_ p: UIDatePicker) {
-            waiting = false
-            let m = HPTimeField.minutes(p)
-            HPTimeField.show(field.resolve(m), p)
-            field.commit(m)
+            let c = TimeWheel.calendar.dateComponents([.hour, .minute], from: p.date)
+            turned((c.hour ?? 0) * 60 + (c.minute ?? 0))
         }
     }
 }

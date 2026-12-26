@@ -14,7 +14,7 @@ Jannick am 22.12.2026 freigegeben, mit dem Zeiten-Ring und dem Zusatz „es darf
 | Pumpe nicht erreichbar | gleich (im Web seit F103): „Nicht verfügbar“; „Manuell“ und die Verwaltung sind gesperrt, der Grund steht darunter. Modus, Ziel und Zeitplan bleiben bedienbar, sie liegen in Home Assistant und nicht in der Pumpe |
 | Filterzeit: Ring, Tagesziel, „Fertig bis“, was fehlt, spätester Start | gleich, Uhrzeit mit dem Feld von iOS |
 | „Details“: Sonne & Akku (Ladestand, an ab, aus unter, Sonnenschwelle), Zeitplan mit Schalter | gleich, als Fenster |
-| Zeiten: Tage, 24-Stunden-Ring, Zeiten dazu, weg, alle löschen | gleich; Ring `HPPeriodRing` (gleiche Regeln, `Fixtures/period-ring.json`), Uhrzeiten zusätzlich im Feld von iOS (graue Kapsel statt der großen Ziffern des Webs). Gesendet wird nur, was sich geändert hat |
+| Zeiten: Tage, 24-Stunden-Ring, Zeiten dazu, weg, alle löschen | gleich; Ring `HPPeriodRing` (gleiche Regeln, `Fixtures/period-ring.json`), Uhrzeiten zusätzlich in großen Ziffern wie im Web, ein Tippen öffnet das Rad von iOS. Gesendet wird nur, was sich geändert hat |
 | Leerer Zeitplan | gleich (seit F102 auch im Web ohne „Nächste Aktion“) |
 | Manueller Lauf: Dauer wählen, Restzeit-Ring, Stoppen, Dauer für Siri und Taster | gleich, Dauer im Fenster |
 | Laufzeit und Verbrauch, Tipp öffnet den Verlauf | gleich |

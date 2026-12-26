@@ -28,7 +28,7 @@ struct PlanTimesWords {
 }
 
 /// The times of a day in a plan's window (web `ScheduleTimes`): the 24-hour ring, below it each time with its two ends
-/// as clock fields (the chosen one tinted), then what else belongs to the chosen time, and adding or removing times.
+/// in large digits (the chosen one tinted), then what else belongs to the chosen time, and adding or removing times.
 /// Used by the heating plan and the battery's plan; colours, symbols, words and rules are the owner's.
 struct PlanTimes<Extra: View>: View {
     /// The same number of times in the same order: only ends move. Adding and removing go through the actions.
@@ -81,14 +81,14 @@ struct PlanTimes<Extra: View>: View {
     private func name(_ label: String, _ i: Int) -> String { periods.count > 1 ? words.nth(label, i + 1) : label }
 
     private func row(_ i: Int, _ l: Localizer) -> some View {
-        let look = look(i)
+        let look = look(i), text = HeatingText(l)
         let on = periods.count > 1 && i == selected
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
         return layout {
-            clock(i, .from, look.fromIcon, look.from, look.tone.ink, l)
+            clock(i, .from, look.fromIcon, look.from, look.tone.ink, text, l)
             if !stacked { Rectangle().fill(.glas(.sep)).frame(width: 0.5).padding(.vertical, -6).accessibilityHidden(true) }
-            clock(i, .to, look.toIcon, look.to, AnyShapeStyle(.glas(.label2)), l)
+            clock(i, .to, look.toIcon, look.to, AnyShapeStyle(.glas(.label2)), text, l)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 16)
@@ -109,21 +109,23 @@ struct PlanTimes<Extra: View>: View {
         .id("\(i) \(periods.count)")
     }
 
-    /// One end of a time as the clock field of iOS, in steps of 5 minutes and never over its neighbours (a time beyond
+    /// One end of a time in large digits, set in steps of 5 minutes and never over its neighbours (a time beyond
     /// them becomes the nearest possible one when the field closes).
-    private func clock(_ i: Int, _ edge: TimePeriods.Edge, _ icon: String, _ title: String, _ ink: AnyShapeStyle, _ l: Localizer) -> some View {
+    private func clock(_ i: Int, _ edge: TimePeriods.Edge, _ icon: String, _ title: String, _ ink: AnyShapeStyle, _ text: HeatingText, _ l: Localizer) -> some View {
         let time = TimePeriods.minutes(edge == .from ? periods[i].from : periods[i].to)
         func moved(_ m: Int) -> [TimePeriod]? {
             periods.indices.contains(i) ? TimePeriods.move(periods, i, edge, to: Double(TimePeriods.field(m, edge))) : nil
         }
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 HPIcon(icon, size: 15).foregroundStyle(ink)
-                Text(title).hpText(.footnote).foregroundStyle(.glas(.label2))
+                Text(title).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
             }
             .accessibilityHidden(true)
             .allowsHitTesting(false)
-            HPTimeField(minutes: time, label: name(title, i), locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) { m in
+            HPTimeField(minutes: time, label: name(title, i), locale: Locale(identifier: l.locale.rawValue), unsettled: $unsettled) {
+                text.time(TimePeriods.time($0))
+            } resolve: { m in
                 moved(m).map { TimePeriods.minutes(edge == .from ? $0[i].from : $0[i].to) } ?? m
             } commit: { m in
                 if periods.indices.contains(i), i != selected { selected = i }
