@@ -660,7 +660,11 @@ module.exports = function pages(h) {
               // security, three columns: people fill the column beside hero and alarm, above the full-width cameras
               const top = (sel) => document.querySelector(sel)?.getBoundingClientRect().top;
               const people = top('.security-page .people-list-card'), cams = top('.security-page__camera-section');
-              const gap = cols === 3 && people !== undefined && cams !== undefined && people > cams;
+              // energy: the battery fills the column beside the hero
+              const hero = document.querySelector('.energy-page .energy-hero')?.getBoundingClientRect();
+              const battery = top('.energy-page .energy-battery');
+              const gap = cols === 3 && ((people !== undefined && cams !== undefined && people > cams)
+                || (hero !== undefined && battery !== undefined && battery > hero.bottom));
               return { cols, wide, gap, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
             });
             // a column of the scenes page holds two tiles, at least 330 wide: three at 1920 (as in the app)

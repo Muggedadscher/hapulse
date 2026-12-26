@@ -75,9 +75,9 @@
   align-items: start;
 }
 
-/* Security keeps Page.css's dense: hero, front door and alarm are two columns wide and the cameras a full row, sparse left
-   the third column beside them empty (1440 px); people, doors and windows fill it. */
-:root[data-style='glas'] .security-page .overview-grid[data-g-masonry] {
+/* Security and energy keep Page.css's dense: their hero and the widest cards are two columns wide, sparse left the
+   column beside them empty (1440 px, energy also on the iPad); the narrow cards fill it. */
+:root[data-style='glas'] :is(.security-page, .energy-page) .overview-grid[data-g-masonry] {
   grid-auto-flow: row dense;
 }
 
