@@ -111,6 +111,8 @@ export type {
 // [fork] The overview's title and device tiles
 export { homeName, nameWithRoom, overviewDevices, overviewFavorites, overviewLook } from './overviewPage.js';
 export type { OverviewDevices, OverviewLook, OverviewTone } from './overviewPage.js';
+export { DAY_SKY, climateSpan, dayPart, firstName, greetingName } from './daylight.js';
+export type { ClimateSpan, DayPart, SkyColors } from './daylight.js';
 
 // Domain helpers
 export { domainOf, isToggleable, formatEntityState, domainIcon, isFavoriteRelevant } from './domain.js';

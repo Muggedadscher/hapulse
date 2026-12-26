@@ -331,44 +331,6 @@
   display: none;
 }
 
-/* =========================================================
-   Mobile summary chips bar — <900px, non-home routes
-   (home renders its own chips bar inside the page)
-   ========================================================= */
-.app-chips-mobile {
-  display: none;
-}
-
-@media (max-width: 899px) {
-  .app-chips-mobile {
-    display: block;
-    padding: 1rem 1rem 0;
-  }
-
-  /* Horizontal scroll for the chips on narrow screens */
-  .app-chips-mobile .summary-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px; /* avoid clipping focus ring */
-  }
-
-  .app-chips-mobile .summary-chips::-webkit-scrollbar {
-    display: none;
-  }
-
-  .app-chips-mobile .summary-chip-wrap {
-    flex-shrink: 0;
-  }
-
-  .app-chips-mobile .summary-chip,
-  .app-chips-mobile .summary-chip__count {
-    white-space: nowrap;
-  }
-}
-
 @media (min-width: 900px) {
   .app-header-cluster-wrapper {
     display: flex;
@@ -376,16 +338,12 @@
     padding: 1rem 2rem 0;
     position: relative;
     z-index: 10;
-    /* Full width so chips can take remaining space */
     width: 100%;
     box-sizing: border-box;
   }
 }
 
-/*
-  header-cluster-wrapper: chips fill left, weather+bell+avatar pin right.
-  Uses a nested flex wrapper to achieve [chips ... grow ...] [weather|bell|avatar].
-*/
+/* header-cluster-wrapper: weather, bell and avatar at the right */
 .header-cluster-wrapper {
   display: flex;
   align-items: center;
@@ -394,31 +352,12 @@
   min-width: 0;
 }
 
-/* Chips area: grows to fill space left of the icon cluster */
-.header-cluster__chips {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  display: flex;
-  align-items: center;
-}
-
-.header-cluster__chips::-webkit-scrollbar {
-  display: none;
-}
-
 /* Right-pinned icon cluster */
 .header-cluster {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
-  margin-left: auto;
-}
-
-/* When no chips are present (non-home route), cluster stays right-aligned */
-.header-cluster-wrapper:not(:has(.header-cluster__chips)) .header-cluster {
   margin-left: auto;
 }
 

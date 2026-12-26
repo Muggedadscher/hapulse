@@ -11,12 +11,11 @@
 
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  Bell, BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, Cctv, Trash2, Users,
-} from 'lucide-react';
+import { BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, Cctv, Trash2, Users } from 'lucide-react';
 import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
+import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
 import { GarageSummaryIcon } from '../garage/GarageIcon';
 import { AlarmModal, DoorsModal, GarageModal, LocksModal } from './chipmodals';
 import { WasteBinModal } from '../waste/WasteBinModal';
@@ -216,12 +215,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
 
   return (
     <Card className={`hints-card${editMode && hints.length === 0 ? ' hints-card--edit' : ''}`}>
-      <div className="hints-card__header">
-        <span className="hints-card__icon-chip" aria-hidden="true">
-          <Bell size={16} strokeWidth={1.75} />
-        </span>
-        <span className="hints-card__title" id="hints-card-title">{t('hints.title')}</span>
-      </div>
+      <HomeCardHead title={t('hints.title')} id="hints-card-title" />
       {hints.length === 0 ? (
         <p className="hints-card__empty">{t('hints.empty')}</p>
       ) : (

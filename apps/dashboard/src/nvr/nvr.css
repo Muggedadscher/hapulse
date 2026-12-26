@@ -56,7 +56,6 @@
 
 /* ---- Home card ----------------------------------------------------------- */
 .nvr-home { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; height: 100%; max-height: 400px; overflow: hidden; }
-.nvr-home__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-shrink: 0; }
 .nvr-home__title-row { display: flex; align-items: center; gap: 0.5rem; }
 .nvr-home__chip { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
 .nvr-home__chip--danger { background: var(--danger-soft); color: var(--danger); }

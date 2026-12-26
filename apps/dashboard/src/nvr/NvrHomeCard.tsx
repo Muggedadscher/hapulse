@@ -8,9 +8,10 @@
 
 import { memo } from 'react';
 import { useNavigate } from 'react-router';
-import { Cctv, ChevronRight, WifiOff } from 'lucide-react';
+import { Cctv, WifiOff } from 'lucide-react';
 import { sentinelRecordingState } from '@sentinel-nvr/web/api';
 import { Card } from '../components/ui/Card';
+import { HomeCardHead } from '../components/glas/home/HomeCardHead';
 import { useT } from '../i18n/useT';
 import { useNvrOverview } from './store';
 import { GlassNvr } from '@sentinel-nvr/web/ui';
@@ -36,18 +37,11 @@ export const NvrHomeCard = memo(function NvrHomeCard() {
 
   return (
     <Card className="nvr-home">
-      <div className="nvr-home__header">
-        <div className="nvr-home__title-row">
-          <span className={`nvr-home__chip${problem ? ' nvr-home__chip--danger' : ''}`} aria-hidden="true">
-            <Cctv size={16} strokeWidth={1.75} />
-          </span>
-          <span className="nvr-home__title">{t('nvr.home.title')}</span>
-        </div>
-        <button type="button" className="nvr-home__link" onClick={() => navigate(NVR_ROOT)}>
-          {t('nvr.home.viewAll')}
-          <ChevronRight size={14} strokeWidth={2} />
-        </button>
-      </div>
+      <HomeCardHead
+        title={t('nvr.home.title')}
+        alert={problem || status === 'error' ? <Cctv size={18} strokeWidth={2} /> : null}
+        onOpen={() => navigate(NVR_ROOT)}
+      />
 
       {status === 'error' ? (
         <p className="nvr-muted nvr-home__error"><WifiOff size={14} strokeWidth={2} />{errorStatus === 401 ? t('nvr.error.unauthorized') : t('nvr.error.unreachable')}</p>

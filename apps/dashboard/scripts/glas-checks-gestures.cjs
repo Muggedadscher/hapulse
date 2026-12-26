@@ -107,7 +107,7 @@ module.exports = function gestures(h) {
     'ctx-card': { path: '/room/living_room', act: menuScene(LIGHT_ON) },
     // an off light: from two columns on, its grid cell is as tall as the on light's beside it — the hole is the card
     'ctx-card-off': { path: '/room/living_room', act: menuScene(LIGHT_OFF) },
-    'swipe-lights': { path: '/', act: seq((page) => reach(page, '.summary-chip[aria-label^="lights:"]'),
+    'swipe-lights': { path: '/', act: seq((page) => reach(page, '.summary-chip[data-chip="lights"]'),
       swipeScene('.modal-body [data-g-swipe]', true)) },
     'swipe-notes': { path: '/', act: seq(openNotes, swipeScene('[data-g-swipe]')) },
   };
@@ -573,7 +573,7 @@ module.exports = function gestures(h) {
       const res = {};
       const w = await open('phone', 'glas', '/');
       const page = w.page;
-      await reach(page, '.summary-chip[aria-label^="lights:"]');
+      await reach(page, '.summary-chip[data-chip="lights"]');
       await until(page, () => !!document.querySelector('.modal-body .lights-modal__row'));
       await settleAnimations(page);
       const SEL = '.modal-body .lights-modal__row';
@@ -693,7 +693,7 @@ module.exports = function gestures(h) {
 
       // garage: closed → no action; open it (confirmation), then swipe "Close"
       const g = await open('phone', 'glas', '/');
-      await reach(g.page, '.summary-chip[aria-label^="garage:"]');
+      await reach(g.page, '.summary-chip[data-chip="garage"]');
       await until(g.page, () => !!document.querySelector('.modal-panel .garage-row'));
       await settleAnimations(g.page);
       const GSEL = '.modal-panel .garage-row';
@@ -721,7 +721,7 @@ module.exports = function gestures(h) {
 
       // locks: locked → no action; unlock (confirmation), then swipe "Lock"
       const k = await open('phone', 'glas', '/');
-      await reach(k.page, '.summary-chip[aria-label^="locks:"]');
+      await reach(k.page, '.summary-chip[data-chip="locks"]');
       await until(k.page, () => !!document.querySelector('.modal-panel .locks-row'));
       await settleAnimations(k.page);
       const KSEL = '.modal-panel .locks-row';

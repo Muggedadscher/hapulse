@@ -15,8 +15,8 @@
  * windows, panels and toasts opened meanwhile get it too (`IMMERSIVE_FLOATING`, Etappe 7). Meanwhile the browser colour is the dark page's too (`setImmersiveThemeColor`, GlasRuntime).
  */
 
-import { glasCssVars, GLAS_COLORS, GLAS_STRENGTHS } from '@hapulse/core';
-import type { GlasStrength, UiStyle } from '@hapulse/core';
+import { DAY_SKY, glasCssVars, GLAS_COLORS, GLAS_STRENGTHS } from '@hapulse/core';
+import type { DayPart, GlasStrength, UiStyle } from '@hapulse/core';
 import { applyTheme, resolveMode } from './themes';
 import type { ResolvedMode, ThemeMode, ThemeName } from './themes';
 import { effectiveMode } from '../stores/settingsStore';
@@ -140,11 +140,14 @@ export function darkScopeCss(vars: Readonly<Record<string, string>>): string {
 let themeColorBase: { resolved: ResolvedMode } | null = null;
 /** The camera page is shown (Glas, K103): its dark page sets the browser colour meanwhile. */
 let immersiveColor = false;
+/** The overview is shown: the browser colour continues its sky. */
+let skyColor: DayPart | null = null;
 
 function syncThemeColor(): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta || !themeColorBase) return;
-  const color = GLAS_COLORS[immersiveColor ? 'dark' : themeColorBase.resolved].bg;
+  const { resolved } = themeColorBase;
+  const color = immersiveColor ? GLAS_COLORS.dark.bg : skyColor ? DAY_SKY[resolved][skyColor].top : GLAS_COLORS[resolved].bg;
   if (meta.getAttribute('content') !== color) meta.setAttribute('content', color);
 }
 
@@ -153,6 +156,21 @@ export function setImmersiveThemeColor(on: boolean): void {
   if (immersiveColor === on) return;
   immersiveColor = on;
   if (typeof document !== 'undefined') syncThemeColor();
+}
+
+/** While the overview is shown, the browser colour is the top of its sky (HomeSky). */
+export function setSkyThemeColor(part: DayPart | null): void {
+  if (skyColor === part) return;
+  skyColor = part;
+  if (typeof document !== 'undefined') syncThemeColor();
+}
+
+/** `--g-sky-<part>-top` and `-middle`: the overview's sky (core `DAY_SKY`). */
+function skyVars(mode: ResolvedMode): Record<string, string> {
+  return Object.fromEntries(Object.entries(DAY_SKY[mode]).flatMap(([part, sky]) => [
+    [`--g-sky-${part}-top`, sky.top],
+    [`--g-sky-${part}-middle`, sky.middle],
+  ]));
 }
 
 function inlineGlasNames(style: CSSStyleDeclaration): string[] {
@@ -184,13 +202,14 @@ export function applyAppearance(a: AppearanceInput, env: MediaEnv = readMediaEnv
 
   const strength = effectiveStrength(a, env);
   const vars = glasCssVars({ mode: resolved, accentHue: a.accentHue, strength, contrastMore: env.contrastMore, supportsLinear: env.supportsLinear });
+  const own = { ...vars, ...skyVars(resolved) };
 
   // 2. No stale Glas variable survives (a value Glas no longer sets).
   for (const name of inlineGlasNames(root.style)) {
-    if (!(name in vars)) root.style.removeProperty(name);
+    if (!(name in own)) root.style.removeProperty(name);
   }
   // 3. Glas values (base names + --g-*).
-  for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+  for (const [name, value] of Object.entries(own)) root.style.setProperty(name, value);
 
   // 4. Attributes the Glas CSS keys on.
   root.setAttribute('data-style', 'glas');

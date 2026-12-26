@@ -1152,7 +1152,7 @@ module.exports = function pages(h) {
       const setMode = (page, state, options) => ev(page, ([i, st, o]) => window.__hapulseDemo.patch(i, { state: st, ...(o ? { attributes: { options: o } } : {}) }), [MODE, state, options]);
       /** The pool's window from the chip row (a JS click: on the phone the chip may sit outside the scrolled row). */
       const openChip = async (page) => {
-        await ev(page, () => document.querySelector('.summary-chip[aria-label^="pool:"]').click());
+        await ev(page, () => document.querySelector('.summary-chip[data-chip="pool"]').click());
         await sleep(400);
         await settleAnimations(page);
       };
@@ -3757,9 +3757,9 @@ module.exports = function pages(h) {
         await sleep(80);
         await settleAnimations(page);
       };
-      const chipSel = (id) => `.summary-chip[aria-label^="${id}:"]`;
+      const chipSel = (id) => `.summary-chip[data-chip="${id}"]`;
       const chipLabel = (page, id) => ev(page, (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length)
-        ?.querySelector('.summary-chip__count')?.textContent.trim() ?? null, chipSel(id));
+        ?.querySelector('.summary-chip__value')?.textContent.trim() ?? null, chipSel(id));
       /** Bring a control to the middle of the screen (not under the floating tab bar), then click it. */
       const reachClick = async (page, sel, text) => {
         const el = (text ? page.locator(sel, { hasText: text }) : page.locator(sel)).filter({ visible: true }).first();
@@ -3781,7 +3781,10 @@ module.exports = function pages(h) {
 
       if (menuPart('chips')) {
         for (const [device, mode] of [['phone', 'light'], ['desktop', 'dark']]) {
-          // every chip: its window's subtitle is the chip's label (the pool's window says it in its panel, as in the app); both starting with a capital in Glas
+          // every chip: its window's subtitle is the chip's value (the pool's window says it in its panel, as in the app),
+          // both starting with a capital; where the chip says it shorter (who is home, all shut), the pair stands in SHORT
+          const SHORT = { people: ['Alice', say('home.summaryChips.peopleCount.one', 1)], doors: [DE['glas.chips.doorsShut'], DE['home.summaryChips.allClosed']],
+            garage: [DE['glas.tafel.garageClosed'], DE['home.summaryChips.allClosed']] };
           {
             const { page, close } = await open(device, 'glas', '/', { mode });
             try {
@@ -3794,11 +3797,11 @@ module.exports = function pages(h) {
                 }
                 await reachClick(page, chipSel(id));
                 const h = await head(page);
-                rows[id] = { ok: h.subtitle === (id === 'pool' ? null : label) && h.titleCap && h.subCap !== false && h.titleCss === 'none none' && (h.subCss ?? 'none none') === 'none none', label, ...h };
+                rows[id] = { ok: (SHORT[id] ? label === SHORT[id][0] && h.subtitle === SHORT[id][1] : h.subtitle === (id === 'pool' ? null : label)) && h.titleCap && h.subCap !== false && h.titleCss === 'none none' && (h.subCss ?? 'none none') === 'none none', label, ...h };
                 await shut(page);
               }
               const counts = rows.lights.label === say('home.summaryChips.lightsCount.other', 6)
-                && rows.doors.label === DE['home.summaryChips.allClosed'];
+                && rows.doors.label === DE['glas.chips.doorsShut'];
 
               // live: a light goes off while its window is open, then on again; the button "Alle ausschalten" as the
               // locales write it
@@ -3990,10 +3993,6 @@ module.exports = function pages(h) {
             });
             await sleep(300);
             await settleAnimations(page);
-            // the overview's room tiles (Glas): each room's symbol
-            const tileIcon = () => ev(page, () => Object.fromEntries([...document.querySelectorAll('.g-room')]
-              .filter((t) => t.querySelector('.g-room__name')).map((t) => [t.querySelector('.g-room__name').textContent.trim(), t.querySelector('.g-room__circle svg')?.innerHTML ?? null])));
-            const tiles = await tileIcon();
             await click(page, device === 'phone' ? `.app-tabs__item[aria-label="${DE['nav.rooms']}"]` : ".sidebar-nav__item[aria-haspopup='menu']");
             await page.waitForFunction(() => document.querySelector('.rooms-menu--open .rooms-menu__row'), null, { timeout: 3000 });
             await sleep(200);
@@ -4016,8 +4015,7 @@ module.exports = function pages(h) {
               if (!r) return { name, ok: false, error: 'no row' };
               const [bg, ink] = tone ? TONES[device][tone] : [null, null];
               const look = !tone || ((!bg || r.bg === tok[bg]) && r.color === tok[ink]);
-              const same = tiles[name] == null || r.icon === tiles[name];
-              return { name, ok: r.tone === tone && r.aria === (said ? `${name}, ${said}` : null) && look && same, tone: r.tone, aria: r.aria, look, same };
+              return { name, ok: r.tone === tone && r.aria === (said ? `${name}, ${said}` : null) && look, tone: r.tone, aria: r.aria, look };
             });
             const circle = device !== 'phone' || rows.every((r) => r.size[0] === 32 && r.size[1] === 32);
             // live: the window closes while the menu is open: the bedroom is back to its own symbol, yellow
@@ -4028,11 +4026,9 @@ module.exports = function pages(h) {
             await sleep(400);
             await settleAnimations(page);
             const after = Object.fromEntries((await read()).map((r) => [r.name, r]));
-            const tilesAfter = await tileIcon();
-            const liveOk = live && after.Bedroom.aria === `Bedroom, ${say('glas.hero.lightsOn.one', 1)}` && after.Bedroom.icon !== byName.Bedroom.icon
-              && (tilesAfter.Bedroom == null || after.Bedroom.icon === tilesAfter.Bedroom);
-            ok = each.every((x) => x.ok) && circle && liveOk && Object.keys(tiles).length > 0;
-            Object.assign(detail, { each, circle, live, liveOk, tiles: Object.keys(tiles) });
+            const liveOk = live && after.Bedroom.aria === `Bedroom, ${say('glas.hero.lightsOn.one', 1)}` && after.Bedroom.icon !== byName.Bedroom.icon;
+            ok = each.every((x) => x.ok) && circle && liveOk;
+            Object.assign(detail, { each, circle, live, liveOk });
             await page.keyboard.press('Escape');
             await sleep(200);
             res[`${device}-${style}-rooms`] = { ok, ...detail };
@@ -4045,7 +4041,7 @@ module.exports = function pages(h) {
 
       if (menuPart('all')) {
         for (const [device, mode] of [['phone', 'light'], ['desktop', 'dark']]) {
-          for (const [kind, trigger, extra] of [['climate', '.climate-card__link', {}], ['blinds', '.blinds-card__link', { customization: { hiddenSections: [] } }]]) {
+          for (const [kind, trigger, extra] of [['climate', '.climate-card .g-card-head__open', {}], ['blinds', '.blinds-card .g-card-head__open', { customization: { hiddenSections: [] } }]]) {
             const { page, close } = await open(device, 'glas', '/', { mode, ...extra });
             try {
               await reachClick(page, trigger);

@@ -79,10 +79,6 @@
     padding: 0 16px calc(132px + env(safe-area-inset-bottom, 0px));
   }
 
-  :root[data-style='glas'] .app-chips-mobile + .app-main {
-    padding-top: 12px;
-  }
-
   /* ---- Avatar (components/glas/AvatarMenu.tsx): 44 button, 40 glass circle; a page head's "⋯"
      (components/glas/HeaderMenu.tsx, stage 7 N2) the same circle, left of the avatar ---- */
   :root[data-style='glas'] :is(.g-avatar__btn, .g-hmenu__btn) {
@@ -667,50 +663,6 @@
     outline-offset: 2px;
   }
 
-  /* chips: scroll with a soft mask at the edges (K37); room above and below for their shadow. A chip the keyboard
-     reaches comes in clear of the mask with its ring (scroll padding = mask + ring), and while one has the ring the
-     mask goes, so no ring fades at an end (K109) */
-  :root[data-style='glas'] .header-cluster__chips {
-    align-self: stretch;
-    margin: 0 -12px;
-    padding: 0 12px;
-    scroll-padding-inline: 16px;
-    -webkit-mask: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
-    mask: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
-  }
-
-  :root[data-style='glas'] .header-cluster__chips:has(:focus-visible) {
-    -webkit-mask: none;
-    mask: none;
-  }
-
-  :root[data-style='glas'] .header-cluster__chips .summary-chips {
-    flex-wrap: nowrap;
-  }
-
-  /* Too narrow for a whole chip with its ring (the inspector open on an iPad in landscape or a laptop): no chip at all,
-     as a toolbar drops what does not fit instead of cutting it; the widest chip of the summary is about 180. The strip
-     stays as the spacer that keeps the capsules on the right, with nothing to scroll (no empty tab stop). Its width
-     comes from the free space (flex 1, basis 0), so being a container changes nothing else; the chips' windows are
-     portals (Etappe 7, K109). */
-  :root[data-style='glas'] .header-cluster__chips {
-    container: g-head-chips / inline-size;
-  }
-
-  @container g-head-chips (max-width: 199px) {
-    :root[data-style='glas'] .header-cluster__chips .summary-chips {
-      display: none;
-    }
-  }
-
-  :root[data-style='glas'] .header-cluster__chips .summary-chip-wrap {
-    flex-shrink: 0;
-  }
-
-  :root[data-style='glas'] .header-cluster__chips :is(.summary-chip, .summary-chip__count) {
-    white-space: nowrap;
-  }
-
   /* weather pill: content (card), not glass */
   :root[data-style='glas'] .header-cluster__weather {
     gap: 6px;
@@ -937,7 +889,7 @@
 }
 
 @media (max-width: 899px) {
-  :root[data-style='glas'][data-g-immersive] :is(.app-tabs, .app-chips-mobile) {
+  :root[data-style='glas'][data-g-immersive] .app-tabs {
     display: none;
   }
 

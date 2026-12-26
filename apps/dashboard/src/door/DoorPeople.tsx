@@ -32,7 +32,8 @@ import {
 } from './doorFingersStore';
 import type { DoorEnrolling } from './doorFingersStore';
 import { doorDate, doorEnrolledText, doorEnrollText, doorFingerCount, doorFingerName, doorFingerToStore, doorUntilText } from './doorText';
-import { useNow, usePersonNames } from './useDoor';
+import { usePersonNames } from './useDoor';
+import { useNow } from '../lib/useNow';
 
 const TITLE = { size: 18, strokeWidth: 2 } as const;
 const HEAD = { size: 18, strokeWidth: 1.75 } as const;

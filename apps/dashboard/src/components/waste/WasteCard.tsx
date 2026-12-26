@@ -11,9 +11,10 @@
  */
 
 import React, { useState } from 'react';
-import { ChevronRight, Trash2 } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
+import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
 import { useT, useLocale } from '../../i18n/useT';
 import { WasteBinModal } from './WasteBinModal';
 import { wasteTone, formatWasteDate, countdownLabel } from './wasteDisplay';
@@ -33,12 +34,7 @@ export function WasteCard({ bins }: WasteCardProps) {
 
   return (
     <Card className="waste-card">
-      <div className="waste-card__header">
-        <span className="waste-card__icon-chip" aria-hidden="true">
-          <Trash2 size={16} strokeWidth={1.75} />
-        </span>
-        <span className="waste-card__title">{t('waste.title')}</span>
-      </div>
+      <HomeCardHead title={t('waste.title')} />
 
       <ul className="g-waste">
         {bins.map((bin, i) => {

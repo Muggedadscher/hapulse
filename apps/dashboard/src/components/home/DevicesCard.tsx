@@ -12,6 +12,7 @@ import { useEntityName } from '../../lib/entityName';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { GlasDeviceItem } from '../glas/home/GlasDeviceItem';
 import { Card } from '../ui/Card';
+import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
 import './DevicesCard.css';
 
 interface DevicesCardProps {
@@ -29,14 +30,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
 
   return (
     <Card className={`devices-card${devices.length > 0 ? ' devices-card--tiles card--scroll-body' : ''}`}>
-      <div className="devices-card__header">
-        <div className="devices-card__title-row">
-          <span className="devices-card__icon-chip" aria-hidden="true">
-            <Star size={16} strokeWidth={1.75} />
-          </span>
-          <span className="devices-card__title">{t('home.favorites.title')}</span>
-        </div>
-      </div>
+      <HomeCardHead title={t('home.favorites.title')} />
 
       {devices.length === 0 ? (
         <div className="devices-card__empty">
