@@ -20,7 +20,8 @@ import HAPulseUI
 // (`PageLayout.hidesOnly`, the music page) goes without grid and reorder.
 
 extension View {
-    /// "Bearbeiten" / "Fertig" at the top right, only for an admin (web `EditToggle`). Edit mode
+    /// "Bearbeiten" / "Fertig" beside the avatar, only for an admin (web `EditToggle`); on the phone "Bearbeiten" is in the
+    /// avatar's menu and only "Fertig" stands in the bar, so the title keeps its room. Needs `hpPageToolbar` around it. Edit mode
     /// ends when the page changes or editing is no longer allowed. `available`: there is something to edit.
     func pageEditButton(_ editing: Binding<Bool>, available: Bool = true, scope: String) -> some View {
         modifier(PageEditButton(editing: editing, available: available, scope: scope))
@@ -71,6 +72,19 @@ private extension HomeSession {
     }
 }
 
+/// A page's edit mode for the avatar's menu.
+struct PageEdit {
+    let editing: Binding<Bool>
+    /// The binding's value when the page reported it, so the menu follows it.
+    let running: Bool
+}
+
+/// What a page tells the bar around it (`hpPageToolbar` puts one into the environment of its page).
+@MainActor @Observable
+final class PageBar {
+    var edit: PageEdit?
+}
+
 private struct PageEditButton: ViewModifier {
     @Binding var editing: Bool
     let available: Bool
@@ -78,13 +92,18 @@ private struct PageEditButton: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(PageBar.self) private var bar: PageBar?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    /// What the bar has to know; nil: nothing to edit here.
+    private var running: Bool? { session.canEditLayout && available ? editing : nil }
 
     func body(content: Content) -> some View {
         let l = model.localizer
         content
             .toolbar {
-                if session.canEditLayout, available {
-                    ToolbarItem(placement: .primaryAction) {
+                if running != nil, sizeClass != .compact || editing {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button(editing ? l.t("glas.edit.done") : l.t("glas.edit.label")) {
                             withAnimation(.snappy) { editing.toggle() }
                         }
@@ -92,6 +111,9 @@ private struct PageEditButton: ViewModifier {
                         .accessibilityIdentifier("\(scope).edit")
                     }
                 }
+            }
+            .onChange(of: running, initial: true) { _, now in
+                bar?.edit = now.map { PageEdit(editing: $editing, running: $0) }
             }
             // a keyboard shortcut can change the page, too
             .onChange(of: nav.selection) { editing = false }

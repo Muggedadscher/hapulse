@@ -79,7 +79,7 @@ struct WeatherWindow: View {
     var body: some View {
         let l = model.localizer
         let e = session.weatherEntity
-        let home = HomeName.title(entities: session.entities.entities, appName: session.settings.appName)
+        let home = HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName)
         VStack(spacing: 0) {
             HPDetailHeader(title: l.t("home.chipmodals.weather.title"), subtitle: home, closeLabel: l.t("common.close"), onClose: onClose) {
                 if session.canEditLayout, session.weatherSources.count > 1 { sourceMenu(e, l) }

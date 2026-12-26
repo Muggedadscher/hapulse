@@ -113,6 +113,7 @@ public struct HPRoomHead: View {
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpPlainHeads) private var plain
 
     public var body: some View {
         let colors = HPRoomCard.circleColors(tone)
@@ -120,14 +121,16 @@ public struct HPRoomHead: View {
         let stacked = typeSize.isAccessibilitySize
         Button(action: action) {
             HStack(spacing: 8) {
-                HPIcon(icon, size: 15, strokeWidth: 2)
-                    .hpSymbolFade(icon)
-                    .foregroundStyle(colors.1)
-                    .frame(width: 26, height: 26)
-                    .background(colors.0, in: Circle())
+                if !plain {
+                    HPIcon(icon, size: 15, strokeWidth: 2)
+                        .hpSymbolFade(icon)
+                        .foregroundStyle(colors.1)
+                        .frame(width: 26, height: 26)
+                        .background(colors.0, in: Circle())
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 4) {
-                        HPWordText(name, style: .title3, lineLimit: stacked ? 2 : 1).foregroundStyle(.glas(.label))
+                        HPWordText(name, style: plain ? .title2 : .title3, lineLimit: stacked ? 2 : 1).foregroundStyle(.glas(.label))
                         HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.5).foregroundStyle(.glas(.label3))
                     }
                     if let status {
@@ -142,6 +145,7 @@ public struct HPRoomHead: View {
                     Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
                 }
             }
+            .padding(.leading, plain ? 4 : 0)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }

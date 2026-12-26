@@ -89,16 +89,12 @@ struct NvrEventPicture: View {
 /// offline, yellow while the recording hangs.
 struct NvrLiveDot: View {
     let state: SentinelCamera.RecordingState
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let dot = Circle().fill(state == .ok ? AnyShapeStyle(.glas(.liveDot)) : state == .stalled ? AnyShapeStyle(.glas(.yellow))
-                                    : AnyShapeStyle(Color.white.opacity(0.55)))
-            .frame(width: 8, height: 8)
-        if state == .ok, !reduceMotion {
-            dot.phaseAnimator([1, 0.35]) { view, opacity in view.opacity(opacity) } animation: { _ in .easeInOut(duration: 1) }
-        } else {
-            dot
+        switch state {
+        case .ok: HPBreathing(dot: 8, color: .liveDot)
+        case .stalled: HPBreathing(dot: 8, color: .yellow, runs: false)
+        default: Circle().fill(Color.white.opacity(0.55)).frame(width: 8, height: 8)
         }
     }
 }

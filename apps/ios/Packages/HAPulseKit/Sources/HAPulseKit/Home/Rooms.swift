@@ -91,11 +91,19 @@ public enum Rooms {
     public static func sections(_ room: Room, entities: EntityStore, settings: SettingsState, editMode: Bool = false,
                                 sentinel: Bool = false, cameraIds: [String] = [], heatingPlan: Bool = false)
         -> (sections: [RoomSection], snapshot: [RoomSectionKey: [String]]) {
+        sections(room, entity: { entities[$0] }, settings: settings, editMode: editMode, sentinel: sentinel, cameraIds: cameraIds,
+                 heatingPlan: heatingPlan)
+    }
+
+    /// The same with the entities one by one, for a view that follows only those of its room.
+    public static func sections(_ room: Room, entity: @escaping (String) -> HAEntity?, settings: SettingsState, editMode: Bool = false,
+                                sentinel: Bool = false, cameraIds: [String] = [], heatingPlan: Bool = false)
+        -> (sections: [RoomSection], snapshot: [RoomSectionKey: [String]]) {
         let c = settings.customization
         let entityOrder = c["entityOrder"]?[room.id]?.array?.compactMap(\.string)
         let sectionOrder = c["roomSectionOrder"]?[room.id]?.array?.compactMap(\.string)
         return RoomSections.build(.init(
-            domains: room.domains, domainOrder: room.domainOrder, entity: { entities[$0] },
+            domains: room.domains, domainOrder: room.domainOrder, entity: entity,
             hiddenEntities: settings.hiddenEntities, editMode: editMode, sentinel: sentinel, cameraIds: cameraIds,
             storedEntityOrder: entityOrder, storedSectionOrder: sectionOrder, heatingPlan: heatingPlan))
     }

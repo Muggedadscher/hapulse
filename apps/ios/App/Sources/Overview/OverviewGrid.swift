@@ -67,7 +67,8 @@ struct OverviewGrid: Layout {
         for (i, slot) in cache.slots.enumerated() {
             let x = bounds.minX + CGFloat(slot.column) * (cache.columnWidth + CGFloat(HomeGrid.gap))
             subviews[i].place(at: CGPoint(x: x, y: bounds.minY + CGFloat(slot.y)), anchor: .topLeading,
-                              proposal: ProposedViewSize(width: cardWidth(slot.span, cache), height: cache.heights[i]))
+                              // as it was measured: with its height named, every card would be laid out a second time
+                              proposal: ProposedViewSize(width: cardWidth(slot.span, cache), height: nil))
         }
     }
 }

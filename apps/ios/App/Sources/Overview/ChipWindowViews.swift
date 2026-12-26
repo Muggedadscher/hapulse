@@ -51,7 +51,7 @@ struct ChipWindowSheet: View {
         ScrollView {
             VStack(spacing: 0) {
                 HPDetailHeader(title: l.t(chip.windowTitleKey), subtitle: chip == .pool || chip == .alarm ? nil : subtitle(c, look.text, l),
-                               closeLabel: l.t("common.close"), onClose: onClose)
+                               subtitleInk: look.state == .alert ? .warnInk : .label2, closeLabel: l.t("common.close"), onClose: onClose)
                     .accessibilityIdentifier("hp.scene.chip")
                 if chip == .lights { LightsAllOffButton() }
                 Group {

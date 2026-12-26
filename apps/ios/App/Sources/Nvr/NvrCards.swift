@@ -12,8 +12,15 @@ struct NvrHomeCard: View {
     let onAll: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(SentinelOverviewStore.self) private var sentinel
+    @Environment(HomeSession.self) private var session
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.pageGrid) private var grid
     @State private var width: CGFloat = 0
+
+    /// The card takes the whole row, so its pictures run to the edge of the screen; beside another card they end at its own.
+    private var fillsRow: Bool {
+        sizeClass == .compact || HomeGrid.span("nvr", stored: session.settings.customization["homeSectionSpans"]) >= grid.columns
+    }
 
     var body: some View {
         let l = model.localizer
@@ -31,7 +38,7 @@ struct NvrHomeCard: View {
                     tiles(phone: phone)
                     if !sentinel.recent.isEmpty {
                         NvrEventsSection(client: client, events: sentinel.recent, several: sentinel.cameras.count > 1, now: now,
-                                         place: "home", titled: false, bleeds: phone)
+                                         place: "home", titled: false, bleeds: fillsRow)
                     }
                 }
                 .hpCapped()
@@ -50,7 +57,7 @@ struct NvrHomeCard: View {
     }
 
     private func tiles(phone: Bool) -> some View {
-        let edge: CGFloat = phone ? 16 : 0
+        let edge: CGFloat = !fillsRow ? 0 : phone ? 16 : 20
         return ScrollView(.horizontal) {
             LazyHStack(spacing: 10) {
                 if sentinel.phase == .loading {
@@ -83,6 +90,8 @@ struct NvrSecuritySection: View {
     let now: Double
     let onAll: () -> Void
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @Environment(\.pageGrid) private var grid
     @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -115,7 +124,7 @@ struct NvrSecuritySection: View {
                 }
                 if !failed, !sentinel.recent.isEmpty {
                     NvrEventsSection(client: client, events: sentinel.recent, several: sentinel.cameras.count > 1, now: now, place: "security",
-                                     bleeds: !wide)
+                                     bleeds: !wide || SecurityPage.span("nvr", stored: session.settings.customization["securitySectionSpans"]) >= grid.columns)
                 }
             }
             .hpCapped()

@@ -60,7 +60,7 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
         case .assistant: ["assistant.address.label"]
         case .rooms: []
         case .devices: ["manage.device.title", "manage.devices.favorites", "settings.roomsPage.hidden", "manage.devices.noRoom"]
-        case .everyone: ["settings.page.backup", "manage.backup.save", "manage.backup.load", "manage.all.newUsers"]
+        case .everyone: ["settings.page.backup", "manage.backup.save", "manage.backup.load", "manage.all.defaults"]
         case .look: ["settings.appearance.accent.label", "settings.appearance.appIcon.label"]
         case .connections:
             ["cameraSource.room.title", "nav.music", "nav.assistant", "connections.share", "connections.ownServer", "assistant.address.label"]

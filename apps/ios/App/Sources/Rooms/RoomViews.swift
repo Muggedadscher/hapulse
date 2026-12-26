@@ -231,9 +231,8 @@ struct RoomPage: View {
         // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
         .environment(\.hpRoomOnPage, roomId)
         .pageTitle(room?.name ?? "", pushed: true)
-        // on the phone "Bearbeiten" is in the avatar's menu, as on the overview
         .pageEditButton(Binding(get: { nav.roomEditing == roomId }, set: { nav.roomEditing = $0 ? roomId : nil }),
-                        available: room != nil && (sizeClass != .compact || editing), scope: "hp.room")
+                        available: room != nil, scope: "hp.room")
         .hpPageToolbar()
         .onChange(of: nav.roomInFront) { _, front in
             if front != roomId, nav.roomEditing == roomId { nav.roomEditing = nil }
@@ -258,7 +257,7 @@ struct RoomPage: View {
     private func content(_ room: Room, _ l: Localizer) -> some View {
         let plan = session.heatingPlans[roomId].flatMap { session.entities[$0.automation] == nil ? nil : $0 }
         let cameras = NvrAccess.client(session)
-        let built = Rooms.sections(room, entities: session.entities, settings: session.settings, editMode: editing, sentinel: cameras != nil,
+        let built = Rooms.sections(room, entity: { session.entities[$0] }, settings: session.settings, editMode: editing, sentinel: cameras != nil,
                                    cameraIds: cameras == nil ? [] : NvrRoomCameras.ids(room.id, sentinel, session),
                                    heatingPlan: plan != nil)
         let sections = built.sections.filter { Self.titleKey($0.key) != nil }

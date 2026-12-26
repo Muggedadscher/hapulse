@@ -209,11 +209,6 @@ final class WindowNav {
         }
     }
 
-    /// The overview itself is in front: as a tab, or on the phone under "Mehr" when the user put it there.
-    var showsOverview: Bool {
-        selection == moreTabID ? morePath == [.page(.overview)] : selection == NavPage.overview.rawValue && overviewPath.isEmpty
-    }
-
     /// What is pushed on a page that is a tab.
     func setPath(_ steps: [PageStep], of page: NavPage) {
         switch page {
@@ -313,6 +308,8 @@ final class WindowNav {
 
     /// The window of one of the overview's own cards that is open, a sheet like a chip's.
     var overviewWindow: OverviewWindow?
+    /// The bin whose window is open on the overview: here, as turning the iPad builds the page anew.
+    var openBin: OpenBin?
     /// The forecast, for the weather line and the weather window.
     let forecast = WeatherForecastStore()
 

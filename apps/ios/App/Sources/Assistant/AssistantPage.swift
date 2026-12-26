@@ -14,7 +14,6 @@ struct AssistantPage: View {
     /// An address entered on this device (settings); empty = the one from the admin settings.
     @AppStorage(AssistantAddress.key) private var override = ""
     @State private var page: PageState = .loading
-    @State private var draft = ""
     /// The service still writes the answer whose stream broke off.
     @State private var stillWriting = false
     @FocusState private var inputFocused: Bool
@@ -113,10 +112,10 @@ struct AssistantPage: View {
     }
 
     private func submit(_ text: String? = nil) {
-        let q = text ?? draft
+        let q = text ?? chat.draft
         guard isReady, !chat.running, let service, !q.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         chat.send(q, via: service)
-        if text == nil { draft = "" }
+        if text == nil { chat.draft = "" }
         // the keyboard goes down so the answer has the room
         inputFocused = false
     }
@@ -199,12 +198,12 @@ struct AssistantPage: View {
             case .ready: EmptyView()
             }
             HStack(alignment: .center, spacing: 8) {
-                TextField(l.t("assistant.placeholder"), text: $draft, axis: .vertical)
+                TextField(l.t("assistant.placeholder"), text: Bindable(chat).draft, axis: .vertical)
                     .lineLimit(1...6)
                     .hpText(.body)
                     .focused($inputFocused)
                     .disabled(!isReady)
-                    .onChange(of: draft) { _, v in if v.count > 4000 { draft = String(v.prefix(4000)) } }
+                    .onChange(of: chat.draft) { _, v in if v.count > 4000 { chat.draft = String(v.prefix(4000)) } }
                     .accessibilityLabel(l.t("assistant.inputLabel"))
                     .accessibilityIdentifier("hp.assistant.input")
                     .padding(.leading, 16).padding(.vertical, 10)
@@ -216,7 +215,7 @@ struct AssistantPage: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
-                .disabled(!isReady || chat.running || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(!isReady || chat.running || chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityLabel(l.t("assistant.send"))
                 .accessibilityIdentifier("hp.assistant.send")
                 .padding(4)

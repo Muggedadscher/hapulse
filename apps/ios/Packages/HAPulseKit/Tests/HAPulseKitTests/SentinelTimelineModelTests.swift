@@ -118,6 +118,23 @@ struct SentinelTimelineModelTests {
         #expect(m.y(98_990_000) - m.y(99_000_000) > 14)
     }
 
+    /// An event is a bar as long as it lasted: a tap anywhere on it means it, and it stays while a part is on screen.
+    @Test func aBarIsAsLongAsTheEvent() {
+        let (m, _, c) = make()
+        let long = SentinelEvent(id: "long", timestamp: 98_000_000, startTs: 97_900_000, endTs: 98_300_000, classes: ["person"])
+        m.set(events: [event(99_000_000), long], range: SentinelRange(from: 0, to: c.now + 1_200_000))
+        m.zoom(to: 0.001) // a point per second
+        m.begin()
+        m.move(to: 98_400_000)
+        #expect(m.groups.last?.span(now: c.now) == SentinelRange(from: 97_900_000, to: 98_300_000))
+        #expect(m.groups.first?.span(now: c.now) == SentinelRange(from: 99_000_000, to: 99_000_000))
+        #expect(m.group(at: m.y(98_290_000), onPicture: false)?.newest.id == "long")
+        #expect(m.group(at: m.y(98_330_000), onPicture: false) == nil)
+        // its trigger has left the screen at the bottom, its end has not
+        m.move(to: 98_000_000 + (800 - 252) / m.px)
+        #expect(abs(m.y(98_000_000) - 800) < 1 && m.shown.contains { $0.newest.id == "long" })
+    }
+
     @Test func zoomKeepsTheLine() {
         let (m, _, _) = make()
         let at = m.center

@@ -12,7 +12,7 @@ struct ClimateOverviewCard: View {
     @State private var chosen: String?
     @State private var width: CGFloat = 0
 
-    struct Content {
+    struct Content: Equatable {
         var rooms: [ClimateRoom]
         var humidifiers: [RoomHumidifier]
         var isEmpty: Bool { rooms.isEmpty && humidifiers.isEmpty }
@@ -102,7 +102,7 @@ struct ClimateOverviewCard: View {
 
 /// A (de)humidifier of a room, named after the room; by its own name where the room has several (web
 /// `roomHumidifiers`).
-struct RoomHumidifier: Identifiable {
+struct RoomHumidifier: Identifiable, Equatable {
     let entity: HAEntity
     let name: String
     var id: String { entity.entityId }

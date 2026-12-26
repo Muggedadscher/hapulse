@@ -79,7 +79,7 @@ private struct WallPicture: View {
                 Image(uiImage: door).resizable().scaledToFill().frame(width: 196, height: 134).clipped()
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 4) {
-                            Circle().fill(.glas(.liveDot)).frame(width: 5, height: 5).hpBreathe(on)
+                            HPBreathing(dot: 5, color: .liveDot, runs: on)
                             Text(model.localizer.t("doorbell.live")).font(.system(size: 8, weight: .semibold)).foregroundStyle(.white)
                         }
                         .padding(.horizontal, 7).frame(height: 18)

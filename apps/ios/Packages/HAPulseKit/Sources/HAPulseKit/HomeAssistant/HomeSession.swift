@@ -20,7 +20,22 @@ public final class HomeSession {
     public static let snapshotKey = "hapulse:settings"
 
     public private(set) var status: HAConnectionStatus = .idle
-    public private(set) var entities = EntityStore()
+    /// The states as the views see them: `feed` holds the newest and passes them on in bundles.
+    public var entities: LiveEntities { LiveEntities(session: self) }
+    private(set) var store = EntityStore()
+    /// The ids per domain; changes only when an entity comes or goes.
+    private(set) var idsByDomain: [String: [String]] = [:]
+    /// `store` for `entity(_:)`: reading `store` itself would make the view follow all of them.
+    @ObservationIgnored private var shownStore = EntityStore()
+    @ObservationIgnored private var boxes: [String: EntityBox] = [:]
+    @ObservationIgnored private var feed = EntityFeed()
+    @ObservationIgnored private var showTask: (due: ContinuousClock.Instant, task: Task<Void, Never>)?
+    /// Counts the changes of `store`, for what is worked out from them once per change (`visible`).
+    @ObservationIgnored private var entitiesShown = 0
+    /// Grows when an entity comes, goes or gets another name or kind, or the registries change, not with a state.
+    /// For what depends on nothing else (the doorbells of the home).
+    public private(set) var inventory = 0
+    @ObservationIgnored private var visibleOnce: (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?)?
     public private(set) var user: HAUser?
     public private(set) var settings = SettingsState()
     /// true once `hapulse:global` exists: an admin manages the settings for everybody.
@@ -28,7 +43,8 @@ public final class HomeSession {
     /// false until the first full entity list has arrived (the UI shows its loading state until then).
     public private(set) var loaded = false
     /// Areas, devices and entities of Home Assistant's registries, fetched after every connect (rooms, names).
-    public private(set) var registries: Registries?
+    public private(set) var registries: Registries? { didSet { entriesOnce = nil; inventory += 1 } }
+    @ObservationIgnored private var entriesOnce: [String: EntityEntry]?
 
     /// Home Assistant's own state words in the UI language (`frontend/get_translations`), empty until loaded.
     public private(set) var stateTranslations: EntityDisplay.StateTranslations = [:]
@@ -36,7 +52,7 @@ public final class HomeSession {
     /// English for a moment.
     public private(set) var stateWordsAsked = false
     /// the language the UI speaks, and the one the words are in
-    private var wantedWords: String?
+    private(set) var wantedWords: String?
     private var loadedWords: String?
     private var wordsTask: Task<Void, Never>?
 
@@ -48,10 +64,15 @@ public final class HomeSession {
             wantedWords = language
             loadStateWords()
         }
-        await wordsTask?.value
+        // a connect meanwhile asks anew and ends the task that was waited for: then wait for the new one
+        while let task = wordsTask {
+            await task.value
+            if task == wordsTask { return }
+        }
     }
 
-    private func loadStateWords() {
+    // not private: a test asks as a connect does
+    func loadStateWords() {
         wordsTask?.cancel()
         guard let language = wantedWords, loadedWords != language else { return }
         wordsTask = Task { [weak self] in
@@ -150,7 +171,7 @@ public final class HomeSession {
     }
 
     private func rebuildRooms() {
-        rooms = registries.map { Rooms.build($0, entities: entities) } ?? []
+        rooms = registries.map { Rooms.build($0, entities: store) } ?? []
     }
 
     // MARK: Home Assistant's notifications
@@ -469,6 +490,8 @@ public final class HomeSession {
         reconnecting = false
         status = .idle // the status reader is gone before it could see the end of the connection
         inboxIn.finish()
+        showTask?.task.cancel()
+        showTask = nil
     }
 
     // MARK: internals
@@ -1444,6 +1467,7 @@ public final class HomeSession {
             registries = r
             heatingPlans = HeatingPlans.find(r)
             doorControllers = Door.find(r)
+            feed.single = Set(doorControllers.flatMap { [$0.enroll] + [$0.enrollProgress].compactMap { $0 } })
             rebuildRooms()
         }
         loadHeatingCandidates()
@@ -1464,13 +1488,97 @@ public final class HomeSession {
     }
 
     private func applyEntities(_ ev: JSONValue) {
-        entities.apply(ev)
+        let now = ContinuousClock.now
+        guard let due = feed.take(ev, now: now) else { return }
+        if due <= now { showEntities() } else { showEntities(at: due) }
+        if ev["a"] != nil || ev["r"] != nil { idsByDomain = Dictionary(grouping: store.entities.keys.sorted(), by: Rooms.domainOf) }
         // added or removed entities can change the rooms; a plain state change cannot
         if registries != nil, ev["a"] != nil || ev["r"] != nil { rebuildRooms() }
         if !loaded, ev["a"] != nil {
             loaded = true
-            log.info("entities loaded: \(entities.entities.count)")
+            log.info("entities loaded: \(store.entities.count)")
         }
+    }
+
+    private func showEntities() {
+        showTask?.task.cancel()
+        showTask = nil
+        entitiesShown += 1
+        let before = shownStore
+        shownStore = feed.store
+        store = shownStore
+        if feed.waiting.contains(where: { Self.isAnother(before[$0], shownStore[$0]) }) { inventory += 1 }
+        for id in feed.waiting {
+            guard let box = boxes[id], box.entity != shownStore[id] else { continue }
+            box.entity = shownStore[id]
+        }
+        feed.shown(at: .now)
+    }
+
+    /// Came, went, or has another name or kind.
+    static func isAnother(_ a: HAEntity?, _ b: HAEntity?) -> Bool {
+        guard let a, let b else { return (a == nil) != (b == nil) }
+        return ["friendly_name", "device_class"].contains { a.attributes[$0] != b.attributes[$0] }
+    }
+
+    /// One entity; the view that asks follows this one only.
+    func entity(_ id: String) -> HAEntity? {
+        if let box = boxes[id] { return box.entity }
+        // `feed.waiting` brings it up to date when it is shown the next time; until then as the others see it
+        let box = EntityBox(shownStore[id])
+        boxes[id] = box
+        return box.entity
+    }
+
+    /// Later, unless they are shown before that anyway.
+    private func showEntities(at due: ContinuousClock.Instant) {
+        if let showTask, showTask.due <= due { return }
+        showTask?.task.cancel()
+        showTask = (due, Task { [weak self] in
+            try? await Task.sleep(until: due, clock: .continuous)
+            guard !Task.isCancelled else { return }
+            self?.showEntities()
+        })
+    }
+
+    // MARK: worked out once per change (a page asks for each several times while it is drawn)
+
+    /// Everything but what the admin hid in HAPulse, by entity id.
+    public var visibleEntities: [String: HAEntity] { visible().byId }
+
+    /// `visibleEntities` in the order of their ids.
+    public var visibleSorted: [HAEntity] {
+        let v = visible()
+        if let sorted = v.sorted { return sorted }
+        let sorted = v.byId.values.sorted { $0.entityId < $1.entityId }
+        visibleOnce?.sorted = sorted
+        return sorted
+    }
+
+    private func visible() -> (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?) {
+        // read first, also when the answer is ready: a view that asks must learn of the next change
+        let all = store.entities, hidden = settings.hiddenEntities
+        if let v = visibleOnce, v.shown == entitiesShown, v.hidden == hidden { return v }
+        let gone = Set(hidden)
+        let v = (shown: entitiesShown, hidden: hidden, byId: gone.isEmpty ? all : all.filter { !gone.contains($0.key) }, sorted: [HAEntity]?.none)
+        visibleOnce = v
+        return v
+    }
+
+    /// All entities, the hidden ones too, in the order of their ids, for what looks at names and kinds only: a view that
+    /// asks follows `inventory` and is not drawn anew when just a state changes.
+    public var inventorySorted: [HAEntity] {
+        _ = inventory
+        return shownStore.entities.values.sorted { $0.entityId < $1.entityId }
+    }
+
+    /// The registry's entries by entity id; empty until the registries have arrived.
+    public var registryEntries: [String: EntityEntry] {
+        guard let registries else { return [:] }
+        if let entriesOnce { return entriesOnce }
+        let entries = Dictionary(registries.entities.map { ($0.entityId, $0) }, uniquingKeysWith: { $1 })
+        entriesOnce = entries
+        return entries
     }
 
     private var snapshot: JSONObject?

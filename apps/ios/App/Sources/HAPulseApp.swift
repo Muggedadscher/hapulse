@@ -27,6 +27,7 @@ struct HAPulseApp: App {
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
         let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
         _app = State(initialValue: AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
+                                                  mayReach: Self.mayReach(options),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
@@ -60,6 +61,17 @@ struct HAPulseApp: App {
             default: break
             }
         }
+    }
+
+    /// iOS's question for the local network, before the sign-in page. A screenshot scene asks nothing.
+    private static func mayReach(_ options: LaunchOptions) -> @MainActor (URL) async -> Bool {
+        guard options.scene == nil else {
+            let allowed = !options.networkDenied
+            return { _ in allowed }
+        }
+        let gate = LocalNetworkGate(attempt: { await LocalNetworkGate.connect($0) },
+                                    active: { UIApplication.shared.applicationState == .active })
+        return { await gate.mayReach($0) }
     }
 
     /// Only an iPad can be a Wand-Display. A screenshot scene has its own store, empty at every start, and `-hp-wall on`.

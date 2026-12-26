@@ -7,11 +7,12 @@ import Testing
 struct AppControllerTests {
     let hass = URL(string: "https://ha.example:8123")!
 
-    func make(_ ha: FakeHA, store: MemoryTokenStore = MemoryTokenStore(), server: FakeTokenServer = FakeTokenServer()) -> AppController {
+    func make(_ ha: FakeHA, store: MemoryTokenStore = MemoryTokenStore(), server: FakeTokenServer = FakeTokenServer(),
+              mayReach: @escaping @MainActor (URL) async -> Bool = { _ in true }) -> AppController {
         var o = HAClient.Options()
         o.retryDelays = [.milliseconds(10)]
         o.pingInterval = .seconds(3600)
-        return AppController(auth: HAAuth(http: server, store: store), transport: ha, clientOptions: o)
+        return AppController(auth: HAAuth(http: server, store: store), transport: ha, clientOptions: o, mayReach: mayReach)
     }
 
     func connected(_ app: AppController) async -> Bool {
@@ -113,6 +114,35 @@ struct AppControllerTests {
         #expect(app.connection == nil && app.address == nil)
         #expect(try await store.load() == nil)
         await again.signOut()
+    }
+
+    /// iOS's question for the local network stands before the sign-in page, not after the whole sign-in.
+    @Test func localNetworkIsAskedBeforeTheSignInPage() async throws {
+        let ha = FakeHA()
+        let server = FakeTokenServer()
+        @MainActor final class Phone { var allowed = false; var asked: [URL] = [] }
+        let phone = Phone()
+        let app = make(ha, server: server) { url in
+            phone.asked.append(url)
+            return phone.allowed
+        }
+        await app.launch()
+        #expect(phone.asked.isEmpty)
+        #expect(await app.beginSignIn(address: "https://ha.example:8123/") == nil)
+        #expect(phone.asked == [hass])
+        #expect(app.problem == .localNetwork && app.problemWay == .page)
+        #expect(!app.busy)
+        await app.signInWithToken(address: "https://ha.example:8123/", token: "good")
+        #expect(app.problem == .localNetwork && app.problemWay == .token)
+        #expect(!app.busy && app.phase == .signedOut)
+        #expect(await server.calls.isEmpty)
+        phone.allowed = true // switched on in the iOS settings
+        #expect(await app.beginSignIn(address: "https://ha.example:8123/") != nil)
+        #expect(app.problem == nil && app.busy)
+        app.cancelSignIn()
+        await app.signInWithToken(address: "https://ha.example:8123/", token: "good")
+        #expect(app.phase == .signedIn)
+        await app.signOut()
     }
 
     @Test func refusedTokenStaysOnSignIn() async throws {

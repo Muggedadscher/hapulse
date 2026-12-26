@@ -42,6 +42,8 @@ struct LaunchOptions {
     var unavailable: [String] = []
     /// `-hp-managed on`: an admin manages the demo home's settings for everybody (star in a device's detail).
     var managed = false
+    /// `-hp-network denied`: iOS keeps the app from the local network (sign-in page; the simulator never asks).
+    var networkDenied = false
     /// `-hp-wall on`: this device is a Wand-Display.
     var wall = false
     /// `-hp-heating open|blocked|fails|slow`: how setting up the bedroom's heating plan goes in the demo home
@@ -49,6 +51,8 @@ struct LaunchOptions {
     var heating: String?
     /// `-hp-backup sample`: "Sicherung laden" takes a made-up file instead of asking for one (the picker is iOS' own window).
     var backup: String?
+    /// `-hp-buttons stay`: the camera's full screen keeps its buttons. (A UI test on a busy Mac waits longer than the 4 s they show.)
+    var buttonsStay = false
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -71,7 +75,7 @@ struct LaunchOptions {
                              nvr: value("-hp-nvr"),
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
-                             managed: value("-hp-managed") != nil, wall: value("-hp-wall") != nil,
-                             heating: value("-hp-heating"), backup: value("-hp-backup"))
+                             managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
+                             heating: value("-hp-heating"), backup: value("-hp-backup"), buttonsStay: value("-hp-buttons") == "stay")
     }
 }
