@@ -92,6 +92,18 @@
   overflow: visible;
 }
 
+/* the line and dot at the reading under the finger (components/glas/ChartScrub.tsx) */
+.en-bat__hit {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+.en-bat__hit-dot {
+  fill: var(--en-battery-ink, var(--positive));
+  stroke: var(--bg-card);
+  stroke-width: 2px;
+}
+
 .en-bat__rule {
   stroke: var(--en-rule);
   stroke-width: 0.5px;
