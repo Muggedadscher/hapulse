@@ -48,7 +48,7 @@ Anmeldung mit dem Home-Assistant-Token der HAPulse-Sitzung (`Authorization: Bear
 | `GET me` | `prefs`, eigene `devices`, `state` (`home`, `cameras`: `connected`, `connecting`, `off`) |
 | `PUT prefs` | geänderte Felder: `ring`, `ringPicture`, `ringSound` (`gong`, `standard`, `off`), `ringRepliesOff`, `rain`, `waste`, `person`, `faults` |
 | `PUT device` | `id`, `token` (hex, leer ohne Erlaubnis), `env` (`production`, `sandbox`), `name`, `model` (`iphone`, `ipad`), `permission` (`allowed`, `quiet`, `denied`, `unasked`), `critical`, `locale`, `origin` (Adresse von HAPulse, für die Bilder) |
-| `DELETE device?id=` | 204; ein Admin darf jedes Gerät entfernen |
+| `DELETE device` `{id}` | 204; ein Admin darf jedes Gerät entfernen |
 | `POST test` `{id}` | `ok` oder `reason`: `denied`, `unasked`, `lost`, `key`, `apple` |
 | `POST action` | `{action:"take", note}` = „Ich kümmere mich“; `{action:"rain-off-today"}` |
 | `GET admin` | nur Admins: `state`, `key`, `last`, `problem`, alle `devices` |

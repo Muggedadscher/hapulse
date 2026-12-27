@@ -48,7 +48,7 @@ async function call(who: string | null, method: string, path: string, body?: unk
 describe('who may', () => {
   it('nobody without a valid sign-in, only from the known address', async () => {
     await start();
-    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['DELETE', 'device?id=x'], ['POST', 'test'], ['POST', 'action'], ['GET', 'admin']] as const) {
+    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'action'], ['GET', 'admin']] as const) {
       expect((await call(null, m, p)).status).toBe(401);
       expect((await call('stranger', m, p)).status).toBe(401);
     }
@@ -101,9 +101,9 @@ describe('devices and choices', () => {
   it('removes only the own device, an admin any', async () => {
     await start();
     store.data.devices = [device({ userId: 'u-paul' })];
-    expect((await call('anna', 'DELETE', 'device?id=device-0001')).status).toBe(204);
+    expect((await call('anna', 'DELETE', 'device', { id: 'device-0001' })).status).toBe(204);
     expect(store.data.devices).toHaveLength(1);
-    await call('boss', 'DELETE', 'device?id=device-0001');
+    await call('boss', 'DELETE', 'device', { id: 'device-0001' });
     expect(store.data.devices).toHaveLength(0);
   });
 

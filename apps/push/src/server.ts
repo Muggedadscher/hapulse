@@ -5,7 +5,7 @@
 //   GET    /push/api/me                    → { prefs, devices, state }        what the page "Mitteilungen" shows
 //   PUT    /push/api/prefs     { … }       → { prefs }                        only the fields that change
 //   PUT    /push/api/device    { … }       → { device }                       the app signs its device in, on every start
-//   DELETE /push/api/device?id=…           → 204                              own device (sign-out); an admin any
+//   DELETE /push/api/device    { id }      → 204                              own device (sign-out); an admin any
 //   POST   /push/api/test      { id }      → { ok, reason? }                  "Probe an dieses iPhone"
 //   POST   /push/api/action    { action: 'take', note } | { action: 'rain-off-today' } → 204
 //   GET    /push/api/admin                 → { …, last, key, devices }        admins only
@@ -187,11 +187,11 @@ export function createPushServer(deps: ServerDeps): (req: IncomingMessage, res: 
         return sendJson(res, 200, { device: deviceView(device) });
       }
       case 'DELETE device': {
-        const id = url.searchParams.get('id') ?? '';
+        const { id } = await readJson(req);
         const device = store.data.devices.find((d) => d.id === id);
         // somebody else's device looks like an unknown one
         if (device && (device.userId === user.id || user.isAdmin)) {
-          store.removeDevice(id);
+          store.removeDevice(device.id);
           await store.save();
         }
         return done();
