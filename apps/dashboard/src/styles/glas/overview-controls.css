@@ -836,8 +836,20 @@
   }
 }
 
-/* half of the wall tablet's screen: "Aktuell 19,8 °C" stays on one line */
+/* half of the wall tablet's screen: "Aktuell 19,8 °C" stays on one line, the three buttons inside the card */
 @container g-octl (max-width: 257px) {
+  :root[data-style='glas'] .g-octl--blinds {
+    gap: 10px;
+  }
+
+  :root[data-style='glas'] .g-blindp {
+    width: 88px;
+  }
+
+  :root[data-style='glas'] .g-octl--blinds .g-round-row {
+    gap: 4px;
+  }
+
   :root[data-style='glas'] .g-dial {
     --g-dial: 128px;
   }
