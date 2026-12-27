@@ -4067,7 +4067,7 @@ module.exports = function pages(h) {
               await shut(page);
               const near = (v, w) => v != null && Math.abs(v - w) < 0.6;
               const ok = kind === 'climate'
-                ? got.cards >= 2 && got.plan === 1 && got.btns.length >= 2 && got.btns.every((x) => x.h >= 40 && x.w >= 40)
+                ? got.cards >= 2 && got.plan === 1 && got.btns.length >= 2 && got.btns.every((x) => near(x.w, 44) && near(x.h, 36))
                 : got.cards >= 1 && !!got.window && near(got.window.w, 48) && near(got.window.h, 48) && got.name === '17px/600'
                   && got.btns.length >= 3 && got.btns.every((x) => near(x.w, 44) && near(x.h, 44) && x.bg === tok['--g-fill'] && x.r === '50%')
                   && got.all.length === 2 && got.all.every((x) => x.h >= 44);

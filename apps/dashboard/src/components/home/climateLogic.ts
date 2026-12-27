@@ -46,8 +46,3 @@ export function stepSetpoint(from: number, dir: 1 | -1, sp: ClimateSetpoint): nu
   const next = Math.round((from + dir * sp.step) / sp.step) * sp.step;
   return Math.round(Math.min(sp.max, Math.max(sp.min, next)) * 100) / 100;
 }
-
-/** Gauge scale: the card's 15–30 °C, the same span in °F. */
-export function gaugeRange(sp: ClimateSetpoint): { min: number; max: number } {
-  return sp.fahrenheit ? { min: 59, max: 86 } : { min: 15, max: 30 };
-}

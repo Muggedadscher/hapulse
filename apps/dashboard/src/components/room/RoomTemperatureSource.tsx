@@ -7,7 +7,7 @@
  *
  * A choice saves at once and the window stays open (the check moves along), so arrow keys in the radio group never
  * close it; × or Esc closes. Only shown with at least two sources — with one there is nothing to choose.
- * The choice is listed like the climate card's rooms (GlasRoomPicker).
+ * The choice is a list of rows with a check (RoomPicker).
  */
 
 import React, { useRef, useState } from 'react';

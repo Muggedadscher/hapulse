@@ -1,12 +1,11 @@
 /* [fork] Glas — the entity cards (plan docs/glas/PLAN-ETAPPE-5.md K95, K97, K91, K93; GLAS-DESIGN §7.10–§7.12, §7.28,
    §7.29, §7.31).
 
-   The EntityCard family (components/cards/*, classic cards.css) wherever it stands: the room's blinds and HA cameras (its other tiles: room.css), the cards of
-   "Klima alle" / "Rollläden alle" (.all-modal__grid) and the control card in the detail (.entity-detail__control,
+   The EntityCard family (components/cards/*, classic cards.css) wherever it stands: the room's blinds and HA cameras (its other tiles: room.css) and the control card in the detail (.entity-detail__control,
    whose surface stays detail.css's group). The symbol sits in a circle 36 in the colour of its state like the device
    tiles (§7.10: lights and switches yellow, fans teal, vacuums green, climate in what it does; locks, gates and binary
    sensors in their soft tone as in the windows), the name 15/20 600, the state 13/18 `label2` under it. Climate and
-   blinds follow "Klima alle" / "Rollläden alle" (K97): the target in a capsule 40 with − / +, the mode pills 36
+   blinds (K97): the target in a capsule 40 with − / +, the mode pills 36
    (controls.css); a little blind 40 with its slats down to the position (`--g-pos` from CoverCard), the position
    15/20 600, buttons 40. Sliders and play are the shared ones (controls.css).
 
@@ -56,8 +55,6 @@
   background: var(--bg-card);
 }
 
-/* the cards of "Klima alle" / "Rollläden alle" are content, not controls (GLAS-DESIGN §6.3): no tint, neither under
-   the pointer nor after a tap (K108); their buttons answer */
 /* not the quiet focus the context menu gives back after a finger (gestures.css): its ring waits for a key */
 :root[data-style='glas'] .room-page .entity-card-press > .card:focus-visible:not([data-g-quiet-focus]) {
   outline: 2px solid var(--g-focus);
