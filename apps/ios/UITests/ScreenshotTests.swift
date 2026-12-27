@@ -4665,6 +4665,58 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// A doorbell that is off while its speakers go on ringing says so, also when the page is opened again, and "Ausschalten"
+    /// there ends it.
+    @MainActor
+    func testDoorbellKeepsRinging() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func isOn(_ id: String) -> Bool { app.switches[id].firstMatch.value as? String == "1" }
+        /// only the track switches, not the words beside it
+        func flip(_ id: String) {
+            app.switches[id].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -42, dy: 0)).tap()
+        }
+        openSettings("doorbell", app, ["-hp-doorbell", "stuck", "-hp-nvr", "busy"])
+        let speaker = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.settings.doorbell.speaker.'")).firstMatch
+        let status = any["hp.settings.doorbell.speakerStatus"].firstMatch, off = app.buttons["hp.settings.doorbell.setup"].firstMatch
+        reveal(speaker, app)
+        let id = speaker.identifier
+        flip(id)
+        XCTAssertTrue(waitFor(timeout: 20) { isOn(id) && status.exists && status.label.hasPrefix("In Home Assistant eingerichtet") }, "the speaker was not set up")
+        let bell = "hp.settings.doorbell.enabled"
+        for _ in 0..<12 where !app.switches[bell].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
+        settle()
+        flip(bell)
+        XCTAssertTrue(waitFor(timeout: 20) { !isOn(bell) && off.exists }, "nothing says that the speakers go on ringing")
+        settle()
+        try save(app, "doorbell-keeps-ringing-failed-de")
+
+        openAgain("doorbell", app)
+        XCTAssertTrue(waitFor(timeout: 20) { off.exists }, "the page forgot it")
+        XCTAssertEqual(off.label, "Ausschalten")
+        XCTAssertEqual(status.label, "Hier klingelt es: Lautsprecher")
+        settle()
+        try save(app, "doorbell-keeps-ringing-de-light")
+        off.tap()
+        XCTAssertTrue(waitFor(timeout: 20) { !off.exists && !status.exists }, "the message stayed")
+        XCTAssertFalse(isOn(bell), "the doorbell is on again")
+        app.terminate()
+    }
+
+    /// Leaves a settings page and opens it again: on the iPad through another row of the column beside it.
+    @MainActor
+    private func openAgain(_ page: String, _ app: XCUIApplication) {
+        let any = app.descendants(matching: .any), row = any["hp.settings.row.\(page)"].firstMatch
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            any["hp.settings.row.about"].firstMatch.tap()
+        } else {
+            settingsBack(app)
+        }
+        XCTAssertTrue(waitFor { !any["hp.settings.page.\(page)"].firstMatch.exists && row.isHittable }, "the page \"\(page)\" stayed")
+        row.tap()
+        XCTAssertTrue(any["hp.settings.page.\(page)"].firstMatch.waitForExistence(timeout: 10))
+    }
+
     /// The icon on the Home Screen follows colour and symbol, once the choice has rested; iOS says so in its own message.
     /// At the end the standard icon is back, so that no other test meets the message.
     @MainActor
@@ -4686,6 +4738,7 @@ final class ScreenshotTests: XCTestCase {
         house.tap()
         confirm("the icon is a house")
         XCTAssertTrue(blue.isSelected && house.isSelected, "the choice was not taken")
+        settle()
         try save(app, "home-icon-page-de-light")
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(home.icons["HAPulse"].firstMatch.waitForExistence(timeout: 10), "no icon on the Home Screen")

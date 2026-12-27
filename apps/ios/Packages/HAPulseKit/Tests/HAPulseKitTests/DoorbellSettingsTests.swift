@@ -248,6 +248,23 @@ import Testing
         await s.stop()
     }
 
+    /// The same by the switch, as the UI test does it: the removal is refused once, the doorbell is off all the same.
+    @MainActor @Test func offButTheRemovalIsRefused() async throws {
+        let (s, ha, bell) = try await Self.start(managed: true)
+        let id = bell.entityId, plan = Self.plan(id, ["media_player.kitchen_speaker"])
+        s.setDoorbellSpeakers(plan)
+        try await eventuallyMain("saved") { s.doorbellSpeakers[id] == .saved }
+        await ha.refuseNextRemoval()
+        s.setDoorbell(false, plan)
+        try await eventuallyMain("failed") { s.doorbellSpeakers[id] == .failed(.init(.offline, "HTTP 500")) }
+        #expect(!s.doorbellSetting(id).enabled)
+        await s.checkDoorbellSpeakers(id)
+        #expect(s.doorbellSpeakers[id] == .missing)
+        s.silenceDoorbell(plan)
+        try await eventuallyMain("silent") { s.doorbellSpeakers[id] == .idle }
+        await s.stop()
+    }
+
     /// An automation left behind is found although no speaker is chosen, and can be removed; no "saved" without one.
     @MainActor @Test func aLeftoverAutomationIsFound() async throws {
         let (s, ha, bell) = try await Self.start()

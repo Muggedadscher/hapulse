@@ -345,7 +345,8 @@ private struct SpeakerStatusLine: View {
         case .checking: (l.t("doorbell.settings.speakersChecking"), false)
         case .saving: (l.t("doorbell.settings.speakersSaving"), false)
         case .saved: (l.t("doorbell.settings.speakersSaved"), false)
-        case .missing: (l.t("doorbell.settings.speakersMissing"), true)
+        case .missing:
+            (off ? l.t("doorbell.settings.soundOf", ["name": .text(l.t("doorbell.settings.speakers"))]) : l.t("doorbell.settings.speakersMissing"), true)
         case .failed(let f): (l.t("doorbell.settings.speakersProblem.\(f.problem.rawValue)") + (f.detail.isEmpty ? "" : " (\(f.detail))"), true)
         }
     }

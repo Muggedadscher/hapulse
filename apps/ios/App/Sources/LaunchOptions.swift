@@ -14,8 +14,8 @@ struct LaunchOptions {
     /// `room` and `sheet` open.
     var room: String?
     var detail: String?
-    /// `-hp-doorbell on|ring`: the demo home gets a doorbell (the web's demo has none); `ring` rings it 3 s after the
-    /// start.
+    /// `-hp-doorbell on|ring|stuck`: the demo home gets a doorbell (the web's demo has none); `ring` rings it 3 s after
+    /// the start, `stuck`: its speakers' automation is not removed at the first try.
     var doorbell: String?
     /// `-hp-assistant on`: the demo home gets a scripted assistant (`DemoAssistant`; the web's demo shows the assistant
     /// as not set up).
