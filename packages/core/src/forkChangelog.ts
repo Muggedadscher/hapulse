@@ -52,6 +52,39 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 128,
+    date: '2026-12-27',
+    title: { de: 'Klima, Rollläden und Hauptraum zum Anfassen', en: 'Climate, blinds and main room to get hold of' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Klima: Die Zieltemperatur lässt sich am Ring ziehen, die Räume stehen als Leiste zum Wischen darunter',
+            en: 'Climate: drag the target temperature on the ring, the rooms are a strip to swipe below it',
+          },
+          {
+            de: 'Rollläden: Ein Bild des Fensters zeigt, wie weit der Rollladen unten ist, und lässt sich ziehen',
+            en: 'Blinds: a picture of the window shows how far the blind is down, and you can pull it',
+          },
+          {
+            de: 'Hauptraum: Der Raumname steht als Titel über der Karte und öffnet den Raum',
+            en: 'Main room: the room’s name is the title above the card and opens the room',
+          },
+          {
+            de: 'Das Fenster „Klima“ zeigt auch die Luftfeuchte, das Fenster „Rollläden“ ordnet nach Räumen',
+            en: 'The “Climate” window shows the humidity too, the “Blinds” window is sorted by room',
+          },
+          {
+            de: 'Klima und Rollläden stehen nicht mehr auf der Übersicht, wenn es keine passenden Geräte gibt',
+            en: 'Climate and blinds are no longer on the overview when there are no such devices',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 127,
     date: '2026-12-27',
     title: { de: 'Übersicht mit Begrüßung und Tageslicht', en: 'Overview with a greeting and daylight' },

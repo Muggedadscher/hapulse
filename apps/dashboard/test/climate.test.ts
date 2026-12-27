@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { climateSetpoint, gaugeRange, stepSetpoint } from '../src/components/home/climateLogic';
+import { climateSetpoint, stepSetpoint } from '../src/components/home/climateLogic';
 import {
   getTemperatureUnit,
   parseTemperatureUnit,
@@ -15,21 +15,18 @@ describe('climate setpoint rules', () => {
     expect(stepSetpoint(21, 1, sp)).toBe(21.5);
     expect(stepSetpoint(25, 1, sp)).toBe(25);
     expect(stepSetpoint(21.3, -1, sp)).toBe(21); // back onto the grid
-    expect(gaugeRange(sp)).toEqual({ min: 15, max: 30 });
   });
   it('°C thermostat with a maximum of 90 stays Celsius (max_temp is no unit)', () => {
     const sp = climateSetpoint({ temperature: 24, min_temp: 5, max_temp: 90, target_temp_step: 1 }, '°C');
     expect(sp.fahrenheit).toBe(false);
     expect(sp.unit).toBe('°C');
     expect(stepSetpoint(24, 1, sp)).toBe(25);
-    expect(gaugeRange(sp)).toEqual({ min: 15, max: 30 });
   });
   it('°F only when Home Assistant is set to °F: 1° steps, °F gauge', () => {
     const sp = climateSetpoint({ temperature: 70, min_temp: 45, max_temp: 95 }, '°F');
     expect(sp.fahrenheit).toBe(true);
     expect(sp.unit).toBe('°F');
     expect(stepSetpoint(70, -1, sp)).toBe(69);
-    expect(gaugeRange(sp)).toEqual({ min: 59, max: 86 });
   });
   it('unit not known yet: Celsius defaults, no guess from the values', () => {
     const sp = climateSetpoint({ temperature: 70, min_temp: 45, max_temp: 95 }, null);

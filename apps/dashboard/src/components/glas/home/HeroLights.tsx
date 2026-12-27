@@ -1,48 +1,44 @@
 /**
- * [fork] HeroLights — the lights of the main room as circles in Glas from 900 px (docs/GLAS-DESIGN.md §7.8, user
- * decision E8, plan docs/glas/PLAN-ETAPPE-4.md K83). The circle switches the light (and pulses), the name below opens
- * its detail; 5 columns when the card is wide (M/L), 3 when narrow (S), a container query in
- * styles/glas/home-cards.css. The same lights as the card's light pill (the room's lights without the hidden ones).
- * Clicks and keys stay here: the card around them opens the room. Switching tells the card (`onAct`), which then
- * keeps its room although another one may now be more active.
+ * [fork] HeroLights — the lights of the main room as circles where the card is wide (docs/GLAS-DESIGN.md §7.8, user
+ * decision E8). The circle switches the light (and pulses), the name below opens its detail. The same lights as the
+ * card's light pill. Switching tells the card (`onAct`), which then keeps its room although another one may now be more
+ * active.
  */
 
-import React, { useState } from 'react';
-import { Lightbulb } from 'lucide-react';
-import { formatEntityState, formatNumber, lightPercent } from '@hapulse/core';
-import type { HassEntity, HassEntityMap } from '@hapulse/core';
+import { useState } from 'react';
+import { formatEntityState, formatNumber, lightPercent, stripRoomName } from '@hapulse/core';
+import type { HassEntity } from '@hapulse/core';
+import { DomainIcon } from '../../settings/DomainIcon';
 import { callService } from '../../../ha/service';
+import { useSettingsStore } from '../../../stores/settingsStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { useLocale, useStateLabel, useT } from '../../../i18n/useT';
 import { useEntityName } from '../../../lib/entityName';
 
 interface HeroLightsProps {
-  ids: readonly string[];
-  entities: HassEntityMap;
+  lights: readonly HassEntity[];
   roomName: string;
   /** A light was switched here. */
   onAct: () => void;
 }
 
-const stop = (e: React.SyntheticEvent) => e.stopPropagation();
-
-export function HeroLights({ ids, entities, roomName, onAct }: HeroLightsProps) {
+export function HeroLights({ lights, roomName, onAct }: HeroLightsProps) {
   const t = useT();
   const sl = useStateLabel();
   const locale = useLocale();
   const nameOf = useEntityName();
+  const overrides = useSettingsStore((s) => s.customization.entityOverrides);
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
   // the light switched last pulses; a/b starts the animation again on every tap
   const [pulse, setPulse] = useState<{ id: string; n: number } | null>(null);
-  const lights = ids.map((id) => entities[id]).filter((e): e is HassEntity => e != null);
   if (lights.length === 0) return null;
 
   return (
-    <div className="g-hero-lights" role="group" aria-label={t('glas.hero.lightsAria', { name: roomName })} onClick={stop} onKeyDown={stop}>
+    <div className="g-hero-lights" role="group" aria-label={t('glas.hero.lightsAria', { name: roomName })}>
       {lights.map((entity) => {
         const id = entity.entity_id;
         const on = entity.state === 'on';
-        const name = nameOf(entity);
+        const name = overrides[id]?.name || stripRoomName(nameOf(entity), roomName);
         const pct = lightPercent(entity);
         const state = pct !== null ? `${formatNumber(pct, locale)} %` : formatEntityState(entity, locale, sl);
         return (
@@ -65,7 +61,7 @@ export function HeroLights({ ids, entities, roomName, onAct }: HeroLightsProps) 
               }}
             >
               <span className="g-hero-light__circle" aria-hidden="true">
-                <Lightbulb size={22} strokeWidth={1.75} />
+                <DomainIcon entity={entity} size={23} />
               </span>
             </button>
             <button

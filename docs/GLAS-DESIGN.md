@@ -763,18 +763,15 @@ seit F110 wie in der App).
 ### 7.8 Hauptraum-Karte
 
 Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schlicht** – kein Verlauf, kein Raumbild (E8).
+Seit F128 wie in der App (`styles/glas/overview-controls.css`); schmal oder breit entscheidet die Breite der Karte
+(ab 480), nicht die des Bildschirms.
 
-- **Handy:** Karte Radius 26, Innenabstand 18 16 16 20; ganze Karte = Knopf „Raum öffnen“. Oben links Name 28/34 700 +
-  „Hauptraum · 23 Geräte“ 15/20 `label2`; oben rechts Glance-Kapseln 32 hoch (Radius 16, `fill`, 15/20 600, Symbol +
-  „21,5 °C“ / „48 %“) → Detail des Sensors. Steuerzeile (Abstand 20, Abstand 8): **Licht-Pille** 44 (an: Gelb +
-  `glyphDark`, „Licht 3 an“; aus: `fill`), **Thermostat-Kapsel** flex 44 (`fill`, − / + je 38 × 44, Sollwert 15/20 600 in
-  Heiz-Ink, rollend), **Medien** 44 rund (`fill`, Glyphe `blueInk`, nur beim Abspielen), **›** 44 rund → Raum.
-- **Desktop:** Titel „Wohnzimmer“ über der Karte; in der Karte Zeile „Hauptraum · 23 Geräte · 3 Lichter an“ 15 `label2` +
-  Glance-Kapseln 36; **Lichtkreise** des Raums (5 Spalten M, 3 S): Trefferfläche 56, Kreis 48 (an Gelb + Glyphe
-  `glyphDark` + Glow `0 4px 14px rgba(255,204,0,.35)`; aus `fill`/`label2`), darunter Name 15/600 + Zustand 13 → Detail;
-  Steuerzeile: Licht-Pille 48 (Kreis 34 + „Licht“ 600 + „3 an“ `label2`), Klima-Kapsel 48 (Kreis 34 Heizen in Orange,
-  Wert 17/22 600 rollend, − / + 36 auf `seg`), Medien-Pille 48 (`blueSoft`, Kreis 34 Blau, „Wiedergabe“, nur beim
-  Abspielen), › 44.
+- **Titel** über der Karte = Raumname mit Chevron → Raum. In der Karte „Hauptraum · 14 Geräte“ 15/20 `label2`, rechts die
+  Messwerte als Kapseln 32 (`fill`, 15/20 600) → Detail des Sensors; passen sie nicht daneben, stehen sie darunter.
+- **Steuerzeile** (Abstand 8, Höhe 44): **Licht-Pille** (an: Gelb + `glyphDark`, „Licht 2 an“; aus: `fill`), **Zieltemperatur**
+  als Kapsel (`fill`, − / + je 44, Wert 17/22 600), **Pause** 44 rund rechts (Glyphe `blueInk`, nur beim Abspielen).
+- **Breit** zusätzlich „· 2 Lichter an“ und die **Lichter** des Raums: Kreis 52 (an Gelb + Glow, aus `fill`) schaltet, Name
+  13/600 (zwei Zeilen) + Zustand 13 → Detail; Steuerzeile 48, Pause als Pille `blueSoft` „Wiedergabe“.
 
 ### 7.9 Energie-Karte (exakt nach finaler Skizze, `g5e-*`)
 
@@ -818,33 +815,33 @@ Dieselbe Kachel steht in den Räumen (§7.17). Welche Geräte vorkommen und wie 
 
 ### 7.11 Klima-Karte
 
-- **Handy:** Karte (Listenkarte, overflow hidden). Oben (Innenabstand 16 16 14, Abstand 16): **Bogen** 116 × 116
-  (r 48, Strich 10, 270°, `dasharray 226.2 301.6`, `rotate(135°)`; Spur `fill`, Bogen in Aktionsfarbe: Heizen Orange,
-  Auto Grün, Leerlauf/Aus `label3`), Mitte Sollwert 22/28 600 (rollend) + „Soll“ 13 `label2`. Rechts: Raum 17/22 600,
-  „Aktuell 21,5 °C“ 15 `label2`, Aktionszeile 15/20 600 in Aktions-Ink mit Kreis 22 (`orangeSoft` …), darunter − / + 44
-  (`fill`). Darunter **Raumliste** (`role="radiogroup"`): Zeilen min. 48, Einzug 16, Trennlinie oben, Name (gewählt 600),
-  Wert `label2`, Häkchen 18 `accentInk` (nur gewählt sichtbar).
-- **Desktop:** Bogen 168 × 150 (r 70, Strich 12, 270°, Spur `fill2`), **Ist-Markierung** 12 (Ring 2 px `label` auf `card`)
-  auf dem Bogen; Mitte Soll 34/41 600 + Aktion 13/600 Ink; − / + 44 links/rechts unten außen (−56). Liste `role="listbox"`:
-  Zeilen min. 46, Einzug 20, Name 17 (gewählt 600), Aktion 13/600 Ink nur bei Heizen/Kühlen, Temperatur 17 `label2`, Häkchen.
-- **Link** „Alle anzeigen ›“ → Sheet/Dialog mit allen Thermostaten (Karte je Raum: Name, Aktion mit Punkt, Ist 22/28 700,
-  Soll-Kapsel 40 mit − / +, Modus-Pillen Heizen/Auto/Aus 36 – gewählt `accentSoft` + `accentInk` + Ring 1,5 px Akzent;
-  Desktop als Symbolknöpfe in Zustandsfarbe). Schrittweite/min/max wie HAPulse.
+Seit F128 wie in der App, eine Gestalt für alle Breiten.
+
+- **Ring** 164 (Karte unter 340: 144, unter 290: 128), Strich 14, 270°, unten offen; Spur `fill2`, Wert Orange beim Heizen, Blau
+  beim Kühlen, sonst `label3`, mit weichem Schein nur beim Heizen und Kühlen. **Griff** 26 (weiß, Punkt 8 in der Farbe,
+  Trefferfläche 52, beim Ziehen × 1,23): nur er nimmt den Finger, erst nach 5 px, gesendet wird einmal beim Loslassen;
+  Pfeiltasten gehen einen Schritt. **Ist-Punkt** 7 `label` innen am Ring. Mitte Soll (20,5 % des Rings, 600) + „Soll“ 13.
+- **Daneben** Raum 17/600, „Aktuell 20,5 °C“ 15 `label2`, Aktion 15/600 in Farbe mit Flamme oder Flocke, − / + 44 rund (`fill`).
+- **Räume** als Leiste zum Wischen bis an den Kartenrand: Chips 56 hoch, Radius 18, `fill`, Name 13/600 + Temperatur 15;
+  gewählt `accentSoft` + 2 px Akzent + Name in `accentInk` (`role="radiogroup"`). In Größe L brechen sie um. Mit der Maus
+  erscheint ein schmaler Rollbalken.
+- **Luftfeuchte** darunter: Titel 13/600, je Gerät eine Zeile (Name, was es tut, Wert) → Detail.
+- **Fenster** (Titel): je Thermostat eine Kachel mit − / Wert / +, der Heizplan darunter, dann die Luftfeuchte; ab 720 zweispaltig.
 
 ### 7.12 Rollläden-Karte
 
-- **Handy:** Fenster 96 × 116 (Radius 22, `fill`) mit Rollo wie auf der Raumseite: Lamellen `label3` von oben bis zum
-  geschlossenen Anteil, Unterkante 3 `label2`, offen bleibt eine Leiste von 8 oben. Daneben Raum 17/600, genau ein
-  Zustand 15 `label2` („Offen“, „Geschlossen“, „40 % offen“, „In Bewegung“; gezählt wird wie überall, wie weit offen),
-  Knöpfe **Zu / Stopp / Auf** 44 (`fill`), Raumliste mit Häkchen erst ab zwei Räumen. Ein Tipp auf Fenster oder
-  Raumnamen (Desktop: Raumnamen der Zeile) öffnet das Sheet „Alle anzeigen“ nur mit den Abdeckungen dieses Raums, Titel =
-  Raumname. Symbol vor dem Titel in Glas: Rollo (`Blinds`) wie Raumseite und Geräte, nicht „≡“. (Bis F46 ein Bogen mit
-  „0 % geschlossen“, das neben „Offen“ widersprüchlich wirkte; Jannick 14.10.2026.)
-- **Desktop:** je Raum eine Zeile min. 64 (Einzug 20): Name 17, Positionsbalken 6 hoch (max. 120, Spur `fill2`, Füllung
-  `label3`) + Zustand 13; rechts Kapsel 44 (`fill`) mit drei Knöpfen 40 (Auf / Stopp / Zu); unten „Alle öffnen“ /
-  „Alle schließen“ 44 (`fill`, 15/600).
-- Garagentore sind ausgeschlossen. Link „Alle anzeigen ›“ → Sheet (Karte je Abdeckung: Mini-Rollo 40 Radius 12 mit Lamellen,
-  Name, Raum, Position 15/600, Knöpfe 40).
+Seit F128 wie in der App, eine Gestalt für alle Breiten.
+
+- **Fenster** 128 × 148 (schmale Karte 100 × 132), Radius 22: Himmel in Türkis (nachts Indigo) mit Fensterkreuz, davor der
+  Rollladen mit Lamellen alle 9 px und Unterkante 3; ganz offen bleibt eine Leiste von 8. **Griff** 36 × 6 unter der Kante
+  (Trefferfläche 72 × 44), nur wenn eine Stellung gesetzt werden kann: ziehen und loslassen sendet einmal.
+- **Daneben** Raum 17/600 mit Chevron (→ Fenster), Zustand 22/600 („Geschlossen“, „49 % offen“, „In Bewegung“), Anzahl 13,
+  Knöpfe **Auf / Stopp / Zu** 44 rund (`fill`); was nichts mehr bewirkt, ist blass.
+- **Räume** als Leiste wie beim Klima, mit kleinem Rollladenbild 36; Rollläden in nur einem Raum: die Leiste zeigt die
+  einzelnen → Detail.
+- **Fenster** (Titel): „Alle öffnen“ / „Alle schließen“, je Raum mit einem Rollladen eine Zeile (Bild 48, Name, Zustand,
+  Knöpfe), Räume mit mehreren als Gruppe („2 von 3 offen“); ab 720 zweispaltig.
+- Garagentore sind ausgeschlossen.
 
 ### 7.13 Sicherheit-Liste
 

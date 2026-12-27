@@ -1,7 +1,7 @@
 /* [fork] Glas — where the room's temperature comes from (components/room/RoomTemperatureSource.tsx, classic
    RoomTemperatureSource.css; plan /mnt/project-files/raumtemperatur/PLAN.md). The row on the room page in edit mode
    stands like the heating plan card's head (heating.css): opaque `card`, circle 36, title 17/22 600, status 15/20;
-   the window's choice is the climate card's room list (home-lists.css `.g-pick`). */
+   the window's choice are rows with a check. */
 
 :root[data-style='glas'] .room-temp-source {
   font-family: var(--g-font);
@@ -40,4 +40,95 @@
   margin: 0 0 12px;
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
+}
+
+/* ---- The choice (components/glas/room/RoomPicker.tsx): full-width rows of 48 with a separator from the text on, the
+   check on the chosen one; about six rows, the rest scrolls ---- */
+
+:root[data-style='glas'] .g-pick {
+  max-height: calc(6 * 48px);
+  margin: 0 -16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  scrollbar-width: thin;
+}
+
+:root[data-style='glas'] .g-pick__row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-pick__row:active {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-pick__row:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+:root[data-style='glas'] .g-pick__line {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-right: 16px;
+  border-top: 0.5px solid var(--g-sep);
+}
+
+:root[data-style='glas'] .g-pick__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-pick__row[aria-checked='true'] .g-pick__name {
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-pick__value {
+  flex: none;
+  color: var(--g-label-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-pick__check {
+  flex: none;
+  max-width: none;
+  color: var(--g-accent-ink);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+:root[data-style='glas'] .g-pick__row[aria-checked='true'] .g-pick__check {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-pick__row:hover {
+    background: var(--g-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] .g-pick__check {
+    color: Highlight;
+  }
 }
