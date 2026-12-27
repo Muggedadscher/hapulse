@@ -239,5 +239,16 @@
       "sv"
     ],
     "reason": "the value beside its name in the app's window (\"Columns … one of 3\")"
+  },
+  "notify.denied.note": {
+    "langs": [
+      "en",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "sv"
+    ],
+    "reason": "starts with iOS, which Apple writes small"
   }
 }

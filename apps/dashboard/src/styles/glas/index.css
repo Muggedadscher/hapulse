@@ -31,6 +31,7 @@
 @import './settings.css';
 @import './settings-admin.css';
 @import './twofactor.css'; /* [fork] two-factor sign-in: its windows */
+@import './push.css';
 @import './onboarding.css';
 @import './home.css';
 @import './home-start.css'; /* [fork] the overview while the home is on its way */

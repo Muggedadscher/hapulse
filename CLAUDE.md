@@ -399,6 +399,16 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Transparenz, Kontrast), hat in der App keinen eigenen Schalter. Texte, die es nur in der App gibt, stehen trotzdem in
   `packages/core/locales` (alle sieben Sprachen, danach den Generator laufen lassen).
 
+- **Mitteilungen der App** (`apps/push`, seit 27.12.2026 im Bau; Entscheidung: eigener kleiner Dienst, keine fremde
+  Cloud dazwischen): hört auf Home Assistant und Sentinel und schickt Mitteilungen direkt an Apple. Workspace-Paket, weil es
+  `@hapulse/core` und `@sentinel-nvr/web/api` benutzt; gebaut wird eine einzige Datei `dist/serve.js`. Wann wer was bekommt,
+  steht nur in `src/rules.ts` (ohne Netz und Uhr, getestet), was jemand abschalten darf in `src/prefs.ts`: Rauch, Gas, Wasser
+  und Alarm haben bewusst keinen Schalter. Texte sind `push.*`-Schlüssel in `packages/core/locales` (alle sieben Sprachen, der
+  Dienst übersetzt je Gerät). Der Dienst schaltet nie etwas: Öffnen und Antworten macht die App mit dem Zugang des Menschen,
+  Öffnen nur nach Face ID. Bilder gehen nie über Apple, das Gerät holt sie über eine zufällige Adresse vom Dienst. Aufbau,
+  Einrichtung und Schnittstelle: `apps/push/README.md`. Die Seiten zum Einstellen haben App (`App/Sources/Push`) und Web
+  (`apps/dashboard/src/push`) gleich; ohne Dienst zeigt sie keiner von beiden.
+
 - **Haus-Assistent** (`apps/assistant`, seit 02.12.2026, Etappe 3 von 4: lesen, Änderungen nur als Vorschlag mit Freigabe; HTTP-Dienst mit Anmeldung über das HA-Token
   der HAPulse-Sitzung, nginx leitet `/assistant/api/` weiter). Seite „Assistent“ (`/assistant`, `pages/Assistant.tsx`; Aufrufe
   und Strom-Parser in `apps/dashboard/src/assistant/`, Gespräch in `stores/assistantStore.ts`, läuft beim Seitenwechsel

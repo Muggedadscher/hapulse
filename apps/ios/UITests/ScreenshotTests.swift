@@ -4408,6 +4408,140 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Settings → "Mitteilungen" (draft picture 6): the choices, "Klingel" with sound and quick replies, the way when iOS
+    /// does not let the app notify, and the admins' part under "Verbindungen" with the devices.
+    @MainActor
+    func testNotificationSettings() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let page = any["hp.settings.page.notifications"].firstMatch
+        func start(_ scheme: String, _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-doorbell", "on", "-hp-sensors", "on"] + more
+            app.launch()
+            let row = app.buttons["hp.settings.row.notifications"].firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20), "no way to the notifications")
+            settle()
+            row.tap()
+            XCTAssertTrue(page.waitForExistence(timeout: 10), "the page did not open")
+            settle()
+        }
+        func flip(_ id: String) {
+            let s = app.switches[id].firstMatch
+            XCTAssertTrue(s.waitForExistence(timeout: 10), "\(id) is missing")
+            let before = s.value as? String
+            s.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -40, dy: 0)).tap()
+            XCTAssertTrue(waitFor { s.value as? String != before }, "\(id) did not change")
+        }
+
+        start("light")
+        XCTAssertFalse(any["hp.notify.state"].exists, "something stands in the way")
+        XCTAssertTrue(any["hp.notify.danger"].firstMatch.label.contains("Immer an"), "danger says \(any["hp.notify.danger"].firstMatch.label)")
+        try save(app, "notifications-de-light")
+        switchScheme(to: "dark")
+        try save(app, "notifications-de-dark")
+        switchScheme(to: "light")
+        flip("hp.notify.person")
+        flip("hp.notify.person")
+
+        let ring = app.buttons["hp.notify.ring"].firstMatch
+        XCTAssertTrue(ring.label.contains("Mit Bild"), "the doorbell's row says \(ring.label)")
+        ring.tap()
+        XCTAssertTrue(any["hp.notify.ring.page"].firstMatch.waitForExistence(timeout: 10), "the doorbell's page did not open")
+        XCTAssertTrue(app.switches["hp.notify.reply.0"].firstMatch.exists, "no quick replies")
+        settle()
+        try save(app, "notifications-ring-de-light")
+        app.buttons["hp.notify.ring.sound"].firstMatch.tap()
+        let standard = app.buttons["Standard"].firstMatch
+        XCTAssertTrue(standard.waitForExistence(timeout: 10), "the sounds did not open")
+        standard.tap()
+        XCTAssertTrue(waitFor { app.buttons["hp.notify.ring.sound"].firstMatch.value as? String == "Standard" }, "the sound was not taken")
+        flip("hp.notify.ring.on")
+        XCTAssertTrue(waitFor { !app.switches["hp.notify.ring.picture"].exists }, "a doorbell that is off still offers its picture")
+        app.terminate()
+
+        start("light", ["-hp-push", "denied"])
+        XCTAssertTrue(any["hp.notify.state"].firstMatch.waitForExistence(timeout: 10), "it does not say that iOS stands in the way")
+        XCTAssertFalse(app.switches["hp.notify.faults"].firstMatch.isEnabled, "a choice without effect can be made")
+        try save(app, "notifications-denied-de-light")
+        app.terminate()
+
+        start("light", ["-hp-push", "unasked", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXL"])
+        try save(app, "notifications-unasked-large-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on"]
+        app.launch()
+        let connections = app.buttons["hp.settings.row.connections"].firstMatch
+        XCTAssertTrue(connections.waitForExistence(timeout: 20), "no way to the connections")
+        for _ in 0..<4 where !connections.isHittable { app.swipeUp() }
+        settle()
+        connections.tap()
+        let part = app.buttons["hp.connections.push"].firstMatch
+        XCTAssertTrue(part.waitForExistence(timeout: 10), "the notifications are not among the connections")
+        settle()
+        part.tap()
+        let device = app.buttons["hp.notify.device.demo-other"].firstMatch
+        XCTAssertTrue(device.waitForExistence(timeout: 10), "no devices")
+        settle()
+        try save(app, "notifications-connection-de-light")
+        device.tap()
+        let remove = app.buttons["hp.notify.device.remove"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 10), "the device did not open")
+        settle()
+        try save(app, "notifications-device-de-light")
+        remove.tap()
+        let sure = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Gerät entfernen", "hp.notify.device.remove")).firstMatch
+        XCTAssertTrue(sure.waitForExistence(timeout: 10), "removing does not ask")
+        sure.tap()
+        XCTAssertTrue(waitFor { !device.exists && any["hp.notify.admin.service"].exists }, "the device is still there")
+    }
+
+    /// The notifications themselves, shown by the demo home (draft pictures 1 and 2): the banner on the home screen, held
+    /// for the large view with its buttons, and "Öffnen", which leads into the ring window.
+    @MainActor
+    func testNotifications() throws {
+        let app = XCUIApplication()
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
+                                      ("smoke", "Rauch", "Ich kümmere mich")] {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-nvr", "busy", "-hp-notify", kind]
+            app.launch()
+            XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
+            // iOS asks once, at the first; the button that allows is the last one in every language. After that only the
+            // time until the app has handed the notification over: it comes 6 s later, and as a banner of iOS only if the
+            // app is not in front.
+            let question = board.alerts.firstMatch
+            if kind != "ring" {
+                Thread.sleep(forTimeInterval: 3)
+            } else if question.waitForExistence(timeout: 4) {
+                question.buttons.element(boundBy: question.buttons.count - 1).tap()
+            }
+            XCUIDevice.shared.press(.home)
+            let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
+            XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification for \(kind)")
+            Thread.sleep(forTimeInterval: 0.8) // it fades in
+            try save(app, "notification-\(kind)-de-light")
+            banner.press(forDuration: 2)
+            let action = board.buttons[button].firstMatch
+            // on the iPad holding did not open it: pulled down it does
+            if !action.waitForExistence(timeout: 1.5), banner.exists {
+                let from = banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350)))
+            }
+            XCTAssertTrue(action.waitForExistence(timeout: 10), "\(kind) has no \"\(button)\"")
+            settle(5)
+            try save(app, "notification-\(kind)-large-de-light")
+            if kind == "ring" {
+                action.tap()
+                XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "the app did not open")
+                XCTAssertTrue(app.descendants(matching: .any)["hp.doorbell.ring"].firstMatch.waitForExistence(timeout: 15), "the ring window did not open")
+                settle()
+                try save(app, "notification-ring-opened-de-light")
+            }
+            app.terminate()
+        }
+    }
+
     /// "Verbindungen" in the settings, for admins: everything connected, one part missing, the switch for the whole house,
     /// each part's page and the window for a Music Assistant of one's own.
     @MainActor

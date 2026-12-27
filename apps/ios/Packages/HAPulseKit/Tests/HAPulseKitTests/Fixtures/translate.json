@@ -11,98 +11,103 @@
   },
   {
     "locale": "en",
-    "key": "connections.viaHome",
-    "out": "Through Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automatically through Home Assistant"
   },
   {
     "locale": "en",
-    "key": "door.contactClosed",
-    "out": "Closed"
+    "key": "door.buzzer",
+    "out": "Buzzer"
   },
   {
     "locale": "en",
-    "key": "door.none.title",
-    "out": "No door controller found"
+    "key": "door.name.taken",
+    "out": "This name already exists."
   },
   {
     "locale": "en",
-    "key": "energy.battery.commandLabel",
-    "out": "Command"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Discharge"
   },
   {
     "locale": "en",
-    "key": "energy.now.say.battery",
-    "out": "The battery powers the home."
+    "key": "energy.now.imports",
+    "out": "Importing"
   },
   {
     "locale": "en",
-    "key": "entityDetail.showMore",
-    "out": "Show more"
+    "key": "entityDetail.range7d",
+    "out": "7 days"
   },
   {
     "locale": "en",
-    "key": "glas.hero.main",
-    "out": "Main room"
+    "key": "glas.headerMenu.label",
+    "out": "More actions"
   },
   {
     "locale": "en",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "Sentinel is not set up yet — an administrator can do that."
+    "key": "globalSettings.favorite.remove",
+    "out": "Remove from favorites"
   },
   {
     "locale": "en",
-    "key": "hints.garageOpen.one",
-    "out": "Garage door open"
+    "key": "hints.empty",
+    "out": "Nothing is out of the ordinary right now."
   },
   {
     "locale": "en",
-    "key": "home.climate.emptyTitle",
-    "out": "No climate entities"
+    "key": "home.chipmodals.weather.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.climate",
-    "out": "Show Climate on mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Show Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "manage.save",
-    "out": "Save"
+    "key": "manage.on",
+    "out": "On"
   },
   {
     "locale": "en",
-    "key": "music.zones.listView",
-    "out": "List view"
+    "key": "music.zones.gridView",
+    "out": "Grid view"
   },
   {
     "locale": "en",
-    "key": "nvr.home.viewAll",
-    "out": "View all"
+    "key": "notify.test.failed",
+    "out": "The service does not answer."
   },
   {
     "locale": "en",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finishing sign-in…"
+    "key": "nvr.player.openInSafari",
+    "out": "Open in Safari"
   },
   {
     "locale": "en",
-    "key": "pool.times.addFirst",
-    "out": "Add a run time"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Mixed content blocked: this page is served over HTTPS but your HA URL uses HTTP. Use your Nabu Casa URL or set up a reverse proxy with HTTPS."
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Cancel"
+    "key": "pool.weekday.mon",
+    "out": "Mon"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Home"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Enter code"
   },
   {
     "locale": "en",
-    "key": "settings.title",
-    "out": "Settings"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Leaf"
+  },
+  {
+    "locale": "en",
+    "key": "settings.value.off",
+    "out": "Off"
   },
   {
     "locale": "en",
@@ -1332,98 +1337,103 @@
   },
   {
     "locale": "de",
-    "key": "connections.viaHome",
-    "out": "Über Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automatisch über Home Assistant"
   },
   {
     "locale": "de",
-    "key": "door.contactClosed",
-    "out": "Geschlossen"
+    "key": "door.buzzer",
+    "out": "Summer"
   },
   {
     "locale": "de",
-    "key": "door.none.title",
-    "out": "Kein Türcontroller gefunden"
+    "key": "door.name.taken",
+    "out": "Diesen Namen gibt es schon."
   },
   {
     "locale": "de",
-    "key": "energy.battery.commandLabel",
-    "out": "Befehl"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Entladen"
   },
   {
     "locale": "de",
-    "key": "energy.now.say.battery",
-    "out": "Die Batterie versorgt das Haus."
+    "key": "energy.now.imports",
+    "out": "Bezogen"
   },
   {
     "locale": "de",
-    "key": "entityDetail.showMore",
-    "out": "Mehr anzeigen"
+    "key": "entityDetail.range7d",
+    "out": "7 Tage"
   },
   {
     "locale": "de",
-    "key": "glas.hero.main",
-    "out": "Hauptraum"
+    "key": "glas.headerMenu.label",
+    "out": "Weitere Aktionen"
   },
   {
     "locale": "de",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "Sentinel ist noch nicht eingerichtet – das kann ein Administrator übernehmen."
+    "key": "globalSettings.favorite.remove",
+    "out": "Aus Favoriten entfernen"
   },
   {
     "locale": "de",
-    "key": "hints.garageOpen.one",
-    "out": "Garagentor offen"
+    "key": "hints.empty",
+    "out": "Gerade weicht nichts ab."
   },
   {
     "locale": "de",
-    "key": "home.climate.emptyTitle",
-    "out": "Keine Klima-Entitäten"
+    "key": "home.chipmodals.weather.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.climate",
-    "out": "Klima auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.activity",
+    "out": "Aktivität auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "manage.save",
-    "out": "Sichern"
+    "key": "manage.on",
+    "out": "Ein"
   },
   {
     "locale": "de",
-    "key": "music.zones.listView",
-    "out": "Listenansicht"
+    "key": "music.zones.gridView",
+    "out": "Rasteransicht"
   },
   {
     "locale": "de",
-    "key": "nvr.home.viewAll",
-    "out": "Alle anzeigen"
+    "key": "notify.test.failed",
+    "out": "Der Dienst antwortet nicht."
   },
   {
     "locale": "de",
-    "key": "onboarding.finishingSignIn",
-    "out": "Anmeldung wird abgeschlossen…"
+    "key": "nvr.player.openInSafari",
+    "out": "In Safari öffnen"
   },
   {
     "locale": "de",
-    "key": "pool.times.addFirst",
-    "out": "Laufzeit hinzufügen"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Gemischte Inhalte blockiert: Diese Seite wird über HTTPS ausgeliefert, deine HA-URL nutzt aber HTTP. Verwende deine Nabu-Casa-URL oder richte einen Reverse-Proxy mit HTTPS ein."
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Abbrechen"
+    "key": "pool.weekday.mon",
+    "out": "Mo"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Haus"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Code eingeben"
   },
   {
     "locale": "de",
-    "key": "settings.title",
-    "out": "Einstellungen"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Blatt"
+  },
+  {
+    "locale": "de",
+    "key": "settings.value.off",
+    "out": "Aus"
   },
   {
     "locale": "de",
@@ -2653,98 +2663,103 @@
   },
   {
     "locale": "es",
-    "key": "connections.viaHome",
-    "out": "A través de Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automáticamente a través de Home Assistant"
   },
   {
     "locale": "es",
-    "key": "door.contactClosed",
-    "out": "Cerrada"
+    "key": "door.buzzer",
+    "out": "Abrepuertas"
   },
   {
     "locale": "es",
-    "key": "door.none.title",
-    "out": "No se encontró ningún controlador de puerta"
+    "key": "door.name.taken",
+    "out": "Este nombre ya existe."
   },
   {
     "locale": "es",
-    "key": "energy.battery.commandLabel",
-    "out": "Orden"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Descargar"
   },
   {
     "locale": "es",
-    "key": "energy.now.say.battery",
-    "out": "La batería abastece la casa."
+    "key": "energy.now.imports",
+    "out": "Importando"
   },
   {
     "locale": "es",
-    "key": "entityDetail.showMore",
-    "out": "Mostrar más"
+    "key": "entityDetail.range7d",
+    "out": "7 días"
   },
   {
     "locale": "es",
-    "key": "glas.hero.main",
-    "out": "Estancia principal"
+    "key": "glas.headerMenu.label",
+    "out": "Más acciones"
   },
   {
     "locale": "es",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "Sentinel aún no está configurado; un administrador puede hacerlo."
+    "key": "globalSettings.favorite.remove",
+    "out": "Quitar de favoritos"
   },
   {
     "locale": "es",
-    "key": "hints.garageOpen.one",
-    "out": "Puerta de garaje abierta"
+    "key": "hints.empty",
+    "out": "Ahora mismo no hay nada fuera de lo normal."
   },
   {
     "locale": "es",
-    "key": "home.climate.emptyTitle",
-    "out": "Sin entidades de clima"
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.climate",
-    "out": "Mostrar Clima en móvil"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostrar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "manage.save",
-    "out": "Guardar"
+    "key": "manage.on",
+    "out": "Sí"
   },
   {
     "locale": "es",
-    "key": "music.zones.listView",
-    "out": "Vista de lista"
+    "key": "music.zones.gridView",
+    "out": "Vista de cuadrícula"
   },
   {
     "locale": "es",
-    "key": "nvr.home.viewAll",
-    "out": "Ver todo"
+    "key": "notify.test.failed",
+    "out": "El servicio no responde."
   },
   {
     "locale": "es",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalizando inicio de sesión…"
+    "key": "nvr.player.openInSafari",
+    "out": "Abrir en Safari"
   },
   {
     "locale": "es",
-    "key": "pool.times.addFirst",
-    "out": "Añadir hora de marcha"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Contenido mixto bloqueado: esta página se sirve por HTTPS pero tu URL de HA usa HTTP. Usa tu URL de Nabu Casa o configura un proxy inverso con HTTPS."
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Cancelar"
+    "key": "pool.weekday.mon",
+    "out": "Lun"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Casa"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Introducir código"
   },
   {
     "locale": "es",
-    "key": "settings.title",
-    "out": "Ajustes"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Hoja"
+  },
+  {
+    "locale": "es",
+    "key": "settings.value.off",
+    "out": "Desactivado"
   },
   {
     "locale": "es",
@@ -3974,98 +3989,103 @@
   },
   {
     "locale": "fr",
-    "key": "connections.viaHome",
-    "out": "Via Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automatiquement via Home Assistant"
   },
   {
     "locale": "fr",
-    "key": "door.contactClosed",
-    "out": "Fermée"
+    "key": "door.buzzer",
+    "out": "Gâche"
   },
   {
     "locale": "fr",
-    "key": "door.none.title",
-    "out": "Aucun contrôleur de porte trouvé"
+    "key": "door.name.taken",
+    "out": "Ce nom existe déjà."
   },
   {
     "locale": "fr",
-    "key": "energy.battery.commandLabel",
-    "out": "Commande"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Décharger"
   },
   {
     "locale": "fr",
-    "key": "energy.now.say.battery",
-    "out": "La batterie alimente la maison."
+    "key": "energy.now.imports",
+    "out": "Soutiré"
   },
   {
     "locale": "fr",
-    "key": "entityDetail.showMore",
-    "out": "Afficher plus"
+    "key": "entityDetail.range7d",
+    "out": "7 jours"
   },
   {
     "locale": "fr",
-    "key": "glas.hero.main",
-    "out": "Pièce principale"
+    "key": "glas.headerMenu.label",
+    "out": "Plus d’actions"
   },
   {
     "locale": "fr",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "Sentinel n'est pas encore configuré — un administrateur peut s'en charger."
+    "key": "globalSettings.favorite.remove",
+    "out": "Retirer des favoris"
   },
   {
     "locale": "fr",
-    "key": "hints.garageOpen.one",
-    "out": "Porte de garage ouverte"
+    "key": "hints.empty",
+    "out": "Rien d'inhabituel pour le moment."
   },
   {
     "locale": "fr",
-    "key": "home.climate.emptyTitle",
-    "out": "Aucune entité de climatisation"
+    "key": "home.chipmodals.weather.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.climate",
-    "out": "Afficher Climatisation sur mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Afficher Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "manage.save",
-    "out": "Enregistrer"
+    "key": "manage.on",
+    "out": "Activé"
   },
   {
     "locale": "fr",
-    "key": "music.zones.listView",
-    "out": "Affichage en liste"
+    "key": "music.zones.gridView",
+    "out": "Affichage en grille"
   },
   {
     "locale": "fr",
-    "key": "nvr.home.viewAll",
-    "out": "Tout voir"
+    "key": "notify.test.failed",
+    "out": "Le service ne répond pas."
   },
   {
     "locale": "fr",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalisation de la connexion…"
+    "key": "nvr.player.openInSafari",
+    "out": "Ouvrir dans Safari"
   },
   {
     "locale": "fr",
-    "key": "pool.times.addFirst",
-    "out": "Ajouter une plage"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Contenu mixte bloqué : cette page est servie en HTTPS alors que votre adresse HA utilise HTTP. Utilisez votre adresse Nabu Casa ou mettez en place un proxy inverse en HTTPS."
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Annuler"
+    "key": "pool.weekday.mon",
+    "out": "Lun"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Maison"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Saisir le code"
   },
   {
     "locale": "fr",
-    "key": "settings.title",
-    "out": "Réglages"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Feuille"
+  },
+  {
+    "locale": "fr",
+    "key": "settings.value.off",
+    "out": "Désactivé"
   },
   {
     "locale": "fr",
@@ -5295,98 +5315,103 @@
   },
   {
     "locale": "it",
-    "key": "connections.viaHome",
-    "out": "Tramite Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automaticamente tramite Home Assistant"
   },
   {
     "locale": "it",
-    "key": "door.contactClosed",
-    "out": "Chiusa"
+    "key": "door.buzzer",
+    "out": "Apriporta"
   },
   {
     "locale": "it",
-    "key": "door.none.title",
-    "out": "Nessun controller della porta trovato"
+    "key": "door.name.taken",
+    "out": "Questo nome esiste già."
   },
   {
     "locale": "it",
-    "key": "energy.battery.commandLabel",
-    "out": "Comando"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Scarica"
   },
   {
     "locale": "it",
-    "key": "energy.now.say.battery",
-    "out": "La batteria alimenta la casa."
+    "key": "energy.now.imports",
+    "out": "Prelievo"
   },
   {
     "locale": "it",
-    "key": "entityDetail.showMore",
-    "out": "Mostra di più"
+    "key": "entityDetail.range7d",
+    "out": "7 giorni"
   },
   {
     "locale": "it",
-    "key": "glas.hero.main",
-    "out": "Stanza principale"
+    "key": "glas.headerMenu.label",
+    "out": "Altre azioni"
   },
   {
     "locale": "it",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "Sentinel non è ancora configurato: può farlo un amministratore."
+    "key": "globalSettings.favorite.remove",
+    "out": "Rimuovi dai preferiti"
   },
   {
     "locale": "it",
-    "key": "hints.garageOpen.one",
-    "out": "Porta del garage aperta"
+    "key": "hints.empty",
+    "out": "Al momento non c’è nulla fuori dal normale."
   },
   {
     "locale": "it",
-    "key": "home.climate.emptyTitle",
-    "out": "Nessuna entità clima"
+    "key": "home.chipmodals.weather.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.climate",
-    "out": "Mostra Clima su mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostra Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "manage.save",
-    "out": "Salva"
+    "key": "manage.on",
+    "out": "Attivo"
   },
   {
     "locale": "it",
-    "key": "music.zones.listView",
-    "out": "Vista elenco"
+    "key": "music.zones.gridView",
+    "out": "Vista griglia"
   },
   {
     "locale": "it",
-    "key": "nvr.home.viewAll",
-    "out": "Vedi tutto"
+    "key": "notify.test.failed",
+    "out": "Il servizio non risponde."
   },
   {
     "locale": "it",
-    "key": "onboarding.finishingSignIn",
-    "out": "Completamento accesso…"
+    "key": "nvr.player.openInSafari",
+    "out": "Apri in Safari"
   },
   {
     "locale": "it",
-    "key": "pool.times.addFirst",
-    "out": "Aggiungi una fascia"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Contenuto misto bloccato: questa pagina è servita via HTTPS ma il tuo URL HA usa HTTP. Usa il tuo URL Nabu Casa o configura un reverse proxy con HTTPS."
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Annulla"
+    "key": "pool.weekday.mon",
+    "out": "Lun"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Casa"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Inserisci il codice"
   },
   {
     "locale": "it",
-    "key": "settings.title",
-    "out": "Impostazioni"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Foglia"
+  },
+  {
+    "locale": "it",
+    "key": "settings.value.off",
+    "out": "Non attivo"
   },
   {
     "locale": "it",
@@ -6616,98 +6641,103 @@
   },
   {
     "locale": "pt",
-    "key": "connections.viaHome",
-    "out": "Através do Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automaticamente através do Home Assistant"
   },
   {
     "locale": "pt",
-    "key": "door.contactClosed",
-    "out": "Fechada"
+    "key": "door.buzzer",
+    "out": "Trinco"
   },
   {
     "locale": "pt",
-    "key": "door.none.title",
-    "out": "Nenhum controlador de porta encontrado"
+    "key": "door.name.taken",
+    "out": "Este nome já existe."
   },
   {
     "locale": "pt",
-    "key": "energy.battery.commandLabel",
-    "out": "Comando"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Descarregar"
   },
   {
     "locale": "pt",
-    "key": "energy.now.say.battery",
-    "out": "A bateria abastece a casa."
+    "key": "energy.now.imports",
+    "out": "A importar"
   },
   {
     "locale": "pt",
-    "key": "entityDetail.showMore",
-    "out": "Mostrar mais"
+    "key": "entityDetail.range7d",
+    "out": "7 dias"
   },
   {
     "locale": "pt",
-    "key": "glas.hero.main",
-    "out": "Divisão principal"
+    "key": "glas.headerMenu.label",
+    "out": "Mais ações"
   },
   {
     "locale": "pt",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "O Sentinel ainda não está configurado — um administrador pode tratar disso."
+    "key": "globalSettings.favorite.remove",
+    "out": "Remover dos favoritos"
   },
   {
     "locale": "pt",
-    "key": "hints.garageOpen.one",
-    "out": "Portão da garagem aberto"
+    "key": "hints.empty",
+    "out": "De momento não há nada fora do normal."
   },
   {
     "locale": "pt",
-    "key": "home.climate.emptyTitle",
-    "out": "Sem entidades de clima"
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.climate",
-    "out": "Mostrar Clima em dispositivos móveis"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostrar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "manage.save",
-    "out": "Guardar"
+    "key": "manage.on",
+    "out": "Ligado"
   },
   {
     "locale": "pt",
-    "key": "music.zones.listView",
-    "out": "Vista de lista"
+    "key": "music.zones.gridView",
+    "out": "Vista de grelha"
   },
   {
     "locale": "pt",
-    "key": "nvr.home.viewAll",
-    "out": "Ver tudo"
+    "key": "notify.test.failed",
+    "out": "O serviço não responde."
   },
   {
     "locale": "pt",
-    "key": "onboarding.finishingSignIn",
-    "out": "A concluir o início de sessão…"
+    "key": "nvr.player.openInSafari",
+    "out": "Abrir no Safari"
   },
   {
     "locale": "pt",
-    "key": "pool.times.addFirst",
-    "out": "Adicionar período"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Conteúdo misto bloqueado: esta página é servida por HTTPS mas o teu URL do HA usa HTTP. Usa o teu URL Nabu Casa ou configura um proxy inverso com HTTPS."
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Cancelar"
+    "key": "pool.weekday.mon",
+    "out": "Seg"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Casa"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Introduzir código"
   },
   {
     "locale": "pt",
-    "key": "settings.title",
-    "out": "Definições"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Folha"
+  },
+  {
+    "locale": "pt",
+    "key": "settings.value.off",
+    "out": "Desativado"
   },
   {
     "locale": "pt",
@@ -7937,98 +7967,103 @@
   },
   {
     "locale": "sv",
-    "key": "connections.viaHome",
-    "out": "Via Home Assistant"
+    "key": "connections.throughHome",
+    "out": "Automatiskt via Home Assistant"
   },
   {
     "locale": "sv",
-    "key": "door.contactClosed",
-    "out": "Stängd"
+    "key": "door.buzzer",
+    "out": "Dörröppnare"
   },
   {
     "locale": "sv",
-    "key": "door.none.title",
-    "out": "Ingen dörrkontroller hittades"
+    "key": "door.name.taken",
+    "out": "Namnet finns redan."
   },
   {
     "locale": "sv",
-    "key": "energy.battery.commandLabel",
-    "out": "Kommando"
+    "key": "energy.battery.cmdDischarge",
+    "out": "Ladda ur"
   },
   {
     "locale": "sv",
-    "key": "energy.now.say.battery",
-    "out": "Batteriet försörjer hemmet."
+    "key": "energy.now.imports",
+    "out": "Köper"
   },
   {
     "locale": "sv",
-    "key": "entityDetail.showMore",
-    "out": "Visa mer"
+    "key": "entityDetail.range7d",
+    "out": "7 dagar"
   },
   {
     "locale": "sv",
-    "key": "glas.hero.main",
-    "out": "Huvudrum"
+    "key": "glas.headerMenu.label",
+    "out": "Fler åtgärder"
   },
   {
     "locale": "sv",
-    "key": "globalSettings.nvr.notSetUp",
-    "out": "Sentinel är inte konfigurerat än – en administratör kan göra det."
+    "key": "globalSettings.favorite.remove",
+    "out": "Ta bort från favoriter"
   },
   {
     "locale": "sv",
-    "key": "hints.garageOpen.one",
-    "out": "Garageport öppen"
+    "key": "hints.empty",
+    "out": "Just nu är allt som vanligt."
   },
   {
     "locale": "sv",
-    "key": "home.climate.emptyTitle",
-    "out": "Inga klimatenheter"
+    "key": "home.chipmodals.weather.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.climate",
-    "out": "Visa Klimat på mobil"
+    "key": "home.section.showMobile.activity",
+    "out": "Visa Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "manage.save",
-    "out": "Spara"
+    "key": "manage.on",
+    "out": "På"
   },
   {
     "locale": "sv",
-    "key": "music.zones.listView",
-    "out": "Listvy"
+    "key": "music.zones.gridView",
+    "out": "Rutnätsvy"
   },
   {
     "locale": "sv",
-    "key": "nvr.home.viewAll",
-    "out": "Visa alla"
+    "key": "notify.test.failed",
+    "out": "Tjänsten svarar inte."
   },
   {
     "locale": "sv",
-    "key": "onboarding.finishingSignIn",
-    "out": "Slutför inloggning…"
+    "key": "nvr.player.openInSafari",
+    "out": "Öppna i Safari"
   },
   {
     "locale": "sv",
-    "key": "pool.times.addFirst",
-    "out": "Lägg till en körtid"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Blandat innehåll blockerat: denna sida levereras via HTTPS men din HA-URL använder HTTP. Använd din Nabu Casa-URL eller sätt upp en reverse proxy med HTTPS."
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Avbryt"
+    "key": "pool.weekday.mon",
+    "out": "Mån"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Hem"
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Ange kod"
   },
   {
     "locale": "sv",
-    "key": "settings.title",
-    "out": "Inställningar"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Löv"
+  },
+  {
+    "locale": "sv",
+    "key": "settings.value.off",
+    "out": "Av"
   },
   {
     "locale": "sv",

@@ -1,0 +1,38 @@
+# /etc/systemd/system/hapulse-push.service (siehe apps/push/README.md)
+[Unit]
+Description=HAPulse Mitteilungen
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hapulse-push
+Group=hapulse-push
+EnvironmentFile=/etc/hapulse-push/env
+Environment=NODE_ENV=production
+WorkingDirectory=/opt/hapulse-push
+ExecStart=/usr/bin/node serve.js
+Restart=always
+RestartSec=5
+# 78 = Einstellungen falsch oder Token abgelehnt: jeder neue Versuch wäre eine Fehlanmeldung in Home Assistant
+RestartPreventExitStatus=78
+TimeoutStopSec=15
+StateDirectory=hapulse-push
+StateDirectoryMode=0700
+# Härtung: nur das Datenverzeichnis ist beschreibbar
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+UMask=0077
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

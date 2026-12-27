@@ -48,6 +48,13 @@ jobs:
       - name: Test @hapulse/dashboard
         run: npm test -w @hapulse/dashboard
 
+      # [fork] Mitteilungsdienst (apps/push)
+      - name: Test @hapulse/push (Europe/Berlin and UTC)
+        run: TZ=Europe/Berlin npm test -w @hapulse/push && TZ=UTC npm test -w @hapulse/push
+
+      - name: Build @hapulse/push
+        run: npm run build -w @hapulse/push
+
   # [fork] Haus-Assistent (apps/assistant): eigenes npm-Paket, nicht Teil der Workspaces
   assistant:
     name: Assistant (typecheck, test, build)

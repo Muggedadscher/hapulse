@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2023", "DOM"],
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "paths": { "@hapulse/core": ["../../packages/core/src/index.ts"] },
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "exactOptionalPropertyTypes": false
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}

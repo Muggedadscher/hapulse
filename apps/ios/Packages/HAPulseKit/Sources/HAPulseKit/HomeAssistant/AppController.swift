@@ -228,7 +228,29 @@ public final class AppController {
         }
     }
 
+    /// What has to be done while the sign-in is still valid (the notification service forgets this device). It has 3 s:
+    /// a server that does not answer does not keep anybody signed in.
+    @ObservationIgnored public var beforeSignOut: (@MainActor () async -> Void)?
+    var beforeSignOutLimit: Duration = .seconds(3)
+
+    /// The stored sign-in for a call without a session: a button of a notification, pressed while the app is closed.
+    public func savedAccess() async throws -> (home: URL, token: String) {
+        let token = try await auth.accessToken()
+        guard let stored = try await auth.storedTokens() else { throw HAError("signed_out", "signed out") }
+        return (stored.hassURL, token)
+    }
+
     public func signOut() async {
+        if !isDemo, let work = beforeSignOut {
+            var done = false
+            let task = Task {
+                await work()
+                done = true
+            }
+            let end = ContinuousClock.now + beforeSignOutLimit
+            while !done, ContinuousClock.now < end { try? await Task.sleep(for: .milliseconds(30)) }
+            task.cancel()
+        }
         await closeSession()
         problemWay = .page
         if !isDemo {

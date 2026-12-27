@@ -7,12 +7,20 @@ extension Assistant {
     /// then travels unencrypted anyway, while an https sign-in must not send it in the clear to a LAN address that, on
     /// another network, may be someone else. An address typed on the device is the person's own choice.
     public static func base(override: String?, fromSettings: String?, httpAllowed: Bool = true) -> URL? {
+        HAPulseOrigin.find(override: override, fromSettings: fromSettings, httpAllowed: httpAllowed).flatMap { URL(string: $0 + "/assistant/api/") }
+    }
+}
+
+/// HAPulse's own address, behind which its services answer (the assistant, the notifications).
+public enum HAPulseOrigin {
+    /// The rules of `Assistant.base`, without a path: "https://haus.example.org".
+    public static func find(override: String?, fromSettings: String?, httpAllowed: Bool = true) -> String? {
         for (candidate, typed) in [(override, true), (fromSettings, false)] {
             let raw = (candidate ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if !typed, !httpAllowed, raw.range(of: "^http://", options: [.regularExpression, .caseInsensitive]) != nil { continue }
             // another scheme is not a HAPulse address (`originOf` would read "ftp://x" as the host "ftp")
             if raw.contains("://"), raw.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) == nil { continue }
-            if let origin = SettingsSecrets.originOf(raw) { return URL(string: origin + "/assistant/api/") }
+            if let origin = SettingsSecrets.originOf(raw) { return origin }
         }
         return nil
     }

@@ -126,6 +126,14 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
 - **Nativ besser als das Web**: Jeder PR schaut auch, ob iOS es besser kann als das Web (Gesten, Systembausteine), statt das
   Web nur nachzubauen. Was nur nativ geht (Widgets, Kurzbefehle, Live-Aktivitäten, Mitteilungen) und was davon ohne
   bezahltes Apple-Konto geht, sammelt `docs/nativ-besser.md`. Jannick legt die Reihenfolge fest.
+- **Mitteilungen** (`App/Sources/Push`, Logik `HAPulseKit/Push`, Inhalt `HAPulsePush`; Dienst `apps/push`): `PushCenter` ist
+  der eine Ansprechpartner von iOS (Erlaubnis, Apples Adresse, Tipp auf Mitteilung oder Knopf), `PushHost` führt im
+  vorderen Fenster dorthin. Zwei Erweiterungen: `HAPulseNotify` holt das Bild aus dem Haus (nur `HAPulsePush`, wenig Speicher),
+  `HAPulseNotifyView` zeichnet die große Ansicht. „Öffnen“ ist nie ein Hintergrund-Knopf: das Klingelfenster geht auf und
+  fragt Face ID. Gebaut wird ohne Apples Berechtigung (`HP_PUSH: "NO"` in `project.yml`); `YES` erst zusammen mit dem
+  bezahlten Team, `HP_CRITICAL` erst mit Apples Freigabe für kritische Hinweise. Im Demo-Haus zeigt die App ihre Muster
+  selbst (`PushSample`), auch im Simulator. Startwerte: `-hp-push allowed|denied|unasked`, `-hp-notify <Art>`,
+  `-hp-sensors on`. Töne: `tools/sounds/make.py`. UI-Tests `testNotificationSettings`, `testNotifications`.
 - Sprache: die App erklärt die sieben Web-Sprachen in `project.yml` (`CFBundleLocalizations`); iOS bietet dann in den
   iOS-Einstellungen der App die Zeile „Sprache“ an, die App folgt `Locale.preferredLanguages`. Die Web-Sprache des
   Benutzers gilt in der App nicht. Die Einstellungen der App zeigen nur die aktuelle Sprache und öffnen die iOS-Einstellungen.

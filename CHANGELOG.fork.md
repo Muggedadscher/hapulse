@@ -6,6 +6,19 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F144 — 2026-12-27
+
+**Mitteilungen auf iPhone und iPad** · _Notifications on iPhone and iPad_
+
+### Neu / Added
+
+- Einstellungen → Mitteilungen: Jeder wählt selbst, was ihm die App meldet, wenn sie zu ist. Die Seite erscheint, sobald der Dienst für Mitteilungen läuft  
+  _Settings → Notifications: everybody chooses what the app tells them while it is closed. The page appears once the notification service runs_
+- Für die Klingel lassen sich Bild, Ton und zwei Antworten wählen  
+  _For the doorbell you can choose the picture, the sound and two replies_
+- Verbindungen → Mitteilungen zeigt Admins den Dienst und alle Geräte, auch die, die nichts bekommen  
+  _Connections → Notifications shows admins the service and all devices, including those that get nothing_
+
 ## F143 — 2026-12-27
 
 **Zwei-Faktor einrichten** · _Set up two-factor sign-in_
