@@ -1043,28 +1043,29 @@ async function frameChecks(browser, url, out) {
         await until(page, (label) => document.querySelector('.g-toptabs [data-g-tab-pick]')?.textContent === label, DE[key]);
         await settleAnimations(page);
         await until(page, () => {
-          const e = document.querySelector('.g-toptabs [data-g-tab-pick]').getBoundingClientRect();
-          return e.left >= 16 && e.right <= innerWidth - 16;
+          const e = document.querySelector('.g-toptabs [data-g-tab-pick]')?.getBoundingClientRect();
+          return !!e && e.left >= 16 && e.right <= innerWidth - 16;
         });
         r[key] = await look(page);
       }
-      await page.goto(url + '/room/living_room');
-      await page.waitForSelector('.g-toptabs [data-g-tab-pick]');
-      await settleAnimations(page);
-      r.room = await look(page);
-      await page.locator('.g-toptabs__item[aria-haspopup]').tap();
-      await settleAnimations(page);
-      r.menu = await ev(page, () => {
+      await close();
+      const room = await open(device, 'glas', '/room/living_room');
+      await settleAnimations(room.page);
+      r.room = await look(room.page);
+      await room.page.locator('.g-toptabs__item[aria-haspopup]').tap();
+      await until(room.page, () => !!document.querySelector('.rooms-menu--open'));
+      await settleAnimations(room.page);
+      r.menu = await ev(room.page, () => {
         const m = __g.r(document.querySelector('.rooms-menu--open'));
         const e = __g.r(document.querySelector('.g-toptabs__item[aria-haspopup]'));
         const bar = __g.r(document.querySelector('.g-toptabs'));
         return { below: m.y >= bar.y + bar.h && m.y - bar.y - bar.h < 12, left: Math.round(m.x - e.x), inside: m.right <= innerWidth && m.bottom <= innerHeight };
       });
       const { width, height } = DEVICES[device].viewport;
-      await page.setViewportSize({ width: height, height: width });
-      await until(page, () => !document.querySelector('.g-toptabs'));
-      r.across = await bars(page);
-      await close();
+      await room.page.setViewportSize({ width: height, height: width });
+      await until(room.page, () => !document.querySelector('.g-toptabs'));
+      r.across = await bars(room.page);
+      await room.close();
     }
     const phone = await open('phone', 'glas', '/');
     await phone.page.setViewportSize({ width: 844, height: 390 });

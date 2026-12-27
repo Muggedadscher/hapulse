@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F136 — 2026-12-27
+
+**Tablet im Hochformat** · _Tablets held upright_
+
+### Geändert / Changed
+
+- Auf einem Tablet im Hochformat stehen alle Seiten oben in einer Leiste, wie in der App auf dem iPad. Die Leiste unten und „Mehr“ entfallen dort  
+  _On a tablet held upright every page is in one bar at the top, as in the app on the iPad. The bar at the bottom and “More” are gone there_
+- Die Räume öffnen sich dort als kleine Liste unter „Räume“, und die Hinweise der Übersicht stehen zu zweit nebeneinander  
+  _The rooms open there as a small list below “Rooms”, and the hints of the overview stand two in a row_
+
 ## F135 — 2026-12-27
 
 **Kleine Korrekturen: Start, Klingel, Linien** · _Small fixes: start, doorbell, lines_

@@ -300,7 +300,7 @@
   }
 }
 
-/* From 600 px (iPad upright, large windows) the bar stays at most 560 wide, centred (K33); the minimised circle sits at
+/* From 600 px (a phone held across; upright tablets have toptabs.css) the bar stays at most 560 wide, centred (K33); the minimised circle sits at
    its left end. A fixed box with left, right and max-width centres itself with auto margins. */
 @media (min-width: 600px) and (max-width: 899px) {
   :root[data-style='glas'] .app-tabs {
