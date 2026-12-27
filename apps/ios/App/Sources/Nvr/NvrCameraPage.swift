@@ -724,10 +724,12 @@ private struct NvrHold: UIGestureRecognizerRepresentable {
 
 /// Dimmed while it can do nothing (live: no pause, no speed).
 struct NvrControlStyle: ButtonStyle {
+    /// false for a button that is its own glass: it dims only its symbol, a pale glass is lost over a bright picture
+    var dims = true
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(enabled ? 1 : 0.4).hpPressScale(configuration.isPressed, to: 0.9)
+        configuration.label.opacity(enabled || !dims ? 1 : 0.4).hpPressScale(configuration.isPressed, to: 0.9)
     }
 }
 

@@ -50,6 +50,7 @@ struct TalkButton: View {
     let onFail: () -> Void
     var onTouch: () -> Void = {}
     @Environment(AppModel.self) private var model
+    @Environment(\.isEnabled) private var enabled
     /// iOS asks for the microphone
     @State private var asking = false
     @State private var refused = TalkButton.microphoneRefused
@@ -71,7 +72,7 @@ struct TalkButton: View {
                 .foregroundStyle(.white)
             }
         }
-        .buttonStyle(NvrControlStyle())
+        .buttonStyle(NvrControlStyle(dims: false))
         .hpPointer(look == .picture ? .circle : .row)
         .hpAnimation(HPMotion.snappy, value: state)
         // only once the camera really listens
@@ -108,7 +109,7 @@ struct TalkButton: View {
                 Image(systemName: refused ? "mic.slash" : "mic")
                     .symbolVariant(look == .picture ? .fill : .none)
                     .font(.system(size: symbol, weight: look == .picture ? .semibold : .medium))
-                    .foregroundStyle(state == .on ? Color.black.opacity(0.85) : Color.white)
+                    .foregroundStyle(state == .on ? Color.black.opacity(0.85) : Color.white.opacity(enabled ? 1 : 0.4))
                     .transition(.opacity)
             }
         }
