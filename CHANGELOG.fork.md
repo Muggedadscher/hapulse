@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F146 — 2026-12-28
+
+**Live-Anzeigen für Backofen und Garage** · _Live Activities for oven and garage_
+
+### Neu / Added
+
+- App: Heizt der Backofen vor oder steht die Garage länger als 10 Minuten offen, läuft das auf dem Sperrbildschirm und in der Dynamic Island mit. Die Garage lässt sich dort schließen  
+  _App: while the oven heats up, or when the garage stands open for more than 10 minutes, the Lock Screen and the Dynamic Island show it live. The garage can be closed from there_
+- Einstellungen → Mitteilungen: Schalter „Live-Anzeigen“. Sie kommen, sobald der Dienst für Mitteilungen läuft  
+  _Settings → Notifications: switch “Live Activities”. They appear once the notification service runs_
+
 ## F145 — 2026-12-28
 
 **An der Klingel sprechen** · _Talk at the doorbell_
