@@ -10,7 +10,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import type { Announcements, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Eye, EyeOff, GripVertical } from 'lucide-react';
+import { Eye, EyeOff, Menu } from 'lucide-react';
 import { roomIconName } from '@hapulse/core';
 import type { Room } from '@hapulse/core';
 import { useRooms } from '../../ha/hooks';
@@ -119,11 +119,12 @@ function RowBody({ room, hidden, onToggle }: { room: Room; hidden: boolean; onTo
       <span className="g-set-row__value">{room.entityIds.length}</span>
       <button
         type="button"
-        className="g-rooms__eye"
+        className="g-set-eye"
+        aria-pressed={hidden}
         aria-label={t(hidden ? 'settings.rooms.showAria' : 'settings.rooms.hideAria', { name: room.name })}
         onClick={onToggle}
       >
-        {hidden ? <EyeOff size={20} strokeWidth={1.9} /> : <Eye size={20} strokeWidth={1.9} />}
+        {hidden ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
       </button>
     </>
   );
@@ -151,7 +152,7 @@ function ShownRow({ room, fresh, onToggle }: { room: Room; fresh: boolean; onTog
         {...listeners}
         aria-label={t('settings.roomsPage.dragAria', { name: room.name })}
       >
-        <GripVertical size={20} strokeWidth={2} aria-hidden="true" />
+        <Menu size={20} strokeWidth={2} aria-hidden="true" />
       </button>
     </div>
   );

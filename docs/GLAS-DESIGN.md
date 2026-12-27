@@ -1245,6 +1245,11 @@ von HAPulse. Code `pages/Settings.tsx`, `components/settings/` (Baum und Suche r
   Darunter ein Satz 22/28 700 und eine Zeile 15/20. Zeilen mit zweiter Zeile sind 62 hoch. Eine Verbindung ist eine Seite
   unter der Seite (`/settings/connections/<teil>`).
 - **Name und Farbe:** kleine Vorschau 150 × 112, Name, Akzent als Farbpunkte, Symbole als Kreise 46 zu fünft in einer Reihe.
+- **Räume und Geräte** (F131, wie die App): „Geräte“ beginnt mit Suche (Kapsel 44 auf Karte), „Ausgeblendet“ und
+  „Favoriten“, darunter die Räume; jede Zeile ist eine Seite (`/settings/devices/room.<id>`) mit „Angezeigt“ und
+  „Ausgeblendet“. In der Zeile steht nur das Auge: Kreis 36 `fill`, bei Ausgeblendetem umgekehrt (`label` mit Symbol in
+  `bg`), Trefferfläche 44. Name und Stern ändert das Fenster „Gerät anpassen“, oben die Kachel, wie sie aussehen wird,
+  ✓ sichert. Räume sortiert man am Griff (drei Striche).
 - **Sicherung laden** fragt in einem Fenster, das jede Änderung als Zeile zeigt („0 → 2“), erst danach ändert sich etwas.
 - **Erklärtexte** stehen als Fußnote 13/18 `label2` unter der Gruppe, gesperrte Bereiche tragen den Hinweis des Admins.
 

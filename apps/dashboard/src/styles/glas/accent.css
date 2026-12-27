@@ -9,7 +9,6 @@
    (test/glasSelectors.test.ts) fails when one of the classes disappears upstream. */
 
 :root[data-style='glas'] .btn--primary,
-:root[data-style='glas'] .entities-modal-progress::after,
 :root[data-style='glas'] .toggle-switch input:checked + .toggle-switch__track,
 :root[data-style='glas'] .vacuum-card__btn--start:hover,
 :root[data-style='glas'] .changelog-modal__done,

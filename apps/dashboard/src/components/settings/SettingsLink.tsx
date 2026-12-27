@@ -16,12 +16,13 @@ import type { SettingsPageId } from './settingsNav';
 export const SettingsSplit = createContext(false);
 
 const FROM_LIST = 'settingsList';
-let listY: number | null = null;
+/** Where the list and a page with pages below it were left. */
+const leftAt = new Map<string, number>();
 
 /** Where the list was left, once. */
 export function takeListScroll(): number | null {
-  const y = listY;
-  listY = null;
+  const y = leftAt.get(SETTINGS_PATH) ?? null;
+  leftAt.delete(SETTINGS_PATH);
   return y;
 }
 
@@ -43,7 +44,7 @@ export function SettingsLink({ page, sub, onClick, ...rest }: SettingsLinkProps)
       onClick={(e) => {
         onClick?.(e);
         if (split || !takesLinkClick(e, null, pathname, to)) return;
-        if (!sub) listY = window.scrollY;
+        leftAt.set(sub ? settingsPath(page) : SETTINGS_PATH, window.scrollY);
         if (glasNavigate((path) => navigate(path, { state }), to, 'page')) e.preventDefault();
       }}
     />
@@ -69,5 +70,5 @@ export function backToSettings(navigate: NavigateFunction, state: unknown, to: s
   }
   const fromList = !!state && typeof state === 'object' && FROM_LIST in state;
   const go = () => (fromList ? navigate(-1) : navigate(to, { replace: true }));
-  if (!glasNavigate(go, to, 'page', { scrollY: to === SETTINGS_PATH ? (listY ?? 0) : 0 })) void go();
+  if (!glasNavigate(go, to, 'page', { scrollY: leftAt.get(to) ?? 0 })) void go();
 }

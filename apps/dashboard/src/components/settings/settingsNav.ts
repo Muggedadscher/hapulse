@@ -91,7 +91,7 @@ const SEARCH: Record<SettingsPageId, readonly TKey[]> = {
   language: [],
   device: ['device.settings.wallDisplay'],
   rooms: ['settings.roomsPage.hidden'],
-  devices: ['settings.admin.entitiesLabel', 'settings.admin.editEntitiesBtn'],
+  devices: ['manage.device.title', 'manage.devices.favorites', 'settings.roomsPage.hidden', 'manage.devices.noRoom'],
   doorbell: [
     'doorbell.settings.chime', 'doorbell.settings.lock', 'doorbell.settings.walls', 'doorbell.settings.phones',
     'doorbell.settings.speakers', 'doorbell.settings.test',
@@ -110,7 +110,7 @@ export interface SettingsHit {
 }
 
 /** Case and accents do not count ("turkis" finds "Türkis"). */
-const plain = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const plain = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** The hits of a search, page titles first, then the texts on the pages, both in the order of the list. */
 export function searchSettings(query: string, pages: readonly SettingsPageId[], text: (key: TKey) => string): SettingsHit[] {

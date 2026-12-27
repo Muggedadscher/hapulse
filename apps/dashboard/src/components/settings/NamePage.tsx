@@ -6,7 +6,7 @@
 
 import { useRef } from 'react';
 import type { CSSProperties } from 'react';
-import { Activity, EyeOff, Palette, Shapes, Type, X } from 'lucide-react';
+import { Activity, EyeOff, Palette, Shapes, Type } from 'lucide-react';
 import { ACCENT_PRESETS, accentPresetOf, glasAccent } from '@hapulse/core';
 import type { AccentPresetId } from '@hapulse/core';
 import { effectiveMode, useSettingsStore } from '../../stores/settingsStore';
@@ -17,6 +17,7 @@ import type { TKey } from '../../i18n/useT';
 import { APP_ICON_ALTERNATES, APP_ICON_IDS } from '../ui/PulseLogo';
 import type { AppIconId } from '../ui/PulseLogo';
 import { Card } from '../ui/Card';
+import { ClearButton } from './ClearButton';
 import { SettingsGroup, useRadioKeys } from './parts';
 
 const ICON_LABELS: Record<AppIconId, TKey> = {
@@ -104,17 +105,12 @@ function NameGroup() {
           aria-label={t('settings.appearance.appName.label')}
         />
         {appName && (
-          <button
-            type="button"
-            className="g-look__clear"
-            aria-label={t('manage.device.clear')}
+          <ClearButton
             onClick={() => {
               setAppName('');
               field.current?.focus();
             }}
-          >
-            <X size={12} strokeWidth={3} aria-hidden="true" />
-          </button>
+          />
         )}
       </div>
     </SettingsGroup>

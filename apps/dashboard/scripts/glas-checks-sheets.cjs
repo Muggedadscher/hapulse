@@ -66,6 +66,7 @@ module.exports = function sheets(h) {
       sel('.pool-details .pool-schedule__edit')) },
     'win-whatsnew': { path: '/settings', act: sel('.g-set-tafel [data-tafel="news"]') },
     'win-music-server': { path: '/settings/connections/music', act: sel('.g-set-row[aria-haspopup="dialog"]') },
+    'win-device-edit': { path: '/settings/devices/room.living_room', act: sel('.g-devs__open') },
     'win-backup': { path: '/settings/everyone', act: async (page) => {
       const file = { appName: 'Ferienhaus', accentHue: 220, theme: 'aurora', customization: {
         roomOrder: ['kitchen'], hiddenRooms: [], hiddenEntities: ['light.a', 'light.b'], entityOverrides: { 'light.a': { name: 'Lampe' } } } };

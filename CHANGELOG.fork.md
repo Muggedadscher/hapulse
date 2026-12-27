@@ -6,6 +6,19 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F131 — 2026-12-27
+
+**Räume und Geräte verwalten wie in der App** · _Managing rooms and devices as in the app_
+
+### Geändert / Changed
+
+- Unter Einstellungen → Geräte ist jeder Raum eine eigene Seite. „Ausgeblendet“ und „Favoriten“ stehen gesammelt darüber  
+  _Under Settings → Devices every room is a page of its own. “Hidden” and “Favourites” stand together above them_
+- Ein Tipp auf ein Gerät öffnet „Gerät anpassen“ mit Name, Favorit und „In HAPulse zeigen“. Eine kleine Kachel zeigt vorher, wie es aussieht  
+  _A tap on a device opens “Edit device” with name, favourite and “Show in HAPulse”. A small tile shows beforehand how it looks_
+- Die Suche findet Geräte auch über ihren Namen in Home Assistant und ohne Rücksicht auf Akzente  
+  _The search also finds devices by their name in Home Assistant, and accents do not matter_
+
 ## F130 — 2026-12-27
 
 **Verwaltung in den Einstellungen wie in der App** · _Management in the settings as in the app_
