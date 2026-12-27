@@ -608,6 +608,146 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// "Sprechen" at a camera with a speaker (the drawn Sentinel's doorbell; no microphone is opened and nothing is
+    /// sent): in the ring window with one tap from the still to talking, when the speaker takes long or does not open,
+    /// without the microphone's permission, on a Wand-Display and in the largest text; then on the camera's page and on
+    /// the front door's.
+    @MainActor
+    func testTalk() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let talk = app.buttons["hp.doorbell.talk"].firstMatch
+        func ring(_ extra: [String] = []) {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring", "-hp-nvr", "busy"] + extra
+            app.launch()
+            XCTAssertTrue(talk.waitForExistence(timeout: 40), "no Sprechen although the doorbell has a speaker")
+        }
+        func says(_ button: XCUIElement, _ value: String, _ timeout: TimeInterval = 25) -> Bool {
+            waitFor(timeout: timeout) { button.exists && button.value as? String ?? "" == value }
+        }
+
+        // slow: grey and "Verbindet" until the camera listens; four buttons beside each other
+        ring(["-hp-talk", "slow"])
+        let row = ["reply", "talk", "open", "close"].map { app.buttons["hp.doorbell.\($0)"].firstMatch }
+        XCTAssertTrue(row.allSatisfy(\.exists), "not all four buttons")
+        XCTAssertTrue(zip(row, row.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX + 1 && abs($0.frame.minY - $1.frame.minY) < 1 },
+                      "the buttons do not stand in one row: \(row.map(\.frame))")
+        XCTAssertTrue(app.frame.contains(row[0].frame) && app.frame.contains(row[3].frame), "the row is wider than the screen")
+        settle()
+        try save(app, "talk-ring-ready-de")
+        talk.tap()
+        XCTAssertTrue(says(talk, "Verbindet"), "no word while it connects: \(String(describing: talk.value))")
+        XCTAssertTrue(any["hp.doorbell.sound"].firstMatch.waitForExistence(timeout: 20), "Sprechen does not start the live picture")
+        XCTAssertEqual(talk.value as? String, "Verbindet", "it says to be on before the camera listens")
+        try save(app, "talk-ring-connecting-de")
+        XCTAssertTrue(says(talk, "Mikrofon an"), "the slow speaker never opened")
+        try save(app, "talk-ring-on-de")
+        // the second tap: off, the picture runs on
+        talk.tap()
+        XCTAssertTrue(says(talk, "", 5), "the microphone stays on")
+        XCTAssertTrue(any["hp.doorbell.sound"].firstMatch.exists, "the picture stopped with the talk")
+        // closing while talking
+        talk.tap()
+        XCTAssertTrue(says(talk, "Mikrofon an"), "no second talk")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+
+        // the camera's speaker does not open: said in the window, and the button is ready again
+        ring(["-hp-talk", "fails"])
+        talk.tap()
+        XCTAssertTrue(any["hp.doorbell.talkFailed"].firstMatch.waitForExistence(timeout: 25), "nothing says that it failed")
+        XCTAssertTrue(says(talk, "", 5), "it still says to connect")
+        try save(app, "talk-ring-failed-de")
+        app.terminate()
+
+        // no permission for the microphone: why, and the way to the settings; the picture runs all the same
+        ring(["-hp-talk", "denied"])
+        talk.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "nothing explains the missing microphone")
+        XCTAssertTrue(alert.staticTexts["Mikrofon ist aus"].exists && alert.buttons["Einstellungen"].exists, "the wrong question")
+        settle()
+        try save(app, "talk-ring-denied-de")
+        alert.buttons["Abbrechen"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !alert.exists }, "the question stayed")
+        XCTAssertTrue(says(talk, "", 5), "it talks without a microphone")
+        app.terminate()
+
+        // the largest text: nothing cut off, and the picture still shows who rings
+        ring(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        XCTAssertTrue(row.allSatisfy { $0.exists && app.frame.contains($0.frame) }, "a button is cut off: \(row.map(\.frame))")
+        settle()
+        try save(app, "talk-ring-large-de")
+        let picture = any["hp.doorbell.picture"].firstMatch.frame
+        let watch = app.buttons["hp.doorbell.live"].firstMatch.frame, camera = app.buttons["hp.doorbell.camera"].firstMatch.frame
+        XCTAssertGreaterThan(picture.height, 180, "the words push the picture away: \(picture)")
+        XCTAssertTrue(picture.insetBy(dx: -1, dy: -1).contains(watch), "\"Live ansehen\" leaves the picture: \(watch) in \(picture)")
+        XCTAssertFalse(watch.intersects(camera), "two buttons lie on each other: \(watch), \(camera)")
+        app.terminate()
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            ring(["-hp-wall", "on"])
+            talk.tap()
+            XCTAssertTrue(says(talk, "Mikrofon an", 40), "no talk from a Wand-Display")
+            try save(app, "talk-ring-wall-de")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            settle()
+            XCTAssertEqual(talk.value as? String, "Mikrofon an", "turning ends the talk")
+            try save(app, "talk-ring-wall-landscape-de")
+            XCUIDevice.shared.orientation = .portrait
+            app.terminate()
+        }
+
+        // the camera's page: bottom left, opposite the sound; the status says it in words
+        app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de", "-hp-scheme", "light", "-hp-buttons", "stay", "-hp-doorbell", "on", "-hp-nvr", "busy"]
+        app.launch()
+        let tile = any["hp.nvr.camera.1"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
+        for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
+        tile.tap()
+        let status = any["hp.nvr.cam.status"].firstMatch, page = app.buttons["hp.nvr.cam.talk"].firstMatch
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
+        XCTAssertTrue(page.exists && page.isEnabled, "no button to talk on the camera's page")
+        XCTAssertLessThan(page.frame.maxX, app.buttons["hp.nvr.cam.sound"].firstMatch.frame.minX, "the microphone is not left of the sound")
+        page.tap()
+        XCTAssertTrue(says(page, "Mikrofon an"), "no talk on the camera's page")
+        XCTAssertTrue(waitFor { status.staticTexts["Live · Mikrofon an"].exists }, "the status does not say it")
+        try save(app, "talk-camera-on-de")
+        app.buttons["hp.nvr.cam.full"].tap()
+        let exit = app.buttons["hp.nvr.cam.exit"]
+        XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
+        XCTAssertTrue(says(page, "Mikrofon an", 5), "full screen ends the talk")
+        try save(app, "talk-camera-full-de")
+        exit.tap()
+        XCTAssertTrue(waitFor { !exit.exists }, "full screen does not end")
+        // a recording: nobody to talk to
+        let line = any["hp.nvr.timeline"].firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no timeline")
+        line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)).press(forDuration: 0.05, thenDragTo: line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Wiedergabe"].exists }, "scrolling back does not play the recording")
+        XCTAssertTrue(says(page, "", 5), "the talk goes on in a recording")
+        XCTAssertFalse(page.isEnabled, "a recording can be talked to")
+        try save(app, "talk-camera-recording-de")
+        app.buttons["hp.nvr.cam.golive"].tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
+        XCTAssertTrue(page.isEnabled && page.value as? String ?? "" == "", "the talk begins by itself")
+        app.terminate()
+
+        // the front door's page, once its picture is live
+        let door = launchDoor()
+        openDoorPage(door)
+        let parts = door.descendants(matching: .any), button = door.buttons["hp.door.talk"].firstMatch
+        XCTAssertFalse(button.exists, "a button to talk without a video")
+        scrollUp(to: parts["hp.door.live"].firstMatch, door)
+        parts["hp.door.live"].firstMatch.tap()
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "no button to talk on the front door's page")
+        button.tap()
+        XCTAssertTrue(says(button, "Mikrofon an"), "no talk on the front door's page")
+        try save(door, "talk-door-de")
+        door.terminate()
+    }
+
     /// Settings → "Klingel" (admins): the doorbell with its lock, where it rings, the speakers with Home Assistant's
     /// answer, and trying it; on the iPad also "Dieses Gerät". Nothing plays: the gong is silent in a scene.
     @MainActor

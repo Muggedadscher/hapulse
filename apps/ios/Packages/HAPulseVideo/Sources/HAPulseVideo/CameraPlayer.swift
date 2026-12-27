@@ -1,3 +1,4 @@
+import AVFAudio
 import AVFoundation
 import SentinelKit
 import UIKit
@@ -8,7 +9,11 @@ import UIKit
     public let screen: CameraScreen
     public let pip: CameraPiP
     private let target: Target
-    private var headphones: (any NSObjectProtocol)?
+    private var watching: [any NSObjectProtocol] = []
+    #if DEBUG
+    /// no real microphone and no question for it (demo house, UI tests); false = as if the user had said no
+    private let pretendsAllowed: Bool?
+    #endif
 
     /// Pictures of the last second and the longest wait between two of the last ten seconds in ms, to judge how smoothly
     /// it runs.
@@ -21,28 +26,52 @@ import UIKit
         self.init { peer in .live(client: client, device: Self.device, screen: Self.size, peer: peer) }
     }
 
-    init(parts: (@escaping (SentinelPeerSetup, Int) -> any SentinelPeer) -> SentinelPlayerParts) {
+    init(pretendsAllowed: Bool? = nil, parts: (@escaping (SentinelPeerSetup, Int) -> any SentinelPeer) -> SentinelPlayerParts) {
+        #if DEBUG
+        self.pretendsAllowed = pretendsAllowed
+        #endif
         let gate = SentinelFrameGate(), screen = CameraScreen(gate: gate), target = Target()
         self.screen = screen
         self.target = target
         pip = CameraPiP(screen)
         player = SentinelPlayer(parts: parts { setup, epoch in
-            WebRTCPeer(setup: setup, sink: FrameSink(epoch: epoch, gate: gate, output: screen.output) { target.frame($0, $1, $2, $3) })
+            let peer = WebRTCPeer(setup: setup, sink: FrameSink(epoch: epoch, gate: gate, output: screen.output) { target.frame($0, $1, $2, $3) })
+            #if DEBUG
+            if pretendsAllowed != nil { peer.pretends = PretendMicrophone() }
+            #endif
+            return peer
         }, gate: gate)
         PeerCore.audio.page(true)
         target.player = player
         pip.player = player
-        // headphones pulled out: the sound does not go on through the loudspeaker, like with any player of iOS
-        headphones = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak player] n in
+        // headphones pulled out: the sound does not go on through the loudspeaker, like with any player of iOS; a talk
+        // goes on there, like any call
+        let route = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak player] n in
             guard n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
-            MainActor.assumeIsolated { player?.setSound(false) }
+            MainActor.assumeIsolated {
+                guard let player, player.talk.state == .off else { return }
+                player.setSound(false)
+            }
         }
+        // nobody is heard at the door while the app is not on the screen, also with the picture in its small window
+        let away = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak player] _ in
+            MainActor.assumeIsolated { player?.talk.stop() }
+        }
+        watching = [route, away]
     }
 
     isolated deinit {
-        if let headphones { NotificationCenter.default.removeObserver(headphones) }
+        for w in watching { NotificationCenter.default.removeObserver(w) }
         player.stop()
         PeerCore.audio.page(false)
+    }
+
+    /// The microphone's permission; iOS asks the first time. False = the user said no, only the iOS settings change that.
+    public func mayTalk() async -> Bool {
+        #if DEBUG
+        if let pretendsAllowed { return pretendsAllowed }
+        #endif
+        return await AVAudioApplication.requestRecordPermission()
     }
 
     /// The player is made with the parts that report to it.

@@ -87,6 +87,8 @@ enum SentinelSignal: Equatable {
     case setRemote(reqId: JSONValue, SentinelDescription, setup: SentinelPeerSetup)
     case candidate(SentinelCandidate)
     case started(String)
+    /// the answer to a wish to talk (docs/API.md §6)
+    case talk(on: Bool, error: String?)
     case error(String)
 
     init?(_ text: String) {
@@ -104,6 +106,9 @@ enum SentinelSignal: Equatable {
         case "sessionStarted":
             guard let id = m["id"]?.string else { return nil }
             self = .started(id)
+        case "talk":
+            let ok = m["ok"] == .bool(true)
+            self = .talk(on: m["on"] == .bool(true), error: ok ? nil : m["error"]?.string ?? "error")
         case "error": self = .error(m["reason"]?.string ?? "error")
         default: return nil
         }
@@ -132,6 +137,10 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     case ice(Ice)
     /// the video track is there (again)
     case video
+    /// how loud the own voice is, 0…1, some times a second while the microphone is on
+    case voice(Double)
+    /// iOS has taken the microphone away (a phone call)
+    case microphoneLost
 }
 
 /// One WebRTC peer connection. Calls take effect in the order they are made; every answer comes on the main actor.
@@ -144,6 +153,8 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void)
     /// `kept` = wanted, though silent for the moment (a recording on its way to a place)
     func setSound(_ on: Bool, kept: Bool)
+    /// The microphone into the stream; the answer comes when it really records (false: not possible here).
+    func setMicrophone(_ on: Bool, _ done: @escaping @MainActor (Bool) -> Void)
     func close()
 }
 
@@ -244,6 +255,9 @@ public enum SentinelPeerEvent: Equatable, Sendable {
     var onFail: ((String) -> Void)?
     /// it had been connected and the server ended it
     var onEnd: (() -> Void)?
+    var onTalk: ((_ on: Bool, _ error: String?) -> Void)?
+    var onVoice: ((Double) -> Void)?
+    var onMicrophoneLost: (() -> Void)?
 
     /// `url` = the signaling address with these parameters
     init(parts: SentinelPlayerParts, relayOnly: SentinelRelayOnly, mode: Mode, epoch: Int, url: @escaping ([(String, String)]) -> String?) {
@@ -310,6 +324,14 @@ public enum SentinelPeerEvent: Equatable, Sendable {
         peer?.setSound(on, kept: kept)
     }
 
+    func setMicrophone(_ on: Bool, _ done: @escaping @MainActor (Bool) -> Void) {
+        guard let peer else { return done(false) }
+        peer.setMicrophone(on, done)
+    }
+
+    /// The camera's speaker; the answer comes with `onTalk`.
+    func sendTalk(_ on: Bool) { send(["type": .string("talk"), "on": .bool(on)]) }
+
     private func fail(_ reason: String) {
         guard active else { return }
         stop()
@@ -357,7 +379,9 @@ public enum SentinelPeerEvent: Equatable, Sendable {
 
     private func receive(_ text: String) {
         guard active, let m = SentinelSignal(text) else { return }
-        if case .candidate = m {} else {
+        switch m {
+        case .candidate, .talk: break
+        default:
             answered = true
             optionsTimer?.cancel()
             optionsTimer = nil
@@ -369,6 +393,7 @@ public enum SentinelPeerEvent: Equatable, Sendable {
         case .started(let id):
             self.id = id
             onId?()
+        case .talk(let on, let error): onTalk?(on, error)
         case .error(let reason): fail(reason)
         }
     }
@@ -386,6 +411,8 @@ public enum SentinelPeerEvent: Equatable, Sendable {
             switch e {
             case .candidate(let c): send(["type": .string("iceCandidate"), "candidate": c.json])
             case .video: onVideo?()
+            case .voice(let v): onVoice?(v)
+            case .microphoneLost: onMicrophoneLost?()
             case .ice(.connected): connectedNow()
             case .ice(.failed): fail("ice-failed")
             case .ice(.other): connected = false

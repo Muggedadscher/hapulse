@@ -12,6 +12,8 @@ final class DoorbellModel {
     let state: DoorbellState
     /// Sentinel's cameras (id and name), refreshed every 5 minutes while Sentinel is set up.
     private(set) var cameras: [(id: String, name: String)] = [] { didSet { foundOnce = nil } }
+    /// those with a speaker to talk through
+    private(set) var talkers: Set<String> = []
     /// The last answer of `found`: looking through a whole home costs milliseconds, and several views ask.
     @ObservationIgnored private var foundOnce: (inventory: Int, locale: Locale, list: [Doorbell.Found])?
     @ObservationIgnored private weak var foundIn: HomeSession?
@@ -48,6 +50,8 @@ final class DoorbellModel {
     func followCameras(_ client: SentinelClient) async {
         while !Task.isCancelled {
             if let list = try? await client.cameras() {
+                let talk = Set(list.filter { $0.intercom == true }.map(\.id))
+                if talk != talkers { talkers = talk }
                 let key = list.map { "\($0.id)=\($0.name)" }.joined(separator: "|")
                 if key != camerasKey {
                     camerasKey = key
@@ -100,6 +104,8 @@ struct DoorbellHost: ViewModifier {
                 presenter.onSwipedAway = closeByHand
                 guard let open else { return presenter.hide() }
                 presenter.show(DoorbellRingView(open: open, client: client, toCamera: toCamera)
+                    // another door: a window of its own, with its own picture and colours
+                    .id(open.ring.doorbellId)
                     .environment(model)
                     .environment(device)
                     .environment(session)
@@ -263,6 +269,12 @@ struct DoorbellRingView: View {
     /// the quick reply Home Assistant took, shown as "Abgespielt: …"
     @State private var sent: String?
     @State private var repliesOpen = false
+    @State private var live = LiveCamera()
+    /// when "Sprechen" last came to nothing
+    @State private var talkFailed: Date?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// the window's, for the row of buttons (inside a form sheet the size class says nothing)
+    @State private var width: CGFloat = 0
     @State private var lockRequest: LockRequest?
     /// The round call buttons grow with the text size, as the phone's call screen does.
     @ScaledMetric(relativeTo: .title2) private var callSymbol: CGFloat = 26
@@ -304,20 +316,31 @@ struct DoorbellRingView: View {
                     .accessibilityIdentifier("hp.doorbell.sent")
                     .layoutPriority(2)
             }
+            if talkFailed != nil {
+                Text(l.t("nvr.talk.failed")).hpText(.subhead).foregroundStyle(.white.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("hp.doorbell.talkFailed")
+                    .layoutPriority(2)
+            }
             Spacer(minLength: 0)
             buttons(l)
                 .padding(.bottom, 24)
                 .layoutPriority(2)
         }
         .padding(.horizontal, sizeClass == .regular ? 28 : 20)
+        // the picture says who rings: beyond this size the words would push it away
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background { DoorGlow(image: glow) }
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         // any touch inside counts as seen and keeps the window open
         .simultaneousGesture(TapGesture().onEnded { touch() })
-        .task(id: "\(ring.lastAt)|\(touched?.timeIntervalSince1970 ?? 0)") {
-            guard open.door.autoCloseSec > 0 else { return }
+        .task(id: "\(ring.lastAt)|\(touched?.timeIntervalSince1970 ?? 0)|\(live.talking)") {
+            // nobody is cut off while talking
+            guard open.door.autoCloseSec > 0, !live.talking else { return }
             let from = max(Double(ring.lastAt) / 1000, touched?.timeIntervalSince1970 ?? 0)
             let left = from + Double(open.door.autoCloseSec) - Date().timeIntervalSince1970
             try? await Task.sleep(for: .seconds(max(0, left)))
@@ -325,6 +348,14 @@ struct DoorbellRingView: View {
             if seen, !ring.test { doorbell.state.markSeen(ring.lastAt) }
             doorbell.state.close()
         }
+        // the time to close counts from the end of the talk
+        .onChange(of: live.talking) { touch() }
+        .task(id: talkFailed) {
+            guard talkFailed != nil else { return }
+            try? await Task.sleep(for: Notices.visible)
+            if !Task.isCancelled { talkFailed = nil }
+        }
+        .hpAnimation(HPMotion.smooth, value: talkFailed)
         // "Geöffnet" ends when the lock has left "locked" and come back, or after 15 s without it leaving
         .onChange(of: lockState) { _, state in
             guard var o = opened else { return }
@@ -340,10 +371,8 @@ struct DoorbellRingView: View {
             guard !Task.isCancelled, opened == o else { return }
             opened = nil
         }
-        // a new ring of another door or a new window starts without a sent message and not opened
-        .onChange(of: "\(open.ring.doorbellId)|\(open.ring.at)") { old, new in
-            // another door: not its neighbour's colours
-            if !new.hasPrefix(old.prefix { $0 != "|" } + "|") { glow = nil }
+        // a new window starts without a sent message and not opened
+        .onChange(of: open.ring.at) {
             sent = nil
             repliesOpen = false
             opened = nil
@@ -380,43 +409,77 @@ struct DoorbellRingView: View {
         Doorbell.quickReplyOptions(open.door.quickReplyEntity.flatMap { session.entities[$0] })
     }
 
-    /// Antworten (with quick replies), Öffnen (with a lock), Schließen: like a call.
-    private func buttons(_ l: Localizer) -> some View {
+    /// Antworten (with quick replies), Sprechen (with a speaker at the door), Öffnen (with a lock), Schließen: like a call.
+    /// Four of them share the iPhone's width evenly, there two by two in very large text.
+    @ViewBuilder private func buttons(_ l: Localizer) -> some View {
+        let count = 1 + (replyOptions.isEmpty ? 0 : 1) + (talks ? 1 : 0) + (open.door.lockEntity == nil ? 0 : 1)
+        if count == 4 {
+            let large = typeSize.isAccessibilitySize, columns = large && narrow ? 2 : 4
+            let circle = min(callCircle * 68 / 72, columns == 4 ? 76 : 88)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: columns), spacing: 16) {
+                callButtons(l, circle, columns == 2 ? 160 : narrow ? 88 : 140)
+            }
+            .frame(maxWidth: large ? 600 : 460)
+            // four beside each other on an iPhone: "Antworten" has no room for more
+            .dynamicTypeSize(...(columns == 4 && narrow ? DynamicTypeSize.xLarge : .accessibility1))
+        } else {
+            let circle = min(callCircle, narrow ? 88 : 100)
+            HStack(alignment: .top, spacing: 28) { callButtons(l, circle, max(96, circle + 24)) }
+        }
+    }
+
+    private var narrow: Bool { width < 500 }
+
+    @ViewBuilder private func callButtons(_ l: Localizer, _ circle: CGFloat, _ width: CGFloat) -> some View {
         let moving = ["locking", "unlocking", "opening"].contains(lockState)
         let usable = lock != nil && ["locked", "unlocked", "open"].contains(lockState)
         let lockLabel = opened != nil ? l.t("doorbell.opened") : moving ? l.t("doorbell.lockBusy")
             : !usable ? l.t("doorbell.lockUnavailable") : l.t("doorbell.openDoor")
-        return HStack(alignment: .top, spacing: 28) {
-            if !replyOptions.isEmpty {
-                callButton(l.t("doorbell.reply"), symbol: "text.bubble", id: "hp.doorbell.reply") {
-                    touch()
-                    repliesOpen = true
-                }
-                // a popover at the button on the iPad, a half sheet on the iPhone; no `arrowEdge`: iOS keeps to a named one
-                // even without room there, and this button sits low in the window
-                .popover(isPresented: $repliesOpen) {
-                    replies(l)
-                        .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
-                        .hpFeedback()
-                }
+        if !replyOptions.isEmpty {
+            callButton(l.t("doorbell.reply"), symbol: "text.bubble", id: "hp.doorbell.reply", circle, width) {
+                touch()
+                repliesOpen = true
             }
-            if open.door.lockEntity != nil {
-                callButton(lockLabel, symbol: opened != nil ? "checkmark" : "lock.open", tone: .green, id: "hp.doorbell.open",
-                           disabled: opened == nil && (!usable || Locks.busy(lockState))) { pressOpen(l) }
+            // a popover at the button on the iPad, a half sheet on the iPhone; no `arrowEdge`: iOS keeps to a named one
+            // even without room there, and this button sits low in the window
+            .popover(isPresented: $repliesOpen) {
+                replies(l)
+                    .dynamicTypeSize(typeSize) // a list scrolls: the full size again
+                    .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
+                    .hpFeedback()
             }
-            callButton(l.t("doorbell.close"), symbol: "xmark", id: "hp.doorbell.close") { close() }
         }
+        if talks, let client, let camera = open.door.cameraId {
+            // one tap: live, its sound and the microphone
+            TalkButton(look: .call(circle: circle, symbol: min(callSymbol, 38), width: width), id: "hp.doorbell.talk", video: live.video,
+                       begin: { live.start(client, camera) },
+                       onFail: {
+                           talkFailed = Date()
+                           session.feel(.failure)
+                       },
+                       onTouch: {
+                           touch()
+                           talkFailed = nil
+                       })
+        }
+        if open.door.lockEntity != nil {
+            callButton(lockLabel, symbol: opened != nil ? "checkmark" : "lock.open", tone: .green, id: "hp.doorbell.open",
+                       disabled: opened == nil && (!usable || Locks.busy(lockState)), circle, width) { pressOpen(l) }
+        }
+        callButton(l.t("doorbell.close"), symbol: "xmark", id: "hp.doorbell.close", circle, width) { close() }
     }
 
+    private var talks: Bool { client != nil && open.door.cameraId.map(doorbell.talkers.contains) ?? false }
+
     private func callButton(_ title: String, symbol: String, tone: Color? = nil, id: String, disabled: Bool = false,
-                            action: @escaping () -> Void) -> some View {
+                            _ circle: CGFloat, _ width: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: symbol)
                     .font(.system(size: min(callSymbol, 38), weight: .medium))
-                    .frame(width: min(callCircle, 100), height: min(callCircle, 100))
+                    .frame(width: circle, height: circle)
                     .background(tone ?? .white.opacity(0.18), in: Circle())
-                Text(title).hpText(.subhead).multilineTextAlignment(.center).frame(maxWidth: max(96, min(callCircle, 100) + 24))
+                CallWord(title, width)
             }
             .foregroundStyle(.white)
             .opacity(disabled ? 0.45 : 1)
@@ -503,11 +566,9 @@ struct DoorbellRingView: View {
     private func picture(_ l: Localizer) -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         if let client, let camera = open.door.cameraId {
-            LivePicture(client: client, camera: camera, place: .ring, startsLive: device.wallDisplay, onStill: take, onTouch: touch)
+            LivePicture(client: client, camera: camera, place: .ring, startsLive: device.wallDisplay, onStill: take, onTouch: touch, shared: live)
                 .clipShape(shape)
                 .overlay(alignment: .topTrailing) { cameraButton(camera, l).padding(12) }
-                // another door rings while this window is open: a picture of its own
-                .id(open.ring.doorbellId)
         } else {
             ZStack {
                 Color.white.opacity(0.08)
@@ -521,11 +582,10 @@ struct DoorbellRingView: View {
 
     /// A new still, for the glow: a few pixels are enough under the blur.
     private func take(_ still: UIImage) {
-        let door = open.ring.doorbellId
         Task { @MainActor in
             let size = CGSize(width: 64, height: 64 * still.size.height / max(1, still.size.width))
             let small = await still.byPreparingThumbnail(ofSize: size)
-            if door == open.ring.doorbellId { glow = small ?? still }
+            glow = small ?? still
         }
     }
 
@@ -732,6 +792,8 @@ enum DoorbellChime {
         do {
             // a camera is being listened to: its sound goes on as it is
             let audio = AVAudioSession.sharedInstance()
+            // someone is talking to the door: a second press does not ring into the talk
+            guard audio.category != .playAndRecord else { return }
             if audio.category != .playback || loud {
                 try audio.setCategory(wall ? .playback : .ambient, options: wall ? .mixWithOthers : [])
                 loud = wall

@@ -18,7 +18,10 @@ enum NvrAccess {
     /// The player of a camera's page; with the drawn Sentinel a stream made inside the app.
     static func player(_ client: SentinelClient, camera: String) -> CameraPlayer {
         #if DEBUG
-        if look != nil { return .loopback() }
+        if look != nil {
+            let talk = LaunchOptions.current.talk
+            return .loopback(microphone: talk != "denied", speaker: talk == "slow" ? .seconds(8) : .milliseconds(600), opens: talk != "fails")
+        }
         #endif
         let video = CameraPlayer(client: client)
         video.player.setCamera { client.signalingURL(camera: camera, params: $0) }

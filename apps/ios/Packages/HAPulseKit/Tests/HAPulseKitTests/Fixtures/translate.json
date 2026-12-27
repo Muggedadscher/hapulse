@@ -86,28 +86,33 @@
   },
   {
     "locale": "en",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Mixed content blocked: this page is served over HTTPS but your HA URL uses HTTP. Use your Nabu Casa URL or set up a reverse proxy with HTTPS."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Redirecting to Home Assistant…"
   },
   {
     "locale": "en",
-    "key": "pool.weekday.mon",
-    "out": "Mon"
+    "key": "pool.times.from",
+    "out": "On from"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Enter code"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Leaf"
+    "key": "settings.account.signOutTitle",
+    "out": "Sign out?"
   },
   {
     "locale": "en",
-    "key": "settings.value.off",
-    "out": "Off"
+    "key": "settings.status.idle",
+    "out": "Idle"
+  },
+  {
+    "locale": "en",
+    "key": "waste.today",
+    "out": "Today"
   },
   {
     "locale": "en",
@@ -1412,28 +1417,33 @@
   },
   {
     "locale": "de",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Gemischte Inhalte blockiert: Diese Seite wird über HTTPS ausgeliefert, deine HA-URL nutzt aber HTTP. Verwende deine Nabu-Casa-URL oder richte einen Reverse-Proxy mit HTTPS ein."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Weiterleitung zu Home Assistant…"
   },
   {
     "locale": "de",
-    "key": "pool.weekday.mon",
-    "out": "Mo"
+    "key": "pool.times.from",
+    "out": "An ab"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Code eingeben"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Blatt"
+    "key": "settings.account.signOutTitle",
+    "out": "Abmelden?"
   },
   {
     "locale": "de",
-    "key": "settings.value.off",
-    "out": "Aus"
+    "key": "settings.status.idle",
+    "out": "Inaktiv"
+  },
+  {
+    "locale": "de",
+    "key": "waste.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
@@ -2738,28 +2748,33 @@
   },
   {
     "locale": "es",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Contenido mixto bloqueado: esta página se sirve por HTTPS pero tu URL de HA usa HTTP. Usa tu URL de Nabu Casa o configura un proxy inverso con HTTPS."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Redirigiendo a Home Assistant…"
   },
   {
     "locale": "es",
-    "key": "pool.weekday.mon",
-    "out": "Lun"
+    "key": "pool.times.from",
+    "out": "Encendida desde"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Introducir código"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Hoja"
+    "key": "settings.account.signOutTitle",
+    "out": "¿Cerrar sesión?"
   },
   {
     "locale": "es",
-    "key": "settings.value.off",
-    "out": "Desactivado"
+    "key": "settings.status.idle",
+    "out": "Inactivo"
+  },
+  {
+    "locale": "es",
+    "key": "waste.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
@@ -4064,28 +4079,33 @@
   },
   {
     "locale": "fr",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Contenu mixte bloqué : cette page est servie en HTTPS alors que votre adresse HA utilise HTTP. Utilisez votre adresse Nabu Casa ou mettez en place un proxy inverse en HTTPS."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Redirection vers Home Assistant…"
   },
   {
     "locale": "fr",
-    "key": "pool.weekday.mon",
-    "out": "Lun"
+    "key": "pool.times.from",
+    "out": "Marche à partir de"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Saisir le code"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Feuille"
+    "key": "settings.account.signOutTitle",
+    "out": "Se déconnecter ?"
   },
   {
     "locale": "fr",
-    "key": "settings.value.off",
-    "out": "Désactivé"
+    "key": "settings.status.idle",
+    "out": "Inactif"
+  },
+  {
+    "locale": "fr",
+    "key": "waste.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
@@ -5390,28 +5410,33 @@
   },
   {
     "locale": "it",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Contenuto misto bloccato: questa pagina è servita via HTTPS ma il tuo URL HA usa HTTP. Usa il tuo URL Nabu Casa o configura un reverse proxy con HTTPS."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Reindirizzamento a Home Assistant…"
   },
   {
     "locale": "it",
-    "key": "pool.weekday.mon",
-    "out": "Lun"
+    "key": "pool.times.from",
+    "out": "Accesa dalle"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Inserisci il codice"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Foglia"
+    "key": "settings.account.signOutTitle",
+    "out": "Uscire?"
   },
   {
     "locale": "it",
-    "key": "settings.value.off",
-    "out": "Non attivo"
+    "key": "settings.status.idle",
+    "out": "Inattivo"
+  },
+  {
+    "locale": "it",
+    "key": "waste.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
@@ -6716,28 +6741,33 @@
   },
   {
     "locale": "pt",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Conteúdo misto bloqueado: esta página é servida por HTTPS mas o teu URL do HA usa HTTP. Usa o teu URL Nabu Casa ou configura um proxy inverso com HTTPS."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "A redirecionar para o Home Assistant…"
   },
   {
     "locale": "pt",
-    "key": "pool.weekday.mon",
-    "out": "Seg"
+    "key": "pool.times.from",
+    "out": "Ligada a partir das"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Introduzir código"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Folha"
+    "key": "settings.account.signOutTitle",
+    "out": "Terminar sessão?"
   },
   {
     "locale": "pt",
-    "key": "settings.value.off",
-    "out": "Desativado"
+    "key": "settings.status.idle",
+    "out": "Inativo"
+  },
+  {
+    "locale": "pt",
+    "key": "waste.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
@@ -8042,28 +8072,33 @@
   },
   {
     "locale": "sv",
-    "key": "onboarding.tokenMixedContent",
-    "out": "Blandat innehåll blockerat: denna sida levereras via HTTPS men din HA-URL använder HTTP. Använd din Nabu Casa-URL eller sätt upp en reverse proxy med HTTPS."
+    "key": "onboarding.oauthSubmitLoading",
+    "out": "Omdirigerar till Home Assistant…"
   },
   {
     "locale": "sv",
-    "key": "pool.weekday.mon",
-    "out": "Mån"
+    "key": "pool.times.from",
+    "out": "På från"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.numpad.dialogAria",
-    "out": "Ange kod"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.leaf",
-    "out": "Löv"
+    "key": "settings.account.signOutTitle",
+    "out": "Logga ut?"
   },
   {
     "locale": "sv",
-    "key": "settings.value.off",
-    "out": "Av"
+    "key": "settings.status.idle",
+    "out": "Inaktiv"
+  },
+  {
+    "locale": "sv",
+    "key": "waste.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
