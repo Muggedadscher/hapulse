@@ -36,6 +36,9 @@ import { useLocale, useT } from '../i18n/useT';
 import { useDoorbells } from '../doorbell/useDoorbells';
 import { DoorbellLive } from '../doorbell/DoorbellLive';
 import { nvrUsable, useNvrConfig } from '../nvr/config';
+import { useCameraTalks } from '../nvr/store';
+import { useToastStore } from '../stores/toastStore';
+import type { TKey } from '../i18n/useT';
 import { useDoorContact, useDoorContactId, useDoorController, useDoorStem, usePersonNames } from '../door/useDoor';
 import { useNow } from '../lib/useNow';
 import { useDoorActivity } from '../door/useDoorActivity';
@@ -58,6 +61,8 @@ const CELL = { size: 15, strokeWidth: 2 } as const;
 const HEAD = { size: 28, strokeWidth: 1.75 } as const;
 /** Rows of the activity on the page; "Alle" shows all of the last 10 days. */
 const ACTIVITY_ROWS = 5;
+/** why talking to the door did not begin; anything else: it does not work right now */
+const TALK_TOAST: Record<string, TKey> = { denied: 'nvr.talk.micOffWeb', insecure: 'nvr.talk.needsHttps' };
 /** Circumference of the countdown around the head's symbol (r = 30). */
 const RING = 2 * Math.PI * 30;
 
@@ -110,6 +115,7 @@ function DoorHero({ c, stem, cameraId, activity }: {
     lockoutUntil: c.lockoutUntil ? s.entities[c.lockoutUntil] : undefined,
     health: c.health ? s.entities[c.health] : undefined,
   })));
+  const talks = useCameraTalks(cameraId);
   const { state, canOpen, contact, mine, open, dialog } = useDoorOpen(c, lock);
   const buzzing = state === 'buzzing';
   const offline = state === 'offline';
@@ -174,7 +180,7 @@ function DoorHero({ c, stem, cameraId, activity }: {
     <Card className={`g-tafel g-door-hero${cameraId ? '' : ' g-door-hero--nocam'}`} data-door-state={state}>
       {cameraId && nvrUsable(cfg) && (
         <div className="g-door-hero__pic">
-          <DoorbellLive client={cfg.client} cameraId={cameraId} name={c.name} autoLive={wall} stamp />
+          <DoorbellLive client={cfg.client} cameraId={cameraId} name={c.name} autoLive={wall} stamp mic={talks} onTalkFail={(why) => useToastStore.getState().push(TALK_TOAST[why] ?? 'nvr.talk.failed')} />
         </div>
       )}
       <div className="g-door-hero__body">

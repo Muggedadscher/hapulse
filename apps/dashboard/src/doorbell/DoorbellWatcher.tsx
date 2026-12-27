@@ -34,7 +34,9 @@ export function DoorbellWatcher() {
         ui.recordRing(d.id, at);
         ui.openRing(d.id, at);
         const gain = doorbellGain(d, useDeviceStore.getState().wallDisplay);
-        if (gain > 0) playChime(gain);
+        // someone is talking to a door: a second press does not ring into the talk (the camera page has its own button)
+        const talks = ui.talker !== null || !!document.querySelector('.nvr-mic[aria-pressed="true"]');
+        if (gain > 0 && !talks) playChime(gain);
       }
     });
   }, [doorbells]);
