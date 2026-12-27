@@ -1,32 +1,7 @@
 /* [fork] Glas — the security page's own parts (docs/GLAS-DESIGN.md §7.29, plan docs/glas/PLAN-ETAPPE-5.md K90, K93):
-   the alarm card, the "all" buttons of the locks and garage doors and the camera tiles. The card titles and the hero
+   the "all" buttons of the locks and garage doors and the camera tiles. The card titles and the hero
    are the frame (pages.css); the alarm card's head and modes and the rows of the locks and garage doors are the
    window's (sheet-content.css, shared since stage 5); the lists sit in lists.css. */
-
-/* ---- Alarm card (K93): the head like the alarm window (circle 56, name 13 label2, state 22/28 700), the modes in two
-   columns, 52 high, radius 18 — on the card in `fill`, the chosen one accentSoft with a 2 px accent ring. A triggered
-   alarm rings the card in red (Klassisch means to and does not show it, side finding 6). ---- */
-:root[data-style='glas'] .security-page .alarm-panel-card {
-  --g-alarm-mode: var(--g-fill);
-  padding: 16px;
-}
-
-/* The ring is an outline inside the edge: a shadow list with var(--shadow-card) is void in the dark, where that token
-   is `none`. */
-:root[data-style='glas'] .security-page .alarm-panel-card--triggered {
-  border-color: transparent;
-  box-shadow: var(--shadow-card);
-  outline: 2px solid var(--g-red);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] .security-page .alarm-panel-card__inner {
-  gap: 16px;
-}
-
-:root[data-style='glas'] .security-page .alarm-panel-card__state-section {
-  gap: 14px;
-}
 
 /* ---- "Alle verriegeln", "Alle schließen / öffnen" (K93): plain 44 — fill, label, 15/20 600, on the page between the
    title and the rows' surface (in the surface while the cell is capped). The confirmation of stage 3 stays. The
@@ -195,25 +170,13 @@
   outline-offset: 2px;
 }
 
-/* Forced colours (GLAS-DESIGN §3.7): the buttons whose only edge is their fill get one (the alarm modes also in the
-   alarm window, which shares their rules, and with the hover that sheet-content.css keeps edgeless); the chosen mode,
-   the badge and the triggered alarm's ring keep a Highlight edge. */
+/* Forced colours (GLAS-DESIGN §3.7): the buttons whose only edge is their fill get one, and so does the badge. */
 @media (forced-colors: active) {
-  :root[data-style='glas'] .security-page :is(.locks-section-card__ctrl-btn, .garage-section-card__ctrl-btn),
-  :root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn:not(.alarm-btn--active),
-  :root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn:not(:disabled):not(.alarm-btn--active):hover {
+  :root[data-style='glas'] .security-page :is(.locks-section-card__ctrl-btn, .garage-section-card__ctrl-btn) {
     border: 1px solid ButtonText;
-  }
-
-  :root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn.alarm-btn--active {
-    border: 2px solid Highlight;
   }
 
   :root[data-style='glas'] .security-page .camera-tile__motion-badge {
     border: 1px solid CanvasText;
-  }
-
-  :root[data-style='glas'] .security-page .alarm-panel-card--triggered {
-    outline-color: Highlight;
   }
 }

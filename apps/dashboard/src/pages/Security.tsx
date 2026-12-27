@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { Camera, Shield, DoorOpen, Grid2x2, Activity, Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { pickAlarmPanel, isGarageDoor } from '@hapulse/core'; // [fork] isGarageDoor
+import { sortAlarmPanels, isGarageDoor } from '@hapulse/core'; // [fork] isGarageDoor
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
@@ -265,9 +265,10 @@ export function Security() {
   // The alarm pick respects hiddenEntities (unlike the raw lists below, which
   // are filtered later) and severity-picks across panels — a hidden or
   // secondary disarmed panel must not drive the hero state (issue #16).
-  const alarm       = pickAlarmPanel(
+  const alarms      = sortAlarmPanels(
     allEntities.filter((e) => !hiddenEntities.includes(e.entity_id)),
   );
+  const alarm       = alarms[0]; // [fork] all of them: with several the card says which one it shows
   // Raw entity lists (before visibility filter)
   const allPeople   = allEntities.filter((e) => e.entity_id.startsWith('person.'));
   const allCameras  = cameraSource === 'sentinel' ? [] : allEntities.filter((e) => e.entity_id.startsWith('camera.')); // [fork]
@@ -421,7 +422,7 @@ export function Security() {
         return door && doorLock ? <DoorRow controller={door} lock={doorLock} /> : null;
       case 'alarm_panel':
         return alarm
-          ? <AlarmPanelCard entity={alarm} />
+          ? <AlarmPanelCard entity={alarm} place="page" several={alarms.length > 1} />
           : null;
       case 'cameras':
         return (

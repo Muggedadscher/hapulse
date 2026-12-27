@@ -6,6 +6,24 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F129 — 2026-12-27
+
+**Wetter und Alarm wie in der App** · _Weather and alarm as in the app_
+
+### Geändert / Changed
+
+- Wetter: Unter der Begrüßung steht auch, wann es sich ändert, zum Beispiel „Regen ab 17 Uhr“  
+  _Weather: the line below the greeting also says when it changes, such as “Rain from 5 PM”_
+- Das Wetter-Fenster zeigt die Stunden als Kurve, die Tage als Balken, dazu Sonne, Wind, UV und Luftdruck  
+  _The weather window shows the hours as a curve, the days as bars, plus sun, wind, UV and pressure_
+- Alarm: Die Arten stehen als Liste mit Häkchen, im Fenster darüber ein großes Schild mit dem Zustand  
+  _Alarm: the modes are a list with a check mark, in the window below a large shield with the state_
+
+### Behoben / Fixed
+
+- Hauptraum: Auf schmalen Handys ragt der Pausenknopf nicht mehr über den Rand der Karte  
+  _Main room: on narrow phones the pause button no longer sticks out of the card_
+
 ## F128 — 2026-12-27
 
 **Klima, Rollläden und Hauptraum zum Anfassen** · _Climate, blinds and main room to get hold of_

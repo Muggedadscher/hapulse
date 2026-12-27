@@ -729,29 +729,15 @@ async function stage1Checks(browser, url, out) {
     out.knobsOk = bad.length === 0 && ['autoRow', 'pool', 'glasSwitch', 'admin'].every((k) => found[k] > 0);
   }
 
-  // 6. cards are borderless in Glas, except borders that show a state: a triggered alarm card (added to the security
-  //    page, whose stylesheets define it) keeps the border the base CSS gives it. Note: in the production build the
-  //    shared chunk with .alarm-panel-card--triggered is linked before the one with .card, so the base CSS shows the
-  //    plain card border there, not the red one — `triggeredIsDanger` reports it, Glas must not hide it.
+  // 6. cards are borderless in Glas
   {
     const ctx = await newContext(browser, 'desktop', { demo: true, mode: 'light', style: 'glas', strength: 'clear' });
     const { page } = await openPage(ctx, url + '/security');
     out.cardBorders = await page.evaluate(() => {
-      const border = (el) => getComputedStyle(el).borderTopColor;
-      const plain = [...document.querySelectorAll('.card')].map(border);
-      const triggered = document.createElement('div');
-      triggered.className = 'card alarm-panel-card alarm-panel-card--triggered';
-      document.body.appendChild(triggered);
-      const danger = document.createElement('div');
-      danger.style.color = 'var(--danger)';
-      document.body.appendChild(danger);
-      const r = { plain: plain.length, plainWithBorder: plain.filter((c) => c !== 'rgba(0, 0, 0, 0)').length,
-        triggered: border(triggered), triggeredIsDanger: border(triggered) === getComputedStyle(danger).color };
-      triggered.remove(); danger.remove();
-      return r;
+      const borders = [...document.querySelectorAll('.card')].map((el) => getComputedStyle(el).borderTopColor);
+      return { cards: borders.length, withBorder: borders.filter((c) => c !== 'rgba(0, 0, 0, 0)').length };
     });
-    const cb = out.cardBorders;
-    out.cardBordersOk = cb.plain > 0 && cb.plainWithBorder === 0 && cb.triggered !== 'rgba(0, 0, 0, 0)';
+    out.cardBordersOk = out.cardBorders.cards > 0 && out.cardBorders.withBorder === 0;
     await ctx.close();
   }
 

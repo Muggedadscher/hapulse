@@ -33,3 +33,31 @@ export function isAlarmActionDisabled(state: string, action: AlarmAction, target
   if ((state === 'arming' || state === 'pending') && action !== 'disarm') return true;
   return false;
 }
+
+/** One tone for the shield: armed green, arming or pending amber, triggered red, else grey. */
+export type AlarmTone = 'calm' | 'armed' | 'warning' | 'triggered';
+
+export function alarmTone(state: string): AlarmTone {
+  if (state === 'triggered') return 'triggered';
+  if (state === 'arming' || state === 'pending') return 'warning';
+  return state.startsWith('armed_') ? 'armed' : 'calm';
+}
+
+/** The state each action leads to. */
+export const ALARM_TARGET: Record<AlarmAction, string> = {
+  arm_home: 'armed_home', arm_away: 'armed_away', arm_night: 'armed_night', arm_vacation: 'armed_vacation', disarm: 'disarmed',
+};
+
+/** The one row that stands out: the mode the panel is in, or disarming while it arms, waits for the code or has gone
+ *  off; none without a connection or in a mode of the panel's own. */
+export function markedAlarmAction(state: string, actions: readonly AlarmAction[]): AlarmAction | undefined {
+  const tone = alarmTone(state);
+  if (tone === 'warning' || tone === 'triggered') return actions.find((a) => a === 'disarm');
+  return actions.find((a) => ALARM_TARGET[a] === state);
+}
+
+/** Did Home Assistant answer and refuse (a wrong code)? Without an answer the alarm may have switched all the same.
+ *  The WebSocket client reports a lost connection as code 3; `callService` throws an Error when there is none. */
+export function alarmRefused(e: unknown): boolean {
+  return !(typeof e === 'object' && e !== null && (('code' in e && e.code === 3) || ('message' in e && e.message === 'No connection to Home Assistant')));
+}

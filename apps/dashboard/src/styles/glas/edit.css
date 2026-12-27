@@ -11,7 +11,7 @@
      and above the rooms, which have a heading each.
    - below 900 px only the eye and the phone, at the right end of the title row (the link is hidden in edit mode);
      the main room has its title inside the card there, so its bar sits above it.
-   - above a security card without a title (hero, front door, alarm, NVR), above the cameras, whose title belongs to
+   - above a security card without a title (hero, front door, NVR), above the cameras, whose title belongs to
      the section, and above the heroes (tafeln) of the energy, automations, scenes and system pages — from 900 px,
      where such a card keeps the lane of its titled neighbours (pages.css), in that lane on the line of their bars.
    L ("taller", core sizePresets.ts) = a minimum height of 470 px for the cell from 900 px; Klassisch and the phone
@@ -59,7 +59,7 @@
   opacity: 0.4;
 }
 
-/* a security card without a title (hero, front door, alarm, NVR), the cameras and the heroes (tafeln) of the energy, automations,
+/* a security card without a title (hero, front door, NVR), the cameras and the heroes (tafeln) of the energy, automations,
    scenes and system pages: the bar above it — from 900 px in a shared row it moves into
    the card's lane instead (below) */
 :root[data-style='glas']
@@ -67,7 +67,6 @@
   .overview-grid__cell--editing:is(
     [data-section='security_hero'],
     [data-section='door'],
-    [data-section='alarm_panel'],
     [data-section='cameras'],
     [data-section='nvr']
   )
@@ -208,6 +207,7 @@
     .overview-grid__cell--editing
     :is(
       .people-list-card__header,
+      .alarm-panel-card__header,
       .locks-section-card__header,
       .garage-section-card__title-row,
       .sensor-section-card__header
@@ -244,7 +244,7 @@
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing[class*='section-h-']:has(
-      > .edit-section-outline > :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card)
+      > .edit-section-outline > :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card)
     )
     > .g-size-bar,
   :root[data-style='glas']
@@ -279,6 +279,7 @@
       .nvr-home,
       .hints-card,
       .people-list-card,
+      .alarm-panel-card,
       .locks-section-card,
       .garage-section-card,
       .sensor-section-card,
@@ -336,7 +337,7 @@
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing
-    :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
+    :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card),
   :root[data-style='glas']
     .energy-page
     .overview-grid__cell--editing
@@ -368,7 +369,6 @@
       [class*='section-h-'],
       [data-section='security_hero'],
       [data-section='door'],
-      [data-section='alarm_panel'],
       [data-section='cameras'],
       [data-section='nvr']
     )
@@ -460,7 +460,7 @@
   :root[data-style='glas']
     .security-page
     .g-tall
-    :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card) {
+    :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card) {
     max-height: none;
   }
 
@@ -479,7 +479,7 @@
     .security-page
     .overview-grid
     > :not(.overview-grid__cell--span-3, .overview-grid__cell--span-4)
-    > .overview-grid__cell--editing:is([data-section='security_hero'], [data-section='alarm_panel']):not(
+    > .overview-grid__cell--editing[data-section='security_hero']:not(
       [class*='section-h-']
     )
     > .g-size-bar {
@@ -490,7 +490,7 @@
     .security-page
     .overview-grid
     > :not(.overview-grid__cell--span-3, .overview-grid__cell--span-4)
-    > .overview-grid__cell--editing:is([data-section='security_hero'], [data-section='alarm_panel']):not(
+    > .overview-grid__cell--editing[data-section='security_hero']:not(
       [class*='section-h-']
     )
     > .edit-section-outline {
@@ -503,7 +503,7 @@
     > :not(.overview-grid__cell--span-3, .overview-grid__cell--span-4)
     > .overview-grid__cell--editing:not([class*='section-h-'])
     > .edit-section-outline
-    > :is(.security-hero-card, .alarm-panel-card) {
+    > .security-hero-card {
     margin-top: 88px;
   }
 }
@@ -513,7 +513,7 @@
     .security-page
     .overview-grid
     > .overview-grid__cell--span-3
-    > .overview-grid__cell--editing:is([data-section='security_hero'], [data-section='alarm_panel']):not(
+    > .overview-grid__cell--editing[data-section='security_hero']:not(
       [class*='section-h-']
     )
     > .g-size-bar {
@@ -524,7 +524,7 @@
     .security-page
     .overview-grid
     > .overview-grid__cell--span-3
-    > .overview-grid__cell--editing:is([data-section='security_hero'], [data-section='alarm_panel']):not(
+    > .overview-grid__cell--editing[data-section='security_hero']:not(
       [class*='section-h-']
     )
     > .edit-section-outline {
@@ -537,7 +537,7 @@
     > .overview-grid__cell--span-3
     > .overview-grid__cell--editing:not([class*='section-h-'])
     > .edit-section-outline
-    > :is(.security-hero-card, .alarm-panel-card) {
+    > .security-hero-card {
     margin-top: 88px;
   }
 }

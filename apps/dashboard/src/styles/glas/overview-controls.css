@@ -596,6 +596,25 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+:root[data-style='glas'] .g-hero-pill--lights {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-hero-pill--lights > svg {
+  flex: none;
+}
+
+:root[data-style='glas'] .g-hero-pill__words {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  column-gap: 0.25em;
+  min-width: min-content;
+  height: 20px;
+  overflow: hidden;
+}
+
 :root[data-style='glas'] .g-hero-pill:active {
   scale: 0.95;
   transition-duration: 90ms;
@@ -668,6 +687,30 @@
   font: 600 17px / 22px var(--g-font);
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+/* light, target and pause side by side on a narrow phone: closer together (390 wide), then the count alone (375 and less) */
+@container g-octl (max-width: 335px) {
+  :root[data-style='glas'] .g-hero__row {
+    gap: 6px;
+  }
+
+  :root[data-style='glas'] .g-hero-pill--lights {
+    gap: 6px;
+    padding: 0 13px;
+  }
+}
+
+@container g-octl (max-width: 318px) {
+  :root[data-style='glas'] .g-hero-pill__words > :last-child {
+    display: none;
+  }
+}
+
+@container g-octl (max-width: 270px) {
+  :root[data-style='glas'] .g-hero-step > button {
+    width: 36px;
+  }
 }
 
 @container g-octl (min-width: 448px) {

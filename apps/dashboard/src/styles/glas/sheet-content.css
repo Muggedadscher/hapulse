@@ -3,7 +3,7 @@
 
    Only presentation of the existing markup: the same rows, buttons and texts, in iOS groups. Everything is scoped to
    a window's body (.modal-body): several of these lists also stand on pages. The security page shares the rows of
-   the locks and garage doors and the alarm card's head and modes since stage 5 (`:is(.modal-body, .security-page)`;
+   the locks and garage doors since stage 5 (`:is(.modal-body, .security-page)`;
    its lists and card in lists.css and security.css); the player tiles follow with their page; the pool's windows are
    pool.css.
    Switches, segments and sliders keep the classic form with Glas colours (stage 5); the cards of "Climate/Blinds
@@ -19,7 +19,6 @@
     .doors-modal__list,
     .garage-list,
     .locks-list,
-    .alarm-panel-card__state-section,
     .waste-modal__next,
     .waste-modal__list,
     .g-notes__list
@@ -585,142 +584,6 @@
   display: none;
 }
 
-/* ---- Alarm: head circle 56 + state 22/28 700; modes in two columns, 52 high, radius 18, the chosen one accentSoft
-   with a 2 px accent ring; only supported modes (as today) ---- */
-:root[data-style='glas'] .modal-body .alarm-modal__content {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-:root[data-style='glas'] .modal-body .alarm-modal__content .alarm-panel-card,
-:root[data-style='glas'] .modal-body .alarm-modal__content .alarm-panel-card:hover {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-:root[data-style='glas'] .modal-body .alarm-panel-card__inner {
-  gap: 12px;
-}
-
-:root[data-style='glas'] .modal-body .alarm-panel-card__state-section {
-  gap: 14px;
-  padding: 16px;
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__state-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label-2);
-  transition: background-color 300ms ease, color 300ms ease;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__state-icon > svg {
-  width: 28px;
-  height: 28px;
-}
-
-:root[data-style='glas']
-  :is(.modal-body, .security-page)
-  :is(.alarm-panel-card__state--home, .alarm-panel-card__state--night, .alarm-panel-card__state--away)
-  .alarm-panel-card__state-icon {
-  background: var(--g-green-soft);
-  color: var(--g-green-ink);
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__state--warning .alarm-panel-card__state-icon {
-  background: var(--g-warn-soft);
-  color: var(--g-warn-ink);
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__state--triggered .alarm-panel-card__state-icon {
-  background: var(--g-red-soft);
-  color: var(--g-red-ink);
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__name {
-  margin: 0;
-  color: var(--g-label-2);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__state-label {
-  gap: 6px;
-  color: var(--g-label);
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 700;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__divider {
-  display: none;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-panel-card__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-/* "Unscharf" closes the grid on a line of its own when it would stand alone */
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn--disarm:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn,
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn:not(:disabled):not(.alarm-btn--active):hover {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  height: 52px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--g-alarm-mode, var(--g-group));
-  box-shadow: none;
-  color: var(--g-label);
-  font-family: var(--g-font);
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 600;
-  text-align: left;
-  transition: background-color 250ms ease, color 250ms ease, box-shadow 250ms ease, transform 100ms ease-out;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn:not(:disabled):not(.alarm-btn--active):hover {
-    background-image: linear-gradient(var(--g-hover), var(--g-hover));
-  }
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn.alarm-btn--active {
-  background: var(--g-accent-soft);
-  box-shadow: inset 0 0 0 2px var(--g-accent);
-  color: var(--g-accent-ink);
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn:disabled:not(.alarm-btn--active) {
-  opacity: 0.45;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn.alarm-btn--active:disabled {
-  opacity: 1;
-}
-
-:root[data-style='glas'] :is(.modal-body, .security-page) .alarm-btn:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
 /* ---- Alarm code (K56): a page in the alarm window or a window of its own — subtitle, dots 14, keys 3 × 76 round,
    "Abbrechen" as text. The keypad's own card frame from Klassisch falls away. ---- */
 :root[data-style='glas'] .modal-body > .numpad-modal {
@@ -1086,7 +949,6 @@
       .doors-modal__list,
       .garage-list,
       .locks-list,
-      .alarm-panel-card__state-section,
       .waste-modal__next,
       .waste-modal__list,
       .g-notes__list
@@ -1135,7 +997,6 @@
       .doors-modal__list,
       .garage-list,
       .locks-list,
-      .alarm-panel-card__state-section,
       .waste-modal__next,
       .waste-modal__list,
       .g-notes__list

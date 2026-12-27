@@ -20,6 +20,7 @@
 @import './cards.css';
 @import './pages.css';
 @import './security.css';
+@import './alarm.css'; /* [fork] the alarm panel: window and security page */
 @import './pool.css';
 @import './door.css';
 @import './energy.css';

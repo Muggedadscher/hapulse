@@ -706,8 +706,9 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
   `bg`; Morgen (5–12 Uhr) warm, Tag (12–17) blau, Abend und Nacht violettblau (Core `daylight.ts`, `DAY_SKY`). `label2`
   hält darauf 4,5:1. Das Glas darüber hebt die Sättigung nicht an, sonst würde das Hellblau türkis.
 - **Wetterzeile** als Knopf (min. 44, Rand −6 0), seit F127 auf jeder Breite (die Wetter-Pille im Kopf entfällt auf der
-  Übersicht): Wettersymbol + „**14 °C** · Teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Fenster. Danach Chips,
-  Hinweise, Rest.
+  Übersicht): Wettersymbol + „**14 °C** · Teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Fenster. Seit F129 steht der
+  nächste Wechsel dahinter („Regen ab 17 Uhr“, Core `weather.ts`); reicht der Platz nicht, wird er zuerst gekürzt. Danach
+  Chips, Hinweise, Rest.
 - **Avatar:** Knopf 44 (`top 8`, `right 14`), Glas-Kreis 40 (Tönung .6), Initiale 17/22 600; **roter Punkt** 11 × 11
   `#D70015` mit 2-px-Ring in `bg` (`top 4`, `right 4`) bei Mitteilungen.
 - **Avatar-Menü:** Glas-Menü 250 breit, `top 58`, `right 16`, Radius 22, `sheetFill`, Einträge min. 48, Body 17, Symbol
@@ -930,17 +931,19 @@ Seit F119 wie in der App: je Raum ein Abschnitt mit seinen Geräten als Kacheln 
   ausschalten“ prominent 48, Gruppen je Raum, Zeilen 56 mit Kreis 32 + Schalter, Wischen → Aus), Türen & Fenster (zwei
   Gruppen, offen zuerst, Pille 26 „Offen“ `redSoft`/`redInk` 600 bzw. „Geschlossen“ `fill`/`label2` mit Punkt 7),
   Garage (Kachel 40 Kreis Soft, Zustand 15/600 Ink, Knöpfe 44 Stopp nur beim Fahren / Schließen / Öffnen),
-  Schlösser (Knopf 40 „Verriegeln“/„Entriegeln“), Alarm (Kopf 56-Kreis + Zustand 22/28 700, Modus-Raster 2 Spalten 52 hoch
-  Radius 18 – gewählt `accentSoft` + Ring 2 px Akzent –, Ziffernblock 3 × 76 rund, Punkte 14, Fehler schütteln),
+  Schlösser (Knopf 40 „Verriegeln“/„Entriegeln“), Alarm (seit F129 wie in der App: großes Schild mit dem Zustand, darunter die Arten als Liste mit Häkchen – die Markierung
+  gleitet, rot nur bei ausgelöstem Alarm –, dieselbe Liste auf der Sicherheitsseite; Ziffernblock 3 × 76 rund, Punkte 14,
+  Fehler schütteln),
   Pool (Status 22/28 700 `tealInk`, Segment Aus/Automatik/Manuell 44, Liste Solar/Laufzeit/Restzeit, Dauerwahl mit Presets
   44 + Stepper 28/34 700 + „Starten“ prominent 50), Medien (Gruppen aktiv/inaktiv mit Zähler, Karte je Player: Cover 52
-  Radius 12, Play 44 – spielt: Blau + Weiß –, Lautstärke-Regler 28 hoch `fill2`/`label2`, Wert 13), Wetter (Kopf 48/54 700,
-  Raster 3 × 3 Kennzahlen Radius 16, Stunden 56 breit, Tage-Liste 48 mit Regen in `blueInk`), Mehr (Liste 52, Symbole
+  Radius 12, Play 44 – spielt: Blau + Weiß –, Lautstärke-Regler 28 hoch `fill2`/`label2`, Wert 13), Wetter (seit F129 wie in
+  der App: Zustand und nächster Wechsel in Worten, Stunden als Kurve mit Regen in `blueInk`, Tage als Balken, dann Sonnenbogen,
+  Windrose, UV, Luftdruck; Quelle mit Uhrzeit am Ende, Wahl der Quelle für Admins im Menü „⋯“), Mehr (Liste 52, Symbole
   einfarbig `label2`, Wert rechts, Fuß „Version 1.3.2 · F…“), Räume (Liste 54, Kreis 32 mit Status-Override).
 
 ### 7.19 Desktop-Dialog (900–1099 auch für Detail)
 
-- Zentriert, Breite je Inhalt (Personen 440, Wetter 500, Licht 480, Türen 460, Garage/Schlösser 560, Alarm 460, Pool 480,
+- Zentriert, Breite je Inhalt (Personen 440, Wetter 720, Licht 480, Türen 460, Garage/Schlösser 560, Alarm 460, Pool 480,
   Medien 480, Klima alle 760, Rollläden alle 780, Müll 440), max. Höhe 900, Radius **34**, Füllung wie das Sheet
   (`sheetFill`, seit Etappe 7, K109: auf dem Glas t .68 fiel farbige Schrift über dem Scrim auf 3,9:1), Weichzeichner
   des Glases (Tönung .68), Schatten `dialog`; Scrim `scrimDesktop` (.22 / .45).
