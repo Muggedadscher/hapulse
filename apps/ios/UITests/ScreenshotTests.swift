@@ -4702,6 +4702,22 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor(timeout: 20) { !off.exists && !status.exists }, "the message stayed")
         XCTAssertFalse(isOn(bell), "the doorbell is on again")
         app.terminate()
+
+        // the same with the doorbell on and its last speaker switched off
+        openSettings("doorbell", app, ["-hp-doorbell", "stuck", "-hp-nvr", "busy"])
+        reveal(speaker, app)
+        flip(id)
+        XCTAssertTrue(waitFor(timeout: 20) { isOn(id) && status.exists && status.label.hasPrefix("In Home Assistant eingerichtet") }, "the speaker was not set up")
+        settle()
+        flip(id)
+        XCTAssertTrue(waitFor(timeout: 20) { !isOn(id) && off.exists && off.label == "Ausschalten" && status.label.hasPrefix("Hier klingelt es: Lautsprecher\n") },
+                      "nothing says that the speaker goes on ringing: \(status.exists ? status.label : "no status")")
+        reveal(off, app)
+        settle()
+        try save(app, "doorbell-speaker-keeps-ringing-de")
+        off.tap()
+        XCTAssertTrue(waitFor(timeout: 20) { !off.exists }, "the message stayed")
+        app.terminate()
     }
 
     /// Leaves a settings page and opens it again: on the iPad through another row of the column beside it.

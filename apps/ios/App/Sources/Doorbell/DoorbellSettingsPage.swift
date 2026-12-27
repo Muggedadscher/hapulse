@@ -267,7 +267,10 @@ private struct DoorbellSpeakerSection: View {
                         }
                     }
                 }
-                SpeakerStatusLine(status: session.doorbellSpeakers[id] ?? .idle) { apply(setting.speakers, setting.speakerVolume, l) }
+                // no speaker is chosen, yet the automation is still there: the button removes it
+                SpeakerStatusLine(status: session.doorbellSpeakers[id] ?? .idle, off: setting.speakers.isEmpty) {
+                    apply(setting.speakers, setting.speakerVolume, l)
+                }
             }
             .hpAnimation(HPMotion.smooth, value: setting.speakers.isEmpty)
             .accessibilityElement(children: .contain)
