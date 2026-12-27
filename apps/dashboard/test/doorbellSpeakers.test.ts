@@ -97,6 +97,15 @@ describe('doorbell speakers in Home Assistant', () => {
     expect(useToastStore.getState().toasts).toHaveLength(1);
   });
 
+  it('a doorbell that is off: one left behind is found and taken away on request', async () => {
+    has({ speakers: ['media_player.a'] });
+    await chosen([]); // what the row of a doorbell that is off asks
+    expect(status()).toEqual({ kind: 'missing' });
+    await writeDoorbellSpeakers(plan(['media_player.a'], false));
+    expect(ha.automations[ID]).toBeUndefined();
+    expect(status()).toEqual({ kind: 'idle' });
+  });
+
   it('changes in a row: one after the other, only the newest is carried out', async () => {
     let go = () => {};
     ha.hold = new Promise((r) => (go = r));

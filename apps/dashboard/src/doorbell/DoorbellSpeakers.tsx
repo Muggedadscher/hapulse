@@ -105,14 +105,16 @@ export function SpeakerRows({ found, many, setting, save }: {
   );
 }
 
-function StatusLine({ status, onRetry }: { status: SpeakerStatus; onRetry: () => void }) {
+/** Below the speakers, or (`off`) below a doorbell that is off while its automation goes on ringing in Home Assistant. */
+export function StatusLine({ status, off, onRetry }: { status: SpeakerStatus; off?: boolean; onRetry: () => void }) {
   const t = useT();
   const text = (() => {
     switch (status.kind) {
       case 'checking': return t('doorbell.settings.speakersChecking');
       case 'saving': return t('doorbell.settings.speakersSaving');
       case 'ok': return t('doorbell.settings.speakersSaved');
-      case 'missing': return t('doorbell.settings.speakersMissing');
+      case 'missing':
+        return off ? t('doorbell.settings.soundOf', { name: t('doorbell.settings.speakers') }) : t('doorbell.settings.speakersMissing');
       case 'error': return `${t(`doorbell.settings.speakersProblem.${status.problem}`)}${status.detail ? ` (${status.detail})` : ''}`;
       default: return t('doorbell.settings.speakersHint');
     }
@@ -126,7 +128,7 @@ function StatusLine({ status, onRetry }: { status: SpeakerStatus; onRetry: () =>
         {text}
         {retry && (
           <button type="button" className="doorbell-speakers__retry" onClick={onRetry}>
-            {t('doorbell.settings.speakersSetup')}
+            {t(off ? 'glas.context.turnOff' : 'doorbell.settings.speakersSetup')}
           </button>
         )}
       </div>

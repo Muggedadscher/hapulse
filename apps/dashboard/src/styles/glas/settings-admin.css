@@ -580,6 +580,11 @@
   box-shadow: var(--g-shadow-tile-lift);
 }
 
+/* a long name ends before the star */
+:root[data-style='glas'] .g-dev-tile[data-favorite] .g-device__name {
+  padding-right: 14px;
+}
+
 :root[data-style='glas'] .g-dev-tile__star {
   position: absolute;
   top: 9px;

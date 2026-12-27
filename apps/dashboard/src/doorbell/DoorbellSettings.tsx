@@ -33,8 +33,8 @@ import { useDoorbellUi } from './doorbellStore';
 import { useDoorbells, useFoundDoorbells } from './useDoorbells';
 import { doorbellGain, playChime, unlockChime } from './chime';
 import { useDeviceStore } from '../stores/deviceStore';
-import { SpeakerRows, speakerPlan } from './DoorbellSpeakers';
-import { writeDoorbellSpeakers } from './speakerSync';
+import { SpeakerRows, speakerPlan, StatusLine } from './DoorbellSpeakers';
+import { checkDoorbellSpeakers, SPEAKERS_IDLE, useSpeakerStatus, writeDoorbellSpeakers } from './speakerSync';
 import './doorbell.css';
 
 export function SettingsSwitch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
@@ -228,6 +228,13 @@ function FoundRow({ found, locks }: { found: FoundDoorbell; locks: { entityId: s
     if (setting.speakers.length > 0) void writeDoorbellSpeakers(speakerPlan(t, found, setting.speakers, setting.speakerVolume, on));
     save({ enabled: on });
   };
+  // off, nothing may ring: an automation left behind in Home Assistant (switched off by an older version, or its removal
+  // failed) is reported here, the only place that is left for it
+  const off = !setting.enabled;
+  useEffect(() => {
+    if (off) void checkDoorbellSpeakers({ entityId: found.entityId, speakers: [], speakerVolume: DOORBELL_SETTING_DEFAULTS.speakerVolume });
+  }, [off, found.entityId]);
+  const speakers = useSpeakerStatus((s) => s.of[found.entityId]) ?? SPEAKERS_IDLE;
   const lock = setting.lockEntity ?? '';
   const thumb = found.cameraId && nvrUsable(cfg) ? cfg.client.snapshotUrl(found.cameraId, Math.floor(Date.now() / 300_000), 160) : null;
   const sub = [found.area, found.cameraId ? null : t('doorbell.settings.noCamera')].filter(Boolean).join(' · ');
@@ -241,6 +248,13 @@ function FoundRow({ found, locks }: { found: FoundDoorbell; locks: { entityId: s
       >
         <SettingsSwitch checked={setting.enabled} onChange={setOn} label={found.name} />
       </SettingsRow>
+      {off && (speakers.kind === 'missing' || speakers.kind === 'error') && (
+        <StatusLine
+          off
+          status={speakers}
+          onRetry={() => void writeDoorbellSpeakers(speakerPlan(t, found, setting.speakers, setting.speakerVolume, false))}
+        />
+      )}
       {setting.enabled && locks.length > 0 && (
         <SettingsRow lead={<Chip tone="info"><Lock size={14} strokeWidth={1.75} /></Chip>} label={t('doorbell.settings.lock')}>
           <label className="doorbell-settings__pick">

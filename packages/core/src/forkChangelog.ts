@@ -52,6 +52,31 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 135,
+    date: '2026-12-27',
+    app: 'later',
+    title: { de: 'Kleine Korrekturen: Start, Klingel, Linien', en: 'Small fixes: start, doorbell, lines' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Seite, die man direkt öffnet, wartet auf die Geräte, statt kurz „Noch nichts zu sichern“ zu zeigen',
+            en: 'A page opened directly waits for the devices instead of saying for a moment that there is nothing',
+          },
+          {
+            de: 'Klingel: Läuten die Lautsprecher weiter, obwohl die Klingel aus ist, steht das in den Einstellungen und lässt sich dort ausschalten',
+            en: 'Doorbell: if the speakers go on ringing although the doorbell is off, the settings say so and turn them off',
+          },
+          {
+            de: 'Kleinigkeiten: Die Linien der Müllabholung enden vor dem Kartenrand, der Stern verdeckt in „Gerät anpassen“ keinen langen Namen mehr, und Rahmen um ausgewählte Zeilen folgen den runden Ecken',
+            en: 'Details: the lines of the waste card end before its edge, the star no longer covers a long name in “Customize device”, and the frame around a focused row follows the round corners',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 134,
     date: '2026-12-27',
     app: 'same',
