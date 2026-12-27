@@ -767,4 +767,6 @@ export { ACCENT_PRESETS, accentPresetOf } from './accentPresets.js';
 export type { AccentPreset, AccentPresetId } from './accentPresets.js';
 // [fork] weather forecasts (weather/subscribe_forecast)
 export { supportsForecast, preferredForecastType, parseForecast, upcomingForecast } from './weatherForecast.js';
+export { weatherWet, weatherOutlook, weatherBars, sunToday, windBearing, windFrom, uvClass } from './weather.js'; // [fork]
+export type { WeatherWet, WeatherOutlook, WeatherBar, SunTimes, WindFrom, UvClass } from './weather.js'; // [fork]
 export type { ForecastType } from './weatherForecast.js';

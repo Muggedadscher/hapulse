@@ -99,10 +99,9 @@ export function useWeatherEntity(): HassEntity | undefined {
   return useEntityStore(
     useShallow((s) => {
       if (preferred && s.entities[preferred]) return s.entities[preferred];
-      for (const [id, entity] of Object.entries(s.entities)) {
-        if (id.startsWith('weather.')) return entity;
-      }
-      return undefined;
+      // [fork] the first by id, as in the app: the order Home Assistant sends them in may change
+      const first = Object.keys(s.entities).filter((id) => id.startsWith('weather.')).sort()[0];
+      return first ? s.entities[first] : undefined;
     })
   );
 }

@@ -37,6 +37,7 @@
 @import './schedule.css';
 @import './room-temperature.css';
 @import './humidifier.css'; /* [fork] humidifier rows of the overview's climate card */
+@import './weather.css'; /* [fork] the weather window */
 @import './overview-controls.css'; /* [fork] main room, climate and blinds of the overview, their windows */
 @import './assistant.css'; /* [fork] Haus-Assistent */
 /* [fork] the Glas look of the Sentinel package's parts (@sentinel-nvr/web ≥ 0.21.0; HAPulse leads it, Sentinel's own UI

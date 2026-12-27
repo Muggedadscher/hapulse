@@ -20,9 +20,6 @@
     .garage-list,
     .locks-list,
     .alarm-panel-card__state-section,
-    .weather-modal__hero,
-    .weather-modal__stat,
-    .weather-modal__forecast-list,
     .waste-modal__next,
     .waste-modal__list,
     .g-notes__list
@@ -43,7 +40,6 @@
     .doors-modal__list,
     .garage-list,
     .locks-list,
-    .weather-modal__forecast-list,
     .waste-modal__list,
     .g-notes__list
   ) {
@@ -59,7 +55,6 @@
   :is(
     .lights-modal__group-label,
     .doors-modal__group-label,
-    .weather-modal__forecast-title,
     .waste-modal__section-label
   ) {
   color: var(--text-dim);
@@ -82,7 +77,7 @@
   display: none;
 }
 
-:root[data-style='glas'] .modal-body :is(.lights-modal__group-label, .weather-modal__forecast-title) {
+:root[data-style='glas'] .modal-body .lights-modal__group-label {
   margin: 0 4px 8px;
   padding: 0;
 }
@@ -96,7 +91,6 @@
     .doors-modal__row,
     .garage-row,
     .locks-row,
-    .weather-modal__forecast-row,
     .waste-modal__row,
     .g-notes__row
   ),
@@ -113,7 +107,6 @@
 :root[data-style='glas'] .modal-body .doors-modal__row + .doors-modal__row,
 :root[data-style='glas'] :is(.modal-body, .security-page) .garage-row + .garage-row,
 :root[data-style='glas'] :is(.modal-body, .security-page) .locks-row + .locks-row,
-:root[data-style='glas'] .modal-body .weather-modal__forecast-row + .weather-modal__forecast-row,
 :root[data-style='glas'] .modal-body .waste-modal__row + .waste-modal__row,
 :root[data-style='glas'] .modal-body .g-notes__row + .g-notes__row {
   background-image: linear-gradient(var(--g-sep), var(--g-sep));
@@ -861,187 +854,10 @@
   outline-offset: 2px;
 }
 
-/* ---- Weather: head 48/54 700, figures 3 × 3 (radius 16), forecast list rows 48 with rain in blueInk; the entity
-   choice for editors stays. HAPulse shows hourly and daily forecasts as the same list (no own hour strip). ---- */
-:root[data-style='glas'] .modal-body .weather-modal__picker {
-  margin: 0 0 12px;
-  padding: 0 4px;
-  border: 0;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__picker-label {
-  color: var(--text-dim);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 400;
-}
-
 /* 16 px at least: iOS zooms into smaller fields on focus (K54; also the entity search of Settings → Entities and the
    NVR windows: connection fields and the room of each camera) */
 :root[data-style='glas'] .modal-body :is(.settings-text-input, .nvr-input, .nvr-select__native) {
   font-size: 16px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__picker-select select {
-  min-height: 36px;
-  padding: 0 32px 0 14px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--g-fill);
-  color: var(--g-label);
-  font-family: var(--g-font);
-  font-size: 16px;
-  line-height: 20px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__picker-select select:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__picker-chevron {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__content {
-  gap: 12px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero {
-  padding: 20px;
-}
-
-/* the condition wash belongs to Klassisch; the sketch's head is a plain group */
-:root[data-style='glas'] .modal-body .weather-modal__hero-wash {
-  display: none;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero-body {
-  gap: 16px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero-icon {
-  color: var(--g-label);
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero-info {
-  gap: 0;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero-temp {
-  color: var(--g-label);
-  font-size: 48px;
-  line-height: 54px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero-condition {
-  margin: 0;
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__hero-name {
-  margin: 0;
-  color: var(--g-label-2);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__stats {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__stat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    'icon label'
-    'value value';
-  align-items: start;
-  gap: 2px 5px;
-  padding: 10px 10px 12px;
-  border-radius: 16px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__stat-icon {
-  grid-area: icon;
-  height: 18px;
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__stat-label {
-  grid-area: label;
-  overflow: visible;
-  color: var(--g-label-2);
-  font-size: 13px;
-  line-height: 18px;
-  white-space: normal;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__stat-value {
-  grid-area: value;
-  margin-top: 6px;
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-  white-space: normal;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast {
-  gap: 0;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-title {
-  margin-top: 8px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-row {
-  gap: 8px; /* 390 px: rain, high and low side by side */
-  min-height: 48px;
-  padding: 0 16px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-label {
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 400;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-icon {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-precip {
-  width: 72px; /* "6,1 mm" with its drop on one line */
-  white-space: nowrap;
-  color: var(--g-blue-ink);
-  font-size: 15px;
-  line-height: 20px;
-}
-
-:root[data-style='glas'] .modal-body :is(.weather-modal__forecast-hi, .weather-modal__forecast-lo) {
-  font-size: 17px;
-  line-height: 22px;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-hi {
-  color: var(--g-label);
-  font-weight: 600;
-}
-
-:root[data-style='glas'] .modal-body .weather-modal__forecast-lo {
-  margin-left: 0;
-  color: var(--g-label-2);
-  font-weight: 400;
 }
 
 /* ---- Waste: the next date as the head group, the dates as a list 48; "(verlegt)" stays visible ---- */
@@ -1271,8 +1087,6 @@
       .garage-list,
       .locks-list,
       .alarm-panel-card__state-section,
-      .weather-modal__hero,
-      .weather-modal__forecast-list,
       .waste-modal__next,
       .waste-modal__list,
       .g-notes__list
@@ -1285,7 +1099,6 @@
     :is(
       .lights-modal__group-label,
       .doors-modal__group-label,
-      .weather-modal__forecast-title,
       .waste-modal__section-label,
       .doors-modal__group-count
     ) {
@@ -1323,9 +1136,6 @@
       .garage-list,
       .locks-list,
       .alarm-panel-card__state-section,
-      .weather-modal__hero,
-      .weather-modal__stat,
-      .weather-modal__forecast-list,
       .waste-modal__next,
       .waste-modal__list,
       .g-notes__list
