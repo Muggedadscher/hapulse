@@ -120,7 +120,18 @@
   margin-right: 12px;
 }
 
-/* volume rows: the iOS line in Glas colours (label2 on fill2) and the switch's white knob */
+/* volume rows: they belong to the row above (no separator, in line with its words), the iOS line in Glas colours
+   (label2 on fill2) and the white pill iOS has as a knob */
+:root[data-style='glas'] .settings-page .settings-card__row.doorbell-volume {
+  min-height: 52px;
+  padding: 0 16px 8px 52px;
+}
+:root[data-style='glas'] .settings-page .settings-card__row.doorbell-volume::before {
+  content: none;
+}
+:root[data-style='glas'] .settings-page .doorbell-volume__icon {
+  color: var(--g-label-2);
+}
 :root[data-style='glas'] .slider.doorbell-volume__slider {
   background: linear-gradient(
     to right,
@@ -129,16 +140,34 @@
   );
 }
 :root[data-style='glas'] .slider.doorbell-volume__slider::-webkit-slider-thumb {
+  width: 38px;
+  height: 24px;
+  border-radius: 12px;
   border: 0;
   background: var(--g-knob);
   box-shadow: var(--g-shadow-knob);
 }
 :root[data-style='glas'] .slider.doorbell-volume__slider::-moz-range-thumb {
+  width: 38px;
+  height: 24px;
+  border-radius: 12px;
   border: 0;
   background: var(--g-knob);
   box-shadow: var(--g-shadow-knob);
 }
+:root[data-style='glas'] .settings-page .doorbell-settings__thumb {
+  width: 64px;
+  height: 48px;
+  margin-left: -4px;
+  border-radius: 12px;
+}
+:root[data-style='glas'] .settings-page .doorbell-speakers__retry {
+  color: var(--g-accent-ink);
+  font-weight: 600;
+}
 :root[data-style='glas'] .doorbell-volume__play {
+  width: 36px;
+  height: 36px;
   background: var(--g-fill-2);
   color: var(--g-label);
 }
