@@ -13,6 +13,7 @@ import sys
 START = re.compile(r"Test Case '-\[\S+ (\w+)\]' started")
 END = re.compile(r"Test Case '-\[\S+ (\w+)\]' (passed|failed|skipped) \(([\d.]+) seconds\)")
 STEP = re.compile(r"^\s*t =\s+([\d.]+)s(\s+)(.*\S)")
+SETTLED = re.compile(r"Settled (still|limit) after ([\d.]+) s, last change ([\d.]+) s, (\d+) pictures")
 LONG = 8.0  # seconds: a single step worth a look
 
 
@@ -72,6 +73,14 @@ for path in sys.argv[1:]:
         for wait in waits:
             bins[sum(wait >= edge for edge in (0.2, 0.5, 1, 2, 8))] += wait
         print(f"{sum(waits):7.0f} {len(waits):6} {step:28}" + "".join(f"{b:7.0f}" for b in bins))
+    with open(path, errors="replace") as log:
+        settled = [(m[1], float(m[2]), float(m[3]), int(m[4])) for m in SETTLED.finditer(log.read())]
+    if settled:
+        print("-- settle (ScreenshotTests.settle): how it ended, count, seconds, pictures, seconds until the last change")
+        for name, group in (("no change at all", [s for s in settled if s[0] == "still" and s[2] == 0]),
+                            ("came to rest", [s for s in settled if s[0] == "still" and s[2] > 0]),
+                            ("ran into the limit", [s for s in settled if s[0] == "limit"])):
+            print(f"{name:20} {len(group):5} {sum(s[1] for s in group):7.0f} {sum(s[3] for s in group):6} {sum(s[2] for s in group):7.0f}")
     print(f"-- single steps from {LONG:.0f} s: {len(longs)}, {sum(l[0] for l in longs):.0f} s")
     for spent, name, text in sorted(longs, reverse=True)[:25]:
         print(f"{spent:7.1f} {name}: {text}")

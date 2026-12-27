@@ -75,17 +75,25 @@ final class ScreenshotTests: XCTestCase {
     /// in place of a fixed sleep before a picture or a tap, so an animation is waited for exactly as long as it runs.
     @MainActor
     private func settle(_ limit: TimeInterval = 3) {
-        let end = Date().addingTimeInterval(limit)
-        var last = Self.pixels(XCUIScreen.main.screenshot())
-        var still = 0
-        repeat {
-            Thread.sleep(forTimeInterval: 0.25)
-            let now = Self.pixels(XCUIScreen.main.screenshot())
-            // alike twice in a row (half a second): a short pause in an animation or a load does not count as rest
-            still = now == last ? still + 1 : 0
-            if still >= 2 { return }
-            last = now
-        } while Date() < end
+        XCTContext.runActivity(named: "Settle") { _ in
+            let start = Date()
+            var change: TimeInterval = 0
+            var shots = 1
+            var last = Self.pixels(XCUIScreen.main.screenshot())
+            var still = 0
+            repeat {
+                Thread.sleep(forTimeInterval: 0.25)
+                let now = Self.pixels(XCUIScreen.main.screenshot())
+                shots += 1
+                // alike twice in a row (half a second): a short pause in an animation or a load does not count as rest
+                if now == last { still += 1 } else { still = 0; change = Date().timeIntervalSince(start) }
+                last = now
+            } while still < 2 && Date().timeIntervalSince(start) < limit
+            // read by scripts/ui-times.py: the log shows no line of its own for screenshots and sleeps
+            let result = still < 2 ? "limit" : "still"
+            let text = String(format: "Settled %@ after %.2f s, last change %.2f s, %d pictures", result, Date().timeIntervalSince(start), change, shots)
+            XCTContext.runActivity(named: text) { _ in }
+        }
     }
 
     /// A screenshot's raw pixels (cheaper to compare than its PNG).
