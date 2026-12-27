@@ -52,6 +52,31 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 145,
+    date: '2026-12-28',
+    title: { de: 'An der Klingel sprechen', en: 'Talk at the doorbell' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Im Klingelfenster gibt es den Knopf „Sprechen“: Ein Tipp startet Live-Bild, Ton und Mikrofon zusammen, ein zweiter schaltet das Mikrofon wieder aus',
+            en: 'The doorbell window has a “Speak” button: one tap starts the live picture, the sound and the microphone together, a second tap turns the microphone off again',
+          },
+          {
+            de: 'Auf der Kameraseite und der Haustür-Seite sitzt das Mikrofon unten links im Bild, gegenüber vom Ton',
+            en: 'On the camera page and the front door page the microphone sits at the bottom left of the picture, opposite the sound',
+          },
+          {
+            de: 'Der Knopf erscheint nur bei Klingeln, über die man sprechen kann. Im Browser braucht das Mikrofon eine https-Adresse',
+            en: 'The button only appears for doorbells you can talk through. In the browser the microphone needs an https address',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 144,
     date: '2026-12-27',
     title: { de: 'Mitteilungen auf iPhone und iPad', en: 'Notifications on iPhone and iPad' },

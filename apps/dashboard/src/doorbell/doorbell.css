@@ -64,9 +64,24 @@
   color: white;
   cursor: pointer;
 }
-.doorbell-live__sound[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
+/* the microphone (package TalkButton) on the picture, opposite the sound */
+.doorbell-live .nvr-mic {
+  left: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: color-mix(in srgb, black 55%, transparent);
+  color: white;
+}
+.doorbell-live .nvr-mic[aria-pressed='true'],
+.doorbell-call__btn--talk[aria-pressed='true'] .doorbell-call__disc {
+  background: white;
+  color: color-mix(in srgb, black 85%, transparent);
+}
+.doorbell-live .nvr-mic:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 /* --- call screen (like an incoming FaceTime call) -------------------- */
@@ -137,6 +152,19 @@
   gap: clamp(20px, 8vw, 48px);
   padding: 4px 0 8px;
 }
+/* four: columns of the same width, so a long word below one does not push the others */
+.doorbell-call__btns--four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 96px));
+  gap: clamp(4px, 1.5vw, 24px);
+}
+.doorbell-call__btns--four .doorbell-call__btn {
+  min-width: 0;
+}
+.doorbell-call__btns--four .doorbell-call__disc {
+  width: 68px;
+  height: 68px;
+}
 .doorbell-call__btn {
   display: flex;
   flex-direction: column;
@@ -162,6 +190,20 @@
   border-radius: 50%;
   background: var(--bg-subtle);
   color: var(--text);
+}
+.doorbell-call__btn--talk .doorbell-call__disc {
+  position: relative; /* the rings */
+}
+/* the package's rings are measured for a 44 px button: around this one they would run over its word */
+.doorbell-call__disc .nvr-talkrings > i {
+  scale: calc(1.08 + 0.1 * var(--nvr-voice, 0));
+}
+.doorbell-call__disc .nvr-talkrings > i + i {
+  scale: calc(1.12 + 0.16 * var(--nvr-voice, 0));
+}
+.doorbell-call__wait {
+  width: 28px;
+  height: 28px;
 }
 .doorbell-call__btn--go .doorbell-call__disc {
   background: var(--positive);
