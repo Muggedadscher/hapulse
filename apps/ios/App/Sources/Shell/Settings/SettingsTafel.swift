@@ -161,15 +161,13 @@ struct SettingsTafelCard: View {
         .buttonStyle(.plain)
         .hpPointer(.row)
         .contextMenu {
-            Button {
+            MenuEntry(l.t("settings.version.copy"), "doc.on.doc") {
                 UIPasteboard.general.string = build.map { "\(version) (\($0))" } ?? version
                 withAnimation(.easeOut(duration: 0.2)) { copied = true }
                 Task {
                     try? await Task.sleep(for: .seconds(2))
                     withAnimation(.easeOut(duration: 0.2)) { copied = false }
                 }
-            } label: {
-                Label(l.t("settings.version.copy"), systemImage: "doc.on.doc")
             }
         }
         .accessibilityIdentifier("hp.settings.version")

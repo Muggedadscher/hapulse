@@ -371,7 +371,7 @@ extension View {
     /// A row of a long, lazy list: it brings its part of the group's surface (`HPListGroup` builds every row at once).
     func lazyGroupRow(first: Bool, last: Bool, separatorInset: CGFloat = 16) -> some View {
         overlay(alignment: .top) {
-            if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, separatorInset).accessibilityHidden(true) }
+            if !first { HPSeparator(leading: separatorInset) }
         }
         .background(.glas(.card)) // like the tafel and the tiles (`group` is lighter in the dark)
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: first ? 22 : 0, bottomLeadingRadius: last ? 22 : 0,

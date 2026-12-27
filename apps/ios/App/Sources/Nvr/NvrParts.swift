@@ -223,7 +223,7 @@ private struct NvrEventItem: View {
         .buttonStyle(HPPressButtonStyle())
         .hpZoomSource(moment.zoomID)
         .contextMenu {
-            Button(l.t("nvr.player.play"), systemImage: "play") { nav.openCamera(moment) }
+            MenuEntry(l.t("nvr.player.play"), "play") { nav.openCamera(moment) }
         } preview: {
             NvrEventPicture(client: client, camera: event.camera, ts: event.ts, large: true).frame(width: 340, height: 255)
         }

@@ -211,6 +211,47 @@ extension Door {
         return rows
     }
 
+    // MARK: when a finger opened last
+
+    public enum FingerUse: Equatable, Sendable {
+        case at(Date)
+        /// not once since it was enrolled
+        case notYet
+        /// not in the days Home Assistant keeps
+        case notLately
+    }
+
+    /// What the automation's lines say about fingers: the openings, newest first, and how far back the lines reach (ms).
+    struct FingerLog: Equatable, Sendable {
+        var openings: [Activity] = []
+        var since: Double?
+    }
+
+    static func fingerLog(_ lockRows: JSONValue?) -> FingerLog {
+        var log = FingerLog()
+        for r in lockRows?.array ?? [] {
+            guard let w = r["when"]?.number, let m = r["message"]?.string, r["state"]?.string == nil, let a = parse(line: m, at: w * 1000) else { continue }
+            log.since = min(log.since ?? a.at, a.at)
+            if a.kind == .erkannt { log.openings.append(a) }
+        }
+        log.openings.sort { $0.at > $1.at }
+        return log
+    }
+
+    /// When a finger opened last; nil when the lines cannot tell. `person`: as the lines name them, `fingers`: all of
+    /// that person's fingers.
+    static func use(of finger: StoredFinger, person: String, fingers: [String], in log: FingerLog, now: Date) -> FingerUse? {
+        // a finger enrolled again under the same name starts anew; the controller's clock may be a little off
+        let enrolled = finger.enrolledAt.map { $0 - 60_000 } ?? -.infinity
+        let own = log.openings.filter { $0.person == person && $0.at >= enrolled }
+        if let last = own.first(where: { sameName($0.finger ?? "", finger.name) }) { return .at(Date(timeIntervalSince1970: last.at / 1000)) }
+        // an opening under a name none of the fingers has: one of them was renamed, it could be this one
+        if own.contains(where: { a in !fingers.contains { sameName($0, a.finger ?? "") } }) { return nil }
+        guard let since = log.since else { return nil }
+        if let at = finger.enrolledAt, since <= at + 60_000 { return .notYet }
+        return since <= now.timeIntervalSince1970 * 1000 - Double(activityDays - 1) * 86_400_000 ? .notLately : nil
+    }
+
     // MARK: the activity automation
 
     /// The automation's id (HA config id) for a controller.

@@ -65,7 +65,7 @@ struct PlanTimes<Extra: View>: View {
                 VStack(spacing: 6) {
                     PlanCard {
                         ForEach(periods.indices, id: \.self) { i in
-                            if i > 0 { PoolHairline(inset: 0) }
+                            if i > 0 { PoolHairline() }
                             row(i, l)
                         }
                     }

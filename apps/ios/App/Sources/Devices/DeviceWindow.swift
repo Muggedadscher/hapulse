@@ -99,6 +99,7 @@ struct DeviceWindow: View {
             HPHeadSymbol("lucide.ellipsis")
         }
         .buttonStyle(.plain)
+        .tint(GlasStyle.glas(.label))
         .hpPointer(.circle)
         .accessibilityLabel(l.t("nav.more"))
         .accessibilityIdentifier("hp.device.more")
@@ -340,6 +341,7 @@ private struct DeviceEntityRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .tint(GlasStyle.glas(.label))
         .hpPointer(.text)
         .accessibilityLabel(Text(verbatim: name))
         .accessibilityValue(Text(verbatim: word(current)))

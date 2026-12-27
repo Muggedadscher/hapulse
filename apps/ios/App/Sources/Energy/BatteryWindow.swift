@@ -500,7 +500,7 @@ private struct PhaseRow: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 9)
         .frame(minHeight: 60)
-        .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 58) }
+        .overlay(alignment: .top) { HPSeparator(leading: 58) }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.battery.phase")
     }

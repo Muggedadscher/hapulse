@@ -62,10 +62,8 @@ public enum SentinelClipRules {
     public static let leadMs: Double = 10_000
     /// the plugin cuts the end to "now − 10 s"
     public static let liveEdgeMs: Double = 10_000
-    /// proposal around the playback position
-    public static let aroundMs: Double = 30_000
-    /// proposal while live
-    public static let liveMs: Double = 60_000
+    /// the time the timeline shows closer when a clip is begun: no length yet, about a minute to pull
+    public static let beginMs: Double = 60_000
     public static let gapMs: Double = 2_000
     /// status poll of a running export
     public static let pollMs: Double = 700
@@ -97,21 +95,6 @@ public enum SentinelClipRules {
         if cap && to - from > maxMs { to = from + maxMs }
         if to < from { from = to }
         return SentinelRange(from: from, to: to)
-    }
-
-    /// What the button proposes: the event at the playback position (newest first), else ± 30 s, live (`playhead` nil)
-    /// the last minute (`clipProposal`).
-    public static func proposal(playhead: Double?, now: Double, events: [SentinelEvent], oldest: Double? = nil) -> Proposal {
-        func cut(_ r: SentinelRange, open: Bool = false) -> Proposal { Proposal(range: clamp(r, now: now, oldest: oldest), open: open) }
-        guard let p = playhead else { return cut(SentinelRange(from: now - liveEdgeMs - liveMs, to: now - liveEdgeMs)) }
-        var hit: Proposal?
-        var hitTs = -Double.infinity
-        for e in events where e.timestamp > hitTs {
-            let r = range(for: e, now: now)
-            if p >= r.range.from && p <= r.range.to { (hit, hitTs) = (r, e.timestamp) }
-        }
-        if let hit { return cut(hit.range, open: hit.open) }
-        return cut(SentinelRange(from: p - aroundMs, to: p + aroundMs))
     }
 
     /// Moves one edge. An edge that passes the other swaps roles, so the range never turns upside down (`clipSetEdge`).

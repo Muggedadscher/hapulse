@@ -13,6 +13,7 @@ hier, das Web zieht nach.
 | Aktivität | fünf Zeilen, „Alle“ mit Filter; Klingeln mit Bild von der Tür |
 | Fingerabdrücke | je Person aus Home Assistant; Bewohner ändern die eigenen, das Wandtablet und Admins alle |
 | Anlernen | Finger wählen, auflegen, anheben, noch einmal auflegen; Kreis füllt sich, bei einem Fehler „Nochmal versuchen“ |
+| Finger | Name, angelernt am, zuletzt benutzt (aus der Aktivität, also höchstens 10 Tage zurück; reicht sie nicht so weit oder wurde ein Finger umbenannt, fehlt die Zeile), löschen |
 | Gäste | Name, Ablaufdatum oder ohne Ende, verlängern, löschen |
 | Licht, Technik | Regler; Technik als Fenster nur für Admins, dort auch der Türkontakt und „Neu starten“ mit Rückfrage |
 
@@ -24,7 +25,6 @@ Abweichungen vom Entwurf, mit Grund:
 - Das Ende eines Gastes ist eine Datumszeile und ein Schalter „Ohne Ende“ im Fenster des Gastes.
 - Den Türkontakt wählt ein Admin in „Technik“. Die App rät ihn nicht, sonst stünde vielleicht der falsche Kontakt für „Tür offen“.
 - Anheben und wieder auflegen teilen sich einen Text („Anheben und wieder auflegen“), der Kreis zeigt den Fortschritt.
-- „Zuletzt benutzt“ je Finger ist nicht gebaut.
 - Auf dem iPad stehen die Fenster und Rückfragen so hoch wie ihr Inhalt in der Mitte (`hpWindowHeight`); auf dem iPhone unten.
 - Belegte Fächer ohne Namen im Sensor zeigt die App nicht an.
 

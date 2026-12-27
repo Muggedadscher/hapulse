@@ -118,6 +118,7 @@ struct WeatherWindow: View {
             HPHeadSymbol("lucide.ellipsis")
         }
         .buttonStyle(.plain)
+        .tint(GlasStyle.glas(.label))
         .hpPointer(.circle)
         .accessibilityLabel(l.t("nav.more"))
         .accessibilityIdentifier("hp.weather.more")
