@@ -2505,7 +2505,7 @@
   "manage.name.title": "Nom et couleur",
   "manage.name.preview": "Voilà ce que tout le monde voit pendant que vous choisissez.",
   "manage.name.previewMine": "Voilà ce que vous voyez pendant que vous choisissez.",
-  "manage.name.foot": "Visible dans le navigateur et dans la barre latérale de l’iPad. L’icône de l’écran d’accueil ne change pas.",
+  "manage.name.foot": "Visible dans le navigateur, dans la barre latérale de l’iPad et, avec la couleur d’accentuation, comme icône de l’app sur iPhone et iPad. Le changement est brièvement signalé par iOS.",
   "heatingSetup.thermostat": "Thermostat",
   "heatingSetup.notNeeded": "Pas nécessaire",
   "heatingSetup.offWhenOpen": "Chauffage coupé si ouvert",

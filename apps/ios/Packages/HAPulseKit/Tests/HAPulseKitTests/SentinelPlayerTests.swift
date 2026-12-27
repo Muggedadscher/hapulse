@@ -554,6 +554,40 @@ import Testing
         #expect(l.commands.contains("api/relay-scrub?session=s1&on=1"))
     }
 
+    /// "Next" twice in a row means two events, on the way there as well as before the event has happened in the picture.
+    @Test func nextCountsFromTheEventChosen() {
+        let l = Lab(runs: true), p = l.player!, ts = l.now - 1_800_000
+        func event(_ at: Double) -> SentinelEvent { SentinelEvent(id: "\(at)", timestamp: at, classes: ["car"]) }
+        #expect(p.eventPlace == l.now)
+        l.playing(ts)
+        #expect(p.eventPlace == p.position)
+        let first = event(ts + 60_000)
+        #expect(first.playTs < first.timestamp - 500)
+        p.play(first)
+        #expect(p.eventPlace == first.timestamp)
+        l.answer()
+        // there, but still before the event itself
+        let t0 = l.now
+        l.position = { .object(["t": .number(first.playTs + l.now - t0), "r": .number(1), "v": .number(1)]) }
+        l.run(1500, fps: 20)
+        #expect(p.position! < first.timestamp && p.eventPlace == first.timestamp)
+        // it has happened: the picture counts again
+        l.run(20_000, fps: 20)
+        #expect(p.position! > first.timestamp && p.eventPlace == p.position)
+        // any other place asked for ends it
+        p.play(first)
+        p.play(at: ts)
+        #expect(p.eventPlace < first.playTs)
+        let later = event(ts + 600_000)
+        p.play(later)
+        #expect(p.eventPlace == later.timestamp)
+        p.scrubBegin()
+        #expect(p.eventPlace < later.playTs)
+        p.play(first)
+        p.goLive()
+        #expect(p.eventPlace == l.now)
+    }
+
     @Test func aFarJumpIsStillCut() {
         let l = Lab(runs: true), p = l.player!
         p.setClips([SentinelClip(id: "a", startTime: l.now - 36_000_000, duration: 36_000_000)], range: SentinelRange(from: l.now - 36_000_000, to: l.now + 60_000))
