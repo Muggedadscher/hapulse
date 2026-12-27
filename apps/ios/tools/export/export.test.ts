@@ -851,7 +851,7 @@ describe('iOS export', () => {
             tone: /^ data-g-tone="([a-z]+)"/.exec(row)?.[1] ?? null, icon: icon(row),
             label: span(row, 'security-row__label'), value: span(row, 'security-row__value'),
           })),
-          allNormal: security.includes('security-card__summary"'), calm: security.includes('lucide-shield-check'),
+          allNormal: security.includes('security-card__summary"'),
         },
         activity: activity.split('<li class="g-sys-item"').slice(1).map((row) => ({
           symbol: icon(row), name: span(row, 'g-sys-row__name'), text: span(row, 'g-sys-row__sub'), time: span(row, 'g-sys-row__value'),
@@ -1420,15 +1420,11 @@ describe('iOS export', () => {
         return { days, clips: m.clips.map((c) => c.id), events: m.events.map((e) => e.timestamp), motion: m.motion, codecs: m.codecs, oldestDay: m.oldestDay,
           today: cam.eventsOnDay(m.events, midnight), midnight };
       });
-      const proposals = times(80, () => {
-        const list = times(8, (i) => event(i)) as ReturnType<typeof event>[];
-        const live = !r(4);
-        const playhead = r(9) ? T0 - r(900_000) : null;
+      const ranges = times(80, () => {
         const oldest = r(2) ? T0 - r(900_000) : undefined;
         const from = T0 - r(4_000_000), to = from + r(4_000_000), cap = !!r(3);
         const edge = pick(['from', 'to'] as const), ts = from + r(6_000_000) - 1_000_000;
-        return { events: list, live, playhead, now: T0, oldest, from, to, cap, edge, ts,
-          out: clip.clipProposal({ live, playhead, now: T0, events: list, oldest }),
+        return { now: T0, oldest, from, to, cap, edge, ts,
           clamped: clip.clampClipRange({ from, to }, { now: T0, oldest, cap }), moved: clip.clipSetEdge({ from, to }, edge, ts) };
       });
       const errors = [0, 400, 404, 409, 413, 429, 500, 503, 507].flatMap((status) =>
@@ -1492,14 +1488,14 @@ describe('iOS export', () => {
       const rooms = { cams, assigned, ids: camerasForArea(assigned, 'a1', cams).map((c) => c.id) };
 
       const constants = {
-        maxMs: clip.CLIP_MAX_MS, padMs: clip.CLIP_PAD_MS, leadMs: clip.CLIP_LEAD_MS, liveEdgeMs: clip.CLIP_LIVE_EDGE_MS, aroundMs: clip.CLIP_AROUND_MS,
-        liveMs: clip.CLIP_LIVE_MS, gapMs: clip.CLIP_GAP_MS, pollMs: clip.CLIP_POLL_MS, pollGiveUpMs: clip.CLIP_POLL_GIVEUP_MS,
+        maxMs: clip.CLIP_MAX_MS, padMs: clip.CLIP_PAD_MS, leadMs: clip.CLIP_LEAD_MS, liveEdgeMs: clip.CLIP_LIVE_EDGE_MS,
+        gapMs: clip.CLIP_GAP_MS, pollMs: clip.CLIP_POLL_MS, pollGiveUpMs: clip.CLIP_POLL_GIVEUP_MS,
         gapSnapMs: clipList.GAP_SNAP_MS, minSpanMs: api.SENTINEL_MIN_SPAN_MS, priority: api.SENTINEL_CLASS_PRIORITY,
         deadPolls: relay.DEAD_POLLS, retries: relay.RELAY_RETRIES, swapMs: stills.SWAP_MS, markCapMs: stills.MARK_CAP_MS,
         liftFrames: stills.LIFT_FRAMES, liftFadeMs: stills.LIFT_FADE_MS, stillCapMs: stills.STILL_CAP_MS,
         group: [groupsMod.GROUP_PX, groupsMod.GROUP_FILL, groupsMod.GROUP_MIN_STEP],
       };
-      writeJson(join(FIX, 'sentinelRules.json'), { constants, events, durations, storage, bytes, words, clock, clipCases, merge, proposals, errors,
+      writeJson(join(FIX, 'sentinelRules.json'), { constants, events, durations, storage, bytes, words, clock, clipCases, merge, ranges, errors,
         groups, refresh, positions, settles, retries, areas, suggest, rooms });
     } finally {
       process.env.TZ = before;

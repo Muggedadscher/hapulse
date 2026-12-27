@@ -48,6 +48,17 @@ public struct DoorText: Sendable {
     /// "Heute, 08:46": when the still picture was taken.
     public func picture(_ date: Date, now: Date) -> String { "\(day(date, now: now)), \(time(date))" }
 
+    /// "Heute, 17:00", "Mo. 08:42", "Noch nicht": when a finger opened last.
+    public func use(_ use: Door.FingerUse, now: Date) -> String {
+        switch use {
+        case .at(let date):
+            let yesterday = calendar.date(byAdding: .day, value: -1, to: now).map { calendar.isDate(date, inSameDayAs: $0) } ?? false
+            return yesterday || calendar.isDate(date, inSameDayAs: now) ? picture(date, now: now) : when(date, now: now)
+        case .notYet: return l.t("door.fp.usedNotYet")
+        case .notLately: return l.t("door.fp.usedNotLately")
+        }
+    }
+
     /// A stored label in the app's language; a name somebody wrote stays.
     public func finger(_ label: String) -> String {
         Door.fingerKey(label).map { l.t("door.fingerName.\($0)") } ?? label

@@ -24,6 +24,8 @@ import Observation
     public private(set) var open = false
     /// The edge on the timeline's line.
     public private(set) var edge: SentinelClipRules.Edge?
+    /// The edge on the line was not moved yet: time to say how.
+    public private(set) var untouched = false
     public private(set) var state = State.idle
     /// The job as the plugin took it (gaps, a lowered end).
     public private(set) var job: SentinelExportStart?
@@ -54,9 +56,14 @@ import Observation
 
     // MARK: range
 
-    /// The button: the event at the picture, else around it, live the last minute.
-    public func start(playhead: Double?, events: [SentinelEvent], oldest: Double?) {
-        take(SentinelClipRules.proposal(playhead: playhead, now: now(), events: events, oldest: oldest))
+    /// The button: the clip begins at the picture and its end is on the line, to be pulled from there. At the live end
+    /// nothing lies ahead: there it ends now, and its beginning is pulled.
+    public func start(playhead: Double?, oldest: Double?) {
+        let end = now() - SentinelClipRules.liveEdgeMs
+        let at = max(min(playhead ?? end, end), oldest ?? -.infinity)
+        drop()
+        (range, open, line, untouched) = (SentinelRange(from: at, to: at), false, at, true)
+        edge = end - at < SentinelClipRules.liveEdgeMs ? .from : .to
     }
 
     /// An event as a clip; the answer is where the video goes: the clip's start.
@@ -68,14 +75,14 @@ import Observation
 
     private func take(_ p: SentinelClipRules.Proposal) {
         drop()
-        (range, open, edge) = (p.range, p.open, nil)
+        (range, open, edge, line, untouched) = (p.range, p.open, nil, nil, false)
     }
 
-    /// A tap on "Von" or "Bis": that edge goes onto the line, a second tap lets it go. Not while a clip is made.
-    public func toggle(_ e: SentinelClipRules.Edge) {
+    /// A tap on "Von" or "Bis": that edge goes onto the line and stays there until the other one is tapped (in the web a
+    /// second tap lets it go, and pulling then changes nothing). Not while a clip is made.
+    public func choose(_ e: SentinelClipRules.Edge) {
         guard let range, !busy else { return }
-        edge = edge == e ? nil : e
-        line = edge == nil ? nil : e == .from ? range.from : range.to
+        (edge, line, untouched) = (e, e == .from ? range.from : range.to, true)
     }
 
     /// An edge to a time of its own (keys i and o).
@@ -83,7 +90,7 @@ import Observation
         guard let range, !busy else { return }
         drop()
         let new = SentinelClipRules.move(e, of: range, to: ts)
-        (self.range, open) = (new.range, false)
+        (self.range, open, untouched) = (new.range, false, false)
         if edge != nil { (edge, line) = (new.edge, ts) }
     }
 
@@ -95,12 +102,12 @@ import Observation
         guard let edge, let range, ts != line else { return }
         let new = SentinelClipRules.move(edge, of: range, to: ts)
         if new.range != range { drop() }
-        (self.range, self.edge, open, line) = (new.range, new.edge, false, ts)
+        (self.range, self.edge, open, line, untouched) = (new.range, new.edge, false, ts, false)
     }
 
     public func close() {
         drop()
-        (range, edge, line, open) = (nil, nil, nil, false)
+        (range, edge, line, open, untouched) = (nil, nil, nil, false, false)
     }
 
     /// Forgets the job and its file, here and on the plugin.
@@ -120,7 +127,7 @@ import Observation
     public func create() {
         guard let range, !busy else { return }
         drop()
-        (edge, line) = (nil, nil)
+        (edge, line, untouched) = (nil, nil, false)
         state = .starting
         task = Task { await make(range) }
     }

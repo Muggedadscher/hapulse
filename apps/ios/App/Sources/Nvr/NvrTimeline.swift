@@ -93,7 +93,9 @@ struct NvrTimeline: View {
                 let w: CGFloat = t.size == 2 ? 10 : t.size == 1 ? 6 : 4
                 fill(Self.band - 2 - w, at(t.ts) - 0.5, w, 1, .glas(.label3))
             }
-            for ts in marks.labels where !nights.contains(ts) {
+            // an edge of the clip would cross out the time beside it
+            let edges = clip.map { [at($0.from), at($0.to)] } ?? []
+            for ts in marks.labels where !nights.contains(ts) && !edges.contains(where: { abs($0 - at(ts)) < 11 }) {
                 let text = c.resolve(Text(verbatim: Date(timeIntervalSince1970: ts / 1000).formatted(hours)).font(.hp(.caption1)).monospacedDigit().foregroundStyle(.glas(.label2)))
                 c.draw(text, at: CGPoint(x: Self.axis, y: at(ts)), anchor: .trailing)
             }
@@ -234,6 +236,8 @@ private struct NvrTimelineScroll: UIViewRepresentable {
         let v = UIScrollView()
         let c = context.coordinator
         v.backgroundColor = .clear
+        // the symbols of the long press's menu
+        v.tintColor = .label
         v.showsVerticalScrollIndicator = false
         v.alwaysBounceVertical = true
         v.contentInsetAdjustmentBehavior = .never

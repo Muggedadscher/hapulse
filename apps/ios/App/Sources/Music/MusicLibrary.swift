@@ -476,7 +476,7 @@ struct MusicAllView: View {
                 MusicTrackRow(item: item, target: look.target, base: look.base, model: model)
                     .overlay(alignment: .bottom) {
                         if item.id != items.last?.id {
-                            Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 68).accessibilityHidden(true)
+                            HPSeparator(leading: 68)
                         }
                     }
                     .onAppear { if item.id == items.last?.id { readOn() } }

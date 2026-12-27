@@ -83,13 +83,13 @@ struct ClimateOverviewCard: View {
 
     private func humidity(_ l: Localizer, below: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if below { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16) }
+            if below { HPSeparator(leading: 16) }
             Text(l.t("home.climate.humidity")).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label2))
                 .padding(.horizontal, 16)
                 .padding(.top, below ? 10 : 0)
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(content.humidifiers.enumerated()), id: \.element.id) { i, h in
-                if i > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 48) }
+                if i > 0 { HPSeparator(leading: 48) }
                 HumidifierLine(humidifier: h) { nav.showDetail(h.id, from: "climate.\(h.id)") }
                     .padding(.horizontal, 16)
                     .hpZoomSource("climate.\(h.id)")

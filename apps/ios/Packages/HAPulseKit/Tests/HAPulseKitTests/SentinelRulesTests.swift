@@ -26,7 +26,7 @@ struct SentinelRulesTests {
         let c = try #require(g["constants"])
         typealias R = SentinelClipRules
         for (key, value) in [
-            ("maxMs", R.maxMs), ("padMs", R.padMs), ("leadMs", R.leadMs), ("liveEdgeMs", R.liveEdgeMs), ("aroundMs", R.aroundMs), ("liveMs", R.liveMs),
+            ("maxMs", R.maxMs), ("padMs", R.padMs), ("leadMs", R.leadMs), ("liveEdgeMs", R.liveEdgeMs),
             ("gapMs", R.gapMs), ("pollMs", R.pollMs), ("pollGiveUpMs", R.pollGiveUpMs), ("gapSnapMs", SentinelClips.gapSnapMs),
             ("minSpanMs", sentinelMinSpanMs), ("deadPolls", Double(SentinelRelay.deadPolls)), ("retries", Double(SentinelRelay.retries)),
             ("swapMs", SentinelStills.swapMs), ("markCapMs", SentinelStills.markCapMs), ("liftFrames", Double(SentinelStills.liftFrames)),
@@ -148,11 +148,9 @@ struct SentinelRulesTests {
         }
     }
 
-    @Test func clipProposals() throws {
-        for c in try cases("proposals") {
-            let now = c["now"]!.number!, oldest = c["oldest"]?.number, live = c["live"]!.bool!
-            let out = SentinelClipRules.proposal(playhead: live ? nil : c["playhead"]?.number, now: now, events: try decode(c["events"]), oldest: oldest)
-            #expect(try out.range == range(c["out"]) && out.open == c["out"]?["open"]?.bool)
+    @Test func clipRanges() throws {
+        for c in try cases("ranges") {
+            let now = c["now"]!.number!, oldest = c["oldest"]?.number
             #expect(try SentinelClipRules.clamp(range(c), now: now, oldest: oldest, cap: c["cap"]!.bool!) == range(c["clamped"]))
             let edge = try #require(SentinelClipRules.Edge(rawValue: c["edge"]!.string!))
             let moved = SentinelClipRules.move(edge, of: try range(c), to: c["ts"]!.number!)

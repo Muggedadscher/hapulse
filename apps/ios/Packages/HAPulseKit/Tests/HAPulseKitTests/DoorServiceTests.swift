@@ -288,7 +288,14 @@ import Testing
         await s.loadDoorActivity(c, buttonRings: true)
         s.door.buildActivity(rings: nil)
         #expect(s.door.activityLoaded && s.door.fromAutomation)
-        #expect(s.door.activity.map(\.kind) == [.erkannt, .geoeffnet, .ring, .ring, .erkannt, .unbekannt, .erkannt, .doorOpen, .erkannt, .geoeffnet, .ring])
+        #expect(s.door.activity.map(\.kind) == [.erkannt, .geoeffnet, .ring, .ring, .erkannt, .unbekannt, .erkannt, .doorOpen, .erkannt, .geoeffnet, .ring, .geoeffnet])
+        let alice = [Door.stored(.thumb, .right), Door.stored(.index, .right)]
+        let uses = alice.map { n in
+            s.door.use(of: Door.StoredFinger(name: n, slot: 0, enrolledAt: (Date.now.timeIntervalSince1970 - 9 * 86_400) * 1000, print: true),
+                       person: "Alice", fingers: alice)
+        }
+        if case .at = uses[0] {} else { Issue.record("Alice's thumb: \(String(describing: uses[0]))") }
+        #expect(uses[1] == .notYet)
         #expect(s.door.activity.first { $0.kind == .ring }?.openedBy == "Alice")
         // opening adds a row, once
         try await s.openDoor(c)

@@ -118,7 +118,7 @@ struct AutomationWindow: View {
             LazyVStack(spacing: 0) {
                 ForEach(Array(runs.enumerated()), id: \.offset) { i, r in
                     RunLine(run: r, words: words).overlay(alignment: .top) {
-                        if i > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16).accessibilityHidden(true) }
+                        if i > 0 { HPSeparator(leading: 16) }
                     }
                 }
             }

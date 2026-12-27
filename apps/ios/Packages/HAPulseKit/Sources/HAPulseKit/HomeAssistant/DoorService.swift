@@ -23,6 +23,7 @@ public final class DoorStore {
     public private(set) var activity: [Door.Activity] = []
     /// The lines come from the activity automation (names, wrong fingers); false = only openings and rings.
     public private(set) var fromAutomation = false
+    private var fingerLog = Door.FingerLog()
     public internal(set) var activityLoaded = false
     /// The last read of the activity failed; the rows before it stay.
     public internal(set) var activityFailed = false
@@ -99,6 +100,13 @@ public final class DoorStore {
         let rows = Door.grouped(built.items)
         if rows != activity { activity = rows }
         fromAutomation = built.fromAutomation
+        let log = Door.fingerLog(raw.lock)
+        if log != fingerLog { fingerLog = log }
+    }
+
+    /// When a finger opened last, nil when that is not known (`person`: the name shown, `fingers`: all of theirs).
+    public func use(of finger: Door.StoredFinger, person: String, fingers: [String], now: Date = .now) -> Door.FingerUse? {
+        Door.use(of: finger, person: person, fingers: fingers, in: fingerLog, now: now)
     }
 
     /// What stands in place of the rows while there are none.

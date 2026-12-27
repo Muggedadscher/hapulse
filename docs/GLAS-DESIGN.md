@@ -1080,7 +1080,8 @@ Ring `inset 0 0 0 2px accent` (Klima-Modi 1,5 px). Labels: Verb, Satzschreibung.
 - Karte/Gruppe deckend, Radius 26 (Seite) / 22 (Sheet) / 18–20 (Desktop-Dialog), keine Ränder.
 - Zeilen min. 44–60 (Standard: einfach 48–52, zweizeilig 56–62); Einzug 16 (Desktop-Karten 20); führendes Symbol 22–24
   in eigener Spalte (Abstand 12–16) bzw. Kreis 32–40.
-- Trennlinie **0,5 px `sep`**, beginnt am Textanfang (z. B. 16, 56, 60, 66), keine nach der letzten Zeile, keine neben
+- Trennlinie **0,5 px `sep`**, beginnt am Textanfang (z. B. 16, 56, 60, 66), endet 16 vor dem rechten Kartenrand wie in
+  iOS (Jannick, 26.12.2026; App `HPSeparator`, das Web folgt), keine nach der letzten Zeile, keine neben
   getönten Problemzeilen.
 - Rechts: Wert `label2`, Chevron 14–18 `label3`; Auswahl = Häkchen `accentInk`; Navigation = Chevron.
 - Ring um ein Symbol (`.g-ring`, Bauteil `components/glas/Ring.tsx`): 36 mit Strich 3 in einer Zeile, 52 mit Strich 4 im
