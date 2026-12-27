@@ -167,22 +167,30 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
     await click('button', '^timeline$');
     step('timeline tab', await until(`document.querySelectorAll('.vev').length>0`, 5000));
     const z0 = await ev(`Math.round((document.querySelector('.vtl-scroll')||{}).scrollHeight||0)`);
-    await click('button', '^zoom in$'); await sleep(900);
+    // where fingers zoom the buttons are out of sight (package 0.25.0): two fingers there
+    if (MOBILE) {
+      const q = await ev(`(()=>{const b=document.querySelector('.vtl-scroll').getBoundingClientRect();return {x:b.x+b.width*0.3,y:b.y+b.height/2}})()`);
+      const at = (d) => [{ x: q.x, y: Math.round(q.y - d / 2), id: 1 }, { x: q.x + 20, y: Math.round(q.y + d / 2), id: 2 }];
+      await cmd('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(90) });
+      for (let i = 1; i <= 8; i++) { await sleep(25); await cmd('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(90 + 8 * i) }); }
+      await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else await click('button', '^zoom in$');
+    await sleep(900);
     const z1 = await ev(`Math.round((document.querySelector('.vtl-scroll')||{}).scrollHeight||0)`);
     step('zoom', z1 !== z0, { z0, z1 });
-    await click('button', '^zoom out$');
+    if (!MOBILE) await click('button', '^zoom out$');
     await click('button.nvr-datechip__lbl');
     const dlg = await until(`!!document.querySelector('dialog[open], [role=dialog]')`, 3000);
     step('date dialog opens', dlg);
     if (dlg) { await key('Escape', 'Escape'); step('date dialog closes', await until(`!document.querySelector('dialog[open], [role=dialog]')`, 3000)); }
-    // the "↑ Live" pill is always there while not live; the chip on the now line only while now is in the rendered window
+    // the "Live" capsule is always there while not live; the chip on the now line only while now is in the rendered window
     await ev(`__snvr.ctl.playAt(Date.now()-120000,{})`);
     await until(`!__snvr.state().live&&__snvr.state().label==='playing'`, 15000);
     const hasPill = await ev(`!!document.querySelector('button.livejump')`);
-    step('not live: "↑ Live" pill present', hasPill);
+    step('not live: "Live" capsule present', hasPill);
     const chipThere = await ev(`!!document.querySelector('button.vlive-chip')`);
     await click(chipThere ? 'button.vlive-chip' : 'button.livejump');
-    step(chipThere ? 'LIVE chip → live' : '"↑ Live" pill → live', await until(`__snvr.state().live&&__snvr.state().transport==='webrtc'`, 20000), await st());
+    step(chipThere ? 'LIVE chip → live' : '"Live" capsule → live', await until(`__snvr.state().live&&__snvr.state().transport==='webrtc'`, 20000), await st());
     await ev(`__snvr.ctl.playAt(Date.now()-3600000,{})`);
     await until(`!__snvr.state().live&&__snvr.state().label==='playing'`, 15000);
     await ev('document.activeElement&&document.activeElement.blur()');
@@ -225,17 +233,14 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
     if (NOEXPORT) step('clip: no button without features:["export"] (old Sentinel)', !clipBtn);
     else {
       step('clip: info-bar button opens clip mode on the timeline tab', clipBtn && await until(`!!document.querySelector('.nvr-clipbar')`, 4000), await clipInfo());
-      await until(`!!document.querySelector('.vclip')`, 3000); // the band renders with the next timeline frame
       const c0 = await clipInfo();
-      step('clip: band, From/To chips, "Create clip" enabled', c0.band && c0.from && c0.to && c0.create === true, c0);
-      await click('.nvr-clipbar button', '^to(?![a-z])');
-      await scrollTimeline(-60); await sleep(2500);
-      const c1 = await clipInfo();
-      step('clip: scrolling moves the active edge', c1.to && c1.to !== c0.to, { before: c0.to, after: c1.to });
+      step('clip: begins at the picture, nothing to create yet', c0.from && c0.to && c0.create === false, c0);
+      let c1 = c0;
+      for (let i = 0; i < 4 && c1.create !== true; i++) { await scrollTimeline(-60); await sleep(2500); c1 = await clipInfo(); }
+      step('clip: scrolling pulls the end, "From" stays, "Create clip" enabled', c1.band && c1.to && c1.to !== c0.to && c1.from === c0.from && c1.create === true, { before: c0, after: c1 });
       await sleep(3000);
       const c2 = await clipInfo();
       step('clip: edge holds while the video plays', c2.to === c1.to && c2.from === c1.from, { to: [c1.to, c2.to], from: [c1.from, c2.from] });
-      await click('.nvr-clipbar button', '^to(?![a-z])'); // done with that edge
       const c3 = await clipInfo();
       if (c3.create) {
         await click('.nvr-clipbar button', '^create clip$');
@@ -255,14 +260,14 @@ const getJSON = (u) => new Promise((res, rej) => { http.get(u, (r) => { let d = 
           step('clip: "Save" downloads an MP4 (finished, not hanging)', d && d.state === 'completed' && /\.mp4$/i.test(d.name || '') && size > 0 && (!probe || (probe.dur > 0 && /video/.test(probe.streams || ''))), { begun, size, probe });
         }
       } else step('clip: "Create clip" enabled after setting the edge', false, c3);
-      await click('.nvr-clipbar button', '^close$');
+      await click('.nvr-clipbar button', '^(close|cancel)$'); // "Cancel" until the clip is there
       step('clip: "Close" leaves clip mode', await until(`!document.querySelector('.nvr-clipbar')`, 4000));
       // per-event button in the event list → clip mode with that event's range, on the timeline tab
       await click('button', '^events');
       await until(`document.querySelectorAll('.nvr-evrow').length>0`, 5000);
       const evBtn = await click('button.nvr-evrow__clip', '^event as clip');
       step('clip: event-list button → clip mode on the timeline tab', evBtn && await until(`!!document.querySelector('.nvr-clipbar')&&!document.querySelector('.nvr-evrow')`, 4000), await clipInfo());
-      if (await clipOpen()) { await click('.nvr-clipbar button', '^close$'); await until(`!document.querySelector('.nvr-clipbar')`, 3000); }
+      if (await clipOpen()) { await click('.nvr-clipbar button', '^(close|cancel)$'); await until(`!document.querySelector('.nvr-clipbar')`, 3000); }
       const hanging = Object.values(dls).filter((x) => x.state !== 'completed' && x.state !== 'canceled');
       step('clip: no hanging download', hanging.length === 0, { downloads: Object.values(dls).map((x) => ({ name: x.name, state: x.state, bytes: x.bytes })) });
     }

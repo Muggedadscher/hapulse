@@ -647,6 +647,12 @@
     --stage-maxh: calc(100dvh - 224px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
+  /* an upright tablet: the page is as high as the window, what is not the picture goes to timeline and events (the
+     package's --nvr-host-rows: the header row, the head and the bottom padding) */
+  :root[data-style='glas'][data-g-immersive] .nvr-cam[data-nvr-appearance='immersive'] {
+    --nvr-host-rows: calc(176px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+  }
+
   /* with the connection banner the header row's padding is 136 (shell.css) */
   :root[data-style='glas'][data-g-immersive] .app-content:has(> .app-banner) .nvr-cam[data-nvr-appearance='immersive'] .nvr-cam__body {
     --stage-maxh: calc(100dvh - 268px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));

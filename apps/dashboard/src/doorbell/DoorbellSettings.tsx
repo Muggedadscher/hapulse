@@ -251,6 +251,7 @@ function FoundRow({ found, locks }: { found: FoundDoorbell; locks: { entityId: s
       {off && (speakers.kind === 'missing' || speakers.kind === 'error') && (
         <StatusLine
           off
+          picture={!!thumb}
           status={speakers}
           onRetry={() => void writeDoorbellSpeakers(speakerPlan(t, found, setting.speakers, setting.speakerVolume, false))}
         />

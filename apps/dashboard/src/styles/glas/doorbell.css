@@ -163,7 +163,15 @@
 }
 /* below a doorbell that is off, inside its card */
 :root[data-style='glas'] .settings-card > .doorbell-speakers__status {
+  gap: 0;
   margin: 0 0 4px;
+}
+/* the sign in the middle below the row's symbol or picture, the words in line with its name */
+:root[data-style='glas'] .settings-card > .doorbell-speakers__status > svg {
+  margin-inline: 2px 16px;
+}
+:root[data-style='glas'] .settings-card > .doorbell-speakers__status[data-picture] > svg {
+  margin-inline: 19px 37px;
 }
 
 :root[data-style='glas'] .settings-page .doorbell-speakers__retry {

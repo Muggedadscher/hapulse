@@ -6,6 +6,28 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F137 — 2026-12-27
+
+**Kameraseite wie in der App** · _Camera page as in the app_
+
+### Geändert / Changed
+
+- Zeitleiste: Ereignisse sind Balken, so lang wie sie dauern. Mit zwei Fingern zoomst du hinein  
+  _Timeline: events are bars as long as they last. Zoom in with two fingers_
+- Clip: Er beginnt am gezeigten Bild, du ziehst nur noch die Zeitleiste bis zum Ende  
+  _Clip: it begins at the picture shown, you only pull the timeline to where it ends_
+- Tablet im Hochformat: Zeitleiste und Ereignisse stehen nebeneinander unter dem Bild  
+  _Tablet held upright: timeline and events side by side below the picture_
+- Datum und Uhrzeit: aufgeräumter Kalender mit großer Uhrzeit, „Live“ hat einen eigenen Knopf  
+  _Date and time: a tidier calendar with a large time, “Live” has its own button_
+
+### Behoben / Fixed
+
+- Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle  
+  _After a jump the timeline stays in place when you zoom_
+- Handy: Beim Scrollen über dunkle Bilder bleibt der kleine runde Knopf der Leiste gut lesbar  
+  _Phone: the small round button of the bar stays readable while you scroll over dark pictures_
+
 ## F136 — 2026-12-27
 
 **Tablet im Hochformat** · _Tablets held upright_

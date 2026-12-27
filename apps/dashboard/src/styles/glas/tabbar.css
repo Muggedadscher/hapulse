@@ -209,7 +209,9 @@
     scale: 1.1;
   }
 
+  /* no lens in the circle: its symbol stands on the glass alone and needs a denser one (over dark covers it had 1.8:1) */
   :root[data-style='glas'][data-tabs-min] .g-tabs__glass {
+    --g-surface-fill: rgb(var(--g-glass-rgb) / 0.84);
     transform: scale(var(--g-tab-sx, 1), var(--g-tab-sy, 1));
     border-radius: var(--g-tab-rx, 31px) / 31px;
     transition-duration: var(--g-tab-d-min);

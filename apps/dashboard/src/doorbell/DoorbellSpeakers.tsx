@@ -106,7 +106,13 @@ export function SpeakerRows({ found, many, setting, save }: {
 }
 
 /** Below the speakers, or (`off`) below a doorbell that is off while its automation goes on ringing in Home Assistant. */
-export function StatusLine({ status, off, onRetry }: { status: SpeakerStatus; off?: boolean; onRetry: () => void }) {
+export function StatusLine({ status, off, picture, onRetry }: {
+  status: SpeakerStatus;
+  off?: boolean;
+  /** below a row that begins with the camera's picture instead of a symbol: the words start where its name does */
+  picture?: boolean;
+  onRetry: () => void;
+}) {
   const t = useT();
   const text = (() => {
     switch (status.kind) {
@@ -122,7 +128,7 @@ export function StatusLine({ status, off, onRetry }: { status: SpeakerStatus; of
   const retry = status.kind === 'missing' || status.kind === 'error';
   const Sign = status.kind === 'ok' ? CircleCheck : retry ? CircleAlert : null;
   return (
-    <div className="doorbell-settings__foot doorbell-speakers__status" role="status" data-speakers-status={status.kind}>
+    <div className="doorbell-settings__foot doorbell-speakers__status" role="status" data-speakers-status={status.kind} data-picture={picture || undefined}>
       {Sign && <Sign size={18} strokeWidth={2} aria-hidden="true" />}
       <div>
         {text}

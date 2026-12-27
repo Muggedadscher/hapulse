@@ -36,6 +36,13 @@ module.exports = function polish(h) {
     // pointer does — on a touch screen it rests at 0.85 over the live picture
     { kind: /^DIV\.nvr-pill-ctl\b/, props: ['opacity'], why: 'a tap on the picture shows the player capsule in full' },
   ];
+  /** Focus rings the picture without focus misjudges. */
+  const RINGS_OK = [
+    // a white band parts the ring from the coloured arc around it (schedule.css), so the arc is not beside it
+    /\bsched-ring__knob\b/,
+    // the LIVE badge lies over the top of a bar whose event still runs, the rest of the ring is drawn
+    /\bvev\b/,
+  ];
   /** Computed values a tap could leave changed; an outline counts only while it is drawn. */
   const PROPS = ['backgroundColor', 'backgroundImage', 'boxShadow', 'transform', 'translate', 'scale', 'filter', 'opacity',
     'color', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'textDecorationLine'];
@@ -463,7 +470,9 @@ module.exports = function polish(h) {
         if (b.width < 10 || b.height < 10 || b.width > 48 || b.height > 48) continue;
         const ctl = svg.closest(CONTROL);
         const labelled = svg.getAttribute('role') === 'img' && !!svg.getAttribute('aria-label');
-        if (!labelled && !(ctl && !hasText(ctl))) continue;
+        // the arrow around the "15" of the camera page's jump buttons: measured too, so the number is not held against it
+        const around = !!svg.parentElement?.matches('.nvr-skip');
+        if (!labelled && !around && !(ctl && !hasText(ctl))) continue;
         const rects = inView([b]);
         if (!rects || !rects.length) continue;
         const s = getComputedStyle(svg);
@@ -1061,6 +1070,14 @@ module.exports = function polish(h) {
           if (r.ratio < f.ratio) Object.assign(f, { ratio: r.ratio, bg: r.bg, fg: t.fg });
         }
       };
+      /** The shadow of a floating surface (tab bar, menu) darkens the text just beside it while the page scrolls past;
+       *  the text's own colours are measured without it. */
+      const noFloatingShadows = () => {
+        for (const e of document.querySelectorAll('body *')) {
+          const c = getComputedStyle(e);
+          if (/^(fixed|absolute)$/.test(c.position) && c.backdropFilter !== 'none' && c.boxShadow !== 'none') e.style.boxShadow = 'none';
+        }
+      };
       /** Measures what the viewport shows now; what was unstable gets one more try. Returns the measured counts. */
       const measureHere = async (page, where) => {
         const tally = {};
@@ -1068,6 +1085,7 @@ module.exports = function polish(h) {
           let again = false;
           await hold(page);
           try {
+            await ev(page, noFloatingShadows);
             const meta = await ev(page, contrastTargets);
             for (const [k, v] of Object.entries(meta.skip)) res.skip[k] = (res.skip[k] || 0) + v;
             for (const [k, v] of Object.entries(meta.skipKinds)) {
@@ -1178,7 +1196,8 @@ module.exports = function polish(h) {
             }
             if (!r) continue;
             checked++;
-            const bad = !r.fv ? 'not focus-visible' : !r.n ? 'no ring' : r.share < 0.9 ? 'below 3:1' : null;
+            const bad = !r.fv ? 'not focus-visible' : !r.n ? 'no ring'
+              : r.share < 0.9 && !(r.median >= 3 && RINGS_OK.some((k) => k.test(t.kind))) ? 'below 3:1' : null;
             if (bad) res.ringFindings.push({ where, kind: t.kind, label: t.label, why: bad, ...r });
           }
         } finally {
@@ -1617,7 +1636,7 @@ module.exports = function polish(h) {
           want(cam && cam.y0 > 0, `desktop camera: the overview did not scroll (${cam && cam.y0})`);
           if (cam) {
             want(cam.kind === 'camera' && cam.named0.join() === 'nvr-camtile__pic' && cam.named.length === 1, `desktop camera: names ${JSON.stringify([cam.named0, cam.named])}`);
-            want(cam.cam.join() === '540' && cam.radii[1] === '18px', `desktop camera: morph ${JSON.stringify([cam.cam, cam.radii])}`);
+            want(cam.cam.join() === '540' && cam.radii[1] === '20px', `desktop camera: morph ${JSON.stringify([cam.cam, cam.radii])}`);
           }
           await stageReady(o.page);
           await backButton(o.page).click();
