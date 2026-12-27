@@ -40,6 +40,8 @@ module.exports = function polish(h) {
   const RINGS_OK = [
     // a white band parts the ring from the coloured arc around it (schedule.css), so the arc is not beside it
     /\bsched-ring__knob\b/,
+    // the LIVE badge lies over the top of a bar whose event still runs, the rest of the ring is drawn
+    /\bvev\b/,
   ];
   /** Computed values a tap could leave changed; an outline counts only while it is drawn. */
   const PROPS = ['backgroundColor', 'backgroundImage', 'boxShadow', 'transform', 'translate', 'scale', 'filter', 'opacity',
@@ -468,7 +470,9 @@ module.exports = function polish(h) {
         if (b.width < 10 || b.height < 10 || b.width > 48 || b.height > 48) continue;
         const ctl = svg.closest(CONTROL);
         const labelled = svg.getAttribute('role') === 'img' && !!svg.getAttribute('aria-label');
-        if (!labelled && !(ctl && !hasText(ctl))) continue;
+        // the arrow around the "15" of the camera page's jump buttons: measured too, so the number is not held against it
+        const around = !!svg.parentElement?.matches('.nvr-skip');
+        if (!labelled && !around && !(ctl && !hasText(ctl))) continue;
         const rects = inView([b]);
         if (!rects || !rects.length) continue;
         const s = getComputedStyle(svg);
