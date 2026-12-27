@@ -1632,7 +1632,7 @@ module.exports = function polish(h) {
           want(cam && cam.y0 > 0, `desktop camera: the overview did not scroll (${cam && cam.y0})`);
           if (cam) {
             want(cam.kind === 'camera' && cam.named0.join() === 'nvr-camtile__pic' && cam.named.length === 1, `desktop camera: names ${JSON.stringify([cam.named0, cam.named])}`);
-            want(cam.cam.join() === '540' && cam.radii[1] === '18px', `desktop camera: morph ${JSON.stringify([cam.cam, cam.radii])}`);
+            want(cam.cam.join() === '540' && cam.radii[1] === '20px', `desktop camera: morph ${JSON.stringify([cam.cam, cam.radii])}`);
           }
           await stageReady(o.page);
           await backButton(o.page).click();
