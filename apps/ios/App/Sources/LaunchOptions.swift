@@ -51,6 +51,12 @@ struct LaunchOptions {
     var heating: String?
     /// `-hp-backup sample`: "Sicherung laden" takes a made-up file instead of asking for one (the picker is iOS' own window).
     var backup: String?
+    /// `-hp-push allowed|denied|unasked`: what iOS lets the app do in a screenshot scene, for the page "Mitteilungen".
+    var push: Push.Permission?
+    /// `-hp-notify ring|leak|rain|…`: the demo home notifies some seconds after the start (`PushSample`).
+    var notify: String?
+    /// `-hp-sensors on`: the demo home gets smoke detectors and water sensors.
+    var sensors = false
     /// `-hp-buttons stay`: the camera's full screen keeps its buttons. (A UI test on a busy Mac waits longer than the 4 s they show.)
     var buttonsStay = false
 
@@ -76,6 +82,8 @@ struct LaunchOptions {
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
                              managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
-                             heating: value("-hp-heating"), backup: value("-hp-backup"), buttonsStay: value("-hp-buttons") == "stay")
+                             heating: value("-hp-heating"), backup: value("-hp-backup"),
+                             push: value("-hp-push").flatMap(Push.Permission.init(rawValue:)), notify: value("-hp-notify"),
+                             sensors: value("-hp-sensors") != nil, buttonsStay: value("-hp-buttons") == "stay")
     }
 }

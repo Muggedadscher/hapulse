@@ -119,7 +119,8 @@ struct DoorbellHost: ViewModifier {
                 guard let at = Doorbell.ringAt(previous: old, next: new, now: Doorbell.ms(Date())) else { return }
                 let state = doorbell.state
                 state.record(d.id, at: at)
-                state.open(d.id, at: at)
+                // answered from its notification before Home Assistant told of it: no gong any more
+                guard state.open(d.id, at: at) else { return }
                 // as loud as the admin set it for this kind of device (Settings → Klingel)
                 DoorbellChime.play(gain: d.gongGain(wallDisplay: device.wallDisplay), wall: device.wallDisplay)
             }
@@ -349,6 +350,19 @@ struct DoorbellRingView: View {
             seen = false
         }
         .lockRequests($lockRequest)
+        // from a notification: it was seen, and after its "Öffnen" Face ID comes at once. The lock may still be on its way
+        // from Home Assistant.
+        .onChange(of: "\(doorbell.state.answer?.id.uuidString ?? "")|\(lockState)|\(connected)", initial: true) {
+            guard let answer = doorbell.state.answer else { return }
+            if (touched ?? .distantPast).timeIntervalSinceNow < -1 { touch() }
+            guard answer.open, open.door.lockEntity != nil else {
+                _ = doorbell.state.takeAnswer()
+                return
+            }
+            guard connected, ["locked", "unlocked", "open"].contains(lockState) else { return }
+            _ = doorbell.state.takeAnswer()
+            pressOpen(l, decided: true)
+        }
         // the window covers the app: a refused reply or opening shows its notice here
         .hpFeedback()
         // a container: the identifier would otherwise land on every child
@@ -359,6 +373,7 @@ struct DoorbellRingView: View {
     /// The bell swings from the ring until someone touches the window.
     private var ringing: Bool { !open.ring.test && (touched?.timeIntervalSince1970 ?? 0) < Double(open.ring.lastAt) / 1000 }
 
+    private var connected: Bool { if case .connected = session.status { true } else { false } }
     private var lock: HAEntity? { open.door.lockEntity.flatMap { session.entities[$0] } }
     private var lockState: String { lock?.state ?? "unavailable" }
     private var replyOptions: [String] {
@@ -412,18 +427,24 @@ struct DoorbellRingView: View {
         .accessibilityIdentifier(id)
     }
 
-    /// "Öffnen" always asks first ("Haustür öffnen?"); `lock.open` where the lock opens the door itself, else
+    /// "Öffnen" always asks first ("Haustür öffnen?"), except where it was already pressed in the notification: then Face ID
+    /// is the question (`LockRequest.decided`). `lock.open` where the lock opens the door itself, else
     /// `lock.unlock`. Locking stays on the security page: the ring window only opens.
-    private func pressOpen(_ l: Localizer) {
+    private func pressOpen(_ l: Localizer, decided: Bool = false) {
         guard let lock, ["locked", "unlocked", "open"].contains(lock.state), !Locks.busy(lock.state) else { return }
         touch()
         let name = session.name(of: lock)
-        lockRequest = LockRequest(service: Doorbell.openCall(lock), entity: lock,
+        var request = LockRequest(service: Doorbell.openCall(lock), entity: lock,
                                   words: .init(title: l.t("doorbell.openDoor"), question: l.t("doorbell.openQuestion", ["name": .text(name)]),
                                                confirm: l.t("doorbell.openDoor")),
                                   // Home Assistant often reports the new state before the answer: a lock already out of
                                   // "locked" has left it (the web's effect runs on both)
-                                  onDone: { opened = Opened(at: Date(), left: lockState != "locked") })
+                                  onDone: {
+                                      opened = Opened(at: Date(), left: lockState != "locked")
+                                      PushCenter.shared.openedInDemo(session)
+                                  })
+        request.decided = decided
+        lockRequest = request
     }
 
     /// The quick replies; one tap plays it at the door (`select.select_option`) and closes the list.

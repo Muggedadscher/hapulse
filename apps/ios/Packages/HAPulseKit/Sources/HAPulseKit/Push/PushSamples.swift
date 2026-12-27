@@ -14,6 +14,23 @@ public struct PushSample: Equatable, Sendable {
 
     public static let kinds: [PushNote.Kind] = [.ring, .leak, .smoke, .alarm, .rain, .waste, .person, .fault]
 
+    /// A sample's note: nobody but the app itself knows about it.
+    public static func isSample(_ note: PushNote) -> Bool { note.id.hasPrefix("\(note.kind.rawValue)-demo-") }
+
+    /// The same notification after a button: somebody has opened the door, or takes care of it. Silent, as from the
+    /// service, and with nothing left to press.
+    public static func settled(_ note: PushNote, title: String, by name: String, now: Date, _ l: Localizer) -> PushSample {
+        var note = note
+        note.done = true
+        let body = note.kind == .ring ? l.t("push.ring.openedBy", ["name": .text(name), "time": .text(clock(now, l))])
+            : l.t("push.danger.taken", ["name": .text(name)])
+        return .init(title: title, body: body, note: note, level: .passive)
+    }
+
+    private static func clock(_ d: Date, _ l: Localizer) -> String {
+        d.formatted(Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
+    }
+
     /// What the home offers for a sample.
     public struct Home: Equatable, Sendable {
         public var doorbell: Doorbell.Config?
@@ -39,9 +56,6 @@ public struct PushSample: Equatable, Sendable {
     public static func make(_ kind: PushNote.Kind, _ home: Home, prefs: Push.Prefs = .init(), now: Date, _ l: Localizer) -> PushSample? {
         let ms = (now.timeIntervalSince1970 * 1000).rounded()
         var note = PushNote(kind: kind, id: "\(kind.rawValue)-demo-\(Int64(ms))", at: ms)
-        func time(_ d: Date) -> I18nArg {
-            .text(d.formatted(Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)))
-        }
         func sample(_ level: Level, _ title: String, _ body: String) -> PushSample { .init(title: title, body: body, note: note, level: level) }
         switch kind {
         case .ring:
@@ -82,8 +96,38 @@ public struct PushSample: Equatable, Sendable {
         case .fault:
             guard let f = home.fault else { return nil }
             note.entityId = f.entity
-            return sample(.active, l.t("push.fault.title", ["name": .text(f.name)]), l.t("push.fault.since", ["time": time(now)]))
+            return sample(.active, l.t("push.fault.title", ["name": .text(f.name)]), l.t("push.fault.since", ["time": .text(clock(now, l))]))
         case .camera, .test: return nil
         }
+    }
+}
+
+extension PushSample.Home {
+    /// What there is in a home. `entities` in a fixed order, so the same sample comes every time; `rooms` name the room of
+    /// a danger sensor.
+    public init(entities: [HAEntity], rooms: [Room], doorbell: Doorbell.Config?, cameras: [(id: String, name: String)], bin: String?,
+                name: (HAEntity) -> String) {
+        self.init()
+        func room(_ e: HAEntity) -> Room? { rooms.first { $0.entityIds.contains(e.entityId) } }
+        func ofClass(_ classes: String...) -> [HAEntity] {
+            entities.filter { $0.domain == "binary_sensor" && classes.contains($0.attributes["device_class"]?.string ?? "") }
+        }
+        self.doorbell = doorbell
+        replies = Doorbell.quickReplyOptions(doorbell?.quickReplyEntity.flatMap { id in entities.first { $0.entityId == id } })
+        camera = cameras.first
+        let water = ofClass("moisture")
+        for (kind, sensor) in [(PushNote.Kind.smoke, ofClass("smoke").first), (.gas, ofClass("gas", "carbon_monoxide").first), (.leak, water.first),
+                               (.alarm, entities.first { $0.domain == "alarm_control_panel" })] {
+            guard let sensor else { continue }
+            let place = room(sensor)
+            dangers[kind] = (sensor.entityId, name(sensor), place?.id, place?.name)
+        }
+        for sensor in water.dropFirst() {
+            if let place = room(sensor)?.name, place != dangers[.leak]?.room, !dry.contains(place) { dry.append(place) }
+        }
+        windows = Array(ofClass("window").prefix(2).map { room($0)?.name ?? name($0) })
+        self.bin = bin
+        let faulty = ofClass("problem").first ?? entities.first { $0.domain == "sensor" && $0.attributes["device_class"]?.string == "battery" }
+        fault = faulty.map { ($0.entityId, name($0)) }
     }
 }

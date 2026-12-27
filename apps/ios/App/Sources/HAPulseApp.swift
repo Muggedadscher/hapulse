@@ -26,9 +26,9 @@ struct HAPulseApp: App {
         // screenshot scenes never read or write the real sign-in in the Keychain
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
         let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
-        _app = State(initialValue: AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
+        let app = AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
                                                   mayReach: Self.mayReach(options),
-                                                  makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil,
+                                                  makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil || options.scene == nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     airFilter: options.airFilter != nil,
                                                                                     overview: options.overview, alarm: options.alarm,
@@ -36,7 +36,11 @@ struct HAPulseApp: App {
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
                                                                                     door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),
                                                                                     managed: options.managed,
-                                                                                    heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped)) }))
+                                                                                    heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped),
+                                                                                    sensors: options.sensors || options.scene == nil) })
+        _app = State(initialValue: app)
+        // a tapped notification can start the app: its answer comes before the first window
+        PushCenter.shared.start(app, model.localizer)
     }
 
     var body: some Scene {

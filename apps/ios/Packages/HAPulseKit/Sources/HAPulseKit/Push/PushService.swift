@@ -92,7 +92,7 @@ public enum Push {
     }
 
     /// A device in the service's list.
-    public struct Device: Equatable, Sendable, Identifiable {
+    public struct Device: Hashable, Sendable, Identifiable {
         public enum State: String, Sendable {
             case active, denied, unasked
             /// Apple does not know it any more, or has not given it an address yet

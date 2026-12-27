@@ -386,6 +386,43 @@ private actor FakeService: PushService {
         #expect(PushSample.make(.rain, home, now: now, l)?.title.hasSuffix("2 Fenster offen") == true)
         #expect(PushSample.make(.waste, home, now: now, l)?.body == "Wird morgen abgeholt.")
         #expect(PushSample.make(.smoke, home, now: now, l) == nil)
+        #expect(PushSample.isSample(leak.note) && !PushSample.isSample(PushNote(kind: .leak, id: "leak-4711", at: 0)))
+        let taken = PushSample.settled(leak.note, title: leak.title, by: "Alice", now: now, l)
+        #expect(taken.body == "Alice kümmert sich darum." && taken.note.id == leak.note.id && PushAction.of(taken.note).isEmpty)
+        let opened = PushSample.settled(ring.note, title: ring.title, by: "Alice", now: now, l)
+        #expect(opened.body.hasPrefix("Alice hat geöffnet, ") && PushAction.of(opened.note) == [.live] && opened.level == .passive)
+    }
+
+    @Test func aTappedNotificationOpensTheRingWindow() throws {
+        let d = try #require(UserDefaults(suiteName: "push.ring.test"))
+        defer { d.removePersistentDomain(forName: "push.ring.test") }
+        let state = DoorbellState(defaults: d)
+        state.answer("b", at: 100_000, open: true)
+        #expect(state.ring?.at == 100_000 && state.answer?.open == true)
+        // Home Assistant tells of the same ring a moment later: no second gong, no "2×"
+        #expect(!state.open("b", at: 100_300) && state.ring?.count == 1)
+        #expect(state.takeAnswer()?.open == true && state.takeAnswer() == nil)
+        // the visitor rings again, then the older notification is tapped
+        #expect(state.open("b", at: 109_000) && state.ring?.count == 2)
+        state.answer("b", at: 100_000, open: false)
+        #expect(state.ring?.count == 2 && state.ring?.lastAt == 109_000 && state.answer?.open == false)
+        state.close()
+        #expect(state.ring == nil && state.answer == nil)
+    }
+
+    @Test func theDemoHomeCanShowThemAll() async throws {
+        let session = try HomeSession.demo(.de, doorbell: true, sensors: true)
+        await session.start()
+        for _ in 0..<200 where !session.loaded || session.rooms.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        let l = Localizer(locale: .de), now = Date()
+        let bell = Doorbell.resolve(Doorbell.find(session.inventorySorted, session.registries, cameras: [], locale: Locale(identifier: "de")), settings: nil).first
+        let home = PushSample.Home(entities: session.inventorySorted, rooms: session.rooms, doorbell: bell, cameras: [("c", "Einfahrt")],
+                                   bin: Waste.bins(session.visibleSorted, now: now).first?.name, name: { $0.friendlyName ?? $0.entityId })
+        for kind in PushSample.kinds { #expect(PushSample.make(kind, home, now: now, l) != nil, "\(kind)") }
+        #expect(home.replies.count == 2 && home.dry.count == 1 && !home.windows.isEmpty)
+        #expect(home.dangers[.leak]?.room != nil && home.dangers[.leak]?.room != home.dry.first)
+        #expect(Set(PushOffers.dangers(session.inventorySorted)) == [.smoke, .leak, .alarm] && PushOffers.hasRain(session.inventorySorted))
+        await session.stop()
     }
 
     @Test func theDemoHomeHasSensorsAndAService() async throws {

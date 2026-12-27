@@ -37,6 +37,8 @@ public struct PushNote: Codable, Equatable, Sendable {
     public var live: Bool?
     /// The text in place of the alert's when the picture could not be loaded.
     public var noPicture: String?
+    /// The language of the alert ("de-DE"): the large view speaks the same one, also where the app has its own.
+    public var locale: String?
 
     public init(kind: Kind, id: String, at: Double) {
         self.kind = kind

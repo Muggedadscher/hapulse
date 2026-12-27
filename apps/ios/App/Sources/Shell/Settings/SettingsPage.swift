@@ -50,6 +50,9 @@ struct SettingsPage: View {
     /// only an iPad hangs on a wall
     private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
+    /// a home without the notification service does not show its page
+    private var push: Bool { [.ready, .failed].contains(PushCenter.shared.store.phase) }
+
     private func open(_ page: SettingsPageID) {
         if sizeClass == .regular { nav.settingsPage = page } else { nav.pushSettings(page) }
     }
@@ -64,7 +67,7 @@ struct SettingsPage: View {
         PageScroll(readableWidth: sizeClass == .regular ? nil : 700) {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 SettingsTafelCard(chosen: isChosen(.account), versionChosen: isChosen(.about), open: open)
-                ForEach(SettingsNav.groups(assistant: assistantOffered, admin: session.isAdmin, pad: pad)) { group in
+                ForEach(SettingsNav.groups(assistant: assistantOffered, admin: session.isAdmin, pad: pad, push: push)) { group in
                     section(group.id, group.pages, l)
                 }
             } else {
@@ -144,6 +147,7 @@ struct SettingsPage: View {
     private func pageIcon(_ page: SettingsPageID) -> String? {
         switch page {
         case .account: "lucide.user-round"
+        case .notifications: "lucide.bell-ring"
         case .device: "lucide.monitor-smartphone"
         case .doorbell: "lucide.bell"
         case .assistant: nil
@@ -167,6 +171,7 @@ struct SettingsPage: View {
         case .assistant:
             let url = assistantAddress.isEmpty ? session.settings.hapulseURL : assistantAddress
             return url.isEmpty ? nil : (URL(string: url)?.host() ?? url)
+        case .notifications: return PushCenter.shared.permission == .denied ? l.t("notify.off") : nil
         case .device: return l.t(device.wallDisplay ? "device.settings.wallDisplay" : "settings.device.normal")
         case .doorbell: return l.number(Double(doorbell.found(session, locale: Locale(identifier: l.locale.rawValue)).count), maxDecimals: 0)
         case .rooms: return l.number(Double(session.rooms.count))
@@ -183,7 +188,7 @@ struct SettingsPage: View {
 
     @ViewBuilder
     private func results(_ l: Localizer) -> some View {
-        let pages = SettingsNav.pages(assistant: assistantOffered, admin: session.isAdmin, pad: pad)
+        let pages = SettingsNav.pages(assistant: assistantOffered, admin: session.isAdmin, pad: pad, push: push)
         let hits = SettingsNav.search(query, pages: pages) { l.t($0) }
         if hits.isEmpty {
             Text(l.t("settings.search.none")).hpText(.body).foregroundStyle(.glas(.label2))
@@ -238,6 +243,7 @@ struct SettingsDetail: View {
             if title { head }
             switch page {
             case .account: SettingsAccountPage()
+            case .notifications: PushSettingsPage()
             case .device: SettingsDevicePage()
             case .doorbell: SettingsDoorbellPage()
             case .assistant: SettingsAssistantPage()

@@ -23,6 +23,8 @@ export interface HpPayload extends NoteData {
   live?: boolean;
   /** The text without a picture, if loading it fails. */
   noPicture?: string;
+  /** The language of the words, for the app's large view. */
+  locale?: string;
 }
 
 export interface Payload {
@@ -53,6 +55,7 @@ export function buildPayload(note: Note, device: PayloadDevice, prefs: Prefs, pi
     v: 1,
     kind: note.kind,
     id: note.id,
+    locale: device.locale,
     ...data,
     ...(replies?.length ? { replies, replyEntity } : {}),
     ...(picture ? { picture } : {}),

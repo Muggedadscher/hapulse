@@ -57,7 +57,12 @@ public enum PushWords {
         }
     }
 
-    private static let parcel = try! NSRegularExpression(pattern: "paket|p[äa]ckchen|liefer|parcel|package|deliver|abstell|vor die t|paquete|colis|pacco|encomenda|paket", options: .caseInsensitive)
+    /// A quick reply about a parcel has a symbol of its own.
+    public static func isParcel(_ text: String) -> Bool {
+        parcel.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    private static let parcel = try! NSRegularExpression(pattern: "paket|p[äa]ckchen|liefer|parcel|package|deliver|abstell|vor die t|paquete|colis|pacco|encomenda", options: .caseInsensitive)
 
     /// The SF Symbol on a button.
     public static func symbol(_ a: PushAction, _ note: PushNote) -> String {
@@ -66,7 +71,7 @@ public enum PushWords {
         case .live: return "video"
         case .reply(let i):
             let text = note.replies.flatMap { $0.indices.contains(i) ? $0[i] : nil } ?? ""
-            return parcel.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) == nil ? "text.bubble" : "shippingbox"
+            return isParcel(text) ? "shippingbox" : "text.bubble"
         case .take: return "hand.raised"
         case .show: return note.kind == .rain ? "window.vertical.open" : "house"
         case .notToday: return "bell.slash"

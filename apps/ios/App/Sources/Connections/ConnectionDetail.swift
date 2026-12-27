@@ -21,12 +21,16 @@ struct ConnectionDetail: View {
         let l = model.localizer
         let state = session.connectionStates(store)[part] ?? .checking
         PageScroll(readableWidth: 700) {
-            VStack(alignment: .leading, spacing: 8) {
-                tafel(state, l)
-                if let foot = foot(state) { footnote(l.t(foot)) }
+            if part != .push {
+                VStack(alignment: .leading, spacing: 8) {
+                    tafel(state, l)
+                    if let foot = foot(state) { footnote(l.t(foot)) }
+                }
             }
             switch part {
             case .home: EmptyView()
+            // lists instead of a tafel: a device that gets nothing is what one looks for here
+            case .push: PushConnection()
             case .cameras: change("lucide.pencil", l.t("connections.change"), foot: nil, .cameras)
             case .music: change("lucide.server", l.t("connections.ownServer"), foot: l.t("connections.ownFoot"), .music)
             case .assistant: if !app.isDemo { address(l) }
@@ -76,7 +80,7 @@ struct ConnectionDetail: View {
         case (.home, .on): Connections.note(state, l)
         case (.home, _): "Home Assistant"
         case (.cameras, _): "Sentinel"
-        case (.assistant, _): part.title(l)
+        case (.assistant, _), (.push, _): part.title(l)
         }
     }
 
@@ -85,7 +89,7 @@ struct ConnectionDetail: View {
         case .on(.home): app.isDemo ? l.t("settings.connection.demoHome") : app.address?.host() ?? ""
         case .on(.cameras(let count)): l.t("glas.nvr.setup.cameras", ["count": .number(Double(count))])
         case .on(.music(_, let own)): l.t(own ? "connections.ownServer" : "connections.viaHome")
-        case .on(.assistant): Connections.note(state, l)
+        case .on(.assistant), .on(.push): Connections.note(state, l)
         default: ""
         }
     }
