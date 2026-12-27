@@ -11,15 +11,19 @@ Zeile (`teils`, `fehlt`) nur die, von denen der App noch etwas fehlt.
 **Verglichen:** Web-Stand (F-Nummer), gegen den die App zuletzt verglichen wurde; `–` = noch nie, die App hat es nicht
 oder es ist dort nicht gemeint.
 
+**Reihenfolge (Jannick, 27.12.2026):** Neues und Umbauten werden immer für beide gebaut, zuerst in der App, danach zieht das
+Web nach. Nur im Web beginnen Fehlerkorrekturen dort und Dinge, die nur den Browser betreffen.
+
 Pflege, immer im selben PR:
 
-1. **Neue oder geänderte Funktion im Web:** Eintrag in `forkChangelog.ts` mit `app: 'same' | 'later' | 'web'` und die
+1. **Funktion im Web nachgezogen oder geändert:** Eintrag in `forkChangelog.ts` mit `app: 'same' | 'later' | 'web'` und die
    Zeile hier anpassen (Status, Grund, F-Nummer).
 2. **Neue Einstellung:** Eintrag in `packages/core/src/settingsApp.ts` (was die App damit macht). Fehlt er, schlägt
    schon `npm run typecheck` fehl.
 3. **Funktion in der App nachgezogen:** Status und „Verglichen“ hier setzen, die betroffenen Fork-Einträge von `later`
    auf `same`, gelesene Einstellungen in `settingsApp.ts` auf `read`.
-4. **Neues zuerst in der App:** Zeile mit `nur App` und dem Satz, ob das Web es bekommen soll.
+4. **Neues in der App:** Zeile mit `nur App` und „folgt im Web“, bis das Web nachgezogen ist. Bleibt es mit Absicht nur in
+   der App, steht der Grund dabei.
 
 `apps/dashboard/test/appParity.test.ts` prüft, dass Changelog, Einstellungen, Swift-Code und diese Liste zueinander passen.
 Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bleibt der Vergleich von Hand.

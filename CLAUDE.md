@@ -37,6 +37,10 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   up to date“ bleibt bei einem PR ohne `apps/ios` grün und warnt nur, die Kit-Tests laufen gegen die alten Prüffälle, und
   ändert ein PR weder `packages/core` noch `apps/ios`, startet `ios.yml` gar nicht. Rot wird es dann erst im nächsten
   App-PR (so bei PR 258, `pool.json`).
+- **Neues immer für App und Web, zuerst die App (Jannick, 2026-12-27):** „immer beides bauen. Und immer erst nativ und dann
+  web nachziehen“. Das gilt für jede neue Funktion und jeden Umbau, sobald Web und App auf einem Stand sind: Entwurf und Bau
+  beginnen in `apps/ios`, das Web folgt mit demselben Aufbau, und fertig ist etwas erst, wenn beide es haben. Nur im Web
+  geändert wird, was dort ein Fehler ist oder nur das Web betrifft (z. B. Wandtablet, Neuladen im Browser).
 - **Web und App gleich halten (Jannick, 2026-12-22):** `docs/GLEICHSTAND.md` ist die eine Liste, was Web und App können
   und warum etwas anders ist. Wer im Web oder in der App etwas ändert, zieht die Zeile im selben PR nach. Jede Einstellung
   steht zusätzlich in `packages/core/src/settingsApp.ts` (was die App damit macht); fehlt sie, schlägt
