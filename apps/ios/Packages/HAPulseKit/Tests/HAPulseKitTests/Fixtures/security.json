@@ -12350,6 +12350,16 @@
         {
           "count": 1,
           "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
           "id": "door-guest-expired",
           "kind": "door-guest-expired",
           "lastAt": null,
@@ -12377,6 +12387,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -12555,6 +12566,7 @@
         }
       ],
       "recheckAt": "2026-06-15T09:41:01.000Z",
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -12679,6 +12691,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -12855,6 +12868,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -13062,6 +13076,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -13205,9 +13220,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -13324,6 +13350,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -13522,6 +13549,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -13739,6 +13767,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -13814,6 +13843,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -13863,6 +13893,16 @@
       "hints": [
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -13879,6 +13919,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -14160,6 +14201,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -14255,6 +14297,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -14377,6 +14420,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -14517,6 +14561,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -14700,6 +14745,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t1",
             "climate.u1"
@@ -14716,6 +14771,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 2,
@@ -14872,6 +14928,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -14997,6 +15054,7 @@
       ],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -15067,6 +15125,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -15272,6 +15331,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -15486,6 +15546,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -15502,6 +15572,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": null,
@@ -15747,6 +15818,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -15797,6 +15869,7 @@
       "hidden": [],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -15909,6 +15982,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -16077,6 +16151,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -16292,6 +16367,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -16324,6 +16409,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": null,
@@ -16489,6 +16575,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -16693,6 +16780,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -16821,6 +16909,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -17029,6 +17118,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -17210,6 +17300,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "sensor.waste_0"
           ],
@@ -17222,6 +17322,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 0,
@@ -17447,6 +17548,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -17690,6 +17792,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -17827,6 +17930,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -18010,6 +18114,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -18168,6 +18273,16 @@
           "severity": "warning"
         },
         {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
           "count": 2,
           "entityIds": [],
           "id": "door-guest-expired",
@@ -18194,6 +18309,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 1,
@@ -18474,6 +18590,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -18566,6 +18683,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -18695,6 +18813,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -18865,6 +18984,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -19048,6 +19168,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t1"
           ],
@@ -19063,6 +19193,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -19202,6 +19333,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -19409,6 +19541,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -19563,6 +19696,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -19724,6 +19858,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -19909,9 +20044,20 @@
           "names": null,
           "room": null,
           "severity": "critical"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -20021,6 +20167,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -20126,6 +20273,7 @@
       ],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -20341,6 +20489,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -20629,6 +20778,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -20696,6 +20846,16 @@
       "hints": [
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "sensor.waste_1"
           ],
@@ -20720,6 +20880,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 1,
@@ -20792,6 +20953,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -20985,6 +21147,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -21248,6 +21411,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -21489,6 +21653,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -21640,6 +21805,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t1",
             "climate.u1"
@@ -21672,6 +21847,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -21859,6 +22035,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -21946,6 +22123,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -22063,6 +22241,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -22221,6 +22400,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -22395,6 +22575,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -22423,6 +22613,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 2,
@@ -22638,6 +22829,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -22909,6 +23101,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -23026,6 +23219,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -23185,6 +23379,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -23303,6 +23498,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t1",
             "climate.u1"
@@ -23319,6 +23524,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -23519,6 +23725,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -23698,6 +23905,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -23897,6 +24105,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -24043,6 +24252,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -24205,6 +24415,16 @@
         {
           "count": 1,
           "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
           "id": "door-guest-expired",
           "kind": "door-guest-expired",
           "lastAt": null,
@@ -24232,6 +24452,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -24343,6 +24564,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -24409,6 +24631,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -24646,6 +24869,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -24880,6 +25104,7 @@
         }
       ],
       "recheckAt": "2026-06-15T09:51:00.000Z",
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -25035,9 +25260,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -25150,6 +25386,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -25362,6 +25599,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -25471,6 +25709,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -25612,6 +25851,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -25777,6 +26017,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.u1"
           ],
@@ -25820,6 +26070,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 1,
@@ -26056,6 +26307,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -26220,6 +26472,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -26393,6 +26646,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -26595,6 +26849,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -26708,6 +26963,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0"
           ],
@@ -26738,6 +27003,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": null,
@@ -26895,6 +27161,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -26990,6 +27257,7 @@
       "hidden": [],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -27216,6 +27484,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -27428,6 +27697,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -27559,6 +27829,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.u0"
           ],
@@ -27574,6 +27854,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -27728,6 +28009,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -27939,6 +28221,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -28082,6 +28365,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -28275,6 +28559,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -28360,6 +28645,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.u0"
           ],
@@ -28375,6 +28670,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -28538,6 +28834,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -28706,6 +29003,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -28958,6 +29256,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -29203,6 +29502,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -29394,6 +29694,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -29410,6 +29720,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 2,
@@ -29613,6 +29924,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -29744,6 +30056,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -29911,6 +30224,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -30241,6 +30555,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -30386,6 +30701,16 @@
       ],
       "hints": [
         {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
           "count": 2,
           "entityIds": [],
           "id": "door-guest-expired",
@@ -30424,6 +30749,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 1,
@@ -30508,6 +30834,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -30577,6 +30904,7 @@
       "hidden": [],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -30787,6 +31115,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -30882,6 +31211,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -31023,9 +31353,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -31205,6 +31546,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -31453,6 +31795,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -31596,6 +31939,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -31756,6 +32100,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -31941,9 +32286,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -32228,6 +32584,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -32455,6 +32812,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -32640,6 +32998,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -32872,6 +33231,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -32950,6 +33310,16 @@
       "hints": [
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0"
           ],
@@ -32965,6 +33335,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -33185,6 +33556,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -33393,6 +33765,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -33543,6 +33916,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -33715,6 +34089,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -33869,6 +34244,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t1",
             "climate.u1"
@@ -33901,6 +34286,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -34037,6 +34423,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -34199,6 +34586,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -34375,6 +34763,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -34498,6 +34887,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -34617,9 +35007,20 @@
           "names": null,
           "room": null,
           "severity": "critical"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -34724,6 +35125,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -34842,6 +35244,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -34955,6 +35358,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -35088,6 +35492,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -35183,6 +35588,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -35214,6 +35629,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -35396,6 +35812,7 @@
       ],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -35501,6 +35918,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -35673,6 +36091,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -35858,6 +36277,7 @@
         }
       ],
       "recheckAt": "2026-06-15T09:41:01.000Z",
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -35986,6 +36406,16 @@
         {
           "count": 1,
           "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
           "id": "door-guest-expired",
           "kind": "door-guest-expired",
           "lastAt": null,
@@ -36024,6 +36454,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 1,
@@ -36212,6 +36643,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -36340,6 +36772,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -36412,6 +36845,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -36524,6 +36958,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -36641,6 +37076,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -36657,6 +37102,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": -1,
@@ -36800,6 +37246,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -36951,6 +37398,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -37128,6 +37576,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -37293,6 +37742,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -37472,9 +37922,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -37726,6 +38187,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -37862,6 +38324,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -37987,6 +38450,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -38125,6 +38589,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -38206,9 +38671,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": null,
@@ -38337,6 +38813,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -38536,6 +39013,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -38758,6 +39236,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -38833,6 +39312,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -39030,6 +39510,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "sensor.waste_0"
           ],
@@ -39054,6 +39544,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 1,
@@ -39235,6 +39726,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -39433,6 +39925,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -39596,6 +40089,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -39744,6 +40238,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -39922,6 +40417,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "sensor.waste_0"
           ],
@@ -39934,6 +40439,7 @@
         }
       ],
       "recheckAt": "2026-06-15T09:41:01.000Z",
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 0,
@@ -40153,6 +40659,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -40357,6 +40864,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -40527,6 +41035,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -40750,6 +41259,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -40974,9 +41484,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -41110,6 +41631,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -41301,6 +41823,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -41504,6 +42027,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -41719,6 +42243,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -41797,6 +42322,16 @@
           "severity": "warning"
         },
         {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
           "count": 2,
           "entityIds": [],
           "id": "door-guest-expired",
@@ -41843,6 +42378,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 2,
@@ -41928,6 +42464,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -42130,6 +42667,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -42293,6 +42831,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -42354,6 +42893,7 @@
       "hidden": [],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -42444,6 +42984,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0"
           ],
@@ -42487,6 +43037,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 0,
@@ -42642,6 +43193,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -42730,6 +43282,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -42951,6 +43504,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -43194,6 +43748,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -43404,6 +43959,16 @@
         },
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "climate.t0",
             "climate.u0"
@@ -43435,6 +44000,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 2,
@@ -43532,6 +44098,7 @@
       ],
       "hints": [],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -43614,6 +44181,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -43729,6 +44297,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -43868,6 +44437,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -43954,6 +44524,16 @@
       "hints": [
         {
           "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
+        },
+        {
+          "count": 1,
           "entityIds": [
             "sensor.waste_0"
           ],
@@ -43966,6 +44546,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": [
         {
           "daysTo": 0,
@@ -44090,6 +44671,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -44253,6 +44835,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": null,
@@ -44470,6 +45053,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 0,
@@ -44582,6 +45166,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": []
     },
     {
@@ -44732,9 +45317,20 @@
           "names": null,
           "room": null,
           "severity": "warning"
+        },
+        {
+          "count": 1,
+          "entityIds": [],
+          "id": "two-factor",
+          "kind": "two-factor",
+          "lastAt": null,
+          "names": null,
+          "room": null,
+          "severity": "info"
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": true,
       "waste": []
     },
     {
@@ -45028,6 +45624,7 @@
         }
       ],
       "recheckAt": "2026-06-15T09:45:00.000Z",
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 2,
@@ -45232,6 +45829,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,
@@ -45297,6 +45895,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": -1,
@@ -45354,6 +45953,7 @@
         }
       ],
       "recheckAt": null,
+      "twoFactorMissing": false,
       "waste": [
         {
           "daysTo": 1,

@@ -34,7 +34,7 @@ export function TwoFactorWatcher({ blocked }: { blocked: boolean }) {
     const due = () =>
       !over &&
       document.visibilityState === 'visible' &&
-      openModals().length === 0 &&
+      openModals() === 0 &&
       twoFactorAskDue(useConnectionStore.getState().currentUser?.twoFactor, useTwoFactorStore.getState().askedOn[userId], new Date());
     const check = async () => {
       if (!due()) return;

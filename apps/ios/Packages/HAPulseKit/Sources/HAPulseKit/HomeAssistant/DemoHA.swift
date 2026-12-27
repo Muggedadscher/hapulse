@@ -12,6 +12,9 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// The demo doorbell rings this long after the first subscription (`-hp-doorbell ring`); its past rings are made up.
     private let ringAfter: TimeInterval?
     private var rang = false
+    /// Whether the demo's user signs in with a code, too; nil: this Home Assistant offers none.
+    private var twoFactor: Bool?
+    private var twoFactorFlow = 0
     private let energyPrefs: JSONValue
     private var door: DemoDoor?
     private var music: DemoMusic
@@ -52,8 +55,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     private var switched: [String: (before: String, changes: [HistoryPoint])] = [:]
 
     /// - Parameter managed: an admin manages the settings for everybody ("Einstellungen für alle"), as in the real home
-    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:], managed: Bool = false) {
+    public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:], managed: Bool = false,
+                twoFactor: Bool? = nil) {
         self.ringAfter = ringAfter
+        self.twoFactor = twoFactor
         if managed {
             let admin: JSONValue = .object(["id": "demo", "name": "Demo"])
             let day = 86_400.0, start = Date()
@@ -145,6 +150,16 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// The next `times` questions of this type get no answer (tests).
     public func loseAnswers(_ type: String, times: Int = 1) { losing[type, default: 0] += times }
     private var losing: [String: Int] = [:]
+    private func lost(_ type: String) -> Bool {
+        guard let left = losing[type], left > 0 else { return false }
+        losing[type] = left - 1
+        return true
+    }
+
+    /// Any other six digits switch the demo's two-factor sign-in on.
+    static let wrongCode = "000000"
+    /// Home Assistant was restarted: it no longer knows the setup under way (tests).
+    func forgetTwoFactorSetup() { twoFactorFlow += 100 }
 
     /// Adds a notification (tests).
     public func addNotification(_ id: String, _ value: JSONObject) async {
@@ -264,7 +279,30 @@ public actor DemoHA: HATransport, HAConfigHTTP {
             await send(["id": id, "type": "pong"])
         case "auth/current_user":
             // the web's demo user, linked to person.alice
-            await ok(.object(["id": "user_alice", "name": "Alice", "is_admin": .bool(admin), "is_owner": .bool(admin)]))
+            var user: JSONObject = ["id": "user_alice", "name": "Alice", "is_admin": .bool(admin), "is_owner": .bool(admin)]
+            if let twoFactor {
+                user["credentials"] = .array([.object(["auth_provider_type": "homeassistant"])])
+                user["mfa_modules"] = .array([.object(["id": .string(TwoFactor.module), "enabled": .bool(twoFactor)])])
+            }
+            await ok(.object(user))
+        case "auth/setup_mfa":
+            guard !lost("auth/setup_mfa") else { return }
+            // like the real one: a setup it no longer knows gets no answer at all
+            if let flow = m["flow_id"]?.string, flow != "demo\(twoFactorFlow)" { return }
+            let code = m["user_input"]?["code"]?.string
+            if let code, code != Self.wrongCode {
+                twoFactor = true
+                twoFactorFlow += 1
+                await ok(.object(["type": "create_entry"]))
+                return
+            }
+            if code == nil { twoFactorFlow += 1 }
+            // a made-up secret, another one for each setup
+            await ok(.object(["type": "form", "flow_id": .string("demo\(twoFactorFlow)"), "errors": code == nil ? .null : .object(["base": "invalid_code"]),
+                              "description_placeholders": .object(["code": .string("JBSWY3DPEHPK3PX" + (twoFactorFlow % 2 == 1 ? "P" : "Q"))])]))
+        case "auth/depose_mfa":
+            twoFactor = false
+            await ok(.string("done"))
         case "subscribe_entities":
             entitySubs.append(Int(id.number ?? 0))
             followClock()
@@ -282,10 +320,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
             await ok()
             await send(["id": id, "type": "event", "event": .object(["type": "current", "notifications": .object(notifications)])])
         case "frontend/get_translations":
-            if let left = losing["frontend/get_translations"], left > 0 {
-                losing["frontend/get_translations"] = left - 1
-                return
-            }
+            if lost("frontend/get_translations") { return }
             // Home Assistant's own words for the states, under its own keys
             var words = DemoHome.Words.load(m["language"]?.string ?? "en").states
             // the demo doorbell's press sensor has no device class: Home Assistant's general "An"/"Aus", which the

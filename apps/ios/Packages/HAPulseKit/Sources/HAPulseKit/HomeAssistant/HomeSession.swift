@@ -7,6 +7,12 @@ public struct HAUser: Equatable, Sendable {
     public var name: String
     public var isAdmin: Bool
     public var isOwner: Bool
+    /// Signing in asks for a code besides the password (`TwoFactor`); nil = Home Assistant did not say.
+    public var twoFactor: TwoFactor.State?
+
+    public init(id: String, name: String, isAdmin: Bool, isOwner: Bool, twoFactor: TwoFactor.State? = nil) {
+        self.id = id; self.name = name; self.isAdmin = isAdmin; self.isOwner = isOwner; self.twoFactor = twoFactor
+    }
 }
 
 /// One connection to Home Assistant as the app uses it: status, entities, user and settings, kept current by
@@ -37,6 +43,9 @@ public final class HomeSession {
     public private(set) var inventory = 0
     @ObservationIgnored private var visibleOnce: (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?)?
     public private(set) var user: HAUser?
+    func setTwoFactor(_ state: TwoFactor.State) { if user?.twoFactor != state { user?.twoFactor = state } }
+    /// Setting up the two-factor sign-in, for as long as the app is open.
+    @ObservationIgnored public private(set) lazy var twoFactor = TwoFactorFlow(session: self)
     public private(set) var settings = SettingsState()
     /// true once `hapulse:global` exists: an admin manages the settings for everybody.
     public private(set) var managed = false
@@ -407,7 +416,8 @@ public final class HomeSession {
     /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
                             overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
-                            door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil) throws -> HomeSession {
+                            door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil,
+                            twoFactor: Bool? = nil) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if overview { home = home.withOverview() }
@@ -415,7 +425,7 @@ public final class HomeSession {
         if let system { home = home.withSystem(busy: system == "busy") }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable)
-        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed)
+        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed, twoFactor: twoFactor)
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         let session = HomeSession(client: client)
         session.rest = ha
@@ -1423,7 +1433,8 @@ public final class HomeSession {
                     let u = try await client.command(["type": "auth/current_user"])
                     guard !Task.isCancelled, let self else { return }
                     self.user = HAUser(id: u["id"]?.string ?? "", name: u["name"]?.string ?? "",
-                                       isAdmin: u["is_admin"]?.bool ?? false, isOwner: u["is_owner"]?.bool ?? false)
+                                       isAdmin: u["is_admin"]?.bool ?? false, isOwner: u["is_owner"]?.bool ?? false,
+                                       twoFactor: TwoFactor.state(u))
                     self.log.info("signed in as \(self.user?.isAdmin == true ? "admin" : "user")")
                     self.recompute() // admin rights decide which tokens stay
                     self.checkReady()

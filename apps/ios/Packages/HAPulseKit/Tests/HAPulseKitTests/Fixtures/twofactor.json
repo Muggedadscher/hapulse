@@ -1,0 +1,483 @@
+{
+  "answers": [
+    {
+      "answer": {
+        "kind": "form",
+        "setup": {
+          "flowId": "f1",
+          "qr": "<svg/>",
+          "secret": "ABC234"
+        },
+        "wrongCode": false
+      },
+      "raw": {
+        "description_placeholders": {
+          "code": "ABC234",
+          "qr_code": "<svg/>"
+        },
+        "flow_id": "f1",
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "form",
+        "setup": {
+          "flowId": "f1",
+          "qr": "<svg/>",
+          "secret": "ABC234"
+        },
+        "wrongCode": false
+      },
+      "raw": {
+        "description_placeholders": {
+          "code": "ABC234",
+          "qr_code": "<svg/>"
+        },
+        "errors": null,
+        "flow_id": "f1",
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "form",
+        "setup": {
+          "flowId": "f1",
+          "qr": "<svg/>",
+          "secret": "ABC234"
+        },
+        "wrongCode": true
+      },
+      "raw": {
+        "description_placeholders": {
+          "code": "ABC234",
+          "qr_code": "<svg/>"
+        },
+        "errors": {
+          "base": "invalid_code"
+        },
+        "flow_id": "f1",
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "form",
+        "setup": {
+          "flowId": "f1",
+          "qr": "<svg/>",
+          "secret": "ABC234"
+        },
+        "wrongCode": false
+      },
+      "raw": {
+        "description_placeholders": {
+          "code": "ABC234",
+          "qr_code": "<svg/>"
+        },
+        "errors": {
+          "base": "other"
+        },
+        "flow_id": "f1",
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "failed"
+      },
+      "raw": {
+        "description_placeholders": null,
+        "flow_id": "f1",
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "failed"
+      },
+      "raw": {
+        "description_placeholders": {
+          "code": ""
+        },
+        "flow_id": "f1",
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "failed"
+      },
+      "raw": {
+        "description_placeholders": {
+          "code": "ABC234",
+          "qr_code": "<svg/>"
+        },
+        "flow_id": 5,
+        "type": "form"
+      }
+    },
+    {
+      "answer": {
+        "kind": "done"
+      },
+      "raw": {
+        "type": "create_entry"
+      }
+    },
+    {
+      "answer": {
+        "kind": "failed"
+      },
+      "raw": {
+        "type": "abort"
+      }
+    },
+    {
+      "answer": {
+        "kind": "failed"
+      },
+      "raw": {}
+    },
+    {
+      "answer": {
+        "kind": "failed"
+      },
+      "raw": null
+    }
+  ],
+  "codes": [
+    {
+      "code": "",
+      "text": ""
+    },
+    {
+      "code": "4",
+      "text": "4"
+    },
+    {
+      "code": "482913",
+      "text": "482 913"
+    },
+    {
+      "code": "482913",
+      "text": "482-913"
+    },
+    {
+      "code": "482913",
+      "text": "48291377"
+    },
+    {
+      "code": "",
+      "text": "abc"
+    },
+    {
+      "code": "",
+      "text": "٤٨٢٩١٣"
+    },
+    {
+      "code": "482",
+      "text": " 4 8 2 "
+    }
+  ],
+  "days": [
+    {
+      "at": "2026-12-27T00:00:00Z",
+      "day": "2026-12-27",
+      "due": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-27T23:59:59Z",
+      "day": "2026-12-27",
+      "due": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "at": "2027-01-01T00:00:00Z",
+      "day": "2027-01-01",
+      "due": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "at": "2026-03-05T12:00:00Z",
+      "day": "2026-03-05",
+      "due": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    }
+  ],
+  "hosts": [
+    {
+      "host": "ha.example.org",
+      "url": "https://ha.example.org"
+    },
+    {
+      "host": "ha.example.org",
+      "url": "https://HA.Example.org:8123/lovelace"
+    },
+    {
+      "host": "192.0.2.5",
+      "url": "http://192.0.2.5:8123"
+    }
+  ],
+  "links": [
+    {
+      "account": "Alice",
+      "host": "ha.example.org",
+      "link": "apple-otpauth://totp/ha.example.org%3AAlice?secret=ABC234&issuer=ha.example.org&digits=6&period=30",
+      "secret": "ABC234"
+    },
+    {
+      "account": "Jörg Müller",
+      "host": "192.0.2.5",
+      "link": "apple-otpauth://totp/192.0.2.5%3AJ%C3%B6rg%20M%C3%BCller?secret=ABC234&issuer=192.0.2.5&digits=6&period=30",
+      "secret": "ABC234"
+    },
+    {
+      "account": "a&b=c/d?e's (1)*!~",
+      "host": "ha.example.org",
+      "link": "apple-otpauth://totp/ha.example.org%3Aa%26b%3Dc%2Fd%3Fe's%20(1)*!~?secret=ABC234&issuer=ha.example.org&digits=6&period=30",
+      "secret": "ABC234"
+    },
+    {
+      "account": "Alice",
+      "host": "",
+      "link": "apple-otpauth://totp/Alice?secret=ABC234&digits=6&period=30",
+      "secret": "ABC234"
+    }
+  ],
+  "users": [
+    {
+      "state": "unavailable",
+      "user": {}
+    },
+    {
+      "state": "unavailable",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "homeassistant"
+          }
+        ]
+      }
+    },
+    {
+      "state": "unavailable",
+      "user": {
+        "mfa_modules": [
+          {
+            "enabled": false,
+            "id": "totp",
+            "name": "Authenticator app"
+          }
+        ]
+      }
+    },
+    {
+      "state": "unavailable",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "trusted_networks"
+          }
+        ],
+        "mfa_modules": [
+          {
+            "enabled": false,
+            "id": "totp",
+            "name": "Authenticator app"
+          }
+        ]
+      }
+    },
+    {
+      "state": "off",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "homeassistant"
+          }
+        ],
+        "mfa_modules": [
+          {
+            "enabled": false,
+            "id": "totp",
+            "name": "Authenticator app"
+          }
+        ]
+      }
+    },
+    {
+      "state": "on",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "homeassistant"
+          }
+        ],
+        "mfa_modules": [
+          {
+            "enabled": true,
+            "id": "totp",
+            "name": "Authenticator app"
+          }
+        ]
+      }
+    },
+    {
+      "state": "on",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "homeassistant"
+          }
+        ],
+        "mfa_modules": [
+          {
+            "enabled": false,
+            "id": "totp",
+            "name": "Authenticator app"
+          },
+          {
+            "enabled": true,
+            "id": "notify"
+          }
+        ]
+      }
+    },
+    {
+      "state": "unavailable",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "homeassistant"
+          }
+        ],
+        "mfa_modules": [
+          {
+            "enabled": false,
+            "id": "notify"
+          }
+        ]
+      }
+    },
+    {
+      "state": "off",
+      "user": {
+        "credentials": [
+          {
+            "auth_provider_type": "trusted_networks"
+          },
+          {
+            "auth_provider_type": "homeassistant"
+          }
+        ],
+        "mfa_modules": [
+          {
+            "enabled": false,
+            "id": "notify"
+          },
+          {
+            "enabled": false,
+            "id": "totp",
+            "name": "Authenticator app"
+          }
+        ]
+      }
+    },
+    {
+      "state": "on",
+      "user": {
+        "credentials": [],
+        "mfa_modules": [
+          {
+            "enabled": true,
+            "id": "totp",
+            "name": "Authenticator app"
+          }
+        ]
+      }
+    }
+  ]
+}
