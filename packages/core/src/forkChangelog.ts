@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 136,
+    version: 137,
     date: '2026-12-27',
     title: { de: 'Kameraseite wie in der App', en: 'Camera page as in the app' },
     app: 'same',
@@ -84,6 +84,27 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle',
             en: 'After a jump the timeline stays in place when you zoom',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 136,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Tablet im Hochformat', en: 'Tablets held upright' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Auf einem Tablet im Hochformat stehen alle Seiten oben in einer Leiste, wie in der App auf dem iPad. Die Leiste unten und „Mehr“ entfallen dort',
+            en: 'On a tablet held upright every page is in one bar at the top, as in the app on the iPad. The bar at the bottom and “More” are gone there',
+          },
+          {
+            de: 'Die Räume öffnen sich dort als kleine Liste unter „Räume“, und die Hinweise der Übersicht stehen zu zweit nebeneinander',
+            en: 'The rooms open there as a small list below “Rooms”, and the hints of the overview stand two in a row',
           },
         ],
       },

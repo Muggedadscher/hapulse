@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F136 — 2026-12-27
+## F137 — 2026-12-27
 
 **Kameraseite wie in der App** · _Camera page as in the app_
 
@@ -25,6 +25,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle  
   _After a jump the timeline stays in place when you zoom_
+
+## F136 — 2026-12-27
+
+**Tablet im Hochformat** · _Tablets held upright_
+
+### Geändert / Changed
+
+- Auf einem Tablet im Hochformat stehen alle Seiten oben in einer Leiste, wie in der App auf dem iPad. Die Leiste unten und „Mehr“ entfallen dort  
+  _On a tablet held upright every page is in one bar at the top, as in the app on the iPad. The bar at the bottom and “More” are gone there_
+- Die Räume öffnen sich dort als kleine Liste unter „Räume“, und die Hinweise der Übersicht stehen zu zweit nebeneinander  
+  _The rooms open there as a small list below “Rooms”, and the hints of the overview stand two in a row_
 
 ## F135 — 2026-12-27
 

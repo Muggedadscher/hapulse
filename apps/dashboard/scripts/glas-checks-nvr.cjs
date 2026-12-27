@@ -599,12 +599,12 @@ module.exports = function nvr(h) {
     const frame = (page) => ev(page, () => {
       const q = (s) => document.querySelector(s);
       const vis = (s) => !!q(s) && __g.visible(q(s));
-      const tabs = q('.app-tabs');
+      const tabs = q('.app-tabs, .g-toptabs__row'); // below 900 px: the phone's bar, an upright tablet's words on top
       const meta = q('meta[name="theme-color"]');
       return {
         flag: document.documentElement.hasAttribute('data-g-immersive'),
         scheme: q('.app-content') ? q('.app-content').getAttribute('data-glas-scheme') : null,
-        tabs: vis('.app-tabs'),
+        tabs: vis('.app-tabs, .g-toptabs'),
         chips: vis('.home-chips'),
         sidebar: vis('.app-sidebar'),
         cluster: vis('.app-header-cluster-wrapper'),
@@ -1110,6 +1110,8 @@ module.exports = function nvr(h) {
         await step('zoom', async () => {
           await until(page, () => { const e = document.querySelector('.nvr-vtl .vtl-scroll'); return e.scrollHeight > 2 * e.clientHeight; });
           const h = () => ev(page, () => document.querySelector('.nvr-vtl .vtl-scroll').scrollHeight);
+          // the tabs before put a new timeline there: as high as its box until the day is laid out
+          await until(page, () => { const el = document.querySelector('.nvr-vtl .vtl-scroll'); return el.scrollHeight > el.clientHeight * 1.5; });
           const h0 = await h();
           let zoom = (into) => click(L(into ? 'nvr.timeline.zoomIn' : 'nvr.timeline.zoomOut'));
           if (device === 'phone') {

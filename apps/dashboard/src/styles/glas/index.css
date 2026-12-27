@@ -51,3 +51,5 @@
 @import './edit.css';
 @import './tafel.css';
 @import './doorbell.css';
+/* after everything it moves for an upright tablet */
+@import './toptabs.css';

@@ -663,6 +663,23 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
   auf der Linse), beim Einblenden-Knopf ebenso: das Glas zeigt, was darunter scrollt, über einem Kamerabild hatte `focus`
   2,5:1 (Etappe 7, K109, §2.5 Regel 7).
 
+**Tablet im Hochformat** (Jannick, 27.12.2026, „Oben wie auf dem iPad“, seit F136; `app/glas/GlasTopTabs.tsx`,
+`styles/glas/toptabs.css`): Von 600 bis 899 px Breite und ab 480 px Höhe (iPad hochkant, Wandtablet 601 × 962) ersetzt eine
+Leiste oben die Tab-Leiste unten.
+
+- **Anatomie:** Glas-Kapsel, `top 12`, seitlich mindestens 16, so breit wie ihr Inhalt und mittig, Höhe 46. Alle sichtbaren
+  Seiten als Wörter 15/20 600 ohne Symbol und ohne „Mehr“, Linse 38. Passt nicht alles hinein, lässt sie sich wischen; die
+  Ränder laufen aus, und ein Pfeil je Seite blättert. Der gezeigte Eintrag steht immer im Bild. Sie wird beim Scrollen
+  nicht kleiner.
+- **Darunter:** Titelzeile, Avatar und „⋯“ beginnen unter der Leiste. Die Variablen `--g-bar-top` und `--g-bar-bottom`
+  (`shell.css`) sagen allen anderen Teilen, wie viel Platz oben und unten belegt ist: neue schwebende Teile rechnen damit,
+  nie mit festen 84 px.
+- **„Räume“** öffnet die Raumliste als Blase (320 breit) unter dem Wort. Hinweise stehen zu zweit nebeneinander.
+- **Kameraseite:** ohne Leiste, wie auf jeder Breite. Ein quer gehaltenes Handy (unter 480 px hoch) behält die Tab-Leiste
+  unten.
+- **A11y:** gleiches `nav` wie unten, `aria-current="page"`; die Pfeile sind für Vorlesen und Tastatur unsichtbar, der Fokus
+  holt jeden Eintrag ins Bild.
+
 ### 7.2 Seitenleiste (Desktop ≥ 900)
 
 - **Anatomie:** Glas-Panel `left/top/bottom 12`, Breite 260 (Leiste 72), Radius 28, Innenabstand 12, Tönung .5.
