@@ -1,10 +1,17 @@
-// @vitest-environment jsdom
 /** [fork] The start of the overview: what it keeps on this device, and which starts show it. */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startsAtHome } from '../src/app/startsAtHome';
 import { forgetOverview, keepOverview, lastOverview } from '../src/lib/lastOverview';
 
-afterEach(() => localStorage.clear());
+beforeEach(() => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => void kept.set(key, value),
+    removeItem: (key: string) => void kept.delete(key),
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe('lastOverview', () => {
   it('keeps the name and the room until the sign-out', () => {
