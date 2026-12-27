@@ -4488,7 +4488,7 @@ final class ScreenshotTests: XCTestCase {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
                                       ("smoke", "Rauch", "Ich kümmere mich")] {
-            app.launchArguments = ["-hp-scene", "overview", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-notify", kind]
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-notify", kind]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
             // iOS asks once; the button that allows is the last one in every language

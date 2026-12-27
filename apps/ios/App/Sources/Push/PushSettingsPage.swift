@@ -248,7 +248,8 @@ struct PushValueRow: View {
                 HPWordText(title, style: .body, lineLimit: 10).foregroundStyle(.glas(.label))
                 if below { words }
             }
-            Spacer(minLength: 8)
+            // no spacer: its two gaps would break "Rauch, Wasser und Alarm" into two lines
+            .frame(maxWidth: .infinity, alignment: .leading)
             if !below { words.multilineTextAlignment(.trailing) }
             if chevron { RowChevron() }
         }
