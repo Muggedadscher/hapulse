@@ -25,12 +25,12 @@ def kind(text):
 
 
 def read(path):
-    tests, kinds, counts, longs = {}, collections.Counter(), collections.Counter(), []
-    name = last = None
+    tests, kinds, counts, longs, idle = {}, collections.Counter(), collections.Counter(), [], collections.defaultdict(list)
+    name = last = before = None
     with open(path, errors="replace") as log:
         for line in log:
             if m := START.search(line):
-                name, last = m[1], None
+                name, last, before = m[1], None, "start"
             elif m := END.search(line):
                 if last and name == m[1]:
                     add(kinds, counts, longs, name, last, float(m[3]))
@@ -40,8 +40,12 @@ def read(path):
                 now = float(m[1])
                 if last:
                     add(kinds, counts, longs, name, last, now)
+                    if kind(last[1]).startswith("Wait for APP to idle"):
+                        idle[before].append(now - last[0])
+                    else:
+                        before = " ".join(kind(last[1]).split()[:2])
                 last = (now, m[3])
-    return tests, kinds, counts, longs
+    return tests, kinds, counts, longs, idle
 
 
 def add(kinds, counts, longs, name, last, now):
@@ -53,7 +57,7 @@ def add(kinds, counts, longs, name, last, now):
 
 
 for path in sys.argv[1:]:
-    tests, kinds, counts, longs = read(path)
+    tests, kinds, counts, longs, idle = read(path)
     total = sum(s for s, _ in tests.values())
     print(f"== {path}: {len(tests)} tests, {total:.0f} s")
     print("-- tests")
@@ -62,6 +66,12 @@ for path in sys.argv[1:]:
     print("-- steps (seconds, count, step)")
     for step, seconds in kinds.most_common(22):
         print(f"{seconds:7.0f} {counts[step]:6} {step}")
+    print("-- waiting for the app to idle, by the step before (seconds, count, then seconds in waits of <0.2, <0.5, <1, <2, <8, more)")
+    for step, waits in sorted(idle.items(), key=lambda i: -sum(i[1]))[:10]:
+        bins = [0.0] * 6
+        for wait in waits:
+            bins[sum(wait >= edge for edge in (0.2, 0.5, 1, 2, 8))] += wait
+        print(f"{sum(waits):7.0f} {len(waits):6} {step:28}" + "".join(f"{b:7.0f}" for b in bins))
     print(f"-- single steps from {LONG:.0f} s: {len(longs)}, {sum(l[0] for l in longs):.0f} s")
     for spent, name, text in sorted(longs, reverse=True)[:25]:
         print(f"{spent:7.1f} {name}: {text}")
