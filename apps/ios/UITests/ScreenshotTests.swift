@@ -674,11 +674,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(says(talk, "", 5), "it talks without a microphone")
         app.terminate()
 
-        // the largest text: two by two, nothing cut off
+        // the largest text: nothing cut off, and the picture still shows who rings
         ring(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(row.allSatisfy { $0.exists && app.frame.contains($0.frame) }, "a button is cut off: \(row.map(\.frame))")
         settle()
         try save(app, "talk-ring-large-de")
+        let picture = any["hp.doorbell.picture"].firstMatch.frame
+        let watch = app.buttons["hp.doorbell.live"].firstMatch.frame, camera = app.buttons["hp.doorbell.camera"].firstMatch.frame
+        XCTAssertGreaterThan(picture.height, 180, "the words push the picture away: \(picture)")
+        XCTAssertTrue(picture.insetBy(dx: -1, dy: -1).contains(watch), "\"Live ansehen\" leaves the picture: \(watch) in \(picture)")
+        XCTAssertFalse(watch.intersects(camera), "two buttons lie on each other: \(watch), \(camera)")
         app.terminate()
 
         if UIDevice.current.userInterfaceIdiom == .pad {

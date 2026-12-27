@@ -54,8 +54,8 @@ struct LivePicture: View {
             .overlay(alignment: .top) { shade(0.35, 76, .top) }
             .overlay(alignment: .bottom) { shade(0.45, 90, .bottom) }
             .accessibilityHidden(true)
-            .overlay(alignment: .topLeading) { state(l).padding(12) }
-            .overlay(alignment: .bottom) { if video == nil { play(l).padding(.bottom, 16) } }
+            .overlay(alignment: .topLeading) { state(l).padding(12).padding(.trailing, place == .ring ? 56 : 0) } // beside the ring window's way to the camera
+            .overlay(alignment: .bottom) { if video == nil { play(l).padding(.horizontal, 12).padding(.bottom, 16) } }
             .overlay(alignment: .bottomLeading) {
                 if talks, place != .ring, let video {
                     TalkButton(look: .picture, id: id("talk"), video: video, begin: { video }, onFail: { session.notify("nvr.talk.failed") }, onTouch: onTouch)
@@ -120,6 +120,8 @@ struct LivePicture: View {
                 }
             }
             .hpText(.footnote, weight: .semibold)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .foregroundStyle(.glas(.onMedia))
             .padding(.horizontal, 12)
             .frame(minHeight: 32)
@@ -135,7 +137,7 @@ struct LivePicture: View {
         } label: {
             HStack(spacing: 8) {
                 HPIcon("lucide.play", size: 18)
-                Text(l.t("doorbell.watchLive")).hpText(.headline)
+                Text(l.t("doorbell.watchLive")).hpText(.headline).lineLimit(1).minimumScaleFactor(0.6)
             }
             .foregroundStyle(.glas(.onMedia))
             .padding(.horizontal, 20)

@@ -272,6 +272,8 @@ struct DoorbellRingView: View {
     /// when "Sprechen" last came to nothing
     @State private var talkFailed: Date?
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// the window's, for the row of buttons (inside a form sheet the size class says nothing)
+    @State private var width: CGFloat = 0
     @State private var lockRequest: LockRequest?
     /// The round call buttons grow with the text size, as the phone's call screen does.
     @ScaledMetric(relativeTo: .title2) private var callSymbol: CGFloat = 26
@@ -326,7 +328,10 @@ struct DoorbellRingView: View {
                 .layoutPriority(2)
         }
         .padding(.horizontal, sizeClass == .regular ? 28 : 20)
+        // the picture says who rings: beyond this size the words would push it away
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background { DoorGlow(image: glow) }
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
@@ -390,21 +395,25 @@ struct DoorbellRingView: View {
     }
 
     /// Antworten (with quick replies), Sprechen (with a speaker at the door), Öffnen (with a lock), Schließen: like a call.
-    /// Four of them share the iPhone's width evenly, two by two in very large text.
+    /// Four of them share the iPhone's width evenly, there two by two in very large text.
     @ViewBuilder private func buttons(_ l: Localizer) -> some View {
         let count = 1 + (replyOptions.isEmpty ? 0 : 1) + (talks ? 1 : 0) + (open.door.lockEntity == nil ? 0 : 1)
         if count == 4 {
-            let columns = typeSize.isAccessibilitySize ? 2 : 4
+            let large = typeSize.isAccessibilitySize, columns = large && narrow ? 2 : 4
             let circle = min(callCircle * 68 / 72, columns == 4 ? 76 : 88)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: columns), spacing: 16) {
-                callButtons(l, circle, columns == 4 ? 88 : 160)
+                callButtons(l, circle, columns == 2 ? 160 : narrow ? 88 : 140)
             }
-            .frame(maxWidth: 460)
+            .frame(maxWidth: large ? 600 : 460)
+            // four beside each other on an iPhone: "Antworten" has no room for more
+            .dynamicTypeSize(...(columns == 4 && narrow ? DynamicTypeSize.xLarge : .accessibility1))
         } else {
-            let circle = min(callCircle, 100)
+            let circle = min(callCircle, narrow ? 88 : 100)
             HStack(alignment: .top, spacing: 28) { callButtons(l, circle, max(96, circle + 24)) }
         }
     }
+
+    private var narrow: Bool { width < 500 }
 
     @ViewBuilder private func callButtons(_ l: Localizer, _ circle: CGFloat, _ width: CGFloat) -> some View {
         let moving = ["locking", "unlocking", "opening"].contains(lockState)
@@ -420,6 +429,7 @@ struct DoorbellRingView: View {
             // even without room there, and this button sits low in the window
             .popover(isPresented: $repliesOpen) {
                 replies(l)
+                    .dynamicTypeSize(typeSize) // a list scrolls: the full size again
                     .frame(idealWidth: 360, idealHeight: CGFloat(replyOptions.count) * 52 + 150)
                     .hpFeedback()
             }
@@ -454,7 +464,7 @@ struct DoorbellRingView: View {
                     .font(.system(size: min(callSymbol, 38), weight: .medium))
                     .frame(width: circle, height: circle)
                     .background(tone ?? .white.opacity(0.18), in: Circle())
-                Text(title).hpText(.subhead).multilineTextAlignment(.center).minimumScaleFactor(0.7).frame(maxWidth: width)
+                CallWord(title, width)
             }
             .foregroundStyle(.white)
             .opacity(disabled ? 0.45 : 1)

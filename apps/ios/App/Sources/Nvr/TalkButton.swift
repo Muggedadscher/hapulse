@@ -64,10 +64,8 @@ struct TalkButton: View {
             case .call(let size, let symbol, let width):
                 VStack(spacing: 8) {
                     circle(size, symbol, state)
-                    Text(l.t(state == .connecting ? "nvr.talk.connecting" : "nvr.talk.speak"))
-                        .hpText(.subhead).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                    CallWord(l.t(state == .connecting ? "nvr.talk.connecting" : "nvr.talk.speak"), width)
                         .contentTransition(.opacity)
-                        .frame(maxWidth: width)
                 }
                 .foregroundStyle(.white)
             }
@@ -152,6 +150,25 @@ struct TalkButton: View {
         func body(content: Content) -> some View {
             if glass { content.hpGlass(.clear, in: Circle(), interactive: true) } else { content.background(.white.opacity(0.18), in: Circle()) }
         }
+    }
+}
+
+/// The word below a round button of the ring window. One line for each word at most: a long word gets smaller, it is
+/// never cut in the middle.
+struct CallWord: View {
+    let title: String
+    let width: CGFloat
+
+    init(_ title: String, _ width: CGFloat) {
+        self.title = title
+        self.width = width
+    }
+
+    var body: some View {
+        Text(verbatim: title).hpText(.subhead).multilineTextAlignment(.center)
+            .lineLimit(title.split(separator: " ").count)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: width)
     }
 }
 
