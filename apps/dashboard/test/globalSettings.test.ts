@@ -52,6 +52,8 @@ const G = await import('../src/ha/globalSettings');
 const { startHASettingsSync, stopHASettingsSync } = await import('../src/ha/settingsSync');
 const { flushUserSettingsPush, USER_SETTINGS_KEY } = await import('../src/ha/userSettingsSync');
 const scope = await import('../src/stores/settingsScope');
+const B = await import('../src/ha/settingsBackup');
+const { backupChange } = await import('@hapulse/core');
 
 const INITIAL = useSettingsStore.getState();
 const ADMIN = { id: 'a1', name: 'Jannick', is_owner: false, is_admin: true };
@@ -82,6 +84,7 @@ beforeEach(() => {
   G.stopGlobalSettings();
   useSettingsStore.setState(INITIAL, true);
   useGlobalSettingsStore.setState({ meta: EMPTY_GLOBAL_META, loaded: false, writeError: false });
+  B.useLoadedBackup.setState({ backup: null });
 });
 
 describe('scope table', () => {
@@ -389,6 +392,61 @@ describe('managed, admin', () => {
 });
 
 // Glas (docs/GLAS-PLAN.md §7.3 E1/E2): the style, its strength and "reduce transparency" are the admin's, for all
+describe('loading a backup', () => {
+  /** A file with another accent, another hidden device and another favourite, against what holds now. */
+  const change = () => {
+    const st = useSettingsStore.getState();
+    const file = JSON.parse(st.exportSettings());
+    return backupChange({ ...file, accentHue: 42, customization: {
+      ...file.customization, hiddenEntities: ['light.b'], favorites: ['light.file'], scryptedUrl: 'https://other.example' } }, st);
+  };
+  type Doc = import('../src/stores/settingsScope').GlobalSettingsDoc;
+
+  it('under the shared settings: the shared part for everybody, the own part for this admin, and back again', async () => {
+    ha = fakeHA(true);
+    ha.system.set(G.GLOBAL_KEY, doc());
+    await startAs(ADMIN);
+    const before = useSettingsStore.getState().customization.favorites;
+    expect(await B.loadBackup(change())).toBe(true);
+    let d = ha.system.get(G.GLOBAL_KEY) as Doc;
+    expect(d.settings.accentHue).toBe(42);
+    expect(d.settings.customization).toMatchObject({ hiddenEntities: ['light.b'], scryptedUrl: 'https://nvr.example:10443' });
+    expect(d.secrets?.scryptedToken).toBe('SHARED');
+    expect(ha.user.get(USER_SETTINGS_KEY)).toMatchObject({ favorites: ['light.file'] });
+    expect(B.useLoadedBackup.getState().backup?.complete).toBe(true);
+
+    expect(await B.undoBackup()).toBe(true);
+    d = ha.system.get(G.GLOBAL_KEY) as Doc;
+    expect(d.settings.accentHue).toBe(200);
+    expect(d.settings.customization.hiddenEntities).toEqual(['light.hidden']);
+    expect(ha.user.get(USER_SETTINGS_KEY)).toMatchObject({ favorites: before });
+    expect(B.useLoadedBackup.getState().backup).toBeNull();
+  });
+
+  it('refused by Home Assistant: nothing changes here either', async () => {
+    ha = fakeHA(true);
+    ha.system.set(G.GLOBAL_KEY, doc());
+    await startAs(ADMIN);
+    const all = change();
+    ha.setSystemData = async () => { throw new Error('unauthorized'); };
+    expect(await B.loadBackup({ ...all, own: {} })).toBe(false);
+    expect(useSettingsStore.getState()).toMatchObject({ accentHue: 200, customization: { hiddenEntities: ['light.hidden'] } });
+    expect(B.useLoadedBackup.getState().backup).toBeNull();
+    // the shared part refused, the own one saved: that can still be taken back
+    expect(await B.loadBackup(all)).toBe(true);
+    expect(B.useLoadedBackup.getState().backup?.complete).toBe(false);
+  });
+
+  it('without the shared settings it is this user\'s own', async () => {
+    ha = fakeHA(false);
+    ha.user.set('hapulse:settings', JSON.parse(useSettingsStore.getState().exportSettings()));
+    await startAs(USER);
+    expect(await B.loadBackup(change())).toBe(true);
+    expect(ha.user.get('hapulse:settings')).toMatchObject({ accentHue: 42, customization: { hiddenEntities: ['light.b'], favorites: ['light.file'] } });
+    expect(ha.systemWrites).toHaveLength(0);
+  });
+});
+
 describe('Glas style', () => {
   it('an admin switching to Glas reaches a managed non-admin; light/dark stays per device', async () => {
     ha = fakeHA(true);

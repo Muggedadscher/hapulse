@@ -14,12 +14,13 @@ module.exports = function polish(h) {
 
   /** The pages of the hover sweep (the NVR overview and a camera page with the Sentinel stand-in). */
   const ROUTES = ['/', '/room/living_room', '/security', '/pool', '/energy', '/music', '/music/album', '/devices', '/devices/unassigned', '/automations', '/automations/activity', '/scenes',
-    '/system', '/system/activity', '/system/batteries', '/system/unavailable', '/settings', '/settings/appearance', '/settings/rooms', '/settings/name', '/settings/devices', '/nvr', '/nvr/1'];
+    '/system', '/system/activity', '/system/batteries', '/system/unavailable', '/settings', '/settings/appearance', '/settings/rooms', '/settings/name',
+    '/settings/connections', '/settings/connections/music', '/settings/everyone', '/settings/devices', '/nvr', '/nvr/1'];
   /** The windows of the hover sweep and of the edges in forced colours (scenes of glas-checks-sheets.cjs). */
   const WINDOWS = ['win-people', 'win-lights', 'win-doors', 'win-garage', 'win-locks', 'win-alarm', 'win-pool', 'win-media',
     'win-weather', 'win-climate', 'win-blinds', 'win-waste', 'win-detail', 'win-manual', 'win-schedule', 'win-whatsnew',
     'win-device', 'win-keypad', 'win-nvr-setup', 'win-nvr-rooms', 'win-unlock', 'win-garage-open',
-    'win-keypad-security', 'win-pool-restart'];
+    'win-keypad-security', 'win-pool-restart', 'win-music-server', 'win-backup'];
   /** Further scenes of glas-shots.cjs the hover sweep visits: the frame's menus, the edit modes, the context menu and
    *  the swipes, a toast, the detail of a light, the camera page's events and date window, the NVR windows, its head's
    *  "⋯" menu and states.

@@ -18,15 +18,18 @@ import { AboutPage } from '../components/settings/AboutPage';
 import { AccountPage } from '../components/settings/AccountPage';
 import { AppearancePage } from '../components/settings/AppearancePage';
 import { BackupPage } from '../components/settings/BackupPage';
+import { ConnectionDetail, ConnectionsPage } from '../components/settings/ConnectionsPage';
 import { DeviceSettings } from '../components/settings/DeviceSettings';
 import { EntitiesPage } from '../components/settings/EntitiesPage';
-import { GlobalSettingsAdmin } from '../components/settings/GlobalSettingsAdmin';
+import { EveryonePage } from '../components/settings/EveryonePage';
 import { LanguagePage } from '../components/settings/LanguagePage';
 import { NamePage } from '../components/settings/NamePage';
 import { RoomsPage } from '../components/settings/RoomsPage';
 import { SettingsList } from '../components/settings/SettingsList';
 import { SettingsSplit, backToSettings } from '../components/settings/SettingsLink';
-import { SETTINGS_TITLES, settingsPageOf, settingsPages } from '../components/settings/settingsNav';
+import { CONNECTION_PARTS, CONNECTION_TITLES } from '../components/settings/connections';
+import { useConnectionChecks } from '../components/settings/connectionsStore';
+import { SETTINGS_TITLES, openSettingsPage, settingsPageOf, settingsPath, settingsSubOf } from '../components/settings/settingsNav';
 import type { SettingsPageId } from '../components/settings/settingsNav';
 import './Page.css';
 import './Settings.css';
@@ -39,7 +42,8 @@ const PAGES: Record<SettingsPageId, ComponentType> = {
   rooms: RoomsPage,
   devices: EntitiesPage,
   doorbell: DoorbellSettings,
-  everyone: GlobalSettingsAdmin,
+  connections: ConnectionsPage,
+  everyone: EveryonePage,
   name: NamePage,
   backup: BackupPage,
   about: AboutPage,
@@ -63,8 +67,13 @@ export function Settings() {
   const setEditMode = useUIStore((s) => s.setEditMode);
   useEffect(() => setEditMode(false), [setEditMode]);
   // A page this user may not open (yet: whether they are an admin arrives after the connection) shows the list.
-  const asked = settingsPageOf(pathname);
-  const page = asked && settingsPages(access).includes(asked) ? asked : null;
+  const page = openSettingsPage(settingsPageOf(pathname), access);
+  // one connection is a page of its own below "Verbindungen"
+  const part = page === 'connections' ? CONNECTION_PARTS.find((p) => p === settingsSubOf(pathname)) : undefined;
+  // the list's row shows how they are, too
+  useConnectionChecks(access.admin && (split || !page || page === 'connections'), page === 'connections');
+  const title = part ? t(CONNECTION_TITLES[part]) : page ? t(SETTINGS_TITLES[page]) : '';
+  const back = () => backToSettings(navigate, state, part && settingsPath('connections'));
 
   if (split) {
     const shown = page ?? 'appearance';
@@ -75,9 +84,16 @@ export function Settings() {
           <div className="g-set-split__list">
             <SettingsList access={access} selected={shown} />
           </div>
-          <section key={shown} className="g-set-split__page" data-settings-page={shown} aria-labelledby="g-set-title">
-            <h2 id="g-set-title" className="g-set-split__title">{t(SETTINGS_TITLES[shown])}</h2>
-            <Page />
+          <section key={part ?? shown} className="g-set-split__page" data-settings-page={shown} data-settings-part={part} aria-labelledby="g-set-title">
+            <div className="g-set-split__head">
+              {part && (
+                <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={back}>
+                  <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
+                </button>
+              )}
+              <h2 id="g-set-title" className="g-set-split__title">{title || t(SETTINGS_TITLES[shown])}</h2>
+            </div>
+            {part ? <ConnectionDetail part={part} /> : <Page />}
           </section>
         </div>
       </SettingsSplit>
@@ -93,19 +109,18 @@ export function Settings() {
   }
 
   const Page = PAGES[page];
-  const back = () => backToSettings(navigate, state);
   return (
-    <div key={page} className="page settings-page g-set-sub stagger-rise" data-settings-page={page}>
+    <div key={part ?? page} className="page settings-page g-set-sub stagger-rise" data-settings-page={page} data-settings-part={part}>
       <div className="g-set-sub__bar">
         <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={back}>
           <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
-        <h1 className="g-set-sub__title">{t(SETTINGS_TITLES[page])}</h1>
+        <h1 className="g-set-sub__title">{title}</h1>
         {page === 'rooms' && (
           <button type="button" className="g-back g-set-sub__done" onClick={back}>{t('glas.edit.done')}</button>
         )}
       </div>
-      <Page />
+      {part ? <ConnectionDetail part={part} /> : <Page />}
     </div>
   );
 }

@@ -335,7 +335,7 @@ module.exports = function pages(h) {
           await close();
         }
         // pool page stepper, music Now Playing, the accent's dots in the settings
-        for (const [name, p] of [['pool', '/pool'], ['music', '/music'], ['settings', '/settings/appearance']]) {
+        for (const [name, p] of [['pool', '/pool'], ['music', '/music'], ['settings', '/settings/name']]) {
           const { page, close } = await open(device, 'glas', p, { mode });
           try {
             const a = await probe(page);
@@ -3015,10 +3015,10 @@ module.exports = function pages(h) {
         }
         // Settings (since 2026-12-22 a list with a page per row): the rows and their order, the search, every page does
         // what it should and leaves its setting behind — app name, app symbol, light/dark of this device, language,
-        // accent, Geräte with search, rename, star and eye, rooms by keyboard and eye, export as a file and import up to
-        // the file dialog, version, "Neuerungen" and the project link, and last the demo's way to the onboarding (with a
+        // accent, Geräte with search, rename, star and eye, rooms by keyboard and eye, the connections and a page of one,
+        // the backup saved, refused, loaded and taken back, version, "Neuerungen" and the project link, and last the demo's way to the onboarding (with a
         // real connection "Abmelden" asks in a sheet, not reached here). Under the admin management (second document):
-        // its page with who, when, the switch and the button, which need a real connection and are off in the demo. A
+        // its page with who and when, the start of new users and the switch, which need a real connection and are off in the demo. A
         // user without admin rights (third) has no "Verwaltung". Then the list's measures: rows 52 (48 beside a page),
         // hairlines from the text (52), none above a list's first row, symbols 22 and values in `label2`, no chips.
         if (keepPart('settings')) {
@@ -3061,18 +3061,20 @@ module.exports = function pages(h) {
             await page.locator('.g-appicons__opt[data-icon="none"]').click();
             await sleep(200);
             r.iconNone = [(await state(page)).appIconHidden, await page.locator('.g-appicons__opt[aria-checked="true"]').getAttribute('data-icon')];
-            // light/dark of this device (its keys: pagesSegments), the accent and back to the default; no colour worlds
-            await to(page, 'appearance');
-            await page.locator('.g-modes__opt[data-mode="dark"]').click();
-            await sleep(200);
-            const st = await state(page);
-            r.mode = [st.mode, st.modeOverride, st.theme];
+            // the accent and back to the default; the small window on top shows the name and no symbol
             await page.locator('.g-dots__dot[data-accent="blue"]').click();
             await sleep(200);
             r.accent = typeof (await state(page)).accentHue;
             await page.locator('.g-dots__dot[data-accent="orange"]').click();
             await sleep(200);
             r.accentReset = (await state(page)).accentHue === undefined;
+            r.look = await ev(page, () => [document.querySelector('.g-look__text').textContent, document.querySelectorAll('.g-look__icon').length]);
+            // light/dark of this device (its keys: pagesSegments); no colour worlds
+            await to(page, 'appearance');
+            await page.locator('.g-modes__opt[data-mode="dark"]').click();
+            await sleep(200);
+            const st = await state(page);
+            r.mode = [st.mode, st.modeOverride, st.theme];
             // the language changes the page's texts, and back
             const title = () => ev(page, () => document.querySelector('.g-set-sub__title, .g-set-split__title').textContent.trim());
             await to(page, 'language');
@@ -3120,18 +3122,57 @@ module.exports = function pages(h) {
             const rc = (await state(page)).customization || {};
             r.rooms = [rooms0.slice(0, 2), rooms1.slice(0, 2), (rc.roomOrder || []).slice(0, 2), rc.hiddenRooms || [],
               await page.locator('.g-rooms__row--hidden').count()];
-            // export as a file; import up to the file dialog
-            await to(page, 'backup');
-            const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }),
-              row(page, 'settings.backup.exportBtn').click()]);
-            const file = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
-            r.exported = [download.suggestedFilename(), file.appName, Object.keys(file.customization || {}).includes('roomOrder')];
-            const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }),
-              row(page, 'settings.backup.importBtn').click()]);
-            r.importDialog = [chooser.isMultiple(), await chooser.element().getAttribute('accept')];
+            // connections: lines to what is connected, "Einrichten" for the cameras, a page per connection and back
+            await to(page, 'connections');
+            await sleep(1800);
+            const chosen = () => ev(page, () => [location.pathname, document.querySelector('.g-set-sub__title, .g-set-split__title').textContent.trim()].join(' '));
+            r.connections = await ev(page, () => [
+              [...document.querySelectorAll('[data-connection]')].map((e) => e.dataset.connection).join(),
+              document.querySelectorAll('.g-links__line[data-link="line"][data-drawn]').length,
+              document.querySelectorAll('.g-links__line[data-link="dotted"]').length,
+              document.querySelector('.g-set-head__title').textContent,
+            ]);
+            await page.locator('[data-connection="cameras"] .g-set-setup').click();
+            await page.waitForSelector('[role="dialog"]');
+            await page.keyboard.press('Escape');
+            await sleep(500);
+            await settleAnimations(page);
+            await page.locator('[data-connection="music"]').click();
+            await page.waitForSelector('[data-settings-part="music"]');
+            await settleAnimations(page);
+            r.connection = [await chosen(), await page.locator('.g-set-state__word').textContent()];
+            await page.locator('.g-set-sub__back').click();
+            await page.waitForSelector('[data-connection="home"]');
+            await settleAnimations(page);
+            r.connection.push(await chosen());
             // without the management: "für alle übernehmen" needs a real connection (off in the demo)
             await to(page, 'everyone');
-            r.activate = await row(page, 'globalSettings.admin.activateBtn').isDisabled();
+            r.activate = await page.locator('.g-set-wide', { hasText: DE['manage.all.activate'] }).isDisabled();
+            // the backup: saved as a file, a changed one asks with what changes, loads, and is taken back
+            const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), row(page, 'manage.backup.save').click()]);
+            const file = JSON.parse(require('fs').readFileSync(await download.path(), 'utf8'));
+            r.exported = [download.suggestedFilename(), file.appName, Object.keys(file.customization || {}).includes('roomOrder')];
+            const choose = async (data) => {
+              const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), row(page, 'manage.backup.load').click()]);
+              await chooser.setFiles({ name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(data) });
+              await sleep(600);
+              return [chooser.isMultiple(), await chooser.element().getAttribute('accept')];
+            };
+            const note = () => ev(page, () => document.querySelector('.g-set-note')?.textContent ?? null);
+            r.importDialog = await choose('no backup');
+            r.badFile = await note();
+            await choose(JSON.stringify(file));
+            r.sameFile = await note();
+            await choose(JSON.stringify({ ...file, appName: 'Ferienhaus', accentHue: 220 }));
+            await settleAnimations(page);
+            r.diff = await ev(page, () => [...document.querySelectorAll('[role="dialog"] [data-diff]')].map((e) => e.dataset.diff).join());
+            await page.locator('[role="dialog"] .btn--primary').click();
+            await sleep(700);
+            await settleAnimations(page);
+            r.loadedName = (await state(page)).appName;
+            await page.locator('[data-backup="undo"]').click();
+            await sleep(400);
+            r.undone = [(await state(page)).appName, (await state(page)).accentHue === undefined, await note(), await visible(page, '[data-backup="undo"]')];
             // version, "Neuerungen" (the whole history), the project link
             await to(page, 'version');
             r.version = await ev(page, () => document.querySelector('[data-settings-page="about"] .g-set-row__value').textContent.trim());
@@ -3157,12 +3198,13 @@ module.exports = function pages(h) {
           };
           const managedSteps = async (page) => {
             const r = {};
-            // who and when, the switch and the button (off without a real connection), nothing locked for an admin
+            // who and when, the start of new users and the switch (off without a real connection), nothing locked for an admin
             await to(page, 'everyone');
-            r.meta = await ev(page, () => document.querySelector('[data-settings-page="everyone"] .g-set-foot')?.textContent.trim() ?? null);
-            const share = page.locator(`button[role="switch"][aria-label="${DE['globalSettings.admin.shareLabel']}"]`);
+            r.meta = await ev(page, () => document.querySelector('[data-settings-page="everyone"] .g-set-head')?.textContent.trim() ?? null);
+            r.defaults = await row(page, 'manage.all.defaults').isDisabled();
+            await to(page, 'connections');
+            const share = page.locator(`button[role="switch"][aria-label="${DE['connections.share']}"]`);
             r.share = [await share.getAttribute('aria-checked'), await share.isDisabled()];
-            r.defaults = await row(page, 'globalSettings.admin.defaultsBtn').isDisabled();
             await to(page, 'appearance');
             r.locked = await page.locator('.settings-page fieldset:disabled').count();
             // no admin: no "Verwaltung", the shared looks locked, light/dark still theirs; the page of a row that is gone shows the list
@@ -3236,21 +3278,26 @@ module.exports = function pages(h) {
           const g = got.glas || {};
           const ran = !g.error && !!got.glasManaged && !got.glasManaged.error;
           const m = got.glasManaged || {};
-          const fine = ran && g.list === 'appearance,language,device,rooms,devices,doorbell,everyone,name,backup' && g.found.join() === 'doorbell'
+          const fine = ran && g.list === 'appearance,language,device,rooms,devices,doorbell,connections,everyone,name' && g.found.join() === 'doorbell'
             && g.name.join() === 'Testhaus,Testhaus'
             && g.icon.join() === 'heart,false,/icons/heart.svg' && g.iconNone.join() === 'true,none'
-            && g.mode.join() === `${mode},dark,aurora` && g.accent === 'number' && g.accentReset === true
+            && g.mode.join() === `${mode},dark,aurora` && g.accent === 'number' && g.accentReset === true && g.look.join() === 'Testhaus,0'
             && g.language.join() === 'en,Language' && g.languageBack.join() === `auto,${DE['settings.language.label']}`
             && g.search.length > 0 && g.entity[1] === 'Testlampe' && g.entity[2] === true && g.entity[3] === true && g.entity[4] === 'Testlampe'
             && g.rooms[1].join() === [...g.rooms[0]].reverse().join() && g.rooms[2].join() === g.rooms[1].join()
             && g.rooms[3].join() === g.rooms[1][0] && g.rooms[4] === 1
             && g.exported.join() === 'hapulse-settings.json,Testhaus,true' && g.importDialog[0] === false && /json/.test(g.importDialog[1])
+            && g.connections.join() === `home,cameras,music,2,1,${DE['connections.missing.cameras']}`
+            && g.connection.join() === [`/settings/connections/music ${DE['nav.music']}`, DE['connections.connected'],
+              `/settings/connections ${DE['settings.page.connections']}`].join()
+            && g.badFile === DE['manage.backup.bad'] && g.sameFile === DE['manage.backup.nothing'] && g.diff === 'color,homeName'
+            && g.loadedName === 'Ferienhaus' && g.undone.join() === `Testhaus,true,${DE['manage.backup.undone']},0`
             && g.activate === true && /^\d+\.\d+\.\d+ · F\d+$/.test(g.version)
             && g.whatsNew.title === 1 && g.whatsNew.releases > 10 && g.whatsNewClosed === 0
             && g.link.join() === 'https://github.com/Muggedadscher/hapulse,_blank,noopener noreferrer' && g.connect === '/onboarding'
             && m.meta && m.meta.includes('Alice') && m.share.join() === 'true,true' && m.defaults === true && m.locked === 0
             && m.user[0] === 'appearance,language,device,backup' && m.user[1] === (device === 'phone' ? 'list' : 'appearance')
-            && m.userLocked.join() === '2,false';
+            && m.userLocked.join() === '1,false';
           const L = look || {};
           const rowH = device === 'phone' ? 52 : 48;
           const measured = !!look && L.lists.length === 3
@@ -4095,8 +4142,11 @@ module.exports = function pages(h) {
     await block('pagesSettingsSplit', async () => {
       const res = {};
       for (const [width, height] of [[1510, 730], [1180, 820], [1100, 600]]) {
-        const { page, close } = await open('desktop', 'glas', '/settings', { viewport: { width, height } });
+        const { page, close } = await open('desktop', 'glas', '/settings/devices', { viewport: { width, height } });
         try {
+          // a page that is longer than the window: the devices with every group open
+          await ev(page, () => document.querySelectorAll('.g-entities details').forEach((d) => { d.open = true; }));
+          await sleep(200);
           const look = (share) => ev(page, async (at) => {
             const doc = document.scrollingElement;
             doc.scrollTo({ top: (doc.scrollHeight - innerHeight) * at, behavior: 'instant' });

@@ -52,6 +52,49 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 130,
+    date: '2026-12-27',
+    title: { de: 'Verwaltung in den Einstellungen wie in der App', en: 'Management in the settings as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Neue Seite „Verbindungen“ für Admins: Zuhause, Kameras, Musik und Assistent auf einen Blick. Was fehlt, richtest du dort ein, auch einen eigenen Music-Assistant-Server',
+            en: 'New page “Connections” for admins: home, cameras, music and assistant at a glance. What is missing is set up there, a Music Assistant server of your own too',
+          },
+          {
+            de: '„Sicherung laden“ zeigt vorher, was sich ändert, und lässt sich zurücknehmen, solange HAPulse offen ist',
+            en: '“Load backup” shows beforehand what changes, and can be taken back while HAPulse stays open',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: '„Einstellungen für alle“ zeigt, für wen sie gelten und wer zuletzt etwas geändert hat. Die Sicherung steht für Admins jetzt dort',
+            en: '“Settings for everyone” shows whom they apply to and who changed something last. For admins the backup is there now',
+          },
+          {
+            de: '„Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“',
+            en: '“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine geladene Sicherung setzt keine Adressen mehr zurück. „Für alle im Haus“ lässt sich nur noch einschalten, wenn dieses Gerät alle Zugänge kennt; vorher konnten andere Admins ihre verlieren',
+            en: 'A loaded backup no longer resets addresses. “For everybody at home” can only be switched on when this device knows every access token; before, other admins could lose theirs',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 129,
     date: '2026-12-27',
     title: { de: 'Wetter und Alarm wie in der App', en: 'Weather and alarm as in the app' },

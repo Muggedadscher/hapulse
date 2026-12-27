@@ -25,13 +25,14 @@ export function takeListScroll(): number | null {
   return y;
 }
 
-type SettingsLinkProps = { page: SettingsPageId } & Omit<ComponentPropsWithRef<typeof Link>, 'to'>;
+/** `sub`: a page below a page ("/settings/connections/music"). */
+type SettingsLinkProps = { page: SettingsPageId; sub?: string } & Omit<ComponentPropsWithRef<typeof Link>, 'to'>;
 
-export function SettingsLink({ page, onClick, ...rest }: SettingsLinkProps) {
+export function SettingsLink({ page, sub, onClick, ...rest }: SettingsLinkProps) {
   const split = useContext(SettingsSplit);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const to = settingsPath(page);
+  const to = sub ? `${settingsPath(page)}/${sub}` : settingsPath(page);
   const state = { [FROM_LIST]: true };
   return (
     <Link
@@ -42,7 +43,7 @@ export function SettingsLink({ page, onClick, ...rest }: SettingsLinkProps) {
       onClick={(e) => {
         onClick?.(e);
         if (split || !takesLinkClick(e, null, pathname, to)) return;
-        listY = window.scrollY;
+        if (!sub) listY = window.scrollY;
         if (glasNavigate((path) => navigate(path, { state }), to, 'page')) e.preventDefault();
       }}
     />
@@ -58,8 +59,8 @@ export function openSettingsFrom(navigate: NavigateFunction, page: SettingsPageI
   if (!glasNavigate(go, settingsPath(page), 'page')) void go(settingsPath(page));
 }
 
-/** From a page back to the list: the step back when the list led here, else the list in the page's place. */
-export function backToSettings(navigate: NavigateFunction, state: unknown): void {
+/** From a page back to the list, or to the page above it (`to`): the step back when that led here, else it takes this one's place. */
+export function backToSettings(navigate: NavigateFunction, state: unknown, to: string = SETTINGS_PATH): void {
   if (state && typeof state === 'object' && FROM_PAGE in state) {
     const { [FROM_PAGE]: from, y } = state as { [FROM_PAGE]: string; y?: number };
     const back = () => navigate(-1);
@@ -67,6 +68,6 @@ export function backToSettings(navigate: NavigateFunction, state: unknown): void
     return;
   }
   const fromList = !!state && typeof state === 'object' && FROM_LIST in state;
-  const go = () => (fromList ? navigate(-1) : navigate(SETTINGS_PATH, { replace: true }));
-  if (!glasNavigate(go, SETTINGS_PATH, 'page', { scrollY: listY ?? 0 })) void go();
+  const go = () => (fromList ? navigate(-1) : navigate(to, { replace: true }));
+  if (!glasNavigate(go, to, 'page', { scrollY: to === SETTINGS_PATH ? (listY ?? 0) : 0 })) void go();
 }

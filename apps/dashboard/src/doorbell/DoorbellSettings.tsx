@@ -36,7 +36,7 @@ import { useDeviceStore } from '../stores/deviceStore';
 import { SpeakerRows } from './DoorbellSpeakers';
 import './doorbell.css';
 
-export function SettingsSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function SettingsSwitch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -44,6 +44,7 @@ export function SettingsSwitch({ checked, onChange, label }: { checked: boolean;
       aria-checked={checked}
       aria-label={label}
       className={`admin-toggle${checked ? ' admin-toggle--on' : ''}`}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
     >
       <span className="admin-toggle__thumb" />

@@ -183,8 +183,9 @@ const SCENES = {
     return note;
   } },
   settings: { path: '/settings' },
-  ...Object.fromEntries(['account', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'everyone', 'name', 'backup',
+  ...Object.fromEntries(['account', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'connections', 'everyone', 'name',
     'about'].map((id) => [`settings-${id}`, { path: `/settings/${id}` }])),
+  'settings-connection': { path: '/settings/connections/home' },
   nvr: { path: '/nvr' },
   onboarding: { path: '/onboarding', demo: false },
   chip: { path: '/', click: '.summary-chip' },

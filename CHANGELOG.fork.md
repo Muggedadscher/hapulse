@@ -6,6 +6,29 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F130 — 2026-12-27
+
+**Verwaltung in den Einstellungen wie in der App** · _Management in the settings as in the app_
+
+### Neu / Added
+
+- Neue Seite „Verbindungen“ für Admins: Zuhause, Kameras, Musik und Assistent auf einen Blick. Was fehlt, richtest du dort ein, auch einen eigenen Music-Assistant-Server  
+  _New page “Connections” for admins: home, cameras, music and assistant at a glance. What is missing is set up there, a Music Assistant server of your own too_
+- „Sicherung laden“ zeigt vorher, was sich ändert, und lässt sich zurücknehmen, solange HAPulse offen ist  
+  _“Load backup” shows beforehand what changes, and can be taken back while HAPulse stays open_
+
+### Geändert / Changed
+
+- „Einstellungen für alle“ zeigt, für wen sie gelten und wer zuletzt etwas geändert hat. Die Sicherung steht für Admins jetzt dort  
+  _“Settings for everyone” shows whom they apply to and who changed something last. For admins the backup is there now_
+- „Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“  
+  _“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”_
+
+### Behoben / Fixed
+
+- Eine geladene Sicherung setzt keine Adressen mehr zurück. „Für alle im Haus“ lässt sich nur noch einschalten, wenn dieses Gerät alle Zugänge kennt; vorher konnten andere Admins ihre verlieren  
+  _A loaded backup no longer resets addresses. “For everybody at home” can only be switched on when this device knows every access token; before, other admins could lose theirs_
+
 ## F129 — 2026-12-27
 
 **Wetter und Alarm wie in der App** · _Weather and alarm as in the app_
