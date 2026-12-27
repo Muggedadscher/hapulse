@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 142,
+    date: '2026-12-27',
+    title: { de: 'Webseiten-Symbol in deiner Farbe', en: 'Website icon in your colour' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Das Symbol der Webseite nimmt neben dem gewählten Symbol jetzt auch die Akzentfarbe an, wie das Icon der App. Ein schon auf dem Startbildschirm abgelegtes Symbol ändert sich erst, wenn du es neu ablegst',
+            en: 'The website’s icon now takes the accent colour as well as the chosen symbol, like the app’s icon. One that is already on the home screen only changes when you add it again',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 141,
     date: '2026-12-27',
     title: { de: 'Kameras: Bei einem Sprung läuft das Video zum Ziel', en: 'Cameras: a jump runs to its place' },

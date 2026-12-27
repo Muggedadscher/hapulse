@@ -179,13 +179,13 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   kein Backend). **Sentinel selbst nur lesend nutzen; Änderungen dort erst mit
   dem User klären.** Architektur, CORS-Regeln und die Anleitung zum kompletten
   Rausnehmen/Neu-Integrieren: **`docs/NVR-INTEGRATION.md`**.
-- **App-Icons / PWA**: das in Settings gewählte „Symbol" steuert auch Favicon,
-  iOS-Touch-Icon und Web-App-Manifest (`app/appIcon.ts` → `syncAppIcon`, in
-  `DashboardApp` neben dem Titel-Sync). Je Symbol liegt ein Satz unter
-  `apps/dashboard/public/icons/<id>.{svg,webmanifest}` + `<id>-{180,192,512}.png`;
-  erzeugt mit `apps/dashboard/scripts/gen-app-icons.mjs` (Lucide-Glyphen wie
-  `PulseLogo`) und `render-app-icons.sh` (Chromium headless), Ergebnisse sind
-  eingecheckt. Neues Symbol in `APP_ICON_ALTERNATES` → beide Skripte erneut laufen lassen.
+- **App-Icons / PWA**: „Name und Farbe“ in den Einstellungen steuert auch Favicon, iOS-Touch-Icon und Web-App-Manifest
+  (`app/appIcon.ts` → `syncAppIcon`, in `DashboardApp` neben dem Titel-Sync): Symbol und Akzentfarbe wie beim Icon der
+  nativen App, eine freie Farbe vom früheren Regler nimmt die nächste der acht (Core `nearestAccentPreset`). Je Symbol und
+  Farbe liegt ein Satz unter `apps/dashboard/public/icons/` (`<symbol>.…` in Orange, sonst `<farbe>-<symbol>.…`: svg,
+  webmanifest, PNG in 180/192/512), erzeugt mit `apps/dashboard/scripts/gen-app-icons.mjs`, eingecheckt. Neues Symbol in
+  `APP_ICON_ALTERNATES` → auch in `SYMBOLS` des Skripts eintragen und es laufen lassen (`test/appIcon.test.ts` prüft, dass
+  alle Dateien da sind).
 - **Pool-Seite**: native Poolpumpen-Steuerung im HAPulse-Stil (ersetzt das
   Lovelace-`dashboard-pool`). Route `/pool`, `apps/dashboard/src/pages/Pool.tsx`,
   Karten und Grund-CSS unter `apps/dashboard/src/components/pool/*` (seit F117 wie in der App), Entity-Wiring in
