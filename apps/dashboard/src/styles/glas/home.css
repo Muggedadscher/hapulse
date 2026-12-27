@@ -2,9 +2,9 @@
    GLAS-PLAN §2.13; GLAS-DESIGN §4.3, §5.1). The cards' contents follow in home-cards.css.
 
    Title above the card (§4.3): the upstream cards (scenes, devices, climate, blinds, security, waste, activity, NVR,
-   hints) carry their title row inside the card. In Glas the card box turns transparent and ::before paints the
-   surface below the title row, so the title stands on the page background without a change to the markup.
-   --g-card-head = height of the title row (44, the hit area of its link; the sketch draws 40 on the desktop),
+   hints) carry their heading (HomeCardHead) as the first child. In Glas the card box turns transparent and ::before
+   paints the surface below the heading, so the title stands on the page background.
+   --g-card-head = height of the heading (44, the hit area of the title that leads to its page),
    --g-card-gap = space between title row and surface. The cards' own row gap moves into the surface (waste, NVR).
 
    A capped card that scrolls as a whole (Page.css "Fallback": no .card--scroll-body) keeps its title inside the
@@ -95,7 +95,7 @@
 }
 
 /* ---- Empty sections are not shown (like Apple Home); in edit mode they stay, so they can be found ---- */
-:root[data-style='glas'] .home-page .overview-grid__cell:not(.overview-grid__cell--editing):has(.scenes-card__empty, .devices-card__empty) {
+:root[data-style='glas'] .home-page .overview-grid__cell:not(.overview-grid__cell--editing):has(.scenes-card__empty, .devices-card__empty, .climate-card__empty, .blinds-card__empty) {
   display: none;
 }
 
@@ -112,7 +112,8 @@
     .waste-card,
     .activity-card,
     .nvr-home,
-    .hints-card
+    .hints-card,
+    .hero-room-card
   ) {
   --g-card-head: 44px;
   --g-card-gap: 6px;
@@ -135,7 +136,8 @@
     .waste-card,
     .activity-card,
     .nvr-home,
-    .hints-card
+    .hints-card,
+    .hero-room-card
   )::before {
   content: '';
   position: absolute;
@@ -152,217 +154,23 @@
   margin-top: 12px;
 }
 
+/* the heading above (HomeCardHead); its looks are in home-cards.css */
 :root[data-style='glas']
   .home-page
   :is(
-    .scenes-card__header,
-    .devices-card__header,
-    .climate-card__header,
-    .blinds-card__header,
-    .security-card__header,
-    .waste-card__header,
-    .activity-card__header,
-    .nvr-home__header,
-    .hints-card__header
-  ) {
-  gap: 8px;
-  min-height: var(--g-card-head);
+    .scenes-card,
+    .devices-card,
+    .climate-card,
+    .blinds-card,
+    .security-card,
+    .waste-card,
+    .activity-card,
+    .nvr-home,
+    .hints-card,
+    .hero-room-card
+  )
+  > .g-card-head {
   margin: 0 -16px calc(var(--g-card-gap) + 16px);
-  padding: 0;
-}
-
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__title-row,
-    .devices-card__title-row,
-    .climate-card__title-row,
-    .blinds-card__title-row,
-    .security-card__title-row,
-    .activity-card__title-row,
-    .nvr-home__title-row
-  ) {
-  gap: 8px;
-  min-width: 0;
-}
-
-/* the tinted icon chip becomes the bare 18-px symbol in label2 */
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__icon-chip,
-    .devices-card__icon-chip,
-    .climate-card__icon-chip,
-    .blinds-card__icon-chip,
-    .security-card__shield-chip,
-    .waste-card__icon-chip,
-    .activity-card__icon-chip,
-    .nvr-home__chip,
-    .hints-card__icon-chip
-  ) {
-  width: auto;
-  height: auto;
-  border-radius: 0;
-  background: none;
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__icon-chip,
-    .devices-card__icon-chip,
-    .climate-card__icon-chip,
-    .blinds-card__icon-chip,
-    .security-card__shield-chip,
-    .waste-card__icon-chip,
-    .activity-card__icon-chip,
-    .nvr-home__chip,
-    .hints-card__icon-chip
-  )
-  > svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2;
-}
-
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__title,
-    .devices-card__title,
-    .climate-card__title,
-    .blinds-card__title,
-    .security-card__title,
-    .waste-card__title,
-    .activity-card__title,
-    .nvr-home__title,
-    .hints-card__title
-  ) {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--g-label);
-  font: 600 20px / 25px var(--g-font);
-  letter-spacing: normal;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* link: label2, with a hover area on the desktop (§4.3) */
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__link,
-    .climate-card__link,
-    .blinds-card__link,
-    .security-card__view-link,
-    .activity-card__see-all,
-    .nvr-home__link
-  ) {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 0 0 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    opacity 0.2s ease,
-    background-color 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__link,
-    .climate-card__link,
-    .blinds-card__link,
-    .security-card__view-link,
-    .activity-card__see-all,
-    .nvr-home__link
-  ):hover {
-  opacity: 1;
-}
-
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__link,
-    .climate-card__link,
-    .blinds-card__link,
-    .security-card__view-link,
-    .activity-card__see-all,
-    .nvr-home__link
-  ):active {
-  opacity: 0.55;
-}
-
-:root[data-style='glas']
-  .home-page
-  :is(
-    .scenes-card__link,
-    .climate-card__link,
-    .blinds-card__link,
-    .security-card__view-link,
-    .activity-card__see-all,
-    .nvr-home__link
-  )
-  > svg {
-  flex: none;
-  stroke-width: 2.25;
-}
-
-@media (min-width: 900px) {
-  :root[data-style='glas']
-    .home-page
-    :is(
-      .scenes-card__header,
-      .devices-card__header,
-      .climate-card__header,
-      .blinds-card__header,
-      .security-card__header,
-      .waste-card__header,
-      .activity-card__header,
-      .nvr-home__header,
-      .hints-card__header
-    ) {
-    padding-left: 4px;
-  }
-
-  :root[data-style='glas']
-    .home-page
-    :is(
-      .scenes-card__link,
-        .climate-card__link,
-      .blinds-card__link,
-      .security-card__view-link,
-      .activity-card__see-all,
-      .nvr-home__link
-    ) {
-    padding: 0 8px 0 12px;
-  }
-
-  @media (hover: hover) {
-    :root[data-style='glas']
-      .home-page
-      :is(
-        .scenes-card__link,
-            .climate-card__link,
-        .blinds-card__link,
-        .security-card__view-link,
-        .activity-card__see-all,
-        .nvr-home__link
-      ):hover {
-      background: var(--g-hover);
-    }
-  }
 }
 
 /* ---- Capped card without its own scroll body: title inside the surface (see the top) ---- */
@@ -379,7 +187,8 @@
     .waste-card,
     .activity-card,
     .nvr-home,
-    .hints-card
+    .hints-card,
+    .hero-room-card
   ):not(.card--scroll-body) {
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
@@ -397,7 +206,8 @@
     .waste-card,
     .activity-card,
     .nvr-home,
-    .hints-card
+    .hints-card,
+    .hero-room-card
   ):not(.card--scroll-body)::before {
   content: none;
 }
@@ -415,7 +225,8 @@
     .waste-card,
     .activity-card,
     .nvr-home,
-    .hints-card
+    .hints-card,
+    .hero-room-card
   ):not(.card--scroll-body)
   > :first-child {
   margin: 0 -16px 8px;
@@ -428,12 +239,15 @@
    its focus ring. */
 @media (forced-colors: active) {
   :root[data-style='glas']
-    :where(.home-page, .room-page, .header-cluster__chips)
+    :where(.home-page, .room-page)
     :where(
       .scene-tile:not([data-active]),
       .g-device,
       .hint-row,
-      .hero-room-card .hero-pill:not(.hero-pill--lights-on),
+      .g-hero-pill:not([data-on]),
+      .g-hero-step,
+      .g-round,
+      .g-strip__chip:not([aria-checked='true']),
       .g-hero-light:not([data-on]) .g-hero-light__circle,
       .summary-chip--clickable
     ):not(:focus-visible) {

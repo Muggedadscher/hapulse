@@ -1,7 +1,7 @@
 /**
  * [fork] A target value with − and + (thermostat, humidifier): a tap shows the new value at once and the next tap builds
  * on it, until Home Assistant reports it or HOLD_MS have passed (a Zigbee thermostat takes seconds); a refused call drops
- * it. The same idea as components/home/useClimateStepper.ts, for any domain (the native app's `SetpointStepper`).
+ * it. For any domain (the native app's `SetpointStepper`); one component per device, so a pending value stays its own.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +13,8 @@ export interface Target {
   /** The value a step would lead to; the same as `shown` at the end of the range. */
   peek: (dir: 1 | -1) => number | null;
   step: (dir: 1 | -1) => void;
+  /** Sends a value picked otherwise (dragged on a ring). */
+  set: (value: number) => void;
 }
 
 export function useTarget(reported: number | null, next: (from: number, dir: 1 | -1) => number, send: (value: number) => Promise<unknown>): Target {
@@ -31,11 +33,8 @@ export function useTarget(reported: number | null, next: (from: number, dir: 1 |
 
   const shown = reported === null ? null : (pending ?? reported);
   const peek = (dir: 1 | -1) => (shown === null ? null : next(shown, dir));
-  const step = (dir: 1 | -1) => {
-    const from = pendingRef.current ?? reported;
-    if (from === null) return;
-    const value = next(from, dir);
-    if (value === from) return;
+  const set = (value: number) => {
+    if (reported === null || value === (pendingRef.current ?? reported)) return;
     put(value);
     clearTimeout(hold.current);
     hold.current = setTimeout(() => put(null), HOLD_MS);
@@ -44,5 +43,9 @@ export function useTarget(reported: number | null, next: (from: number, dir: 1 |
       if (pendingRef.current === value) put(null);
     });
   };
-  return { shown, peek, step };
+  const step = (dir: 1 | -1) => {
+    const from = pendingRef.current ?? reported;
+    if (from !== null) set(next(from, dir));
+  };
+  return { shown, peek, step, set };
 }

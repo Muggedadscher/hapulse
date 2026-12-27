@@ -1,0 +1,1074 @@
+/* [fork] Glas — the overview's cards with controls as in the native app (GLAS-DESIGN §7.8, §7.11, §7.12): main room,
+   climate, blinds, and the windows of climate and blinds. The frame of the cards (title above the surface) is home.css.
+   Narrow and wide go by the card's own width, not the screen's: a card of the wall tablet may be as narrow as a phone's
+   or as wide as an iPad's. The widths in the queries are the card's without its padding (32). */
+
+:root[data-style='glas'] .home-page :is(.climate-card, .blinds-card, .hero-room-card) {
+  container: g-octl / inline-size;
+}
+
+:root[data-style='glas'] .home-page :is(.climate-card, .blinds-card):not(.overview-grid__cell[class*='section-h-'] *) {
+  max-height: none;
+}
+
+/* ---- Round buttons 44: − + beside the ring, Open Stop Close beside the blind ---- */
+:root[data-style='glas'] .g-round-row {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+:root[data-style='glas'] .g-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    scale var(--g-d-snappy) var(--g-spring-snappy),
+    background-color 200ms ease,
+    opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-round:active:not(:disabled) {
+  scale: 0.92;
+  transition-duration: 120ms;
+}
+
+:root[data-style='glas'] .g-round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---- The control: picture left, words and buttons right ---- */
+:root[data-style='glas'] .g-octl {
+  --g-tone: var(--g-label-3);
+  --g-tone-ink: var(--g-label-2);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+:root[data-style='glas'] .g-octl[data-tone='heat'] {
+  --g-tone: var(--g-orange);
+  --g-tone-ink: var(--g-orange-ink);
+}
+
+:root[data-style='glas'] .g-octl[data-tone='cool'] {
+  --g-tone: var(--g-blue);
+  --g-tone-ink: var(--g-blue-ink);
+}
+
+:root[data-style='glas'] .g-octl--climate {
+  gap: 14px;
+}
+
+:root[data-style='glas'] .g-octl__side {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-octl__name {
+  max-width: 100%;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='glas'] .g-octl__now {
+  margin-top: 2px;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-octl__action {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--g-tone-ink);
+  font: 400 15px / 20px var(--g-font);
+  transition: color 400ms ease;
+}
+
+:root[data-style='glas'] .g-octl[data-tone] .g-octl__action {
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-octl .g-round-row {
+  margin-top: 14px;
+}
+
+:root[data-style='glas'] .g-octl--climate .g-round-row {
+  gap: 10px;
+}
+
+/* the room's name opens the blinds window; the finger gets its 44 px */
+:root[data-style='glas'] .g-octl__open {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 44px;
+  margin: -11px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--g-label-3);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-octl__open > svg {
+  flex: none;
+}
+
+:root[data-style='glas'] .g-octl__open:active {
+  opacity: 0.55;
+}
+
+:root[data-style='glas'] .g-octl__big {
+  margin-top: 4px;
+  color: var(--g-label);
+  font: 600 22px / 28px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-octl__note {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+/* ---- The ring (components/glas/home/SetpointDial.tsx): 164, in a narrow card 144; open at the bottom, so its ends
+   stand well above the square's edge ---- */
+:root[data-style='glas'] .g-dial {
+  --g-dial: 164px;
+  position: relative;
+  flex: none;
+  width: var(--g-dial);
+  height: var(--g-dial);
+  margin-bottom: calc(var(--g-dial) * -0.07);
+}
+
+:root[data-style='glas'] .g-dial__ring {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+}
+
+:root[data-style='glas'] :is(.g-dial__track, .g-dial__value, .g-dial__glow) {
+  fill: none;
+  stroke: var(--g-tone);
+  stroke-linecap: round;
+  stroke-width: 14px;
+  transition:
+    stroke-dashoffset var(--g-d-snappy) var(--g-spring-snappy),
+    stroke 400ms ease,
+    opacity 400ms ease;
+}
+
+:root[data-style='glas'] .g-dial__track {
+  stroke: var(--g-fill-2);
+}
+
+/* a soft glow while it really heats or cools */
+:root[data-style='glas'] .g-dial__glow {
+  stroke-width: 24px;
+  opacity: 0;
+}
+
+:root[data-style='glas'] .g-octl[data-tone] .g-dial__glow {
+  opacity: 0.11;
+}
+
+:root[data-style='glas'] .g-dial__now {
+  fill: var(--g-label);
+  transition:
+    cx 600ms var(--g-spring-smooth),
+    cy 600ms var(--g-spring-smooth);
+}
+
+:root[data-style='glas'] .g-dial__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-dial__text {
+  color: var(--g-label);
+  font: 600 calc(var(--g-dial) * 0.205) / 1.2 var(--g-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-dial__caption {
+  color: var(--g-label-2);
+  font: 400 13px / 16px var(--g-font);
+}
+
+/* the arm turns around the ring's middle; the knob at its end turns back, so its shadow keeps falling down */
+:root[data-style='glas'] .g-dial__arm {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--g-dial) * 0.4085);
+  height: 0;
+  rotate: var(--g-at);
+  transform-origin: 0 0;
+  transition: rotate var(--g-d-snappy) var(--g-spring-snappy);
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-dial__knob {
+  position: absolute;
+  top: -26px;
+  right: -26px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  outline: none;
+  rotate: calc(-1 * var(--g-at));
+  transition: rotate var(--g-d-snappy) var(--g-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-dial__knob[role='slider'] {
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+:root[data-style='glas'] .g-dial__knob[data-touching] {
+  cursor: grabbing;
+}
+
+:root[data-style='glas'] .g-dial__face {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--g-knob);
+  box-shadow: var(--g-shadow-knob);
+  transition: scale var(--g-d-snappy) var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] .g-dial__face::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--g-tone);
+  transition: background-color 400ms ease;
+}
+
+:root[data-style='glas'] .g-dial__knob[data-touching] > .g-dial__face {
+  scale: 1.23;
+}
+
+:root[data-style='glas'] .g-dial__knob:focus-visible > .g-dial__face {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+/* under the finger there is nothing to catch up with */
+:root[data-style='glas'] .g-dial[data-dragging] :is(.g-dial__value, .g-dial__glow, .g-dial__arm, .g-dial__knob) {
+  transition-duration: 50ms;
+  transition-timing-function: linear;
+}
+
+/* ---- The blind (components/glas/home/BlindPicture.tsx) ---- */
+:root[data-style='glas'] .g-blindp {
+  --g-slide: 600ms cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 148px;
+}
+
+:root[data-style='glas'] .g-blindp[data-touching] {
+  --g-slide: 50ms linear;
+}
+
+/* the sky behind the window's frame */
+:root[data-style='glas'] .g-blindp__pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    linear-gradient(var(--g-frame), var(--g-frame)) 50% 0 / 3px 100% no-repeat,
+    linear-gradient(var(--g-frame), var(--g-frame)) 0 45% / 100% 3px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--g-teal) 38%, transparent), color-mix(in srgb, var(--g-teal) 12%, transparent)),
+    var(--g-card);
+  --g-frame: color-mix(in srgb, var(--g-card) 85%, transparent);
+}
+
+:root[data-style='glas'] .g-blindp[data-night] .g-blindp__pane {
+  background:
+    linear-gradient(var(--g-frame), var(--g-frame)) 50% 0 / 3px 100% no-repeat,
+    linear-gradient(var(--g-frame), var(--g-frame)) 0 45% / 100% 3px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--g-indigo) 45%, transparent), color-mix(in srgb, var(--g-indigo) 20%, transparent)),
+    var(--g-glyph-dark);
+  --g-frame: color-mix(in srgb, var(--g-card) 40%, transparent);
+}
+
+/* slats of nine counted from the rail, an open blind keeps its rail in sight */
+:root[data-style='glas'] .g-blindp__shade {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: max(8px, calc(var(--g-closed) * 1%));
+  border-bottom: 3px solid var(--g-gray);
+  background:
+    repeating-linear-gradient(to top, transparent 0 8px, var(--g-label-3) 8px 9px) 0 0 / 100% 100%,
+    var(--g-fill-solid);
+  transition: height var(--g-slide);
+}
+
+:root[data-style='glas'] .g-blindp__grip {
+  position: absolute;
+  top: calc(max(8px, var(--g-closed) * 1%) + 10px - 22px);
+  left: calc(50% - 36px);
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 44px;
+  cursor: grab;
+  touch-action: none;
+  transition: top var(--g-slide);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-blindp__grip[data-low] {
+  top: calc(var(--g-closed) * 1% - 11px - 22px);
+}
+
+:root[data-style='glas'] .g-blindp__grip::before {
+  content: '';
+  box-sizing: border-box;
+  width: 36px;
+  height: 6px;
+  border: 1px solid var(--g-card);
+  border-radius: 3px;
+  background: var(--g-gray);
+  transition: width var(--g-d-snappy) var(--g-spring-snappy);
+}
+
+:root[data-style='glas'] .g-blindp[data-touching] .g-blindp__grip {
+  cursor: grabbing;
+}
+
+:root[data-style='glas'] .g-blindp[data-touching] .g-blindp__grip::before {
+  width: 44px;
+}
+
+/* the small one of the chips (36) and the window's rows (48) */
+:root[data-style='glas'] .g-blindw {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-blindw__shade {
+  position: absolute;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: max(4px, calc(var(--g-closed) * 1%));
+  border-bottom: 2px solid var(--g-label-2);
+  background: repeating-linear-gradient(to bottom, var(--g-label-3) 0 2px, transparent 2px 5px);
+  transition: height 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---- The strip of rooms (components/glas/home/RoomStrip.tsx): from edge to edge; the padding gives the focus ring its
+   room ---- */
+:root[data-style='glas'] .g-strip {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin: 10px -16px -4px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+:root[data-style='glas'] .g-strip::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-style='glas'] .g-tall .g-strip {
+  flex-wrap: wrap;
+}
+
+:root[data-style='glas'] .g-strip__chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease,
+    scale var(--g-d-snappy) var(--g-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-strip__chip:has(.g-blindw) {
+  padding: 0 12px 0 8px;
+}
+
+:root[data-style='glas'] .g-strip__chip:active {
+  scale: 0.96;
+  transition-duration: 120ms;
+}
+
+:root[data-style='glas'] .g-strip__chip[aria-checked='true'] {
+  background: var(--g-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--g-accent);
+}
+
+:root[data-style='glas'] .g-strip__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+:root[data-style='glas'] .g-strip__name {
+  font: 600 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-strip__chip[aria-checked='true'] .g-strip__name {
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-strip__value {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-strip__tone {
+  flex: none;
+  color: var(--g-orange-ink);
+}
+
+:root[data-style='glas'] .g-strip__tone[data-tone='cool'] {
+  color: var(--g-blue-ink);
+}
+
+/* a mouse without a wheel for sideways gets a bar to pull */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-style='glas'] .g-strip:hover {
+    scrollbar-width: thin;
+    scrollbar-color: var(--g-label-3) transparent;
+  }
+}
+
+/* ---- Main room (§7.8): "Hauptraum · 14 Geräte" and the measures, the lights one by one where the card is wide, then
+   light, target, pause ---- */
+:root[data-style='glas'] .g-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+:root[data-style='glas'] .g-hero__about {
+  margin: 0;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] :is(.g-hero__wide, .g-hero-lights) {
+  display: none;
+}
+
+:root[data-style='glas'] .g-glance {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+:root[data-style='glas'] .g-glance__chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 600 15px / 20px var(--g-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--g-d-smooth) var(--g-spring-smooth);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-glance__chip::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+:root[data-style='glas'] .g-glance__chip > svg {
+  flex: none;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-glance__chip:active {
+  scale: 0.95;
+  transition-duration: 90ms;
+}
+
+:root[data-style='glas'] .g-hero__row {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+:root[data-style='glas'] .g-hero__row:empty {
+  display: none;
+}
+
+:root[data-style='glas'] .g-hero-pill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 600 15px / 20px var(--g-font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 350ms ease,
+    color 350ms ease,
+    scale var(--g-d-smooth) var(--g-spring-smooth);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-hero-pill:active {
+  scale: 0.95;
+  transition-duration: 90ms;
+}
+
+:root[data-style='glas'] .g-hero-pill--lights[data-on] {
+  background: var(--g-yellow);
+  color: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .g-hero-pill--lights[data-pulse='a'] > svg {
+  animation: g-pulse-a 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+:root[data-style='glas'] .g-hero-pill--lights[data-pulse='b'] > svg {
+  animation: g-pulse-b 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* the pause rises in when something starts to play */
+:root[data-style='glas'] .g-hero-pill--pause {
+  justify-content: center;
+  width: 44px;
+  margin-left: auto;
+  padding: 0;
+  color: var(--g-blue-ink);
+  animation: g-rise 300ms var(--g-spring-smooth) backwards;
+}
+
+:root[data-style='glas'] .g-hero-step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-hero-step > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--g-label);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-hero-step > button:disabled {
+  color: var(--g-label-3);
+  cursor: default;
+}
+
+:root[data-style='glas'] .g-hero-step > button:active:not(:disabled) {
+  background: var(--g-hover);
+}
+
+:root[data-style='glas'] .g-hero-step > button:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+:root[data-style='glas'] .g-hero-step > output {
+  min-width: 48px;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@container g-octl (min-width: 448px) {
+  :root[data-style='glas'] .g-hero {
+    padding: 2px 4px 4px;
+  }
+
+  :root[data-style='glas'] .g-hero__wide {
+    display: inline;
+  }
+
+  :root[data-style='glas'] .g-hero-lights {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 16px 8px;
+    margin-top: 20px;
+  }
+
+  :root[data-style='glas'] .g-hero__row {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  :root[data-style='glas'] .g-hero-pill {
+    min-height: 48px;
+  }
+
+  :root[data-style='glas'] .g-hero-step > button {
+    height: 48px;
+  }
+
+  :root[data-style='glas'] .g-hero-pill--pause {
+    width: auto;
+    margin-left: 0;
+    padding: 0 16px;
+    background: var(--g-blue-soft);
+  }
+}
+
+:root[data-style='glas'] .g-hero-light {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-hero-light__toggle {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: scale var(--g-d-smooth) var(--g-spring-smooth);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-hero-light__toggle:active {
+  scale: 0.88;
+  transition-duration: 90ms;
+}
+
+:root[data-style='glas'] .g-hero-light__toggle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+:root[data-style='glas'] .g-hero-light__circle {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label-2);
+  transition:
+    background-color 350ms ease,
+    color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+:root[data-style='glas'] .g-hero-light[data-on] .g-hero-light__circle {
+  background: var(--g-yellow);
+  box-shadow: var(--g-shadow-light-glow);
+  color: var(--g-glyph-dark);
+}
+
+:root[data-style='glas'] .g-hero-light[data-pulse='a'] .g-hero-light__circle {
+  animation: g-pulse-a 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+:root[data-style='glas'] .g-hero-light[data-pulse='b'] .g-hero-light__circle {
+  animation: g-pulse-b 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+:root[data-style='glas'] .g-hero-light__open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font: 400 13px / 18px var(--g-font);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-hero-light__open:active {
+  opacity: 0.55;
+}
+
+:root[data-style='glas'] .g-hero-light__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--g-label);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='glas'] .g-hero-light__state {
+  color: var(--g-label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A narrow card: smaller pictures ---- */
+@container g-octl (max-width: 307px) {
+  :root[data-style='glas'] .g-octl {
+    gap: 12px;
+  }
+
+  :root[data-style='glas'] .g-octl--climate {
+    gap: 10px;
+  }
+
+  :root[data-style='glas'] .g-dial {
+    --g-dial: 144px;
+  }
+
+  :root[data-style='glas'] .g-blindp {
+    width: 100px;
+    height: 132px;
+  }
+
+  :root[data-style='glas'] .g-octl--blinds .g-round-row {
+    gap: 6px;
+  }
+
+  /* what a humidifier does stands below its name instead of cutting both off */
+  :root[data-style='glas'] .g-humid__line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :root[data-style='glas'] .g-humid__state {
+    grid-area: 2 / 1;
+  }
+
+  :root[data-style='glas'] .g-humid__value {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+
+/* half of the wall tablet's screen: "Aktuell 19,8 °C" stays on one line, the three buttons inside the card */
+@container g-octl (max-width: 257px) {
+  :root[data-style='glas'] .g-octl--blinds {
+    gap: 10px;
+  }
+
+  :root[data-style='glas'] .g-blindp {
+    width: 88px;
+  }
+
+  :root[data-style='glas'] .g-octl--blinds .g-round-row {
+    gap: 4px;
+  }
+
+  :root[data-style='glas'] .g-dial {
+    --g-dial: 128px;
+  }
+
+  :root[data-style='glas'] .g-octl__now {
+    font: 400 13px / 18px var(--g-font);
+  }
+}
+
+/* ---- The windows of climate and blinds ---- */
+:root[data-style='glas'] .g-win-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  container: g-win / inline-size;
+}
+
+:root[data-style='glas'] .g-win-pairs {
+  display: grid;
+  gap: 10px;
+}
+
+@container g-win (min-width: 688px) {
+  :root[data-style='glas'] .g-win-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+:root[data-style='glas'] .g-win-all {
+  display: flex;
+  gap: 10px;
+}
+
+:root[data-style='glas'] .g-win-all > button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--g-group);
+  color: var(--g-label);
+  font: 600 15px / 20px var(--g-font);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    scale var(--g-d-snappy) var(--g-spring-snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-win-all > button:active {
+  scale: 0.97;
+  transition-duration: 120ms;
+}
+
+:root[data-style='glas'] .g-win-group__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0 4px 8px;
+  color: var(--g-label-2);
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-win-group__title > span {
+  font-weight: 400;
+}
+
+:root[data-style='glas'] .g-win-group__title--large {
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--g-label);
+  font: 700 20px / 25px var(--g-font);
+}
+
+:root[data-style='glas'] .g-blind-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--g-group);
+}
+
+:root[data-style='glas'] .g-blind-row__open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-style='glas'] .g-blind-row__open:active {
+  opacity: 0.55;
+}
+
+:root[data-style='glas'] .g-blind-row .g-blindw {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+:root[data-style='glas'] .g-blind-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-blind-row__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='glas'] .g-blind-row__state {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+/* a thermostat with its heating plan below */
+:root[data-style='glas'] .g-win-tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--g-group);
+}
+
+:root[data-style='glas'] .g-win-tile > .g-rtile {
+  background: transparent;
+}
+
+/* the plan stands under the name, without a line of its own */
+:root[data-style='glas'] .g-win-tile .heating-strip {
+  margin: 0;
+  padding: 4px 14px 14px 56px;
+  border-top: 0;
+}
+
+:root[data-style='glas'] .g-win-humid {
+  padding: 4px 16px;
+  border-radius: 22px;
+  background: var(--g-group);
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] :is(.g-round:not(:disabled), .g-glance__chip, .g-win-all > button):hover {
+    background: var(--g-fill-2);
+  }
+
+  :root[data-style='glas'] .g-strip__chip:not([aria-checked='true']):hover {
+    background: var(--g-fill-2);
+  }
+
+  :root[data-style='glas'] .g-hero-step > button:hover:not(:disabled) {
+    background: var(--g-hover);
+  }
+
+  :root[data-style='glas'] :is(.g-octl__open, .g-hero-light__open, .g-blind-row__open):hover {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas']
+    :is(.g-round, .g-strip__chip, .g-glance__chip, .g-hero-pill, .g-hero-light__toggle, .g-win-all > button):active {
+    scale: none;
+  }
+}
+
+/* Forced colours: ring, blind and what is chosen or on stay visible. */
+@media (forced-colors: active) {
+  :root[data-style='glas'] .g-win-list :is(.g-round, .g-win-all > button, .g-blind-row, .g-win-tile, .g-win-humid) {
+    border: 1px solid ButtonBorder;
+  }
+
+  :root[data-style='glas'] .g-dial__track {
+    stroke: GrayText;
+  }
+
+  :root[data-style='glas'] .g-dial__value {
+    stroke: Highlight;
+  }
+
+  :root[data-style='glas'] .g-dial__now {
+    fill: CanvasText;
+  }
+
+  :root[data-style='glas'] .g-dial__face,
+  :root[data-style='glas'] :is(.g-blindp__pane, .g-blindw) {
+    border: 1px solid CanvasText;
+  }
+
+  :root[data-style='glas'] :is(.g-blindp__shade, .g-blindw__shade) {
+    forced-color-adjust: none;
+    border-bottom-color: CanvasText;
+    background: repeating-linear-gradient(to bottom, CanvasText 0 2px, transparent 2px 6px);
+  }
+
+  :root[data-style='glas'] .g-strip__chip[aria-checked='true'],
+  :root[data-style='glas'] .g-hero-light[data-on] .g-hero-light__circle,
+  :root[data-style='glas'] .g-hero-pill--lights[data-on] {
+    outline: 2px solid Highlight;
+  }
+}

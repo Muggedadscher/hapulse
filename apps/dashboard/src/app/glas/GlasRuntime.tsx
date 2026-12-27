@@ -64,7 +64,7 @@ const SHEEN: readonly (readonly [press: string, glass: string | null])[] = [
   ['.g-edit-capsule', null],
 ];
 /** What titles.css fades with `--g-y`: the large title and the lines below it. */
-const GLAS_TITLES = '.app-main :is(.page__title, .home-title__name, .g-weather-line)';
+const GLAS_TITLES = '.app-main :is(.page__title, .home-title__date, .home-title__greeting, .g-weather-line)';
 const MENU_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 export function GlasRuntime({ nav }: { nav: readonly GlasNavItem[] }) {
@@ -201,8 +201,11 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
       const content = document.querySelector<HTMLElement>('.app-content');
       const band = content ? parseFloat(getComputedStyle(content).paddingTop) || 0 : 0;
       const title = document.querySelector<HTMLElement>('main h1');
-      titleRef.current = { top: title ? docTop(title) : null, band };
-      setH1(title?.textContent?.trim() || null);
+      // the overview's greeting stands beside the avatar, not below the band: it goes with the first pixels, and the
+      // small title says the home's name instead of the greeting
+      const own = title?.dataset['gEdgeTitle'];
+      titleRef.current = { top: title && own === undefined ? docTop(title) : null, band };
+      setH1((own ?? title?.textContent)?.trim() || null);
       scheduleRef.current();
     };
     // a new page starts expanded (ScrollToTop jumps to 0 or to the kept position; if the page already was there no

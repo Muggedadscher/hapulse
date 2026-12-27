@@ -188,7 +188,7 @@ const SCENES = {
   nvr: { path: '/nvr' },
   onboarding: { path: '/onboarding', demo: false },
   chip: { path: '/', click: '.summary-chip' },
-  weather: { path: '/', click: '.header-cluster__weather--btn' },
+  weather: { path: '/', click: '.g-weather-line' },
   material: { path: '/', material: true },
   // stage 2: the frame (viewport-sized, see header)
   scrolled: { path: '/', viewport: true, act: (page) => scrollPage(page, isPhone(page) ? 700 : 400) },
@@ -765,10 +765,10 @@ async function stage1Checks(browser, url, out) {
 const FRAME_ROUTES = ['/', '/room/living_room', '/room/nope', '/security', '/pool', '/energy', '/music', '/music/album', '/devices',
   '/automations', '/scenes', '/system', '/settings', '/nvr'];
 /** Where a route shows "Bearbeiten" and the chips (frameRoutes): no edit on the fixed pages, nor on the phone for a room
- * that does not exist; no chips in the settings, in a room and on a page behind another, nor on the phone's start page (they are in its summary). */
+ * that does not exist; the chips stand on the overview only. */
 const FRAME_EXPECT = (device, p) => ({
   edit: !['/pool', '/music/album', '/devices', '/settings', '/nvr'].includes(p) && !(device === 'phone' && p === '/room/nope'),
-  chips: !['/settings', '/music/album'].includes(p) && !p.startsWith('/room/') && !(device === 'phone' && p === '/'),
+  chips: p === '/', // as in the app: only on the overview
 });
 
 /** Helpers in every document of the frame checks (`window.__g`). Runs in the page. */
@@ -1158,15 +1158,13 @@ async function frameChecks(browser, url, out) {
   });
 
   // 8. Every route, phone/iPad/desktop: "Bearbeiten" exactly on the routes that can be edited (K23), the chips
-  //    everywhere but the phone's start page (A17) — the table `FRAME_EXPECT`, read from Klassisch's edit toggle and
-  //    chips before Klassisch was removed (2026-12-17, build d887284, all rows green); at rest at most three glass
-  //    surfaces, no glass in glass, no backdrop root above a glass surface; fixed buttons at their place and on top (the scroll edge catches no tap);
+  //    only on the overview (as in the app) — the table `FRAME_EXPECT`; at rest at most three glass surfaces, no glass in glass, no backdrop root above a glass surface; fixed buttons at their place and on top (the scroll edge catches no tap);
   //    hit areas of the frame ≥ 44; desktop header flush with the content.
   await block('frameRoutes', async () => {
     const rows = [];
-    const PHONE_HITS = '.app-tabs__item, .g-avatar__btn, .g-back, .g-done, .app-chips-mobile .summary-chip';
+    const PHONE_HITS = '.app-tabs__item, .g-avatar__btn, .g-back, .g-done, .home-chips .summary-chip';
     const WIDE_HITS = '.sidebar-nav__item, .app-sidebar__collapse, .home-status-pill, .header-cluster .notifications-trigger, '
-      + '.g-edit-capsule, .header-cluster .user-avatar, .header-cluster__weather--btn, .header-cluster__chips .summary-chip';
+      + '.g-edit-capsule, .header-cluster .user-avatar, .header-cluster__weather--btn, .home-chips .summary-chip';
     for (const device of ['phone', 'ipad', 'desktop']) {
       const phone = device === 'phone';
       for (const p of FRAME_ROUTES) {
@@ -1176,7 +1174,7 @@ async function frameChecks(browser, url, out) {
         const row = await ev(g.page, ([isPhone, hits]) => {
           const q = (s) => document.querySelector(s);
           const res = {
-            chips: [...document.querySelectorAll('.app-chips-mobile, .header-cluster__chips')].some((el) => __g.visible(el)),
+            chips: [...document.querySelectorAll('.home-chips')].some((el) => __g.visible(el)),
             glass: __g.glass(),
             small: __g.small(hits),
             edge: q('.g-edge') ? getComputedStyle(q('.g-edge')).pointerEvents : null,

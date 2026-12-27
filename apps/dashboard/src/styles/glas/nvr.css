@@ -16,11 +16,6 @@
   overflow: visible;
 }
 
-/* a recording camera offline or stalled: the title symbol turns red as the classic chip does */
-:root[data-style='glas'] .home-page .nvr-home__chip.nvr-home__chip--danger {
-  color: var(--g-red-ink);
-}
-
 /* NVR not reachable (classic markup): the symbol stays at the first line, the text wraps beside it */
 :root[data-style='glas'] .home-page .nvr-home__error {
   display: flex;
@@ -55,7 +50,7 @@
   .home-page
   .overview-grid__cell:not([class*='section-h-'])
   .nvr-home:has(.nvr-gl__cams)
-  .nvr-home__header {
+  > .g-card-head {
   margin: 0 0 var(--g-card-gap);
 }
 

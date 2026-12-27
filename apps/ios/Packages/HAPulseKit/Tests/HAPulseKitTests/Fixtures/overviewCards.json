@@ -112,7 +112,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -286,7 +285,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -376,7 +374,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -631,7 +628,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -862,7 +858,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -1074,7 +1069,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -1176,7 +1170,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -1246,7 +1239,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -1444,7 +1436,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -1597,7 +1588,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -1774,7 +1764,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -1825,7 +1814,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -2026,7 +2014,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -2249,7 +2236,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -2459,7 +2445,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "columns-2",
@@ -2561,7 +2546,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -2750,7 +2734,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -2956,7 +2939,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -3029,7 +3011,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -3200,7 +3181,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -3413,7 +3393,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -3597,7 +3576,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -3696,7 +3674,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -3734,7 +3711,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
@@ -3837,7 +3813,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "door-open",
@@ -3970,7 +3945,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -4213,7 +4187,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -4389,7 +4362,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -4498,7 +4470,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -4678,7 +4649,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -4804,7 +4774,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -4840,7 +4809,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -5120,7 +5088,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -5337,7 +5304,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -5400,7 +5366,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -5631,7 +5596,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -5715,7 +5679,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -5875,7 +5838,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -6013,7 +5975,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -6204,7 +6165,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -6424,7 +6384,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -6606,7 +6565,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -6747,7 +6705,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -6916,7 +6873,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -7142,7 +7098,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -7358,7 +7313,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -7515,7 +7469,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -7664,7 +7617,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -7803,7 +7755,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "warehouse",
@@ -8023,7 +7974,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -8116,7 +8066,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -8333,7 +8282,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -8416,7 +8364,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -8464,7 +8411,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -8580,7 +8526,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -8758,7 +8703,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -9086,7 +9030,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -9128,7 +9071,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -9269,7 +9211,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -9415,7 +9356,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -9658,7 +9598,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -9838,7 +9777,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -9971,7 +9909,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -10260,7 +10197,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -10482,7 +10418,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -10609,7 +10544,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -10716,7 +10650,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -10877,7 +10810,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "columns-2",
@@ -11060,7 +10992,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -11281,7 +11212,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -11449,7 +11379,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -11618,7 +11547,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -11813,7 +11741,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -11893,7 +11820,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -11967,7 +11893,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "door-closed",
@@ -12142,7 +12067,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -12227,7 +12151,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -12414,7 +12337,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
@@ -12584,7 +12506,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -12669,7 +12590,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -12880,7 +12800,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "door-closed",
@@ -13043,7 +12962,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -13175,7 +13093,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -13217,7 +13134,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -13364,7 +13280,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -13538,7 +13453,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -13737,7 +13651,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -13936,7 +13849,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -13994,7 +13906,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -14130,7 +14041,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "activity",
@@ -14182,7 +14092,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
@@ -14286,7 +14195,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "columns-2",
@@ -14432,7 +14340,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -14644,7 +14551,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -14797,7 +14703,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -14982,7 +14887,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -15171,7 +15075,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -15304,7 +15207,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "door-closed",
@@ -15442,7 +15344,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -15647,7 +15548,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -15759,7 +15659,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -15987,7 +15886,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -16210,7 +16108,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -16312,7 +16209,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -16471,7 +16367,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -16671,7 +16566,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -16787,7 +16681,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -16981,7 +16874,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -17144,7 +17036,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -17343,7 +17234,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "door-closed",
@@ -17591,7 +17481,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -17784,7 +17673,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -17967,7 +17855,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -18176,7 +18063,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -18325,7 +18211,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -18701,7 +18586,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -18928,7 +18812,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -19175,7 +19058,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "warehouse",
@@ -19529,7 +19411,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -19617,7 +19498,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
@@ -19776,7 +19656,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -19894,7 +19773,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -20067,7 +19945,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -20211,7 +20088,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "activity",
@@ -20329,7 +20205,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -20463,7 +20338,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -20615,7 +20489,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -20659,7 +20532,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -20878,7 +20750,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -21002,7 +20873,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -21299,7 +21169,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -21470,7 +21339,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -21687,7 +21555,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -21777,7 +21644,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -22098,7 +21964,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -22267,7 +22132,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -22442,7 +22306,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -22634,7 +22497,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -22879,7 +22741,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -23029,7 +22890,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -23220,7 +23080,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -23381,7 +23240,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -23616,7 +23474,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -23840,7 +23697,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -24006,7 +23862,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -24168,7 +24023,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -24256,7 +24110,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -24443,7 +24296,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -24634,7 +24486,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -24724,7 +24575,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -24790,7 +24640,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -24991,7 +24840,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -25170,7 +25018,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -25274,7 +25121,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -25417,7 +25263,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -25488,7 +25333,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -25555,7 +25399,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -25772,7 +25615,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -25941,7 +25783,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -26160,7 +26001,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -26333,7 +26173,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -26555,7 +26394,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "door-closed",
@@ -26788,7 +26626,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "columns-2",
@@ -26977,7 +26814,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -27103,7 +26939,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -27275,7 +27110,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -27524,7 +27358,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -27828,7 +27661,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -28009,7 +27841,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "warehouse",
@@ -28135,7 +27966,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -28320,7 +28150,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -28461,7 +28290,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -28575,7 +28403,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -28759,7 +28586,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "door-open",
@@ -28962,7 +28788,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -29201,7 +29026,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -29457,7 +29281,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -29544,7 +29367,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -29663,7 +29485,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "columns-2",
@@ -29769,7 +29590,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "lock",
@@ -29969,7 +29789,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -30099,7 +29918,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -30364,7 +30182,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -30474,7 +30291,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -30695,7 +30511,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -30854,7 +30669,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -31091,7 +30905,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -31181,7 +30994,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -31326,7 +31138,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -31504,7 +31315,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -31627,7 +31437,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -31780,7 +31589,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "door-open",
@@ -31838,7 +31646,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -31938,7 +31745,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "camera",
@@ -32010,7 +31816,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",
@@ -32047,7 +31852,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock",
@@ -32194,7 +31998,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "lock-open",
@@ -32404,7 +32207,6 @@
       ],
       "security": {
         "allNormal": false,
-        "calm": false,
         "rows": [
           {
             "icon": "shield",
@@ -32480,7 +32282,6 @@
       ],
       "security": {
         "allNormal": true,
-        "calm": true,
         "rows": [
           {
             "icon": "shield",

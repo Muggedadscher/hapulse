@@ -594,7 +594,7 @@ module.exports = function nvr(h) {
         flag: document.documentElement.hasAttribute('data-g-immersive'),
         scheme: q('.app-content') ? q('.app-content').getAttribute('data-glas-scheme') : null,
         tabs: vis('.app-tabs'),
-        chips: vis('.app-chips-mobile'),
+        chips: vis('.home-chips'),
         sidebar: vis('.app-sidebar'),
         cluster: vis('.app-header-cluster-wrapper'),
         // how far the page runs past the window's bottom (from 900 px it ends at the edge, F49)

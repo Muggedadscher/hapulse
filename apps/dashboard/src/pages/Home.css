@@ -31,54 +31,22 @@
 }
 
 /* =========================================================
-   Mobile-only summary chips bar
-   =========================================================
-   Shown at the top of the home page on mobile (< 900px).
-   Hidden on desktop normally — the shell header owns the chips there.
-   In edit mode (--edit modifier) it's shown on desktop too so the
-   user can drag-to-reorder and show/hide chips.
+   [fork] Summary chips below the title: one row that scrolls sideways; while editing it wraps, so every chip can be
+   reached and dragged
    ========================================================= */
-.home-chips-mobile {
+.home-chips:not(.home-chips--edit) .summary-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.home-chips:not(.home-chips--edit) .summary-chips::-webkit-scrollbar {
   display: none;
 }
 
-/* In edit mode on desktop: show the editable chips bar here.
-   HeaderCluster suppresses its own chips when editMode is true, so no duplication. */
-@media (min-width: 900px) {
-  .home-chips-mobile--edit {
-    display: block;
-    margin-bottom: 1rem;
-  }
-}
-
-@media (max-width: 899px) {
-  .home-chips-mobile {
-    display: block;
-    margin-bottom: 1rem;
-  }
-
-  /* Horizontal scroll for the chips on narrow screens */
-  .home-chips-mobile .summary-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px; /* avoid clipping focus ring */
-  }
-
-  .home-chips-mobile .summary-chips::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Keep each chip on one line and prevent the flex row from squishing them */
-  .home-chips-mobile .summary-chip-wrap {
-    flex-shrink: 0;
-  }
-  .home-chips-mobile .summary-chip,
-  .home-chips-mobile .summary-chip__count {
-    white-space: nowrap;
-  }
+.home-chips .summary-chip-wrap {
+  flex-shrink: 0;
 }
 
 /* =========================================================

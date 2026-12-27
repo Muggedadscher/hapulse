@@ -34,7 +34,7 @@ Wo eine Apple-Regel eine HAPulse-Funktion entfernen würde, **gewinnt HAPulse**.
 | # | Entscheidung | Quelle |
 |---|---|---|
 | D1 | Handy-Tabs wie HAPulse-Fork: **Übersicht · Räume · NVR · Pool · Mehr**; „Räume“ öffnet das Räume-Menü (Sheet, keine Seite), „Mehr“ das Mehr-Sheet | SPEC4 |
-| D2 | (bis F119, seitdem der Name des Zuhauses) Begrüßung „Guten Morgen, Anna“ (ohne Emoji); Untertitel „Das passiert gerade in deinem Zuhause.“ nur Desktop | SPEC4, SPEC5-1 |
+| D2 | (bis F119 und wieder seit F127, siehe §7.4) Begrüßung „Guten Morgen, Anna“ (ohne Emoji); Untertitel „Das passiert gerade in deinem Zuhause.“ nur Desktop | SPEC4, SPEC5-1 |
 | D3 | Logo (PulseLogo in Akzent-Kachel) + App-Name bleiben (Seitenleiste oben) | SPEC4 |
 | D4 | **Keine Suche** | SPEC4 |
 | D5 | Tab-Leiste = schwebende Glas-Kapsel, **minimiert beim Runterscrollen**, fährt beim Hochscrollen aus | SPEC4 (1) |
@@ -49,7 +49,7 @@ Wo eine Apple-Regel eine HAPulse-Funktion entfernen würde, **gewinnt HAPulse**.
 | D14 | Riskante Aktionen bestätigen **im Sheet** (Garage öffnen, Entriegeln, Alarm-Code) | SPEC4 (10) |
 | D15 | Glas-Stärke **klar / getönt / deckend** | SPEC4 (11) |
 | D16 | **Feste Zustandsfarben**: Licht an = Gelb, Heizen = Orange, Kühlen = Blau, Pool = Türkis, OK = Grün, Alarm = Rot; **Akzent nur für Auswahl/Primäraktion** | SPEC4 (12) |
-| D17 | Desktop-Kopf: Werkzeuggruppen als **getrennte Glas-Kapseln** [Mitteilungen] · [Bearbeiten/Fertig] · Avatar, daneben Wetter-Pille; **Chips auf jeder Seite** | SPEC4 (13) |
+| D17 | Desktop-Kopf: Werkzeuggruppen als **getrennte Glas-Kapseln** [Mitteilungen] · [Bearbeiten/Fertig] · Avatar, daneben Wetter-Pille; **Chips auf jeder Seite** (bis F126; seit F127 wie in der App nur auf der Übersicht, §7.5) | SPEC4 (13) |
 | D18 | **Kontextmenü bei Langdruck (550 ms)**: angehobene Vorschau + Glas-Menü (Details, Zu/Aus Favoriten, Raum öffnen, Ausblenden, + Ein/Aus) | SPEC4 (14) |
 | D19 | **Wisch-Aktionen** nach links (Mitteilung → Verwerfen, Licht → Aus, Schloss → Verriegeln, Garage → Schließen); Entriegeln/Öffnen **nie** per Wischen | SPEC4 (15) |
 | D20 | Bearbeiten: Größen **S/M/L** statt Span-Punkte; Reihenfolge, Ausblenden, Handy-Ausblenden, Chip-/Nav-Bearbeitung bleiben; **kein Wackeln** | SPEC4 (16) |
@@ -61,7 +61,7 @@ Wo eine Apple-Regel eine HAPulse-Funktion entfernen würde, **gewinnt HAPulse**.
 | D26 | **Kartentitel über der Karte** auf dem Seitenhintergrund (Title3 + optional „Alle ›“), Karte enthält nur Inhalt | SPEC4 |
 | D27 | Handy-Kopf ruhig: oben rechts **nur der Avatar** (Glas-Kreis 40 px, roter Punkt bei Mitteilungen) → Glas-Menü „Mitteilungen (n) · Bearbeiten · Einstellungen“; unter der Begrüßung die **Wetterzeile**; Reihenfolge Begrüßung → Chips → Hinweise → Rest | SPEC5-1 |
 | D28 | **Glas-3-Karten** überall (ruhig), fehlende HAPulse-Funktionen im Glas-3-Stil ergänzt | SPEC5-2 |
-| D29 | Chips: schlichte Kapseln **ohne getönte Kreise**, Farbe nur an der Glyphe | SPEC5-3 |
+| D29 | (bis F126; seit F127 zweizeilig mit Kreis, §7.5) Chips: schlichte Kapseln **ohne getönte Kreise**, Farbe nur an der Glyphe | SPEC5-3 |
 | D30 | **Weniger Farbe**: Symbole in Hinweisen und neben Titeln einfarbig (`--g-label-2`); Farbe nur für echte Zustände | SPEC5-4 |
 | D31 | **Kontrast**: Sekundärtext ≥ 4,5:1 auf **jeder** Fläche (iPad bei Tageslicht); Ink-Varianten ≥ 3:1 für Glyphen | SPEC5-5 |
 | D32 | Hintergrund „Bild“ (Wallpaper) **später, optional** (frühestens Etappe 7); Standard „grau“ | SPEC4, E15 |
@@ -490,7 +490,10 @@ Mindestgröße 11 px. Hierarchie über Stufen und Gewicht, nicht über freie px-
 
 ### 4.3 Muster
 
-- **Titel über der Karte:** Zeile min. 44 px (Handy) / 40 px (Desktop), Title 3, links ein **18-px-Symbol einfarbig**
+- **Übersicht (seit F127 wie in der App, `HomeCardHead`):** Titel 22/28 700 ohne Symbol, Einzug 4. Führt er weiter, ist er
+  selbst der Knopf, dahinter ein Chevron 16 (`label3`, Abstand 6), kein Link am Ende der Zeile. Ein Symbol steht nur davor,
+  wenn es etwas meldet (Kamera nimmt nicht auf: rot). Im Bearbeiten-Modus ist der Titel nur Text.
+- **Titel über der Karte (übrige Seiten):** Zeile min. 44 px (Handy) / 40 px (Desktop), Title 3, links ein **18-px-Symbol einfarbig**
   (`label2`, Strich 2), rechts optional Link Subhead mit Chevron. Abstand zur Karte 6 px (Handy) / 8 px (Desktop),
   Abstand zum vorigen Block 20 px. Umsetzung ohne Markup: Plan §2.13 (`--g-card-head` 44 px).
 - **Satzschreibung** überall („Alle anzeigen“, „Energie heute“); keine Versalien, kein Tracking bei Abschnittsköpfen.
@@ -513,7 +516,7 @@ Mindestgröße 11 px. Hierarchie über Stufen und Gewicht, nicht über freie px-
 | Kachel-/Kartenabstand | 10 | Spalten 20, Zeilen 26 |
 | Spalten Übersicht | 1 (Karten), Kacheln 2 | nach Inhaltsbreite: ≥ 1180 → 4, ≥ 900 → 3, sonst 2 (HAPulse: < 560 → 1) |
 | Karten-Innenabstand | 16 (Hauptraum 18 16 16 20; Energie 6 16 16) | 16; Hauptraum 18 22; Energie 6 20 16; Listenkarten randlos, Zeilen 16–20 eingerückt |
-| Chips | Höhe 44, Abstand 8, Reihe bis an den Rand (Rand −16, Innenabstand 16) | Höhe 44, Abstand 8 |
+| Chips | Höhe 56, Abstand 10, Reihe bis an den Rand (Rand −16, Innenabstand 16) | Höhe 56, Abstand 10 |
 
 ### 5.2 Radien (konzentrisch)
 
@@ -682,13 +685,12 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 ### 7.3 Kopf Desktop
 
 - **Anatomie:** `top 16`, Höhe 56, von Inhaltsrand links bis `padR`, Abstand 10, Reihenfolge:
-  [Zurück 48 Glas-Kreis – nur Raumseiten] · **Chips** (flex, horizontal scrollbar, Maske weich an den Rändern, rechts
-  „›“-Knopf 36, `card` + Schatten `0 1px 3px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.08)`) · **Wetter-Pille** (44, Kapsel,
+  [Zurück 48 Glas-Kreis – nur Raumseiten] · **Wetter-Pille** (nicht auf der Übersicht, dort §7.4; 44, Kapsel,
   `card` + `card`-Schatten, Symbol + „14 °C“ 600 + Zustand `label2`, 15/20) · **[Mitteilungen]** Glas-Kapsel 48
   (Innenabstand 2) mit Glocken-Knopf 44 + Badge (min. 18, `#D70015`, Weiß 11/18 700, „9+“) · **[Bearbeiten]** Glas-Kapsel
   124 × 48, Text 17/22 500 ↔ „Fertig“ 92 × 48 prominent (17/22 600, Schatten `0 6px 16px rgba(0,0,0,.16)`) ·
   **Avatar** 44 (Kreis 40, `accentSoft`, Initiale 17/22 600 `label`) → Einstellungen bzw. SaaS-Kontomenü.
-- **Regel:** Chips und Wetter sind **deckend** (Inhalt), nur Mitteilungen und Bearbeiten sind Glas; Avatar ohne Hintergrund-Glas.
+- **Regel:** Das Wetter ist **deckend** (Inhalt), nur Mitteilungen und Bearbeiten sind Glas; Avatar ohne Hintergrund-Glas.
   Kopf auf **jeder** Seite; Bearbeiten nur auf Seiten mit Bearbeiten-Modus.
 - **Mitteilungs-Popover:** 392 breit, `top 78`, rechtsbündig unter der Glocke, Radius 26, Tönung .88, Innenabstand 8; Kopf
   „Benachrichtigungen“ 17/600 + „Alle schließen“ (`accentInk`); Einträge Radius 18, Symbol-Kachel 30 (Radius 9, Soft +
@@ -696,10 +698,16 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 
 ### 7.4 Kopf Handy
 
-- **Titel (seit F119 wie in der App):** der Name des Zuhauses aus Home Assistant (`zone.home`, sonst App-Name), h1 30/36
-  700 (.2 px); keine Begrüßung mehr, auch nicht auf Tablet und Desktop. **App seit 26.12.2026 anders** (Jannick, „Mit
-  Tageslicht“): Datum, Begrüßung mit Vorname und ein Farbton nach der Tageszeit (iPad hoch: die Begrüßung ist der Seitentitel neben dem Avatar, das Datum steht darunter); das Web folgt später. Darunter **Wetterzeile** als Knopf (min. 44, Rand −6 0): Wettersymbol +
-  „14 °C · teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Sheet. Danach Chips (Abstand 14), Hinweise, Rest.
+- **Titel der Übersicht (seit F127 wie in der App, Jannick, 26.12.2026, „Mit Tageslicht“; `HomeTitle`):** Datum 15/20 600
+  `label2`, darunter die Begrüßung nach der Tageszeit mit dem Vornamen (Person am HA-Konto, sonst das Konto), h1 28 700; passt
+  sie nicht in eine Zeile, wird sie erst kleiner und verliert dann den Namen. Beim Scrollen steht der Name des Zuhauses als
+  kleiner Titel in der Kante. Auf jeder Breite gleich.
+- **Tageslicht (`HomeSky`):** 440 px hoher Verlauf hinter dem Rahmen, von `--g-sky-<Tageszeit>-top` über `-middle` in
+  `bg`; Morgen (5–12 Uhr) warm, Tag (12–17) blau, Abend und Nacht violettblau (Core `daylight.ts`, `DAY_SKY`). `label2`
+  hält darauf 4,5:1. Das Glas darüber hebt die Sättigung nicht an, sonst würde das Hellblau türkis.
+- **Wetterzeile** als Knopf (min. 44, Rand −6 0), seit F127 auf jeder Breite (die Wetter-Pille im Kopf entfällt auf der
+  Übersicht): Wettersymbol + „**14 °C** · Teilweise bewölkt“ 17/22 `label2` + Chevron → Wetter-Fenster. Danach Chips,
+  Hinweise, Rest.
 - **Avatar:** Knopf 44 (`top 8`, `right 14`), Glas-Kreis 40 (Tönung .6), Initiale 17/22 600; **roter Punkt** 11 × 11
   `#D70015` mit 2-px-Ring in `bg` (`top 4`, `right 4`) bei Mitteilungen.
 - **Avatar-Menü:** Glas-Menü 250 breit, `top 58`, `right 16`, Radius 22, `sheetFill`, Einträge min. 48, Body 17, Symbol
@@ -710,18 +718,18 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 - **Zurück** (nur geschobene Seiten): Glas-Kreis 44 `top 8`, `left 16`, Tönung .5.
 - **A11y:** Avatar `aria-haspopup="menu"`, `aria-expanded`, Label „Konto Anna, 3 neue Mitteilungen. Menü öffnen“.
 
-### 7.5 Chips (Status, 8 Stück in HAPulse-Reihenfolge)
+### 7.5 Chips (nur auf der Übersicht)
 
-Personen · Licht · Türen & Fenster · Garage · Schlösser · Alarm · Pool · Medien – jeder öffnet sein HAPulse-Modal als Sheet/Dialog.
+Personen · Licht · Klima · Türen & Fenster · Garage · Schlösser · Alarm · Pool · Medien – jeder öffnet sein Fenster als
+Sheet/Dialog. Seit F127 wie in der App: eine Reihe unter der Wetterzeile, zum Wischen, auf keiner anderen Seite.
 
-- **Anatomie:** Kapsel 44, Radius 22, `card` (Desktop + `card`-Schatten), Subhead 15/20, Abstand Symbol–Text 8,
-  Innenabstand 0 16 0 13 (Personen 0 16 0 9). Symbol 18 (Strich 2), Desktop 19. Personen: drei Monogramm-Kreise 26
-  (`fill2`, 12/16 600, Ring 2 in `card`, Überlappung −7) vor (Handy) bzw. hinter dem Text (Desktop, 11/13 700).
-- **Farbe nur an der Glyphe (D29):** an → Ink des Zustands (Licht `yellowInk`, Türen/Fenster offen `warnInk`, Garage/
-  Schloss offen `redInk`, Alarm scharf `greenInk`, Pool läuft `tealInk`, Medien spielen `blueInk`), Licht-Glühbirne zusätzlich
-  gelb gefüllt; aus → `label2`. Text: Warnung (offen) 600 `label`; an `label`; aus `label2`.
-- **Bearbeiten (Desktop):** Auge-Badge 26 (`fillSolid`, Schatten `0 1px 4px rgba(0,0,0,.18)`) oben rechts (−6/−6); ausgeblendet .4.
-- **A11y:** Liste `role="list"`, `aria-label="Licht: 5 an"`.
+- **Anatomie:** Kapsel 56, `card`, Abstand 10, Kreis 40 mit Symbol 21, daneben zwei Zeilen: Titel 15/20 600, Wert 13/18 `label2`.
+- **Farbe nur am Kreis:** Licht an Gelb, Heizen Orange, Kühlen Blau, Tür oder Fenster offen Orange, Garage oder Schloss
+  offen Rot, Alarm scharf Grün, Pool läuft Türkis, Musik läuft Blau; sonst `fill` mit `label2`.
+- **Klima:** vom kältesten bis zum wärmsten Raum („20 bis 21°“, Core `climateSpan`), öffnet das Fenster „Klima“. Fehlt ohne
+  Thermostat und im Bearbeiten-Modus.
+- **Bearbeiten:** Auge-Badge am Chip; ausgeblendet .4.
+- **A11y:** Liste `role="list"`, `aria-label="Licht, 6 an"`.
 
 ### 7.6 Hinweise (neu, nur Abweichungen)
 
@@ -755,18 +763,15 @@ seit F110 wie in der App).
 ### 7.8 Hauptraum-Karte
 
 Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schlicht** – kein Verlauf, kein Raumbild (E8).
+Seit F128 wie in der App (`styles/glas/overview-controls.css`); schmal oder breit entscheidet die Breite der Karte
+(ab 480), nicht die des Bildschirms.
 
-- **Handy:** Karte Radius 26, Innenabstand 18 16 16 20; ganze Karte = Knopf „Raum öffnen“. Oben links Name 28/34 700 +
-  „Hauptraum · 23 Geräte“ 15/20 `label2`; oben rechts Glance-Kapseln 32 hoch (Radius 16, `fill`, 15/20 600, Symbol +
-  „21,5 °C“ / „48 %“) → Detail des Sensors. Steuerzeile (Abstand 20, Abstand 8): **Licht-Pille** 44 (an: Gelb +
-  `glyphDark`, „Licht 3 an“; aus: `fill`), **Thermostat-Kapsel** flex 44 (`fill`, − / + je 38 × 44, Sollwert 15/20 600 in
-  Heiz-Ink, rollend), **Medien** 44 rund (`fill`, Glyphe `blueInk`, nur beim Abspielen), **›** 44 rund → Raum.
-- **Desktop:** Titel „Wohnzimmer“ über der Karte; in der Karte Zeile „Hauptraum · 23 Geräte · 3 Lichter an“ 15 `label2` +
-  Glance-Kapseln 36; **Lichtkreise** des Raums (5 Spalten M, 3 S): Trefferfläche 56, Kreis 48 (an Gelb + Glyphe
-  `glyphDark` + Glow `0 4px 14px rgba(255,204,0,.35)`; aus `fill`/`label2`), darunter Name 15/600 + Zustand 13 → Detail;
-  Steuerzeile: Licht-Pille 48 (Kreis 34 + „Licht“ 600 + „3 an“ `label2`), Klima-Kapsel 48 (Kreis 34 Heizen in Orange,
-  Wert 17/22 600 rollend, − / + 36 auf `seg`), Medien-Pille 48 (`blueSoft`, Kreis 34 Blau, „Wiedergabe“, nur beim
-  Abspielen), › 44.
+- **Titel** über der Karte = Raumname mit Chevron → Raum. In der Karte „Hauptraum · 14 Geräte“ 15/20 `label2`, rechts die
+  Messwerte als Kapseln 32 (`fill`, 15/20 600) → Detail des Sensors; passen sie nicht daneben, stehen sie darunter.
+- **Steuerzeile** (Abstand 8, Höhe 44): **Licht-Pille** (an: Gelb + `glyphDark`, „Licht 2 an“; aus: `fill`), **Zieltemperatur**
+  als Kapsel (`fill`, − / + je 44, Wert 17/22 600), **Pause** 44 rund rechts (Glyphe `blueInk`, nur beim Abspielen).
+- **Breit** zusätzlich „· 2 Lichter an“ und die **Lichter** des Raums: Kreis 52 (an Gelb + Glow, aus `fill`) schaltet, Name
+  13/600 (zwei Zeilen) + Zustand 13 → Detail; Steuerzeile 48, Pause als Pille `blueSoft` „Wiedergabe“.
 
 ### 7.9 Energie-Karte (exakt nach finaler Skizze, `g5e-*`)
 
@@ -810,33 +815,33 @@ Dieselbe Kachel steht in den Räumen (§7.17). Welche Geräte vorkommen und wie 
 
 ### 7.11 Klima-Karte
 
-- **Handy:** Karte (Listenkarte, overflow hidden). Oben (Innenabstand 16 16 14, Abstand 16): **Bogen** 116 × 116
-  (r 48, Strich 10, 270°, `dasharray 226.2 301.6`, `rotate(135°)`; Spur `fill`, Bogen in Aktionsfarbe: Heizen Orange,
-  Auto Grün, Leerlauf/Aus `label3`), Mitte Sollwert 22/28 600 (rollend) + „Soll“ 13 `label2`. Rechts: Raum 17/22 600,
-  „Aktuell 21,5 °C“ 15 `label2`, Aktionszeile 15/20 600 in Aktions-Ink mit Kreis 22 (`orangeSoft` …), darunter − / + 44
-  (`fill`). Darunter **Raumliste** (`role="radiogroup"`): Zeilen min. 48, Einzug 16, Trennlinie oben, Name (gewählt 600),
-  Wert `label2`, Häkchen 18 `accentInk` (nur gewählt sichtbar).
-- **Desktop:** Bogen 168 × 150 (r 70, Strich 12, 270°, Spur `fill2`), **Ist-Markierung** 12 (Ring 2 px `label` auf `card`)
-  auf dem Bogen; Mitte Soll 34/41 600 + Aktion 13/600 Ink; − / + 44 links/rechts unten außen (−56). Liste `role="listbox"`:
-  Zeilen min. 46, Einzug 20, Name 17 (gewählt 600), Aktion 13/600 Ink nur bei Heizen/Kühlen, Temperatur 17 `label2`, Häkchen.
-- **Link** „Alle anzeigen ›“ → Sheet/Dialog mit allen Thermostaten (Karte je Raum: Name, Aktion mit Punkt, Ist 22/28 700,
-  Soll-Kapsel 40 mit − / +, Modus-Pillen Heizen/Auto/Aus 36 – gewählt `accentSoft` + `accentInk` + Ring 1,5 px Akzent;
-  Desktop als Symbolknöpfe in Zustandsfarbe). Schrittweite/min/max wie HAPulse.
+Seit F128 wie in der App, eine Gestalt für alle Breiten.
+
+- **Ring** 164 (Karte unter 340: 144, unter 290: 128), Strich 14, 270°, unten offen; Spur `fill2`, Wert Orange beim Heizen, Blau
+  beim Kühlen, sonst `label3`, mit weichem Schein nur beim Heizen und Kühlen. **Griff** 26 (weiß, Punkt 8 in der Farbe,
+  Trefferfläche 52, beim Ziehen × 1,23): nur er nimmt den Finger, erst nach 5 px, gesendet wird einmal beim Loslassen;
+  Pfeiltasten gehen einen Schritt. **Ist-Punkt** 7 `label` innen am Ring. Mitte Soll (20,5 % des Rings, 600) + „Soll“ 13.
+- **Daneben** Raum 17/600, „Aktuell 20,5 °C“ 15 `label2`, Aktion 15/600 in Farbe mit Flamme oder Flocke, − / + 44 rund (`fill`).
+- **Räume** als Leiste zum Wischen bis an den Kartenrand: Chips 56 hoch, Radius 18, `fill`, Name 13/600 + Temperatur 15;
+  gewählt `accentSoft` + 2 px Akzent + Name in `accentInk` (`role="radiogroup"`). In Größe L brechen sie um. Mit der Maus
+  erscheint ein schmaler Rollbalken.
+- **Luftfeuchte** darunter: Titel 13/600, je Gerät eine Zeile (Name, was es tut, Wert) → Detail.
+- **Fenster** (Titel): je Thermostat eine Kachel mit − / Wert / +, der Heizplan darunter, dann die Luftfeuchte; ab 720 zweispaltig.
 
 ### 7.12 Rollläden-Karte
 
-- **Handy:** Fenster 96 × 116 (Radius 22, `fill`) mit Rollo wie auf der Raumseite: Lamellen `label3` von oben bis zum
-  geschlossenen Anteil, Unterkante 3 `label2`, offen bleibt eine Leiste von 8 oben. Daneben Raum 17/600, genau ein
-  Zustand 15 `label2` („Offen“, „Geschlossen“, „40 % offen“, „In Bewegung“; gezählt wird wie überall, wie weit offen),
-  Knöpfe **Zu / Stopp / Auf** 44 (`fill`), Raumliste mit Häkchen erst ab zwei Räumen. Ein Tipp auf Fenster oder
-  Raumnamen (Desktop: Raumnamen der Zeile) öffnet das Sheet „Alle anzeigen“ nur mit den Abdeckungen dieses Raums, Titel =
-  Raumname. Symbol vor dem Titel in Glas: Rollo (`Blinds`) wie Raumseite und Geräte, nicht „≡“. (Bis F46 ein Bogen mit
-  „0 % geschlossen“, das neben „Offen“ widersprüchlich wirkte; Jannick 14.10.2026.)
-- **Desktop:** je Raum eine Zeile min. 64 (Einzug 20): Name 17, Positionsbalken 6 hoch (max. 120, Spur `fill2`, Füllung
-  `label3`) + Zustand 13; rechts Kapsel 44 (`fill`) mit drei Knöpfen 40 (Auf / Stopp / Zu); unten „Alle öffnen“ /
-  „Alle schließen“ 44 (`fill`, 15/600).
-- Garagentore sind ausgeschlossen. Link „Alle anzeigen ›“ → Sheet (Karte je Abdeckung: Mini-Rollo 40 Radius 12 mit Lamellen,
-  Name, Raum, Position 15/600, Knöpfe 40).
+Seit F128 wie in der App, eine Gestalt für alle Breiten.
+
+- **Fenster** 128 × 148 (schmale Karte 100 × 132), Radius 22: Himmel in Türkis (nachts Indigo) mit Fensterkreuz, davor der
+  Rollladen mit Lamellen alle 9 px und Unterkante 3; ganz offen bleibt eine Leiste von 8. **Griff** 36 × 6 unter der Kante
+  (Trefferfläche 72 × 44), nur wenn eine Stellung gesetzt werden kann: ziehen und loslassen sendet einmal.
+- **Daneben** Raum 17/600 mit Chevron (→ Fenster), Zustand 22/600 („Geschlossen“, „49 % offen“, „In Bewegung“), Anzahl 13,
+  Knöpfe **Auf / Stopp / Zu** 44 rund (`fill`); was nichts mehr bewirkt, ist blass.
+- **Räume** als Leiste wie beim Klima, mit kleinem Rollladenbild 36; Rollläden in nur einem Raum: die Leiste zeigt die
+  einzelnen → Detail.
+- **Fenster** (Titel): „Alle öffnen“ / „Alle schließen“, je Raum mit einem Rollladen eine Zeile (Bild 48, Name, Zustand,
+  Knöpfe), Räume mit mehreren als Gruppe („2 von 3 offen“); ab 720 zweispaltig.
+- Garagentore sind ausgeschlossen.
 
 ### 7.13 Sicherheit-Liste
 
@@ -888,10 +893,9 @@ neue Änderung leuchtet kurz auf. Ein Tipp öffnet das Gerät. Fünf Zeilen, „
 
 Seit F119 wie in der App: je Raum ein Abschnitt mit seinen Geräten als Kacheln (`GlasRoomSection`), Abstand 20.
 
-- **Überschrift** (min. 44, ganze Zeile öffnet den Raum): Kreis 26 mit Raumsymbol, Name 20/25 600, Chevron `label3`, rechts
+- **Überschrift** (min. 44, ganze Zeile öffnet den Raum): Name 22/28 700 ohne Symbol (F127), Chevron `label3`, rechts
   „21,5° · 48 %“ 15 `label2`.
-- **Status:** Fenster/Tür offen → Fenster-Symbol, Kreis `warnSoft` + `warnInk`, darunter „Fenster offen“ 13 600; Tor offen →
-  Auto-Symbol, `redSoft` + `redInk`; Wasser/Rauch wie Alarm. Licht an → Kreis Gelb + `glyphDark`. Sonst `fill` + `label2`.
+- **Status:** was Aufmerksamkeit braucht, steht unter dem Namen („Fenster offen“, 13/18 600 `label`), ohne Symbol und Farbe.
 - **Kacheln:** wie §7.10, Lichter, Schalter, Lüfter und Medien des Raums, der Name ohne den Raumnamen. Ausgeblendete Geräte und
   Einstellungen eines Geräts (z. B. Kindersicherung) fehlen.
 - Geräte ohne Raum stehen am Ende unter „Sonstiges“.
@@ -1111,7 +1115,7 @@ Scrim hatte 2,7:1 am ×). Fokus über dem Bild: Ring innen auf dem Glas des Knop
 
 **Ab 900 px (seit F49, Entscheid Jannick 15.10.2026):** keine Seitenleiste, solange die Kameraseite offen ist (die helle
 Leiste neben der dunklen Seite war ein zweifarbiges Fenster; Apples Home öffnet eine Kamera auf iPad und Mac ebenso
-ohne). Die Kopfzeile mit Chips, Wetter, Glocke und Avatar bleibt (User: „Chips dürfen bleiben“), beginnt am linken
+ohne). Die Kopfzeile mit Wetter, Glocke und Avatar bleibt (die Chips stehen seit F127 nur auf der Übersicht), beginnt am linken
 Fensterrand; die Seite endet am unteren Rand (Bildhöhe = Fenster − 224, `nvr.css`). Zurück führt wie bisher zur
 Übersicht. Der Name unter dem Bild bleibt ebenfalls (User: „der doppelte Name stört nicht“).
 

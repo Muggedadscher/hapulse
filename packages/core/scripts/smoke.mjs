@@ -284,6 +284,7 @@ import {
   humiditySetpoint, // [fork]
   stepHumidity, // [fork]
   DEMO_DEHUMIDIFIER, // [fork]
+  setpointRing, ringFraction, ringValue, blindsSummary, blindsStandAt, RING_START, RING_SWEEP, // [fork]
 } from '../dist/index.js';
 import { readFileSync } from 'node:fs';
 import EN_DICT from '../locales/en.json' with { type: 'json' };
@@ -2383,6 +2384,77 @@ console.log('\n── hints, active scenes, glas energy, sizes ──');
   // a member changed after the activation (+ grace): no longer active
   const later = { ...dimmed, 'light.living_room_shelf': { ...dimmed['light.living_room_shelf'], last_updated: new Date(Date.now() + 60_000).toISOString() } };
   assertEqual(activeSceneIds(Object.values(later).filter((e) => e.entity_id.startsWith('scene.')), later, Date.now() + 61_000).size, 0, 'demo: a changed member ends "active"');
+}
+
+// ---------------------------------------------------------------------------
+// [fork] The overview's climate ring and blinds window (overviewControls.ts; as OverviewControlsTests.swift in the app)
+// ----------------------------------------------------------------------------
+console.log('\n── overview controls ──');
+{
+  const ring = setpointRing(false);
+  const sp = { step: 0.5, min: 5, max: 30 };
+  const under = (f, from = 20, s = sp) => {
+    const a = ((RING_START + RING_SWEEP * f) * Math.PI) / 180;
+    return ringValue(ring, 70 * Math.cos(a), 70 * Math.sin(a), from, s);
+  };
+  const steps = Array.from({ length: 41 }, (_, i) => 10 + i / 2);
+  assertEqual(steps.every((v) => under(ringFraction(ring, v), v) === v), true, 'ring: every step is found where it is drawn');
+  assertEqual([under(0.511), under(0.52)].join(), '20,20.5', 'ring: the nearest step');
+  assertEqual([ringValue(ring, 0, 70, 28, sp), ringValue(ring, 0, 70, 12, sp), under(0.02, 29), under(0.98, 11)].join(), '30,10,30,10', 'ring: past an end it stays at that end');
+  assertEqual([under(0, 5), under(0.1, 5), under(0.01, 5), under(0.03, 5)].join(), '5,12,5,10.5', 'ring: a target below the ring stays until the finger leaves the end');
+  const hot = { step: 0.5, min: 5, max: 35 };
+  assertEqual([under(1, 32, hot), under(0.99, 32, hot), under(0.9, 32, hot)].join(), '32,32,28', 'ring: a target above the ring too');
+  const narrow = { step: 0.5, min: 16, max: 25 };
+  assertEqual([under(0.05, 17, narrow), under(0.95, 24, narrow), ringValue(ring, 0, 0, 21, sp)].join(), '16,25,21', "ring: the thermostat's own limits win");
+  assertEqual([ringFraction(setpointRing(true), 68), ringFraction(ring, 5), ringFraction(ring, 40)].join(), '0.5,0,1', 'ring: Fahrenheit and values beyond the ends');
+
+  const cover = (id, state, position, features) => ({
+    entity_id: `cover.${id}`, state,
+    attributes: { ...(position === undefined ? {} : { current_position: position }), ...(features === undefined ? {} : { supported_features: features }) },
+  });
+  const look = (...covers) => { const b = blindsSummary(covers); return `${b.open} ${b.state}${b.canOpen ? ' up' : ''}${b.canClose ? ' down' : ''}`; };
+  assertEqual(look(cover('1', 'open', 40, 15), cover('2', 'closed', undefined, 11)), '20 partly up down', 'blinds: the average, one without a position');
+  assertEqual(blindsSummary([cover('1', 'open', 40, 15), cover('2', 'closed', undefined, 11)]).positionable.join(), 'cover.1', 'blinds: only those that take a position are dragged');
+  assertEqual(look(cover('1', 'open')), '100 open up down', 'blinds: open without a position may be halfway');
+  assertEqual(look(cover('1', 'closed')), '0 closed up', 'blinds: closed');
+  assertEqual(look(cover('1', 'open', 100), cover('2', 'closing', 100)), '100 moving up down', 'blinds: one on its way');
+  assertEqual(look(cover('1', 'open', 50), cover('2', 'open', 51)), '50 partly up down', 'blinds: rounded as closed');
+  assertEqual([look(cover('1', 'open', 100, 15)), look(cover('1', 'closed', 0, 15))].join(' | '), '100 open down | 0 closed up', 'blinds: what is done cannot be asked again');
+  assertEqual(blindsStandAt([cover('1', 'closed', 0, 15), cover('2', 'open', 100, 15)], 50), false, 'blinds: 50 on average is not 50');
+  assertEqual(blindsStandAt([cover('1', 'open', 50, 15), cover('2', 'open', 100, 3)], 50), true, 'blinds: one without a position does not count');
+  assertEqual(blindsStandAt([cover('1', 'closing', 50, 15)], 50), false, 'blinds: on its way it does not stand');
+}
+
+// ----------------------------------------------------------------------------
+// [fork] The overview's head: greeting, sky, climate chip (daylight.ts; as DayPartTests.swift in the app)
+// ---------------------------------------------------------------------------
+console.log('\n── daylight ──');
+{
+  const { dayPart, greetingName, DAY_SKY, climateSpan, contrastRatio } = await import('../dist/index.js');
+  const parts = { 0: 'evening', 4: 'evening', 5: 'morning', 11: 'morning', 12: 'day', 16: 'day', 17: 'evening', 23: 'evening' };
+  for (const [hour, part] of Object.entries(parts)) assertEqual(dayPart(Number(hour)), part, `dayPart ${hour}`);
+  const user = { id: 'u1', name: 'admin' };
+  const person = (id, name, userId) => ({ [id]: { entity_id: id, state: 'home', attributes: { friendly_name: name, user_id: userId } } });
+  const bob = person('person.bob', 'Bob', 'u2');
+  assertEqual(greetingName(user, { ...bob, ...person('person.anna', 'Anna Muster', 'u1') }), 'Anna', 'greets the linked person by the first name');
+  assertEqual(greetingName(user, bob), 'admin', 'without a linked person: the account');
+  assertEqual(greetingName(null, bob), null, 'no account: no name');
+  assertEqual(greetingName({ id: 'u1', name: '  ' }, {}), null, 'an empty name is none');
+  // date and weather stand on the sky in label2
+  for (const [mode, ink] of [['light', '#5F5F64'], ['dark', '#AEAEB2']]) {
+    for (const [part, sky] of Object.entries(DAY_SKY[mode])) {
+      for (const [at, ground] of Object.entries(sky)) {
+        const c = contrastRatio(ink, ground);
+        assert(c >= 4.5, `label2 on the ${mode} ${part} sky, ${at}: ${c.toFixed(2)}`);
+      }
+    }
+  }
+  const room = (temperature, hvac_action = 'idle') => ({ entity: { entity_id: 'climate.x', state: 'heat', attributes: { hvac_action } }, temperature });
+  const span = climateSpan([room(20.6), room(15.8, 'heating'), room(null)]);
+  assert(span.low === 15.8 && span.high === 20.6 && span.heating && !span.cooling, 'climateSpan: coldest to warmest, one heats');
+  assert(climateSpan([room(21, 'cooling')]).cooling, 'climateSpan: cooling');
+  assertEqual(climateSpan([room(null)]), null, 'climateSpan: nothing measured');
+  assertEqual(climateSpan([]), null, 'climateSpan: no rooms');
 }
 
 // ---------------------------------------------------------------------------

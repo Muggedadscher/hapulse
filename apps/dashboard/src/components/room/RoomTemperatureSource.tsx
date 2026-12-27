@@ -7,7 +7,7 @@
  *
  * A choice saves at once and the window stays open (the check moves along), so arrow keys in the radio group never
  * close it; × or Esc closes. Only shown with at least two sources — with one there is nothing to choose.
- * The choice is listed like the climate card's rooms (GlasRoomPicker).
+ * The choice is a list of rows with a check (RoomPicker).
  */
 
 import React, { useRef, useState } from 'react';
@@ -22,7 +22,7 @@ import {
 import type { HassEntityMap, Room } from '@hapulse/core';
 import { Card } from '../ui/Card';
 import { Modal } from '../ui/Modal';
-import { GlasRoomPicker } from '../glas/home/GlasRoomPicker';
+import { RoomPicker } from '../glas/room/RoomPicker';
 import { useCanEdit } from '../../ha/hooks';
 import { useTemperatureUnit } from '../../ha/temperatureUnit';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -112,7 +112,7 @@ export function RoomTemperatureSource({ room, entities, nameOf }: RoomTemperatur
         subtitle={room.name}
       >
         <p className="room-temp-source__desc">{t('roomTemp.desc')}</p>
-        <GlasRoomPicker rows={rows} selected={selected} onSelect={choose} label={t('roomTemp.listAria')} />
+        <RoomPicker rows={rows} selected={selected} onSelect={choose} label={t('roomTemp.listAria')} />
       </Modal>
     </>
   );

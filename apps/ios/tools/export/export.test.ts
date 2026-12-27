@@ -851,7 +851,7 @@ describe('iOS export', () => {
             tone: /^ data-g-tone="([a-z]+)"/.exec(row)?.[1] ?? null, icon: icon(row),
             label: span(row, 'security-row__label'), value: span(row, 'security-row__value'),
           })),
-          allNormal: security.includes('security-card__summary"'), calm: security.includes('lucide-shield-check'),
+          allNormal: security.includes('security-card__summary"'),
         },
         activity: activity.split('<li class="g-sys-item"').slice(1).map((row) => ({
           symbol: icon(row), name: span(row, 'g-sys-row__name'), text: span(row, 'g-sys-row__sub'), time: span(row, 'g-sys-row__value'),

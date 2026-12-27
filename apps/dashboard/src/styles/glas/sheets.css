@@ -137,11 +137,11 @@
   max-width: 560px;
 }
 
-:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.all-modal__grid > .climate-card) {
+:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.g-win-list--climate) {
   max-width: 760px;
 }
 
-:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.all-modal__grid > .cover-card) {
+:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel:has(.g-win-list--blinds) {
   max-width: 780px;
 }
 

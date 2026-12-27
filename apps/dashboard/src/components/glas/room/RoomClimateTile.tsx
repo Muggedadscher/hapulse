@@ -6,6 +6,7 @@
 
 import { Minus, Plus } from 'lucide-react';
 import { climateTone, contactStatus, currentHumidity, domainOf, formatNumber, humidifierTone, humiditySetpoint, stepHumidity } from '@hapulse/core';
+import type { ReactNode } from 'react';
 import type { HassEntity } from '@hapulse/core';
 import { callService } from '../../../ha/service';
 import { useTemperatureUnit } from '../../../ha/temperatureUnit';
@@ -58,7 +59,16 @@ function useKind(entity: HassEntity) {
   };
 }
 
-export function RoomClimateTile({ entity, name }: { entity: HassEntity; name: string }) {
+interface RoomClimateTileProps {
+  entity: HassEntity;
+  name: string;
+  /** What is measured, where the room has its own source (the climate window). */
+  current?: string | undefined;
+  /** In a window: no context menu, and room for a foot below the tile's line (the room's heating plan). */
+  foot?: ReactNode;
+}
+
+export function RoomClimateTile({ entity, name, current, foot }: RoomClimateTileProps) {
   const t = useT();
   const sl = useStateLabel();
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
@@ -73,30 +83,30 @@ export function RoomClimateTile({ entity, name }: { entity: HassEntity; name: st
       ? sl(domain, action, { attribute: kind.action, deviceClass })
       : sl(domain, entity.state, { deviceClass });
 
-  return (
-    <GlasMenuTarget entityId={id} name={name}>
-      <div className="g-rtile g-rtile--wide" data-entity={id} data-chip={kind.chip} data-dim={entity.state === 'unavailable' || undefined}>
-        <button type="button" className="g-rtile__open" aria-haspopup="dialog" onClick={() => openEntityDetail(id)}>
-          <span className="g-device__circle" aria-hidden="true">
-            <DomainIcon entity={entity} size={20} />
-          </span>
-          <span className="g-device__text">
-            <span className="g-device__name">{name}</span>
-            <span className="g-device__state">{[doing, kind.current].filter(Boolean).join(' · ')}</span>
-          </span>
-        </button>
-        {target.shown !== null && (
-          <div className="g-rtile__step" role="group" aria-label={`${name}, ${t('cards.climate.target')}`}>
-            <button type="button" aria-label={kind.lower} disabled={target.peek(-1) === target.shown} onClick={() => target.step(-1)}>
-              <Minus size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <output>{kind.text(target.shown)}</output>
-            <button type="button" aria-label={kind.raise} disabled={target.peek(1) === target.shown} onClick={() => target.step(1)}>
-              <Plus size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-      </div>
-    </GlasMenuTarget>
+  const tile = (
+    <div className="g-rtile g-rtile--wide" data-entity={id} data-chip={kind.chip} data-dim={entity.state === 'unavailable' || undefined}>
+      <button type="button" className="g-rtile__open" aria-haspopup="dialog" onClick={() => openEntityDetail(id)}>
+        <span className="g-device__circle" aria-hidden="true">
+          <DomainIcon entity={entity} size={20} />
+        </span>
+        <span className="g-device__text">
+          <span className="g-device__name">{name}</span>
+          <span className="g-device__state">{[doing, current ?? kind.current].filter(Boolean).join(' · ')}</span>
+        </span>
+      </button>
+      {target.shown !== null && (
+        <div className="g-rtile__step" role="group" aria-label={`${name}, ${t('cards.climate.target')}`}>
+          <button type="button" aria-label={kind.lower} disabled={target.peek(-1) === target.shown} onClick={() => target.step(-1)}>
+            <Minus size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <output>{kind.text(target.shown)}</output>
+          <button type="button" aria-label={kind.raise} disabled={target.peek(1) === target.shown} onClick={() => target.step(1)}>
+            <Plus size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   );
+  if (foot === undefined) return <GlasMenuTarget entityId={id} name={name}>{tile}</GlasMenuTarget>;
+  return <div className="g-win-tile">{tile}{foot}</div>;
 }

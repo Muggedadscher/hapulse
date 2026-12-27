@@ -5,11 +5,9 @@
 import React from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  Shield, Lock, Unlock, Activity, Camera, ChevronRight, ShieldCheck,
-  DoorOpen, DoorClosed, Columns2,
-} from 'lucide-react';
+import { Shield, Lock, Unlock, Activity, Camera, ChevronRight, DoorOpen, DoorClosed, Columns2 } from 'lucide-react';
 import { Card } from '../ui/Card';
+import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useShallow } from 'zustand/react/shallow';
 import { pickAlarmPanel } from '@hapulse/core';
@@ -128,30 +126,7 @@ export function SecurityCard({ entities, onOpen }: SecurityCardProps) {
 
   return (
     <Card className="security-card card--scroll-body">{/* [fork] */}
-      <div className="security-card__header">
-        <div className="security-card__title-row">
-          <span
-            className={`security-card__shield-chip${alarmTriggered ? ' security-card__shield-chip--danger' : anyAlert ? ' security-card__shield-chip--warn' : ' security-card__shield-chip--ok'}`}
-            aria-hidden="true"
-          >
-            {alarmTriggered
-              ? <Shield size={16} strokeWidth={1.75} />
-              : anyAlert
-              ? <Shield size={16} strokeWidth={1.75} />
-              : <ShieldCheck size={16} strokeWidth={1.75} />}
-          </span>
-          <span className="security-card__title">{t('home.security.title')}</span>
-        </div>
-        <button
-          className="security-card__view-link"
-          onClick={() => void navigate('/security')}
-          type="button"
-          aria-label={t('home.security.detailsAria')}
-        >
-          {t('home.security.details')}
-          <ChevronRight size={14} strokeWidth={2} />
-        </button>
-      </div>
+      <HomeCardHead title={t('home.security.title')} onOpen={() => void navigate('/security')} />
 
       <div className="card-scroll-body card-scroll-wrap">
       {alarm && <SecurityRow icon={<Shield />} label={t('home.security.alarmLabel')} value={alarmLabel} tone={gTone.alarm} />}

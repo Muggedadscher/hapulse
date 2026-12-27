@@ -1,12 +1,11 @@
 /* [fork] Glas — the entity cards (plan docs/glas/PLAN-ETAPPE-5.md K95, K97, K91, K93; GLAS-DESIGN §7.10–§7.12, §7.28,
    §7.29, §7.31).
 
-   The EntityCard family (components/cards/*, classic cards.css) wherever it stands: the room's blinds and HA cameras (its other tiles: room.css), the cards of
-   "Klima alle" / "Rollläden alle" (.all-modal__grid) and the control card in the detail (.entity-detail__control,
+   The EntityCard family (components/cards/*, classic cards.css) wherever it stands: the room's blinds and HA cameras (its other tiles: room.css) and the control card in the detail (.entity-detail__control,
    whose surface stays detail.css's group). The symbol sits in a circle 36 in the colour of its state like the device
    tiles (§7.10: lights and switches yellow, fans teal, vacuums green, climate in what it does; locks, gates and binary
    sensors in their soft tone as in the windows), the name 15/20 600, the state 13/18 `label2` under it. Climate and
-   blinds follow "Klima alle" / "Rollläden alle" (K97): the target in a capsule 40 with − / +, the mode pills 36
+   blinds (K97): the target in a capsule 40 with − / +, the mode pills 36
    (controls.css); a little blind 40 with its slats down to the position (`--g-pos` from CoverCard), the position
    15/20 600, buttons 40. Sliders and play are the shared ones (controls.css).
 
@@ -54,12 +53,6 @@
 /* no tint under the pointer (the tile rises instead, below) */
 :root[data-style='glas'] .room-page .entity-card-press > .card:hover {
   background: var(--bg-card);
-}
-
-/* the cards of "Klima alle" / "Rollläden alle" are content, not controls (GLAS-DESIGN §6.3): no tint, neither under
-   the pointer nor after a tap (K108); their buttons answer */
-:root[data-style='glas'] .all-modal__grid > .card:hover {
-  background-color: var(--bg-card);
 }
 
 /* not the quiet focus the context menu gives back after a finger (gestures.css): its ring waits for a key */
@@ -116,7 +109,7 @@
 
 /* ---- The circle 36 (§7.10): `fill` with the glyph in `label2`; a state sets --g-chip / --g-chip-glyph ---- */
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .icon-chip {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .icon-chip {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -128,7 +121,7 @@
     color 300ms ease;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .icon-chip > svg {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .icon-chip > svg {
   width: 20px;
   height: 20px;
 }
@@ -180,7 +173,7 @@
 /* ---- Names and states ---- */
 
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(
     .light-card__name,
     .toggle-card__name,
@@ -198,7 +191,7 @@
 }
 
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(.light-card__subtitle, .lock-card__state, .garage-card__state, .vacuum-card__state, .media-card__artist) {
   overflow: hidden;
   margin-top: 0;
@@ -211,13 +204,13 @@
 
 /* only a deviation gets a colour (§7.13): open lock or gate, a vacuum's error red, a gate out of reach yellow */
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(.lock-card__state--unlocked, .garage-text--open, .vacuum-card__state--error) {
   color: var(--g-red-ink);
   font-weight: 600;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .garage-text--unavailable {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .garage-text--unavailable {
   color: var(--g-warn-ink);
   font-weight: 600;
 }
@@ -227,7 +220,7 @@
 /* (0,4,0) beats the classic hover rules (at most 0,3,0), so a touch's sticky hover keeps this look; the hover tint
    follows under (hover: hover), and the start button and the button card's flash keep their own colours */
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(.lock-card__btn, .garage-card__btn, .button-card__btn, .vacuum-card__btn) {
   min-height: 44px;
   padding: 0 16px;
@@ -244,7 +237,7 @@
 
 @media (hover: hover) {
   :root[data-style='glas']
-    :is(.room-page, .all-modal__grid, .entity-detail__control)
+    :is(.room-page, .entity-detail__control)
     :is(.lock-card__btn, .garage-card__btn, .button-card__btn, .vacuum-card__btn):not(
       .vacuum-card__btn--start,
       .button-card__btn:is(:active, .button-card__btn--flash)
@@ -254,13 +247,13 @@
 }
 
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(.lock-card__btn, .garage-card__btn, .button-card__btn, .vacuum-card__btn):disabled {
   opacity: 0.4;
 }
 
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(.lock-card__btn, .garage-card__btn, .button-card__btn, .vacuum-card__btn):focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
@@ -268,15 +261,15 @@
 
 /* the button card flashes green while it presses */
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   .button-card__btn:is(:active, .button-card__btn--flash) {
   background: var(--g-green-soft);
   color: var(--g-green-ink);
 }
 
 /* "Starten" is the prominent action (§7.29) */
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .vacuum-card__btn--start,
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .vacuum-card__btn--start:hover {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .vacuum-card__btn--start,
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .vacuum-card__btn--start:hover {
   background: var(--g-prominent);
   color: var(--g-on-prominent);
 }
@@ -289,52 +282,52 @@
    target in a capsule 40 with − / + (each 40, hit area 44), the modes as pills 36 (controls.css). The overview's
    steppers stay round 44 (controls.css). ---- */
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card[data-tone='heat'] {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card[data-tone='heat'] {
   --g-climate: var(--g-orange);
   --g-climate-ink: var(--g-orange-ink);
   --g-climate-glyph: var(--g-glyph-dark);
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card[data-tone='cool'] {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card[data-tone='cool'] {
   --g-climate: var(--g-blue);
   --g-climate-ink: var(--g-blue-ink);
   --g-climate-glyph: var(--g-on-badge);
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card[data-tone='auto'] {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card[data-tone='auto'] {
   --g-climate: var(--g-green);
   --g-climate-ink: var(--g-green-ink);
   --g-climate-glyph: var(--g-glyph-dark);
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card {
   gap: 14px;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card__header {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card__header {
   gap: 12px;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card__action {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card__action {
   margin-top: 0;
   color: var(--g-climate-ink, var(--g-label-2));
   font: 400 13px / 18px var(--g-font);
 }
 
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   .climate-card:is([data-tone='heat'], [data-tone='cool'], [data-tone='auto'])
   .climate-card__action {
   font-weight: 600;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card__temps {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card__temps {
   align-items: flex-end;
   gap: 12px;
 }
 
 :root[data-style='glas']
-  :is(.room-page, .all-modal__grid, .entity-detail__control)
+  :is(.room-page, .entity-detail__control)
   :is(.climate-card__current-label, .climate-card__target-label) {
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
@@ -342,7 +335,7 @@
   text-transform: none;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card__current-value {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card__current-value {
   color: var(--g-label);
   font: 700 22px / 28px var(--g-font);
   letter-spacing: 0;
@@ -401,23 +394,23 @@
   font: 600 17px / 22px var(--g-font);
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .climate-card__modes {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .climate-card__modes {
   gap: 8px;
 }
 
 /* ---- Blinds (§7.12, K97): a little blind 40 (radius 12) with its slats down to the position, the position 15/20
    600, the buttons 40 (hit area 44); a narrow card shows them as symbols (their names stay as aria-label) ---- */
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card {
   container: g-cover / inline-size;
   gap: 14px;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__header {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__header {
   gap: 12px;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .icon-chip.cover-card__chip {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .icon-chip.cover-card__chip {
   position: relative;
   overflow: hidden;
   width: 40px;
@@ -426,12 +419,12 @@
   background: var(--g-fill);
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__chip > svg {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__chip > svg {
   display: none;
 }
 
 /* the closed share from the top: slats in `label3` with their bottom rail */
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__chip::before {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__chip::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -441,18 +434,18 @@
   transition: height 400ms ease;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__position {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__position {
   margin-top: 0;
   color: var(--g-label-2);
   font: 600 15px / 20px var(--g-font);
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__buttons {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__buttons {
   gap: 8px;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn,
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn:hover {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn,
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn:hover {
   position: relative;
   min-width: max-content;
   min-height: 40px;
@@ -468,26 +461,26 @@
     transform 160ms ease-out;
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn::after {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn::after {
   content: '';
   position: absolute;
   inset: -2px 0;
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn:hover {
+  :root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn:hover {
     background: var(--g-fill-2);
   }
 }
 
-:root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn:focus-visible {
+:root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn:focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 2px;
 }
 
 @container g-cover (max-width: 359px) {
-  :root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn,
-  :root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn:hover {
+  :root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn,
+  :root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn:hover {
     min-width: 0;
     gap: 0;
     font-size: 0;
@@ -743,7 +736,7 @@
     outline: 2px solid Highlight;
   }
 
-  :root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__chip::before {
+  :root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__chip::before {
     forced-color-adjust: none;
     border-bottom-color: CanvasText;
     background: repeating-linear-gradient(to bottom, CanvasText 0 2px, transparent 2px 5px);
@@ -751,9 +744,9 @@
 
   /* with the hovers that the rules above keep edgeless */
   :root[data-style='glas']
-    :is(.room-page, .all-modal__grid, .entity-detail__control)
+    :is(.room-page, .entity-detail__control)
     :is(.lock-card__btn, .garage-card__btn, .button-card__btn, .vacuum-card__btn, .cover-card__btn),
-  :root[data-style='glas'] :is(.room-page, .all-modal__grid, .entity-detail__control) .cover-card__btn:hover,
+  :root[data-style='glas'] :is(.room-page, .entity-detail__control) .cover-card__btn:hover,
   :root[data-style='glas'] .climate-card__target-control,
   :root[data-style='glas'] :is(.room-section__grip, .room-section__resize-handle),
   :root[data-style='glas'] .room-section__resize-handle:hover,
