@@ -140,6 +140,9 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   `--nvr-shade-top`/`--nvr-shade-bottom`, `--nvr-ease`/`--nvr-dur`) setzt seit Paket 0.21.0 dessen
   `@sentinel-nvr/web/ui/glas.css` (vorher `styles/glas/nvr.css`), deckend bei „Deckend“,
   „Transparenz reduzieren“ und mehr Kontrast. Auf dieser Seite gibt es keine Tab-Leiste.
+  **Seit 0.25.0** folgt die Seite der nativen App (GLAS-DESIGN §7.33): `useDatePicker` liefert `{ content, submit }`, das ✓
+  im Fensterkopf gehört HAPulse (`DatePickerModal.tsx`); für ein Tablet hochkant setzt `styles/glas/nvr.css`
+  `--nvr-host-rows` (Höhe der Kopfzeile, des Seitenkopfs und des unteren Rands).
 - **Übrige Ansichten:** Sicherheits-Sektion, Raum-Kameras, Einrichtung, der Rahmen der Übersicht und der Hinweis im
   Detail einer HA-Kamera bekommen den Glas-Look per CSS an den Klassen des Pakets und des NVR-Moduls
   (`styles/glas/nvr.css`); die Paket-Teile selbst (Übersicht, Home-Körper, Kopf, Karten, Fenster Datum/Uhrzeit,

@@ -195,6 +195,14 @@ module.exports = function nvr(h) {
     const log = [];
     log.set = (key, v) => { opts[key] = v; };
     log.fail = (v) => log.set('fail', v);
+    // the recordings here are VP9 files: a browser that knows H.264 would take the player's MSE path and wait for ever
+    await ctx.addInitScript(() => {
+      for (const M of [window.MediaSource, window.ManagedMediaSource]) {
+        if (!M) continue;
+        const known = M.isTypeSupported.bind(M);
+        M.isTypeSupported = (type) => !/avc1/.test(type) && known(type);
+      }
+    });
     await ctx.routeWebSocket(/^wss?:\/\/192\.0\.2\.10\//, (ws) => {
       log.push('ws ' + ws.url().replace(/^.*\/public\//, ''));
       ws.close();
@@ -297,8 +305,9 @@ module.exports = function nvr(h) {
     await settleAnimations(page);
     return ok ? '' : 'recording missing';
   }
-  /** Click a tab of the camera page (0 = timeline, 1 = events). */
+  /** Click a tab of the camera page (0 = timeline, 1 = events); an upright tablet shows both without tabs. */
   const tab = (page, i) => page.evaluate((n) => {
+    if (document.querySelector('.nvr-cam__right--both')) return true;
     const b = document.querySelectorAll('.nvr-tabs button')[n];
     if (b) b.click();
     return !!b;
@@ -343,19 +352,21 @@ module.exports = function nvr(h) {
     // badge shows the playing time), so not in the default list
     'nvr-cam-rec': { path: `/nvr/1?at=${REC_AT}&ev=${REC_AT + 6000}`, customization: withNvr(), prepare: prepare(), viewport: true,
       media: true, act: recordingShown },
-    // clip mode on that recording, "Bis" follows the line (plan E7 N3; not in the default list either)
+    // clip mode on that recording, its end pulled with the timeline (not in the default list either)
     'nvr-cam-clip': { path: `/nvr/1?at=${REC_AT}&ev=${REC_AT + 6000}`, customization: withNvr(), prepare: prepare(), viewport: true,
       media: true, act: async (page) => {
         const note = await recordingShown(page);
         if (note) return note;
         // the clock budget of a document is nearly spent: short steps
-        for (const sel of [L('nvr.clip.download'), '.nvr-clipbar .nvr-clipchip:nth-of-type(2)']) {
-          const el = page.locator(sel).filter({ visible: true }).first();
-          if (!(await el.count())) return 'not visible: ' + sel;
-          await el.click();
-          await run(page, 150);
-          await settleAnimations(page);
-        }
+        const el = page.locator(L('nvr.clip.download')).filter({ visible: true }).first();
+        if (!(await el.count())) return 'no clip button';
+        await el.click();
+        await run(page, 150);
+        // its end pulled up
+        await page.locator('.nvr-vtl').hover();
+        await page.mouse.wheel(0, -100);
+        await run(page, 150);
+        await settleAnimations(page);
         return '';
       } },
     // the overview with the NVR card (cameras and latest events)
@@ -691,11 +702,16 @@ module.exports = function nvr(h) {
         pbs: [...document.querySelectorAll('.nvr-pill-ctl .nvr-pb')].map(size),
         bar: Math.round(R(q('.nvr-stage-bar')).h),
         status: cs(q('.nvr-stage-title small')).fontSize,
-        seg: { h: Math.round(R(tabs).h), btn: Math.round(R(tabs.querySelector('button')).h), active: tabs.getAttribute('data-active'),
+        // no tabs on an upright tablet: timeline and events side by side (package 0.25.0)
+        seg: tabs && { h: Math.round(R(tabs).h), btn: Math.round(R(tabs.querySelector('button')).h), active: tabs.getAttribute('data-active'),
           lens: cs(tabs, '::before').transitionProperty },
+        panes: [...document.querySelectorAll('.nvr-pane')].map((p) => [Math.round(R(p).x), Math.round(R(p).w), Math.round(R(p).bottom),
+          cs(p).borderTopLeftRadius]),
         fchip: q('.nvr-fchip') ? Math.round(R(q('.nvr-fchip')).h) : null,
         datechip: q('.nvr-datechip') ? Math.round(R(q('.nvr-datechip')).h) : null,
         tool: size(q('.nvr-vtl .tool')),
+        fine: matchMedia('(hover: hover)').matches,
+        toolsHidden: cs(q('.nvr-vtl .vtl-zoom')).clipPath !== 'none',
         body: Math.round(R(q('.nvr-cam__body')).h),
         rightBottom: Math.round(R(right).bottom),
         card: [cs(card).borderTopWidth, cs(card).borderTopLeftRadius, cs(card).boxShadow],
@@ -704,7 +720,7 @@ module.exports = function nvr(h) {
       };
     }).then(async (l) => ({ ...l, top: await topEdge(page) }));
     /** What a layout misses of K101 (phone: picture edge to edge under the header; wide: header row above). */
-    const layoutBad = (l, wide, insetTop = 0, softPocket = true) => {
+    const layoutBad = (l, wide, insetTop = 0, softPocket = true, upright = false) => {
       const b = [];
       const want = (cond, what) => {
         if (!cond) b.push(what);
@@ -714,10 +730,13 @@ module.exports = function nvr(h) {
       want(l.pill.h === 52 && l.pill.radius === '26px', 'capsule ' + j(l.pill));
       want(l.pbs.length === 4 && l.pbs.every(([w, h]) => h === 44 && w >= 44), 'capsule buttons ' + j(l.pbs));
       want(l.bar >= 48 && l.status === '13px', `info bar ${l.bar} ${l.status}`);
-      want(l.seg.h === 40 && l.seg.btn === 34 && l.seg.active === 'tl' && /translate/.test(l.seg.lens), 'segment ' + j(l.seg));
+      if (upright) want(!l.seg && l.panes.length === 2 && near(l.panes[0][1], l.panes[1][1]) && l.panes[1][0] - l.panes[0][0] - l.panes[0][1] === 12
+        && l.panes.every((p) => p[2] <= l.vh - 16 && p[3] === '26px'), 'two cards ' + j([l.seg, l.panes, l.vh]));
+      else want(l.panes.length === 1 && l.seg.h === 40 && l.seg.btn === 34 && l.seg.active === 'tl' && /translate/.test(l.seg.lens), 'segment ' + j(l.seg));
       want(l.fchip === 32, 'filter ' + l.fchip);
       want(l.datechip === 44, 'date chip ' + l.datechip);
-      want(same(l.tool, [36, 36]), 'zoom ' + j(l.tool));
+      // two fingers zoom; the buttons show for a mouse and for the keyboard
+      want(l.toolsHidden === !l.fine && (l.toolsHidden || same(l.tool, [36, 36])), 'zoom ' + j([l.tool, l.toolsHidden, l.fine]));
       want(same(l.back.size, [44, 44]), 'back ' + j(l.back));
       want(l.card[0] === '0px' && l.card[2] === 'none', 'picture card ' + j(l.card));
       if (wide) {
@@ -725,14 +744,11 @@ module.exports = function nvr(h) {
         want(l.head.pos !== 'absolute' && l.head.bottom <= l.stage.y, 'header ' + j(l.head));
         want(['50%', '22px'].includes(l.back.radius) && l.back.fill > 0, 'back fill ' + j(l.back));
         want(same(l.h1, ['34px', '41px', '700']), 'title ' + j(l.h1));
-        want(l.stage.radius === '18px', 'picture radius ' + l.stage.radius);
-        want(l.right[0] === '0px' && l.right[1] === '18px', 'column ' + j(l.right));
+        want(l.stage.radius === '20px', 'picture radius ' + l.stage.radius);
+        want(l.right[0] === '0px' && l.right[1] === (upright ? '0px' : '26px'), 'column ' + j(l.right));
       } else {
         want(l.head.pos === 'absolute' && l.head.y === 8 + insetTop, 'header ' + j(l.head));
-        // edge to edge, or (an upright iPad) as high as the package lets it, centred: max(12rem, min(46vh, 100dvh - 15rem))
-        const cap = Math.max(192, Math.min(0.46 * l.vh, l.vh - 240));
-        want(l.stage.y === 0 && (l.stage.x === 0 && l.stage.w === l.vw || near(l.stage.h, cap) && near(l.stage.x, (l.vw - l.stage.w) / 2)),
-          'picture ' + j(l.stage));
+        want(l.stage.y === 0 && l.stage.x === 0 && l.stage.w === l.vw, 'picture ' + j(l.stage));
         want(l.back.radius === '22px', 'back radius ' + l.back.radius);
         want(same(l.h1, ['17px', '22px', '600']), 'title ' + j(l.h1));
         // the top gradient grows with the safe area (the header moves down by it)
@@ -740,8 +756,7 @@ module.exports = function nvr(h) {
         want(near(l.body, l.vh) && near(l.rightBottom, l.vh), `height ${l.body}/${l.rightBottom}/${l.vh}`);
         want(l.card[1] === '0px' && l.right[0] === '0px', 'cards ' + j([l.card, l.right]));
         // the picture's card is sticky without room to move, on the stage's opaque black; on the phone WebKit takes it
-        // for the top bar (nothing fixed of HAPulse's above it there, GLAS-DESIGN §7.33). An iPad lays no soft blur over
-        // the page (its pocket is a hard bar in the page's colour), and its upright picture is narrower than 90 %.
+        // for the top bar (nothing fixed of HAPulse's above it there, GLAS-DESIGN §7.33).
         want(l.top.cardPos === 'sticky' && same(l.top.room, [0, 0]), 'picture card ' + j([l.top.cardPos, l.top.room]));
         if (softPocket) want(barOk(l.top.bar), 'top bar ' + j(l.top.bar));
         want(l.stageBg.a === 1 && l.stageBg.lum < 0.02, 'stage background ' + j(l.stageBg));
@@ -758,17 +773,17 @@ module.exports = function nvr(h) {
         column: c(q('.app-content'), 'backgroundColor'),
         text: c(q('.nvr-cam')),
         status: c(q('.nvr-stage-title small')),
-        tab: c(q('.nvr-tabs .nvr-tabs__tab--active')),
-        tabIdle: c(q('.nvr-tabs button:not(.nvr-tabs__tab--active)')),
+        tab: c(q('.nvr-tabs .nvr-tabs__tab--active') || q('.nvr-pane__title')),
+        tabIdle: c(q('.nvr-tabs button:not(.nvr-tabs__tab--active)') || q('.nvr-evrow__t')),
         playhead: c(q('.nvr-vtl .vcenter'), 'backgroundColor'),
       };
     });
-    /** Contrast of the first visible match: text (its colour against the pixels under its letters) or glyph (its svg). */
+    /** Contrast of the first visible match: text (its colour against the pixels under its letters) or glyph (its svg, a jump arrow with its number). */
     const contrastOf = async (page, sel, kind, nth = 0) => {
       const loc = page.locator(sel).filter({ visible: true }).nth(nth);
       if (!(await loc.count())) return { missing: true };
       const box = await loc.evaluate((el, k) => {
-        const t = k === 'glyph' ? el.querySelector('svg') : el;
+        const t = k === 'glyph' ? el.querySelector('.nvr-skip') || el.querySelector('svg') : el;
         if (!t) return null;
         const b = t.getBoundingClientRect();
         return { x: b.left, y: b.top, w: b.width, h: b.height, fg: getComputedStyle(t).color };
@@ -777,7 +792,7 @@ module.exports = function nvr(h) {
       const clip = { x: Math.max(0, Math.floor(box.x) - 3), y: Math.max(0, Math.floor(box.y) - 3), width: Math.ceil(box.w) + 6,
         height: Math.ceil(box.h) + 6 };
       const hide = (on) => loc.evaluate((el, [k, h]) => {
-        const t = k === 'glyph' ? el.querySelector('svg') : el;
+        const t = k === 'glyph' ? el.querySelector('.nvr-skip') || el.querySelector('svg') : el;
         if (h) t.setAttribute('data-n-hide', k);
         else t.removeAttribute('data-n-hide');
       }, [kind, on]);
@@ -803,7 +818,8 @@ module.exports = function nvr(h) {
         ['desktop', 'dark']]) {
         const key = `${device}-${mode}`;
         const wide = DEVICES[device].viewport.width >= 900;
-        const o = await open(device, 'glas', '/', { mode });
+        // from the cameras' overview: the page after "back", so its bars and colours are the ones to come back
+        const o = await open(device, 'glas', '/nvr', { mode });
         try {
           const before = await frame(o.page);
           // the frame jumps with the sidebar instead of gliding (F49, data-g-frame-snap): no margin or left transition
@@ -825,7 +841,8 @@ module.exports = function nvr(h) {
           const after = await frame(o.page);
           await new Promise((r) => setTimeout(r, 700));
           const slides = await ev(o.page, () => window.__slides);
-          const b = layoutBad(lay, wide, 0, device === 'phone');
+          const upright = device === 'ipadUpright'; // below 900 px too: the header row above, no bars of HAPulse's
+          const b = layoutBad(lay, wide || upright, 0, device === 'phone', upright);
           if (slides.length) b.push('frame slides ' + JSON.stringify(slides));
           if (!on.flag || on.scheme !== 'dark') b.push('not immersive ' + JSON.stringify(on));
           if (after.flag || after.scheme) b.push('frame stays immersive');
@@ -835,7 +852,7 @@ module.exports = function nvr(h) {
             if (on.overflow > 1) b.push('page runs past the window ' + on.overflow);
           } else {
             if (!before.tabs || on.tabs || on.chips) b.push('bars on the page ' + JSON.stringify([before.tabs, on.tabs, on.chips]));
-            if (!after.tabs || !after.chips) b.push('bars not back ' + JSON.stringify([after.tabs, after.chips]));
+            if (!after.tabs) b.push('tab bar not back');
             if (after.lens !== '0' || after.lensMoves.length) b.push(`lens glides (${after.lens}, ${after.lensMoves})`);
           }
           if (!(on.themeLum < 0.02) || after.themeColor !== before.themeColor) b.push(`browser colour ${before.themeColor} → ${on.themeColor} → ${after.themeColor}`);
@@ -860,7 +877,7 @@ module.exports = function nvr(h) {
           const sa = await ev(o.page, () => {
             const q = (s) => document.querySelector(s);
             const off = (s, ref) => (q(s) && __g.visible(q(s)) ? Math.round(__g.r(q(ref)).bottom - __g.r(q(s)).bottom) : null);
-            return { chip: off('.nvr-datechip', '.nvr-cam__right'), zoom: off('.nvr-vtl .vtl-zoom', '.nvr-vtl'), live: off('.nvr-vtl .livejump', '.nvr-vtl'),
+            return { chip: off('.nvr-datechip', '.nvr-cam__right'), zoom: off('.nvr-vtl .vtl-zoom', '.nvr-vtl'), live: off('.livejump', '.nvr-cam__right'),
               vtlBottom: Math.round(__g.r(q('.nvr-vtl')).bottom) };
           });
           await o.page.locator('.nvr-tabs button').nth(1).click();
@@ -882,22 +899,24 @@ module.exports = function nvr(h) {
               bar: vis('.nvr-stage-bar'), tabs: vis('.nvr-tabs'), filters: vis('.nvr-filters'), clipbar: vis('.nvr-clipbar'),
               // the sound button beside the control capsule, as without clip mode
               soundGap: Math.round(__g.r(q('.nvr-mute')).x - (__g.r(q('.nvr-pill-ctl')).x + __g.r(q('.nvr-pill-ctl')).w)),
-              barEdges: [Math.round(cb.x), Math.round(innerWidth - cb.x - cb.w), Math.round(innerHeight - cb.bottom)] };
+              barEdges: [Math.round(cb.x), Math.round(innerWidth - cb.x - cb.w), Math.round(cb.y - __g.r(q('.nvr-stage-bar')).bottom)],
+              timeline: Math.round(innerHeight - __g.r(q('.nvr-vtl')).y) };
           });
           clip.top = await topEdge(o.page);
-          await o.page.locator(`.nvr-clipbar ${L('nvr.clip.close')}`).click();
+          await o.page.locator('.nvr-clipbar .nvr-clipbar__close').click();
           const closed = await until(o.page, () => !document.querySelector('.nvr-cam__body--clip'));
           const b = layoutBad(lay, false, 47).filter((x) => !x.startsWith('badge'));
           if (lay.badge === DE['nvr.live'] || !/\d\d:\d\d:\d\d/.test(lay.badge || '')) b.push('time badge ' + lay.badge);
           // the events list ends above the date chip: 62 px + the inset
-          if (!(sa.chip === 44 && sa.zoom === 44 && sa.live === 96 && sa.list === '96px')) b.push('safe area ' + JSON.stringify(sa));
-          // clip mode (plan E7 N3): the picture stays edge to edge (4:3), the sound button keeps its gap, the clip bar
-          // floats 8 from the edges above the bottom inset
+          // (the zoom buttons are out of sight with fingers)
+          if (!(sa.chip === 44 && sa.live === 44 && sa.list === '96px')) b.push('safe area ' + JSON.stringify(sa));
+          // clip mode as in the app: the picture stays edge to edge (4:3) with its bar, the sound button keeps its gap, the
+          // clip bar takes the place of tabs and filters, below it the timeline down to the edge
           const st = clip.stage;
           if (!(st.x === 0 && st.w === clip.vw && near(st.h, Math.round((clip.vw * 3) / 4), 1) && st.y === 0)) b.push('clip picture ' + JSON.stringify(st));
           if (!(clip.head.shown && clip.head.y === 55 && clip.head.bottom <= st.bottom)) b.push('clip header ' + JSON.stringify(clip.head));
           if (!(clip.soundGap >= 8)) b.push('clip sound button ' + clip.soundGap);
-          if (clip.bar || clip.tabs || clip.filters || !clip.clipbar || !same(clip.barEdges, [8, 8, 42]) || !closed) b.push('clip mode ' + JSON.stringify(clip));
+          if (!clip.bar || clip.tabs || clip.filters || !clip.clipbar || !same(clip.barEdges, [12, 12, 8]) || clip.timeline < 200 || !closed) b.push('clip mode ' + JSON.stringify(clip));
           // the picture's card stays the top bar WebKit takes (the clip bar is not in its column)
           if (!(clip.top.cardPos === 'sticky' && same(clip.top.room, [0, 0]) && barOk(clip.top.bar))) b.push('clip top bar ' + JSON.stringify(clip.top));
           res.safeArea = { bad: b, sa, clip };
@@ -1089,12 +1108,27 @@ module.exports = function nvr(h) {
           return { ok: off && on && n1 > 0 && n1 < n0 && n2 === n0, counts: [n0, n1, n2] };
         });
         await step('zoom', async () => {
+          await until(page, () => { const e = document.querySelector('.nvr-vtl .vtl-scroll'); return e.scrollHeight > 2 * e.clientHeight; });
           const h = () => ev(page, () => document.querySelector('.nvr-vtl .vtl-scroll').scrollHeight);
           const h0 = await h();
-          await click(L('nvr.timeline.zoomIn'));
+          let zoom = (into) => click(L(into ? 'nvr.timeline.zoomIn' : 'nvr.timeline.zoomOut'));
+          if (device === 'phone') {
+            // two fingers, 1.7 times as far apart (or back)
+            const box = await page.locator('.nvr-vtl').boundingBox();
+            const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+            const cdp = await page.context().newCDPSession(page);
+            const touch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: d ? [{ x, y: y - d, id: 1 }, { x, y: y + d, id: 2 }] : [] });
+            zoom = async (into) => {
+              const [a, b] = into ? [40, 68] : [68, 40];
+              await touch('touchStart', a);
+              for (let i = 1; i <= 7; i++) await touch('touchMove', a + ((b - a) * i) / 7);
+              await touch('touchEnd');
+            };
+          }
+          await zoom(true);
           await sleep(400);
           const h1 = await h();
-          await click(L('nvr.timeline.zoomOut'));
+          await zoom(false);
           await sleep(400);
           const h2 = await h();
           return { ok: h1 > h0 * 1.3 && Math.abs(h2 - h0) / h0 < 0.05, heights: [h0, h1, h2] };
@@ -1105,11 +1139,11 @@ module.exports = function nvr(h) {
           const paused = await until(page, () => window.__snvr.state().paused);
           await page.keyboard.press('Space');
           const resumed = await until(page, () => !window.__snvr.state().paused);
-          const j = await jump(() => page.keyboard.press('ArrowLeft'), -10000);
-          return { ok: paused && resumed && j.ok, d: j.d };
+          const j = await jump(() => page.keyboard.press('ArrowLeft'), -15000);
+          return { ok: paused && resumed && j.ok, d: j.d, paused, resumed };
         });
         await step('liveJump', async () => {
-          await click('.nvr-vtl .livejump');
+          await click('.livejump');
           const live = await until(page, () => window.__snvr.state().live, null, 10000);
           const badge = await ev(page, () => (document.querySelector('.nvr-cam__badge--live') || {}).textContent || null);
           return { ok: live && badge === DE['nvr.live'], badge };
@@ -1126,7 +1160,7 @@ module.exports = function nvr(h) {
           if (y.prevMonth) await page.locator(L('nvr.date.prevMonth')).click();
           await page.locator('.nvr-dt__d:not(.nvr-dt__d--off):not(:disabled)').filter({ hasText: new RegExp(`^${y.day}$`) }).first().click();
           await page.locator('.nvr-dt__time').fill('23:00');
-          await page.locator('.nvr-dt__foot .nvr-btn--primary').click();
+          await page.locator(`.nvr-date-panel ${L('nvr.date.go')}`).click();
           const closed = await until(page, () => !document.querySelector('.nvr-dt__grid'));
           const playing = await until(page, () => {
             const s = window.__snvr.state();
@@ -1161,15 +1195,12 @@ module.exports = function nvr(h) {
         await step('clip', async () => {
           await click(L('nvr.clip.download'));
           const on = await until(page, () => !!document.querySelector('.nvr-clipbar') && !!document.querySelector('.nvr-cam__right--clip'));
-          // the close button stays in the row of the edge chips (it wrapped into a row of its own on the desktop, 0.18.0)
-          const row = await ev(page, () => {
-            const mid = (el) => { const b = el.getBoundingClientRect(); return Math.round(b.top + b.height / 2); };
-            return { chips: [...document.querySelectorAll('.nvr-clipbar .nvr-clipchip')].map(mid),
-              close: mid(document.querySelector('.nvr-clipbar .nvr-clipbar__close')) };
-          });
-          await click(`.nvr-clipbar ${L('nvr.clip.close')}`);
+          // it begins at the picture: no length yet, nothing to create
+          const begun = await ev(page, () => ({ chips: [...document.querySelectorAll('.nvr-clipbar .nvr-clipchip__v')].map((x) => x.textContent),
+            create: document.querySelector('.nvr-clipbar .nvr-btn--primary').disabled }));
+          await click('.nvr-clipbar .nvr-clipbar__close');
           const off = await until(page, () => !document.querySelector('.nvr-clipbar'));
-          return { ok: on && off && row.chips.length === 2 && row.chips.every((m) => Math.abs(m - row.close) <= 2), row: row.chips.length === 2 && row.chips.every((m) => Math.abs(m - row.close) <= 2) };
+          return { ok: on && off && begun.chips.length === 2 && begun.chips[0] === begun.chips[1] && begun.create, begun };
         });
         await step('keyLive', async () => {
           await blur();
@@ -1886,98 +1917,72 @@ module.exports = function nvr(h) {
         && x.capsule > 0.5 && x.chip === 'none');
     });
 
-    // 7. Clip mode (plan E7 N3, @sentinel-nvr/web 0.19.0), in German and in English (the 12-hour clock: the widest
-    //    times), on the phone and in the desktop column: the close button stays in the row of the edges and no time is
-    //    cut (it wrapped into a row of its own on the desktop in English, 0.18.0). The bar a
-    //    floating card (radius 26, the rim, 8 from the column's edges), the edges a segment (at least 44, the key over
-    //    the time; the lens only under an active edge: it appears and goes where it is and slides only from one edge to
-    //    the other), the close button a circle 44, the buttons capsules 50.
+    // 7. Clip mode as in the app (@sentinel-nvr/web 0.25.0), in German and in English (the 12-hour clock: the widest
+    //    times), on the phone, the upright tablet and in the desktop column: the bar stands above the timeline (radius
+    //    26), its edges are two fields side by side of at least 52 and no time is cut, the buttons capsules 48. The clip
+    //    begins at the picture with its end on the line, pulling the timeline gives it a length, a tap on "Von" puts the
+    //    start there.
     const measureClip = () => {
       const q = (s) => document.querySelector(s);
       const all = (s) => [...document.querySelectorAll(s)];
       const r = (el) => el.getBoundingClientRect();
-      const mid = (el) => Math.round(r(el).top + r(el).height / 2);
       const cut = (el) => el.scrollWidth > el.clientWidth + 1;
       const bar = q('.nvr-clipbar');
-      const close = q('.nvr-clipbar__close');
-      const seg = q('.nvr-clipbar__edges');
-      const col = r(q('.nvr-cam__right'));
       return {
-        chips: all('.nvr-clipbar .nvr-clipchip').map((c) => ({ text: c.textContent.trim().replace(/\s+/g, ' '), mid: mid(c),
-          cut: cut(c) || [...c.children].some(cut), active: c.classList.contains('nvr-clipchip--active') })),
-        close: { mid: mid(close), size: [Math.round(r(close).width), Math.round(r(close).height)], radius: getComputedStyle(close).borderTopLeftRadius },
-        seg: seg ? { h: Math.round(r(seg).height), edge: seg.getAttribute('data-edge'), lens: getComputedStyle(seg, '::before').opacity } : null,
-        bar: { radius: getComputedStyle(bar).borderTopLeftRadius, rim: getComputedStyle(bar, '::before').content,
-          edges: [Math.round(r(bar).left - col.left), Math.round(col.right - r(bar).right), Math.round(col.bottom - r(bar).bottom)] },
-        btns: all('.nvr-clipbar__actions .nvr-btn').map((b) => [Math.round(r(b).height), getComputedStyle(b).borderTopLeftRadius]),
-        // the first row's boxes relative to the bar
-        rects: [...all('.nvr-clipbar .nvr-clipchip').flatMap((c) => [c, ...c.children]), close].map((el) => {
-          const b = r(el);
-          const o = r(bar);
-          return [b.left - o.left, b.top - o.top, b.width, b.height].map((v) => Math.round(v * 10) / 10);
-        }),
+        chips: all('.nvr-clipbar .nvr-clipchip').map((c) => ({ text: c.querySelector('.nvr-clipchip__v').textContent, top: Math.round(r(c).top),
+          h: Math.round(r(c).height), cut: cut(c) || [...c.children].some(cut), active: c.classList.contains('nvr-clipchip--active') })),
+        bar: { radius: getComputedStyle(bar).borderTopLeftRadius, overTimeline: Math.round(r(q('.nvr-vtl')).top - r(bar).bottom) },
+        btns: all('.nvr-clipbar__actions .nvr-btn').map((b) => [Math.round(r(b).height), getComputedStyle(b).borderTopLeftRadius, Math.round(r(b).top), cut(b)]),
+        note: q('.nvr-clipbar__note').textContent, create: !q('.nvr-clipbar .nvr-btn--primary').disabled,
+        tabs: !!q('.nvr-tabs') || !!q('.nvr-filters'), date: !!q('.nvr-datechip'),
       };
     };
     await block('nvrClip', async () => {
       const res = {};
       const bad = [];
-      for (const style of ['glas']) {
-        for (const device of ['phone', 'desktop']) {
-          for (const lang of ['de', 'en']) {
-            const key = `${style}-${device}-${lang}`;
-            const T = lang === 'de' ? DE : textsOf(lang);
-            const r = recording();
-            const o = await open(device, style, r.path, { sentinel: { now: r.now }, lang });
-            try {
-              await camReady(o.page, 'rec');
-              await o.page.locator(`[aria-label="${T['nvr.clip.download']}"]`).filter({ visible: true }).first().click();
-              await until(o.page, () => !!document.querySelector('.nvr-clipbar'));
-              await settleAnimations(o.page);
-              const m = await ev(o.page, measureClip);
-              const b = [];
-              if (!(m.chips.length === 2 && m.chips.every((c) => Math.abs(c.mid - m.close.mid) <= 2))) b.push('close button not in the row ' + JSON.stringify([m.chips.map((c) => c.mid), m.close.mid]));
-              if (m.chips.some((c) => c.cut)) b.push('time cut ' + JSON.stringify(m.chips));
-              if (lang === 'en' && !m.chips.every((c) => /\b[AP]M\b/.test(c.text))) b.push('not the 12-hour clock ' + JSON.stringify(m.chips.map((c) => c.text)));
-              {
-                if (!(m.seg && m.seg.h >= 44 && !m.seg.edge && m.seg.lens === '0')) b.push('segment ' + JSON.stringify(m.seg));
-                if (!(same(m.close.size, [44, 44]) && m.close.radius === '22px')) b.push('close button ' + JSON.stringify(m.close));
-                if (!(m.bar.radius === '26px' && m.bar.rim !== 'none' && same(m.bar.edges, [8, 8, 8]))) b.push('bar ' + JSON.stringify(m.bar));
-                if (!(m.btns.length >= 1 && m.btns.every(([h, rad]) => h === 50 && rad === '25px'))) b.push('buttons ' + JSON.stringify(m.btns));
-                // the lens' transitions of a step, as they start (a pseudo-element's events come to its element)
-                await ev(o.page, () => {
-                  window.__lens = [];
-                  document.querySelector('.nvr-clipbar__edges').addEventListener('transitionrun', (e) => {
-                    if (e.pseudoElement === '::before') window.__lens.push(e.propertyName);
-                  });
-                });
-                const edgeIs = (want) => until(o.page, (w) => document.querySelector('.nvr-clipbar__edges').getAttribute('data-edge') === w, want);
-                const step = async (i, want) => {
-                  await o.page.locator('.nvr-clipbar__edges .nvr-clipchip').nth(i).click();
-                  await edgeIs(want);
-                  await settleAnimations(o.page);
-                  return ev(o.page, () => window.__lens.splice(0).sort());
-                };
-                // "To" follows the line: the lens appears under it (it fades in there, no slide from "From")
-                const appear = await step(1, 'to');
-                const on = await ev(o.page, measureClip);
-                if (!(on.seg.edge === 'to' && on.seg.lens === '1' && on.chips[1].active && !on.chips[0].active)) b.push('active edge ' + JSON.stringify([on.seg, on.chips]));
-                // "From": the lens slides over; again: no edge, the lens fades out where it is
-                const slide = await step(0, 'from');
-                const go = await step(0, null);
-                const off = await ev(o.page, measureClip);
-                if (!(off.seg.edge === null && off.seg.lens === '0' && !off.chips.some((c) => c.active))) b.push('edge off ' + JSON.stringify(off.seg));
-                if (!(same(appear, ['opacity']) && slide.includes('translate') && same(go, ['opacity']))) b.push('lens moves ' + JSON.stringify({ appear, slide, go }));
-              }
-              res[key] = { bad: b, chips: m.chips.map((c) => c.text), seg: m.seg, bar: m.bar, rects: m.rects };
-              bad.push(...b.map((x) => `${key}: ${x}`));
-            } finally {
-              await o.close();
+      for (const device of ['phone', 'ipadUpright', 'desktop']) {
+        for (const lang of ['de', 'en']) {
+          const key = `${device}-${lang}`;
+          const T = lang === 'de' ? DE : textsOf(lang);
+          const r = recording();
+          const o = await open(device, 'glas', r.path, { sentinel: { now: r.now }, lang });
+          try {
+            await camReady(o.page, 'rec');
+            await o.page.locator(`[aria-label="${T['nvr.clip.download']}"]`).filter({ visible: true }).first().click();
+            await until(o.page, () => !!document.querySelector('.nvr-clipbar'));
+            await settleAnimations(o.page);
+            const m = await ev(o.page, measureClip);
+            const b = [];
+            if (!(m.chips.length === 2 && m.chips[0].top === m.chips[1].top && m.chips.every((c) => c.h >= 52))) b.push('fields ' + JSON.stringify(m.chips));
+            if (m.chips.some((c) => c.cut)) b.push('time cut ' + JSON.stringify(m.chips));
+            if (lang === 'en' && !m.chips.every((c) => /\b[AP]M\b/.test(c.text))) b.push('not the 12-hour clock ' + JSON.stringify(m.chips.map((c) => c.text)));
+            if (!(m.bar.radius === '26px' && m.bar.overTimeline >= 0 && m.bar.overTimeline <= 12)) b.push('bar ' + JSON.stringify(m.bar));
+            if (!(m.btns.length === 2 && m.btns.every(([h, rad, top, c]) => h === 48 && rad === '24px' && top === m.btns[0][2] && !c))) b.push('buttons ' + JSON.stringify(m.btns));
+            if (m.tabs || m.date !== (device === 'ipadUpright')) b.push('around it ' + JSON.stringify([m.tabs, m.date]));
+            // begun: the end is on the line, no length yet
+            if (!(m.chips[0].text === m.chips[1].text && !m.chips[0].active && m.chips[1].active && !m.create && m.note === T['nvr.clip.pullEnd'])) {
+              b.push('begun ' + JSON.stringify(m));
             }
+            // pulled: the end moves with the line, the start stays
+            await o.page.locator('.nvr-vtl').hover();
+            await o.page.mouse.wheel(0, -120);
+            await until(o.page, () => !document.querySelector('.nvr-clipbar .nvr-btn--primary').disabled);
+            const pulled = await ev(o.page, measureClip);
+            if (!(pulled.create && pulled.chips[0].text === m.chips[0].text && pulled.chips[1].text !== m.chips[1].text)) b.push('pulled ' + JSON.stringify(pulled));
+            // "Von" goes onto the line and says how, a second tap leaves it there
+            for (let i = 0; i < 2; i++) await o.page.locator('.nvr-clipchip').first().click();
+            await settleAnimations(o.page);
+            const from = await ev(o.page, measureClip);
+            if (!(from.chips[0].active && !from.chips[1].active && from.note.includes(T['nvr.clip.edgeHint']))) b.push('start ' + JSON.stringify(from));
+            res[key] = { bad: b, chips: m.chips.map((c) => c.text), pulled: pulled.note, bar: m.bar };
+            bad.push(...b.map((x) => `${key}: ${x}`));
+          } finally {
+            await o.close();
           }
         }
       }
       out.nvrClip = { bad, detail: res };
-      out.nvrClipOk = bad.length === 0 && Object.keys(res).length === 4;
+      out.nvrClipOk = bad.length === 0 && Object.keys(res).length === 6;
     });
 
     out.nvrPageErrors = pageErrors;

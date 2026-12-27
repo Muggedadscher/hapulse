@@ -52,6 +52,44 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 130,
+    date: '2026-12-27',
+    title: { de: 'Kameraseite wie in der App', en: 'Camera page as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Zeitleiste: Ereignisse sind Balken, so lang wie sie dauern. Mit zwei Fingern zoomst du hinein',
+            en: 'Timeline: events are bars as long as they last. Zoom in with two fingers',
+          },
+          {
+            de: 'Clip: Er beginnt am gezeigten Bild, du ziehst nur noch die Zeitleiste bis zum Ende',
+            en: 'Clip: it begins at the picture shown, you only pull the timeline to where it ends',
+          },
+          {
+            de: 'Tablet im Hochformat: Zeitleiste und Ereignisse stehen nebeneinander unter dem Bild',
+            en: 'Tablet held upright: timeline and events side by side below the picture',
+          },
+          {
+            de: 'Datum und Uhrzeit: aufgeräumter Kalender mit großer Uhrzeit, „Live“ hat einen eigenen Knopf',
+            en: 'Date and time: a tidier calendar with a large time, “Live” has its own button',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle',
+            en: 'After a jump the timeline stays in place when you zoom',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 129,
     date: '2026-12-27',
     title: { de: 'Wetter und Alarm wie in der App', en: 'Weather and alarm as in the app' },

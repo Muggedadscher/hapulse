@@ -1136,14 +1136,26 @@ Fensterrand; die Seite endet am unteren Rand (Bildhöhe = Fenster − 224, `nvr.
 - Oben: Zurück + Extern als **clear**-Kreise 44 (`top 8`, `left/right 12`), Mitte Titel 17/22 600 Weiß + LIVE-Badge
   20 hoch (Radius 10, `#D70015`, 11/13 700, .6 px, Schatten `live`) bzw. Uhrzeit 15/600.
 - Unten mittig **Steuerkapsel clear** 52 hoch (Innenabstand 4, Radius 26): −15 s · Play/Pause · +15 s (bei Live .4) ·
-  Tempo „1×“ (15/600), Knöpfe 44; rechts unten Ton-Kreis 44 (`bottom 16`).
-- Info-Leiste 48: grüner Punkt 8 + „Aufnahme läuft · 63 heute“ 13 `label2`; rechts Schnappschuss, Bild-in-Bild (gewählt
-  `fill2`), Vollbild je 44.
+  Tempo „1×“ (15/600), Knöpfe 44, die Sprünge als runde Pfeile mit der 15 darin; rechts unten Ton-Kreis 44 (`bottom 16`).
+  Die Glasfüllung ist die für Text (`--g-glass-clear-text-fill`, Schwarz .5): auf hellem Bild blieb die 15 sonst unter 4,5:1.
+- Info-Leiste 48: Punkt 8 + Zustand 13 `label2`; rechts Schnappschuss, Clip, Bild-in-Bild, Vollbild je 44, Symbole 20 in
+  `label`, ein gewähltes nur in der Akzentfarbe.
 - Segment Zeitleiste/Ereignisse (§7.27), Klassen-Filter 32 hoch (gewählt `label` Fläche + `bg` Text 600, sonst `fill`).
-- Zeitleiste: Spur 6 `fill2`, Bewegung 3 Grün, Marken 14 (`label3`, gewählt `label`), Abspielkopf 40 × 2 + Punkt 14 `label`,
-  Ereignis-Bild 96 × 72 Radius 12 (gewählt Ring 2+2), Zeit 17/600, Klassen-Kapsel 24 `fill`.
-- Unten links **Datum-Chip** regular-Glas 44 (Tönung .55, Text `accentInk` bei Aufnahme) und darüber „LIVE“-Pille 36
-  (Rot, Weiß 15/700) nur außerhalb von Live.
+- **Zeitleiste (seit Paket 0.25.0 wie in der App):** graues Aufnahmeband, je Ereignis ein Balken in der Klassenfarbe, so lang
+  wie das Ereignis, dicht stehende als ein Balken mit Anzahl; Bewegung schmal in Grün daneben, sobald ihre Länge zu sehen
+  ist. Abzeichen, Verbindungslinie und Bild eines Ereignisses liegen auf einer Höhe. Die Zeit an der Linie ist eine weiße
+  Kapsel, an anderen Tagen mit „gestern“ oder Datum. Zoom mit zwei Fingern; „+“ und „−“ nur für Maus, Tastatur und
+  Vorlesen.
+- Unten links **Datum-Chip** regular-Glas 44 (Tönung .55), unten rechts die **Live-Kapsel** 44 (roter Punkt + „Live“), nur
+  außerhalb von Live.
+- **Clip-Modus:** Die Leiste steht an der Stelle von Segment und Filtern über der Zeitleiste (Karte, Radius 26): Von und
+  Bis als zwei Felder (52, Radius 14, das gewählte mit Akzentrand), Länge oder Hinweis, Abbrechen und Clip erstellen als
+  Kapseln 48. Er beginnt am gezeigten Bild ohne Länge, die Zeitleiste kommt näher und zieht das Ende; am Live-Rand zieht
+  sie den Anfang.
+- **Datumsfenster:** Kopf mit × und ✓, Monat links, beide Pfeile rechts, nur die nötigen Wochen, heute getönt, der gewählte
+  Tag gefüllt, Uhrzeit in großen Ziffern, darunter „Live“.
+- **Tablet hochkant** (ab 700 px, Hochformat): Bild oben, darunter Zeitleiste und Ereignisse nebeneinander als zwei Karten,
+  ohne Segment; die Seite ist so hoch wie das Fenster (`--nvr-host-rows`). Das Wandtablet (601 px) hat die Handy-Ansicht.
 - Nicht-verlieren-Liste: Inventar J / Plan §4.
 
 ### 7.34 Kopf-Tafel (die Karte oben auf einer Seite)
