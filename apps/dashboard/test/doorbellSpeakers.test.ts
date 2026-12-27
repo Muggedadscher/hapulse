@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { DoorbellSpeakerAutomationInput } from '@hapulse/core';
 
 // [fork] The speakers of a doorbell against a small fake Home Assistant (doorbell/speakers.ts, speakerSync.ts), by the
@@ -23,9 +25,13 @@ vi.mock('../src/stores/connectionStore', () => ({
   }),
 }));
 
+vi.mock('../src/i18n/useT', () => ({ useT: () => (key: string) => key }));
+
 import { DOORBELL_GONG_MEDIA_ID, doorbellSpeakerAutomation, doorbellSpeakerAutomationId } from '@hapulse/core';
 import { useToastStore } from '../src/stores/toastStore';
 import { checkDoorbellSpeakers, useSpeakerStatus, writeDoorbellSpeakers } from '../src/doorbell/speakerSync';
+import type { SpeakerStatus } from '../src/doorbell/speakerSync';
+import { StatusLine } from '../src/doorbell/DoorbellSpeakers';
 
 const BELL = 'event.klingel';
 const ID = doorbellSpeakerAutomationId(BELL);
@@ -146,5 +152,21 @@ describe('doorbell speakers in Home Assistant', () => {
     await writeDoorbellSpeakers(plan(['media_player.a']));
     expect(ha.log).toEqual(['GET']);
     expect(status()).toMatchObject({ kind: 'error', problem: 'offline' });
+  });
+});
+
+describe('the line that says how the speakers are', () => {
+  const line = (s: SpeakerStatus, off: boolean) => renderToStaticMarkup(createElement(StatusLine, { status: s, off, onRetry: () => {} }));
+  const failed: SpeakerStatus = { kind: 'error', problem: 'offline', detail: 'HTTP 500' };
+
+  it('nothing shall ring but removing the automation failed: says that it goes on ringing, then why, and offers to turn it off', () => {
+    const html = line(failed, true);
+    expect(html).toMatch(/doorbell\.settings\.soundOf.*doorbell\.settings\.speakersProblem\.offline \(HTTP 500\).*glas\.context\.turnOff/);
+  });
+
+  it('chosen speakers that could not be set up: only the reason, and setting up again', () => {
+    const html = line(failed, false);
+    expect(html).not.toContain('doorbell.settings.soundOf');
+    expect(html).toContain('doorbell.settings.speakersSetup');
   });
 });

@@ -73,6 +73,14 @@ export const FORK_RELEASES: ForkRelease[] = [
             de: 'Am Wandtablet hat das Kamerabild links und rechts keinen schwarzen Rand mehr',
             en: 'The camera picture has no black edges on the wall tablet any more',
           },
+          {
+            de: 'Kameras: Die Taste n geht auch zweimal schnell hintereinander zum übernächsten Ereignis',
+            en: 'Cameras: the key n pressed twice quickly goes on to the event after next',
+          },
+          {
+            de: 'Klingel: Scheitert das Ausschalten der Lautsprecher, steht dabei, dass sie weiter läuten. Der Knopf heißt dann „Ausschalten“ statt „Einrichten“',
+            en: 'Doorbell: if switching the speakers off fails, the page says that they go on ringing. The button then reads “Turn off” instead of “Set up”',
+          },
         ],
       },
     ],

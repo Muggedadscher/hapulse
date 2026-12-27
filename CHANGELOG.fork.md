@@ -19,6 +19,10 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Am Wandtablet hat das Kamerabild links und rechts keinen schwarzen Rand mehr  
   _The camera picture has no black edges on the wall tablet any more_
+- Kameras: Die Taste n geht auch zweimal schnell hintereinander zum übernächsten Ereignis  
+  _Cameras: the key n pressed twice quickly goes on to the event after next_
+- Klingel: Scheitert das Ausschalten der Lautsprecher, steht dabei, dass sie weiter läuten. Der Knopf heißt dann „Ausschalten“ statt „Einrichten“  
+  _Doorbell: if switching the speakers off fails, the page says that they go on ringing. The button then reads “Turn off” instead of “Set up”_
 
 ## F140 — 2026-12-27
 
