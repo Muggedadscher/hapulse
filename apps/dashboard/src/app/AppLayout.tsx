@@ -52,6 +52,7 @@ import { useConnectionStatus, useWeatherEntity, useCurrentUserAvatar } from '../
 import { useSettingsStore } from '../stores/settingsStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useUIStore } from '../stores/uiStore';
+import { useDeviceStore } from '../stores/deviceStore'; // [fork]
 import { applyStoredOrder } from '../lib/order';
 import { releasesSince, indexSystemMonitor, pickSystemMetrics, formatNumber } from '@hapulse/core'; // [fork] formatNumber
 import { forkReleasesSince } from '@hapulse/core'; // [fork]
@@ -333,10 +334,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   const lastSeenFork = useSettingsStore((s) => s.lastSeenFork); // [fork]
   const markVersionSeen = useSettingsStore((s) => s.markVersionSeen);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const wallDisplay = useDeviceStore((s) => s.wallDisplay); // [fork] Wand-Display
 
   useEffect(() => {
+    if (wallDisplay) return; // [fork] nobody is there to close it; Settings → About has it
     if (releasesSince(lastSeenVersion).length > 0 || forkReleasesSince(lastSeenFork).length > 0) setWhatsNewOpen(true); // [fork] + fork releases
-  }, [lastSeenVersion, lastSeenFork]);
+  }, [lastSeenVersion, lastSeenFork, wallDisplay]);
 
   const closeWhatsNew = useCallback(() => {
     setWhatsNewOpen(false);

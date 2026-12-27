@@ -18,6 +18,7 @@ import { applyAppearance, readPersistedStyle } from './theme/glasAppearance'; //
 import type { ThemeName, ThemeMode } from './theme/themes';
 import { DashboardApp } from './app/DashboardApp';
 import { installChunkReload } from './app/chunkReload'; // [fork]
+import { installFreshVersion } from './app/freshVersion'; // [fork]
 
 // Map any legacy persisted theme value to the current { theme, mode } model.
 function legacyTheme(value: string | undefined): { theme: ThemeName; mode: ThemeMode } {
@@ -73,6 +74,7 @@ function legacyTheme(value: string | undefined): { theme: ThemeName; mode: Theme
 // 2. Render — DashboardApp handles subscribe/watchSystemMode/init internally
 // ---------------------------------------------------------------------------
 installChunkReload(); // [fork] stale lazy chunks after a deploy → one reload
+installFreshVersion(); // [fork] an open page nobody uses picks up a new version
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('[HAPulse] No #root element found in index.html');
