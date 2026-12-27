@@ -28,3 +28,14 @@ export const ACCENT_PRESETS: readonly AccentPreset[] = [
 export function accentPresetOf(hue: number | undefined): AccentPresetId | null {
   return ACCENT_PRESETS.find((p) => p.hue === hue)?.id ?? null;
 }
+
+/** The preset closest to a hue, for what comes in these colours only (the icon of the web app and of the native app). */
+export function nearestAccentPreset(hue: number | undefined): AccentPresetId {
+  if (hue === undefined || !Number.isFinite(hue)) return 'orange';
+  // orange has no hue of its own: #FF9500
+  const way = (p: AccentPreset) => {
+    const d = Math.abs(hue - (p.hue ?? 35)) % 360;
+    return Math.min(d, 360 - d);
+  };
+  return ACCENT_PRESETS.reduce((best, p) => (way(p) < way(best) ? p : best)).id;
+}
