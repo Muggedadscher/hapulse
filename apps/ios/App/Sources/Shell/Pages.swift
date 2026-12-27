@@ -125,9 +125,11 @@ private struct OverviewHead: View {
     @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The demo's user is "Demo-Benutzer" here as in the avatar and the settings.
+    /// The demo's user is "Demo-Benutzer" here as in the avatar and the settings. While the home is on its way whom the
+    /// page greeted the last time, so the greeting does not change under the eyes.
     @MainActor static func name(_ session: HomeSession, demo: Bool, _ l: Localizer) -> String? {
-        demo ? l.t("settings.connection.demoUser") : Greeting.name(user: session.user, persons: session.entities.domain("person"))
+        if demo { return l.t("settings.connection.demoUser") }
+        return session.ready ? Greeting.name(user: session.user, persons: session.entities.domain("person")) : LastOverview.name
     }
 
     var body: some View {
@@ -181,7 +183,7 @@ private struct OverviewBar: ViewModifier {
     /// The bar cuts a title it has no room for: a long name goes instead.
     private var greeting: String {
         let l = model.localizer
-        let full = part.greeting(l, name: session.loaded ? OverviewHead.name(session, demo: app.isDemo, l) : nil)
+        let full = part.greeting(l, name: OverviewHead.name(session, demo: app.isDemo, l))
         return full.count <= 32 ? full : part.greeting(l, name: nil)
     }
 
@@ -223,6 +225,7 @@ struct OverviewPage: View {
     /// for the bar, which stands outside the page's clock
     @State private var dayPart = DayPart(.now)
     @Environment(AppModel.self) private var model
+    @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(DoorbellModel.self) private var doorbell
@@ -241,20 +244,29 @@ struct OverviewPage: View {
             let now = max(context.date, Date.now)
             let part = DayPart(now)
             PageScroll(sky: part) {
-                if session.loaded {
-                    VStack(alignment: .leading, spacing: 8) {
-                        OverviewHead(now: now, part: part, editing: editing, raised: !pushed && !tabsInBar && !typeSize.isAccessibilitySize,
-                                     titled: tabsInBar)
+                VStack(alignment: .leading, spacing: 8) {
+                    // the greeting stands from the first moment on, the rest comes in one piece
+                    OverviewHead(now: now, part: part, editing: editing, raised: !pushed && !tabsInBar && !typeSize.isAccessibilitySize,
+                                 titled: tabsInBar)
+                    if ready {
                         WeatherLine(now: now).padding(.top, -10)
                         SummaryChipsRow()
                             .accessibilityIdentifier("hp.scene.shell")
                     }
+                }
+                if ready {
                     sections(l, now: now).environment(\.hpPlainHeads, true)
                 } else {
-                    LoadingCard()
+                    OverviewPlaceholder()
                 }
             }
             .onChange(of: part, initial: true) { dayPart = part }
+        }
+        .onChange(of: ready, initial: true) { _, ready in
+            guard ready, !app.isDemo else { return }
+            let rooms = RoomsOverview.rooms(session)
+            LastOverview.keep(name: OverviewHead.name(session, demo: false, model.localizer),
+                              room: MainRoom.pick(rooms) { session.entities[$0] }?.name)
         }
         // the home's name; nothing before the entities are in, so no other name flashes up first
         .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
@@ -269,7 +281,7 @@ struct OverviewPage: View {
         .onChange(of: nav.selection) {
             nav.openBin = nil
         }
-        .pageEditButton($nav.overviewEditing, available: session.loaded, scope: "hp.home")
+        .pageEditButton($nav.overviewEditing, available: ready, scope: "hp.home")
         .onChange(of: nav.overviewPath) { nav.overviewEditing = false }
         .onChange(of: nav.morePath) { nav.overviewEditing = false } // the overview can stand under "Mehr"
         .onChange(of: editing) { _, now in
@@ -284,6 +296,9 @@ struct OverviewPage: View {
     }
 
     private var editing: Bool { nav.overviewEditing }
+
+    /// The scene "start" stays with the placeholder, for its picture.
+    private var ready: Bool { session.ready && LaunchOptions.current.scene != "start" }
 
     /// What the cards "Aktivität" and "Energie" show (`Steady`).
     private struct ActivityShown: Equatable {

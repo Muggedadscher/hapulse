@@ -114,6 +114,34 @@ import Testing
         #expect(rows > 200)
     }
 
+    @Test func whenAFingerOpenedLast() {
+        let now = Date(timeIntervalSince1970: 1_790_000_000), day = 86_400.0
+        func rows(_ lines: [(days: Double, text: String)]) -> JSONValue {
+            .array(lines.map { .object(["when": .number(now.timeIntervalSince1970 - $0.days * day), "message": .string($0.text)]) })
+        }
+        func use(_ name: String, enrolled: Double?, fingers: [String] = ["Daumen rechts", "Zeigefinger rechts"], _ lines: [(days: Double, text: String)]) -> Door.FingerUse? {
+            let f = Door.StoredFinger(name: name, slot: 1, enrolledAt: enrolled.map { (now.timeIntervalSince1970 - $0 * day) * 1000 }, print: true)
+            return Door.use(of: f, person: "Alice", fingers: fingers, in: Door.fingerLog(rows(lines)), now: now)
+        }
+        let old = (days: 9.5, text: "Sperre aufgehoben")
+        let thumb = (days: 2.0, text: "mit Finger geöffnet: Alice · Daumen rechts")
+        #expect(use("Daumen rechts", enrolled: 30, [old, (3, thumb.text), thumb]) == .at(now.addingTimeInterval(-2 * day)))
+        #expect(use("Zeigefinger rechts", enrolled: 30, [old, thumb]) == .notLately)
+        #expect(use("Zeigefinger rechts", enrolled: nil, [old, thumb]) == .notLately)
+        #expect(use("Zeigefinger rechts", enrolled: 3, [old, thumb]) == .notYet)
+        // the lines do not reach back far enough (the automation is new), or there are none
+        #expect(use("Zeigefinger rechts", enrolled: 30, [thumb]) == nil)
+        #expect(use("Zeigefinger rechts", enrolled: 30, []) == nil)
+        // the line of its own enrolment is far enough
+        #expect(use("Zeigefinger rechts", enrolled: 3, [(3, "Finger angelernt: Alice · Zeigefinger rechts"), thumb]) == .notYet)
+        // the same name before it was enrolled again, another person, a wrong moment
+        #expect(use("Daumen rechts", enrolled: 1, [old, thumb]) == .notYet)
+        #expect(use("Daumen rechts", enrolled: 30, [old, (2, "mit Finger geöffnet: Bob · Daumen rechts")]) == .notLately)
+        #expect(use("Daumen rechts", enrolled: 30, [old, (2, "Finger während der Sperre: Alice")]) == .notLately)
+        // one of the fingers was renamed since: which one cannot be told
+        #expect(use("Zeigefinger rechts", enrolled: 30, fingers: ["Rechter Daumen", "Zeigefinger rechts"], [old, thumb]) == nil)
+    }
+
     @Test func theAutomationWordForWord() throws {
         let a = try #require(g["automation"])
         #expect(Door.logAutomationId("haustür-1") == a["id"]?.string)

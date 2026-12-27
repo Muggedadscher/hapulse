@@ -339,8 +339,8 @@ private struct Camera: View {
         if book.has("export"), let clip {
             action("arrow.down.to.line", l.t("nvr.clip.download"), "clip", on: clip.range != nil) {
                 if clip.range != nil { clip.close() } else {
-                    clip.start(playhead: p.live ? nil : p.position, events: book.merged.events.filter { !$0.hidden(off: off) }, oldest: book.earliest)
-                    if let range = clip.range { timeline?.closer(to: range) }
+                    clip.start(playhead: p.live ? nil : p.position, oldest: book.earliest)
+                    if let at = clip.line { timeline?.closer(to: SentinelRange(from: at, to: at + SentinelClipRules.beginMs)) }
                 }
             }
         }

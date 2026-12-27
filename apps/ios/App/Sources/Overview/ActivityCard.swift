@@ -51,7 +51,7 @@ struct RecentActivityList: View {
                 RecentActivityRow(item: item, now: now, underDay: underDay, glows: fresh.contains(item.change), surface: surface)
                     .overlay(alignment: .top) {
                         if item.id != items.first?.id {
-                            Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 60).accessibilityHidden(true)
+                            HPSeparator(leading: 60)
                         }
                     }
                     .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))

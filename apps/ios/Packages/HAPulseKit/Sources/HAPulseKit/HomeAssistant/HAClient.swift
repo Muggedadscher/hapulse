@@ -51,6 +51,8 @@ public actor HAClient {
         public var pingInterval: Duration = .seconds(30)
         /// From the open socket to `auth_ok`. A proxy that accepts the socket but never answers would hang otherwise.
         public var handshakeTimeout: Duration = .seconds(10)
+        /// How long an open socket may wait for the token; Home Assistant closes it after 10 seconds.
+        public var unauthenticatedLimit: Duration = .seconds(5)
         public init() {}
     }
 
@@ -70,8 +72,14 @@ public actor HAClient {
 
     private var socket: (any HASocket)?
     private var nextId = 1
-    private var pending: [Int: CheckedContinuation<JSONValue, Error>] = [:]
+    private typealias Answer = @Sendable (isolated HAClient, Result<JSONValue, any Error>) -> Void
+    private var pending: [Int: Answer] = [:]
+    /// What goes out on the current socket, one message behind the other: Home Assistant refuses an id that is not
+    /// higher than the one before (`id_reuse`), so two messages must never overtake each other on the way.
+    private var outbox: AsyncStream<(id: Int, text: String)>.Continuation?
     private var subs: [UUID: Sub] = [:]
+    /// The subscriptions as they were made: a connect asks for them in this order, what the app waits for first.
+    private var subOrder: [UUID] = []
     private var subByHaId: [Int: UUID] = [:]
     private var loop: Task<Void, Never>?
     private var pinger: Task<Void, Never>?
@@ -138,7 +146,7 @@ public actor HAClient {
     public func checkConnection(within limit: Duration = .seconds(5)) async -> Bool {
         if let socket, case .connected = status {
             let conn = connection
-            if (try? await send(["type": "ping"], on: socket, timeout: limit)) != nil { return true }
+            if (try? await send(["type": "ping"], timeout: limit)) != nil { return true }
             if connection == conn { await socket.close() }
         } else {
             pause?.cancel()
@@ -155,8 +163,8 @@ public actor HAClient {
     /// Sends a command (`type` plus fields, without `id`) and returns its `result`.
     /// - Parameter timeout: how long to wait for the answer; nil = `options.commandTimeout`
     public func command(_ message: [String: JSONValue], timeout: Duration? = nil) async throws -> JSONValue {
-        guard let socket, case .connected = status else { throw HAError.notConnected }
-        return try await send(message, on: socket, timeout: timeout)
+        guard case .connected = status else { throw HAError.notConnected }
+        return try await send(message, timeout: timeout)
     }
 
     public func callService(
@@ -178,10 +186,12 @@ public actor HAClient {
     public func subscribe(_ message: [String: JSONValue], _ handler: @escaping @Sendable (JSONValue) -> Void) async throws -> HASubscription {
         let key = UUID()
         subs[key] = Sub(message: message, handler: handler, haId: nil)
+        subOrder.append(key)
         if let socket, case .connected = status {
             let conn = connection
-            do { try await sendSubscription(key, on: socket) } catch let e as HAError where e.code != HAError.timeout.code && e.code != HAError.notConnected.code {
+            do { try await sendSubscription(key) } catch let e as HAError where e.code != HAError.timeout.code && e.code != HAError.notConnected.code {
                 subs[key] = nil
+                subOrder.removeAll { $0 == key }
                 throw e
             } catch {
                 log.error("subscription \(message["type"]?.string ?? "?") lost on the way: \(error)")
@@ -193,10 +203,11 @@ public actor HAClient {
 
     public func unsubscribe(_ sub: HASubscription) async {
         guard let s = subs.removeValue(forKey: sub.key) else { return }
+        subOrder.removeAll { $0 == sub.key }
         guard let haId = s.haId else { return }
         subByHaId[haId] = nil
-        if let socket, case .connected = status {
-            _ = try? await send(["type": "unsubscribe_events", "subscription": .number(Double(haId))], on: socket)
+        if case .connected = status {
+            _ = try? await send(["type": "unsubscribe_events", "subscription": .number(Double(haId))])
         }
     }
 
@@ -211,12 +222,24 @@ public actor HAClient {
             opened = nil
             adopted = false
             do {
-                // the token first: a refresh can take a while, and Home Assistant closes a socket that waits too long
-                let access = try await token()
-                guard current(g) else { break }
-                let s = try await transport.open(url)
-                opened = s
-                guard current(g) else { break }
+                // the line opens while the token is refreshed: at most starts of the app the old one has run out
+                let began = ContinuousClock.now
+                let opening = Task { [transport, url] in try await transport.open(url) }
+                let access: String
+                do { access = try await token() } catch {
+                    opened = try? await opening.value
+                    throw error
+                }
+                let took = ContinuousClock.now - began
+                if took < options.unauthenticatedLimit {
+                    opened = try await opening.value
+                } else {
+                    // Home Assistant closes a socket that waits too long for the sign-in
+                    try? await opening.value.close()
+                    guard current(g) else { break }
+                    opened = try await transport.open(url)
+                }
+                guard current(g), let s = opened else { break }
                 socket = s
                 adopted = true
                 connection += 1
@@ -235,9 +258,11 @@ public actor HAClient {
                 haVersion = version
                 status = .connected(haVersion: version)
                 log.info("connected to Home Assistant \(version)")
+                log.info("connect took \(Self.ms(ContinuousClock.now - began)) ms, the token \(Self.ms(took)) ms")
                 attempt = 0
+                startSending(on: s)
                 startPinger(s, conn)
-                Task { await self.renewSubscriptions(on: s, conn) }
+                renewSubscriptions(on: s, conn)
                 try await readLoop(s)
             } catch let e as HAError where e == .authInvalid {
                 guard current(g) else { break }
@@ -299,68 +324,103 @@ public actor HAClient {
         case "event":
             if let key = subByHaId[id], let sub = subs[key] { sub.handler(m["event"] ?? .null) }
         case "result":
-            guard let cont = pending.removeValue(forKey: id) else { return }
+            guard let answer = pending.removeValue(forKey: id) else { return }
             if m["success"]?.bool == true {
-                cont.resume(returning: m["result"] ?? .null)
+                answer(self, .success(m["result"] ?? .null))
             } else {
                 let err = m["error"]
-                cont.resume(throwing: HAError(err?["code"]?.string ?? "unknown", err?["message"]?.string ?? ""))
+                answer(self, .failure(HAError(err?["code"]?.string ?? "unknown", err?["message"]?.string ?? "")))
             }
         case "pong":
-            pending.removeValue(forKey: id)?.resume(returning: .null)
+            pending.removeValue(forKey: id)?(self, .success(.null))
         default:
             break
         }
     }
 
-    private func send(_ message: [String: JSONValue], on s: any HASocket, timeout: Duration? = nil) async throws -> JSONValue {
+    private func send(_ message: [String: JSONValue], timeout: Duration? = nil) async throws -> JSONValue {
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<JSONValue, Error>) in
+            post(message, timeout: timeout) { _, result in cont.resume(with: result) }
+        }
+    }
+
+    /// Puts a message in line for the current socket and returns its id at once; `answer` comes exactly once.
+    @discardableResult
+    private func post(_ message: [String: JSONValue], timeout: Duration? = nil, _ answer: @escaping Answer) -> Int {
         let id = nextId
         nextId += 1
         var m = message
         m["id"] = .number(Double(id))
-        let text = try Self.encode(m)
+        guard let outbox else {
+            answer(self, .failure(HAError.notConnected))
+            return id
+        }
+        let text: String
+        do { text = try Self.encode(m) } catch {
+            answer(self, .failure(error))
+            return id
+        }
+        pending[id] = answer
+        outbox.yield((id, text))
         let timeout = timeout ?? options.commandTimeout
-        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<JSONValue, Error>) in
-            pending[id] = cont
-            Task {
+        Task {
+            try? await Task.sleep(for: timeout)
+            self.fail(id, HAError.timeout)
+        }
+        return id
+    }
+
+    /// Ends with the outbox (`dropSocket`).
+    private func startSending(on s: any HASocket) {
+        outbox?.finish()
+        let (stream, cont) = AsyncStream<(id: Int, text: String)>.makeStream()
+        outbox = cont
+        Task {
+            for await (id, text) in stream {
                 do { try await s.send(text) } catch { self.fail(id, error) }
-            }
-            Task {
-                try? await Task.sleep(for: timeout)
-                self.fail(id, HAError.timeout)
             }
         }
     }
 
     private func fail(_ id: Int, _ error: Error) {
-        pending.removeValue(forKey: id)?.resume(throwing: error)
+        pending.removeValue(forKey: id)?(self, .failure(error))
     }
 
-    private func sendSubscription(_ key: UUID, on s: any HASocket) async throws {
-        guard let sub = subs[key] else { return }
+    private func sendSubscription(_ key: UUID) async throws {
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+            postSubscription(key) { _, result in cont.resume(with: result.map { _ in }) }
+        }
+    }
+
+    private func postSubscription(_ key: UUID, _ answer: @escaping Answer) {
+        guard let sub = subs[key] else { return answer(self, .success(.null)) }
         // registered before the answer: Home Assistant may send the first event right behind the result
         let id = nextId
         subs[key]?.haId = id
         subByHaId[id] = key
-        do { _ = try await send(sub.message, on: s) } catch {
-            subByHaId[id] = nil
-            subs[key]?.haId = nil
-            throw error
+        post(sub.message) { me, result in
+            if case .failure = result {
+                me.subByHaId[id] = nil
+                if me.subs[key]?.haId == id { me.subs[key]?.haId = nil }
+            }
+            answer(me, result)
         }
     }
 
-    private func renewSubscriptions(on s: any HASocket, _ conn: Int) async {
-        for key in Array(subs.keys) {
-            guard connection == conn, socket != nil else { return }
-            guard subs[key]?.haId == nil else { continue }
-            do { try await sendSubscription(key, on: s) } catch let e as HAError where e.code != HAError.timeout.code && e.code != HAError.notConnected.code {
-                // Home Assistant refused this one (unknown command, no rights): reconnecting would not help
-                log.error("subscription \(subs[key]?.message["type"]?.string ?? "?") refused: \(e)")
-            } catch {
-                // lost on the way: start over with a fresh connection, which renews everything again
-                log.error("subscription \(subs[key]?.message["type"]?.string ?? "?") failed: \(error)")
-                if connection == conn { await s.close() }
-                return
+    /// All at once, none waits for the answer to the one before.
+    private func renewSubscriptions(on s: any HASocket, _ conn: Int) {
+        for key in subOrder where subs[key]?.haId == nil {
+            postSubscription(key) { me, result in
+                guard case .failure(let error) = result else { return }
+                let type = me.subs[key]?.message["type"]?.string ?? "?"
+                if HAError.refused(error) {
+                    // unknown command, no rights: reconnecting would not help
+                    me.log.error("subscription \(type) refused: \(error)")
+                } else if me.connection == conn, me.socket != nil {
+                    // lost on the way: start over with a fresh connection, which renews everything again
+                    me.log.error("subscription \(type) failed: \(error)")
+                    Task { await s.close() }
+                }
             }
         }
     }
@@ -373,7 +433,7 @@ public actor HAClient {
                 try? await Task.sleep(for: every)
                 if Task.isCancelled { return }
                 guard self.isConnection(conn) else { return }
-                do { _ = try await self.send(["type": "ping"], on: s) } catch {
+                do { _ = try await self.send(["type": "ping"]) } catch {
                     self.log.error("no pong: \(error)")
                     await s.close()
                     return
@@ -387,12 +447,17 @@ public actor HAClient {
         pinger = nil
         let s = socket
         socket = nil
-        for (_, c) in pending { c.resume(throwing: HAError.notConnected) }
+        outbox?.finish()
+        outbox = nil
+        let waiting = pending
         pending = [:]
+        for answer in waiting.values { answer(self, .failure(HAError.notConnected)) }
         subByHaId = [:]
         for k in subs.keys { subs[k]?.haId = nil }
         await s?.close()
     }
+
+    static func ms(_ d: Duration) -> Int { Int(d / .milliseconds(1)) }
 
     static func encode(_ m: [String: JSONValue]) throws -> String {
         let enc = JSONEncoder()
@@ -401,7 +466,7 @@ public actor HAClient {
     }
 
     static func decode(_ text: String) throws -> JSONValue {
-        try JSONDecoder().decode(JSONValue.self, from: Data(text.utf8))
+        try JSONParser.parse(text)
     }
 }
 

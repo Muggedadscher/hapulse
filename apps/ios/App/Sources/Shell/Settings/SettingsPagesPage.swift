@@ -98,7 +98,7 @@ struct SettingsPagesPage: View {
         .padding(.vertical, 4)
         .frame(minHeight: 52)
         .overlay(alignment: .top) {
-            if !first { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 60).accessibilityHidden(true) }
+            if !first { HPSeparator(leading: 60) }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .contain)

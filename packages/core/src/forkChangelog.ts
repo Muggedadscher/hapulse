@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 130,
+    version: 132,
     date: '2026-12-27',
     title: { de: 'Kameraseite wie in der App', en: 'Camera page as in the app' },
     app: 'same',
@@ -84,6 +84,74 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle',
             en: 'After a jump the timeline stays in place when you zoom',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 131,
+    date: '2026-12-27',
+    title: { de: 'Räume und Geräte verwalten wie in der App', en: 'Managing rooms and devices as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Unter Einstellungen → Geräte ist jeder Raum eine eigene Seite. „Ausgeblendet“ und „Favoriten“ stehen gesammelt darüber',
+            en: 'Under Settings → Devices every room is a page of its own. “Hidden” and “Favourites” stand together above them',
+          },
+          {
+            de: 'Ein Tipp auf ein Gerät öffnet „Gerät anpassen“ mit Name, Favorit und „In HAPulse zeigen“. Eine kleine Kachel zeigt vorher, wie es aussieht',
+            en: 'A tap on a device opens “Edit device” with name, favourite and “Show in HAPulse”. A small tile shows beforehand how it looks',
+          },
+          {
+            de: 'Die Suche findet Geräte auch über ihren Namen in Home Assistant und ohne Rücksicht auf Akzente',
+            en: 'The search also finds devices by their name in Home Assistant, and accents do not matter',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 130,
+    date: '2026-12-27',
+    title: { de: 'Verwaltung in den Einstellungen wie in der App', en: 'Management in the settings as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Neue Seite „Verbindungen“ für Admins: Zuhause, Kameras, Musik und Assistent auf einen Blick. Was fehlt, richtest du dort ein, auch einen eigenen Music-Assistant-Server',
+            en: 'New page “Connections” for admins: home, cameras, music and assistant at a glance. What is missing is set up there, a Music Assistant server of your own too',
+          },
+          {
+            de: '„Sicherung laden“ zeigt vorher, was sich ändert, und lässt sich zurücknehmen, solange HAPulse offen ist',
+            en: '“Load backup” shows beforehand what changes, and can be taken back while HAPulse stays open',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: '„Einstellungen für alle“ zeigt, für wen sie gelten und wer zuletzt etwas geändert hat. Die Sicherung steht für Admins jetzt dort',
+            en: '“Settings for everyone” shows whom they apply to and who changed something last. For admins the backup is there now',
+          },
+          {
+            de: '„Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“',
+            en: '“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine geladene Sicherung setzt keine Adressen mehr zurück. „Für alle im Haus“ lässt sich nur noch einschalten, wenn dieses Gerät alle Zugänge kennt; vorher konnten andere Admins ihre verlieren',
+            en: 'A loaded backup no longer resets addresses. “For everybody at home” can only be switched on when this device knows every access token; before, other admins could lose theirs',
           },
         ],
       },

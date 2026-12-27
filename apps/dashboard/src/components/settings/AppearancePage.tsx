@@ -1,21 +1,20 @@
 /**
  * [fork] Settings → Darstellung (draft 2): three small overviews for light, dark and automatic (this device only,
- * Jannick 2026-12-22), the Glas strength with "Transparenz reduzieren", and the accent as dots. The small overviews
+ * Jannick 2026-12-22), the Glas strength with "Transparenz reduzieren" (the accent is on "Name und Farbe"). The small overviews
  * carry the real Glas variables of their mode (`glasCssVars`), so an accent, a strength or the reduced transparency
  * shows in them at once.
  */
 
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
-import { Check, Layers, Palette, SunMoon } from 'lucide-react';
-import { ACCENT_PRESETS, accentPresetOf, glasAccent, glasCssVars, homeName } from '@hapulse/core';
-import type { AccentPresetId, GlasStrength } from '@hapulse/core';
+import { Check, Layers, SunMoon } from 'lucide-react';
+import { glasCssVars, homeName } from '@hapulse/core';
+import type { GlasStrength } from '@hapulse/core';
 import { useEntityStore } from '../../stores/entityStore';
 import { effectiveMode, useSettingsStore } from '../../stores/settingsStore';
 import { useCanEdit } from '../../ha/hooks';
 import { useSettingsLocked } from '../../ha/managedHooks';
 import { effectiveStrength, normalizeGlassStrength, readMediaEnv } from '../../theme/glasAppearance';
-import { resolveMode } from '../../theme/themes';
 import type { ThemeMode } from '../../theme/themes';
 import { Segment } from '../glas/Segment';
 import { SettingsSwitch } from '../../doorbell/DoorbellSettings';
@@ -35,23 +34,11 @@ const STRENGTHS: { id: GlasStrength; labelKey: TKey }[] = [
   { id: 'opaque', labelKey: 'glas.strength.opaque' },
 ];
 
-const ACCENT_LABELS: Record<AccentPresetId, TKey> = {
-  orange: 'settings.accent.orange',
-  red: 'settings.accent.red',
-  pink: 'settings.accent.pink',
-  purple: 'settings.accent.purple',
-  indigo: 'settings.accent.indigo',
-  blue: 'settings.accent.blue',
-  teal: 'settings.accent.teal',
-  green: 'settings.accent.green',
-};
-
 export function AppearancePage() {
   return (
     <>
       <ModeGroup />
       <GlassGroup />
-      <AccentGroup />
     </>
   );
 }
@@ -139,46 +126,6 @@ function GlassGroup() {
         <div className="settings-card__row settings-card__row--inline">
           <span className="settings-card__row-label">{t('glas.reduceTransparency.label')}</span>
           <SettingsSwitch checked={reduce} onChange={(v) => update({ reduceTransparency: v })} label={t('glas.reduceTransparency.label')} />
-        </div>
-      </fieldset>
-    </SettingsGroup>
-  );
-}
-
-function AccentGroup() {
-  const t = useT();
-  const locked = useSettingsLocked();
-  const foot = useSharedFoot(false);
-  const accentHue = useSettingsStore((s) => s.accentHue);
-  const setAccentHue = useSettingsStore((s) => s.setAccentHue);
-  const resolved = resolveMode(useSettingsStore(effectiveMode));
-  const preset = accentPresetOf(accentHue);
-  // a colour from the former hue slider that is none of the eight stays, as a ninth dot, until another is chosen
-  const dots: { key: string; hue: number | undefined; label: string }[] = [
-    ...ACCENT_PRESETS.map((p) => ({ key: p.id, hue: p.hue, label: t(ACCENT_LABELS[p.id]) })),
-    ...(preset === null ? [{ key: 'custom', hue: accentHue, label: t('settings.accent.custom') }] : []),
-  ];
-  const chosen = dots.findIndex((d) => d.key === (preset ?? 'custom'));
-  const keys = useRadioKeys(dots.length, chosen);
-  return (
-    <SettingsGroup icon={<Palette size={18} strokeWidth={2} />} title={t('settings.appearance.accent.label')} foot={t(foot)}>
-      <fieldset className="managed-fieldset" disabled={locked}>
-        <div className="g-dots" role="radiogroup" aria-label={t('settings.appearance.accent.label')} {...keys.group}>
-          {dots.map((d, i) => (
-            <button
-              key={d.key}
-              type="button"
-              role="radio"
-              aria-checked={i === chosen}
-              aria-label={d.label}
-              title={d.label}
-              tabIndex={keys.tabIndex(i)}
-              className="g-dots__dot"
-              data-accent={d.key}
-              style={{ '--g-dot': glasAccent(d.hue, resolved).accent } as CSSProperties}
-              onClick={() => setAccentHue(d.hue)}
-            />
-          ))}
         </div>
       </fieldset>
     </SettingsGroup>

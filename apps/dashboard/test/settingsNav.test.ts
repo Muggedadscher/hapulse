@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import de from '../../../packages/core/locales/de.json';
 import { orderedIds, withShownOrder } from '../src/components/settings/roomOrder';
-import { SETTINGS_TITLES, searchSettings, settingsGroups, settingsPageOf, settingsPages, settingsPath } from '../src/components/settings/settingsNav';
+import {
+  SETTINGS_TITLES, openSettingsPage, searchSettings, settingsGroups, settingsPageOf, settingsPages, settingsPath, settingsSubOf,
+} from '../src/components/settings/settingsNav';
 import type { SettingsPageId } from '../src/components/settings/settingsNav';
 import { newReleases } from '../src/components/settings/version';
 
@@ -16,11 +18,11 @@ describe('settings list', () => {
     expect(settingsGroups(ADMIN)).toEqual([
       { id: 'you', pages: ['appearance', 'language', 'device'] },
       { id: 'home', pages: ['rooms', 'devices', 'doorbell'] },
-      { id: 'admin', pages: ['everyone', 'name', 'backup'] },
+      { id: 'admin', pages: ['connections', 'everyone', 'name'] },
     ]);
   });
 
-  it('nobody else sees "Verwaltung"; name and icon only without the shared management', () => {
+  it('nobody else sees "Verwaltung"; name and colour only without the shared management', () => {
     expect(settingsGroups(USER)).toEqual([
       { id: 'you', pages: ['appearance', 'language', 'device', 'name', 'backup'] },
       { id: 'home', pages: ['rooms'] },
@@ -38,6 +40,17 @@ describe('settings list', () => {
     for (const path of ['/settings', '/settings/', '/settings/nope', '/settings/toString', '/settingsx/rooms', '/rooms']) {
       expect(settingsPageOf(path), path).toBeNull();
     }
+  });
+
+  it('an address opens what somebody may see; an admin finds the backup under "Einstellungen für alle"', () => {
+    expect(openSettingsPage('backup', ADMIN)).toBe('everyone');
+    expect(openSettingsPage('backup', MANAGED_USER)).toBe('backup');
+    expect(openSettingsPage('connections', ADMIN)).toBe('connections');
+    expect(openSettingsPage('connections', USER)).toBeNull();
+    expect(openSettingsPage(null, ADMIN)).toBeNull();
+    expect(settingsPageOf('/settings/connections/music')).toBe('connections');
+    expect(['/settings', '/settings/connections', '/settings/connections/music', '/settings/connections/music/x'].map(settingsSubOf))
+      .toEqual(['', '', 'music', 'music']);
   });
 
   it('the search finds titles first, then texts on the pages, without case and accents', () => {

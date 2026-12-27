@@ -50,7 +50,8 @@ struct SentinelClipMakerTests {
         await plugin.set("export-file", (200, "video"))
         await plugin.set("export-cancel", (200, "{}"))
         let m = make()
-        m.start(playhead: nil, events: [], oldest: nil)
+        m.start(playhead: nil, oldest: nil)
+        m.moved(to: clock.now - 70_000)
         #expect(m.range == SentinelRange(from: clock.now - 70_000, to: clock.now - 10_000))
         m.create()
         #expect(m.busy && m.state == .starting)
@@ -71,12 +72,12 @@ struct SentinelClipMakerTests {
         await plugin.set("export-status", (200, #"{"id":"j1","state":"running","progress":0.1}"#))
         await plugin.set("export-cancel", (200, "{}"))
         let m = make()
-        m.start(playhead: nil, events: [], oldest: nil)
+        m.start(playhead: nil, oldest: nil)
         m.create()
         await until { if case .running = m.state { true } else { false } }
         m.close()
         #expect(m.state == .idle)
-        m.start(playhead: nil, events: [], oldest: nil)
+        m.start(playhead: nil, oldest: nil)
         m.create()
         m.close()
         for _ in 0..<500 { if await asked("export-cancel") >= 2 { break }; try await Task.sleep(for: .milliseconds(2)) }
@@ -89,7 +90,7 @@ struct SentinelClipMakerTests {
         let m = make()
         func answer(_ status: Int, _ body: String) async -> SentinelClipMaker.State {
             await plugin.set("export", (status, body))
-            m.start(playhead: nil, events: [], oldest: nil)
+            m.start(playhead: nil, oldest: nil)
             m.create()
             await until { !m.busy }
             return m.state
@@ -108,7 +109,7 @@ struct SentinelClipMakerTests {
         await plugin.set("export-status", (502, ""), (502, ""), (200, #"{"id":"j1","state":"done"}"#))
         await plugin.set("export-file", (404, #"{"error":"unknown export"}"#))
         var m = make()
-        m.start(playhead: nil, events: [], oldest: nil)
+        m.start(playhead: nil, oldest: nil)
         m.create()
         await until { !m.busy }
         #expect(m.state == .failed(.expired, number: nil))
@@ -116,7 +117,7 @@ struct SentinelClipMakerTests {
             await plugin.set("export-status", (status, ""))
             let before = await asked("export-status")
             m = make(step: step)
-            m.start(playhead: nil, events: [], oldest: nil)
+            m.start(playhead: nil, oldest: nil)
             m.create()
             await until { !m.busy }
             #expect(m.state == .failed(.failed, number: nil))
@@ -124,24 +125,42 @@ struct SentinelClipMakerTests {
         }
     }
 
-    @Test("the active edge follows the line and swaps when it passes the other")
-    func edges() {
+    @Test("begun at the picture with its end on the line; pulled back, it becomes the beginning")
+    func begun() {
         let m = make()
         m.moved(to: 5)
         #expect(m.range == nil)
-        m.start(playhead: 90_000_000, events: [], oldest: nil)
-        #expect(m.range == SentinelRange(from: 89_970_000, to: 90_030_000) && m.line == nil)
-        m.moved(to: 5)
-        #expect(m.range?.from == 89_970_000)
-        m.toggle(.from)
-        #expect(m.line == 89_970_000)
-        m.moved(to: 89_980_000)
-        #expect(m.range?.from == 89_980_000 && m.edge == .from && m.line == 89_980_000)
-        m.moved(to: 90_040_000)
-        #expect(m.range == SentinelRange(from: 90_030_000, to: 90_040_000) && m.edge == .to)
-        m.toggle(.to)
-        #expect(m.edge == nil && m.line == nil)
+        m.start(playhead: 90_000_000, oldest: nil)
+        #expect(m.range == SentinelRange(from: 90_000_000, to: 90_000_000) && m.line == 90_000_000 && m.edge == .to && m.untouched)
+        m.moved(to: 90_075_000)
+        #expect(m.range == SentinelRange(from: 90_000_000, to: 90_075_000) && m.edge == .to && !m.untouched)
+        m.moved(to: 89_990_000)
+        #expect(m.range == SentinelRange(from: 89_990_000, to: 90_000_000) && m.edge == .from && m.line == 89_990_000)
+        // live and in the last seconds there is nothing ahead to pull to
+        for playhead in [nil, clock.now - 15_000, clock.now - 3000] {
+            m.start(playhead: playhead, oldest: nil)
+            let at = min(playhead ?? .infinity, clock.now - 10_000)
+            #expect(m.range == SentinelRange(from: at, to: at) && m.edge == .from)
+        }
+        m.start(playhead: 1000, oldest: 2000)
+        #expect(m.range?.from == 2000)
+    }
+
+    @Test("the chosen edge follows the line and swaps when it passes the other")
+    func edges() {
+        let m = make()
         let at = m.start(with: SentinelEvent(id: "e", timestamp: 80_000_000, startTs: 79_998_000, endTs: 80_020_000, classes: ["person"]), oldest: nil)
-        #expect(at == 79_993_000 && m.range == SentinelRange(from: 79_993_000, to: 80_025_000))
+        #expect(at == 79_993_000 && m.range == SentinelRange(from: 79_993_000, to: 80_025_000) && m.line == nil && m.edge == nil)
+        m.moved(to: 5)
+        #expect(m.range?.from == 79_993_000)
+        m.choose(.from)
+        #expect(m.line == 79_993_000 && m.untouched)
+        m.moved(to: 79_995_000)
+        #expect(m.range?.from == 79_995_000 && m.edge == .from && m.line == 79_995_000 && !m.untouched)
+        m.moved(to: 80_040_000)
+        #expect(m.range == SentinelRange(from: 80_025_000, to: 80_040_000) && m.edge == .to)
+        // tapped again it stays
+        m.choose(.to)
+        #expect(m.edge == .to && m.line == 80_040_000)
     }
 }

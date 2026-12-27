@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F130 — 2026-12-27
+## F132 — 2026-12-27
 
 **Kameraseite wie in der App** · _Camera page as in the app_
 
@@ -25,6 +25,42 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle  
   _After a jump the timeline stays in place when you zoom_
+
+## F131 — 2026-12-27
+
+**Räume und Geräte verwalten wie in der App** · _Managing rooms and devices as in the app_
+
+### Geändert / Changed
+
+- Unter Einstellungen → Geräte ist jeder Raum eine eigene Seite. „Ausgeblendet“ und „Favoriten“ stehen gesammelt darüber  
+  _Under Settings → Devices every room is a page of its own. “Hidden” and “Favourites” stand together above them_
+- Ein Tipp auf ein Gerät öffnet „Gerät anpassen“ mit Name, Favorit und „In HAPulse zeigen“. Eine kleine Kachel zeigt vorher, wie es aussieht  
+  _A tap on a device opens “Edit device” with name, favourite and “Show in HAPulse”. A small tile shows beforehand how it looks_
+- Die Suche findet Geräte auch über ihren Namen in Home Assistant und ohne Rücksicht auf Akzente  
+  _The search also finds devices by their name in Home Assistant, and accents do not matter_
+
+## F130 — 2026-12-27
+
+**Verwaltung in den Einstellungen wie in der App** · _Management in the settings as in the app_
+
+### Neu / Added
+
+- Neue Seite „Verbindungen“ für Admins: Zuhause, Kameras, Musik und Assistent auf einen Blick. Was fehlt, richtest du dort ein, auch einen eigenen Music-Assistant-Server  
+  _New page “Connections” for admins: home, cameras, music and assistant at a glance. What is missing is set up there, a Music Assistant server of your own too_
+- „Sicherung laden“ zeigt vorher, was sich ändert, und lässt sich zurücknehmen, solange HAPulse offen ist  
+  _“Load backup” shows beforehand what changes, and can be taken back while HAPulse stays open_
+
+### Geändert / Changed
+
+- „Einstellungen für alle“ zeigt, für wen sie gelten und wer zuletzt etwas geändert hat. Die Sicherung steht für Admins jetzt dort  
+  _“Settings for everyone” shows whom they apply to and who changed something last. For admins the backup is there now_
+- „Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“  
+  _“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”_
+
+### Behoben / Fixed
+
+- Eine geladene Sicherung setzt keine Adressen mehr zurück. „Für alle im Haus“ lässt sich nur noch einschalten, wenn dieses Gerät alle Zugänge kennt; vorher konnten andere Admins ihre verlieren  
+  _A loaded backup no longer resets addresses. “For everybody at home” can only be switched on when this device knows every access token; before, other admins could lose theirs_
 
 ## F129 — 2026-12-27
 

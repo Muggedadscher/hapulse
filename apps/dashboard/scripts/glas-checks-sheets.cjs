@@ -65,6 +65,17 @@ module.exports = function sheets(h) {
     'win-schedule': { path: '/pool', act: seq(sel('.pool-target .pool-card__link'),
       sel('.pool-details .pool-schedule__edit')) },
     'win-whatsnew': { path: '/settings', act: sel('.g-set-tafel [data-tafel="news"]') },
+    'win-music-server': { path: '/settings/connections/music', act: sel('.g-set-row[aria-haspopup="dialog"]') },
+    'win-device-edit': { path: '/settings/devices/room.living_room', act: sel('.g-devs__open') },
+    'win-backup': { path: '/settings/everyone', act: async (page) => {
+      const file = { appName: 'Ferienhaus', accentHue: 220, theme: 'aurora', customization: {
+        roomOrder: ['kitchen'], hiddenRooms: [], hiddenEntities: ['light.a', 'light.b'], entityOverrides: { 'light.a': { name: 'Lampe' } } } };
+      await page.locator('.file-input-hidden').setInputFiles({ name: 'hapulse-settings.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+      await page.waitForSelector('[role="dialog"] [data-diff]', { timeout: 5000 });
+      await run(page, 200);
+      await settleAnimations(page);
+      return '';
+    } },
     'win-device': { path: '/devices', act: sel('.devices-list .g-sys-row') },
     'win-unlock': { act: seq(chip('locks'), sel('.modal-body .locks-row__btn--unlock')) },
     'win-unlock-security': { path: '/security', act: sel('.locks-row__btn--unlock') },

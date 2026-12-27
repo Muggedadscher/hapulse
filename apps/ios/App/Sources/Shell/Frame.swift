@@ -113,6 +113,7 @@ struct AvatarMenuButton: View {
                 }
             }
         }
+        .tint(GlasStyle.glas(.label))
         .accessibilityLabel(label)
         .accessibilityIdentifier("hp.avatar")
         // iPad: the notifications as a popover at the avatar (the iPhone's sheet is the shell's)

@@ -1,0 +1,642 @@
+/* [fork] Glas — "Verwaltung" in the settings, as the app has it: "Verbindungen", "Einstellungen für alle" with the backup,
+   "Name und Farbe" and "Geräte". Two-line rows are 62 high, the heads carry the drawing of lines (364 × 186, it scales
+   with the card up to 1.25). Markup components/settings/{ConnectionsPage,EveryonePage,NamePage,DevicesPage,
+   DeviceEditModal,LinksDrawing,useBackup}.tsx. */
+
+/* for the screen reader only */
+:root[data-style='glas'] .g-set-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Rows with a second line ---- */
+:root[data-style='glas'] :is(.settings-page, .modal-body) .g-set-row.g-set-row--two {
+  min-height: 62px;
+  padding: 8px 16px;
+}
+
+:root[data-style='glas'] .g-set-row__sub[data-warn] {
+  color: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .g-set-row__done {
+  flex: none;
+  color: var(--g-green-ink);
+  animation: g-links-pop var(--g-d-bouncy) var(--g-spring-bouncy) backwards;
+}
+
+:root[data-style='glas'] .g-set-foot[data-tone='danger'] {
+  color: var(--g-red-ink);
+}
+
+/* the switch waits for Home Assistant */
+:root[data-style='glas'] .g-set-row > .admin-toggle:disabled {
+  opacity: 0.4;
+}
+
+/* "Einrichten": a capsule 34 in a hit area of 44 */
+:root[data-style='glas'] .g-set-setup {
+  display: grid;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-set-setup__pill {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: var(--g-prominent);
+  color: var(--g-on-prominent);
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-setup:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 0;
+  border-radius: 22px;
+}
+
+/* the page's one main action */
+:root[data-style='glas'] .settings-page .btn.g-set-wide {
+  align-self: stretch;
+  justify-content: center;
+  min-height: 50px;
+  border-radius: 25px;
+  font: 600 17px / 22px var(--g-font);
+}
+
+/* ---- The heads: drawing, title, one line ---- */
+:root[data-style='glas'] .settings-page .card.g-set-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 16px;
+  border-radius: 26px;
+  text-align: center;
+}
+
+:root[data-style='glas'] .g-set-head__title,
+:root[data-style='glas'] .g-set-head__note {
+  margin: 0;
+  animation: g-fade-in 250ms ease backwards;
+}
+
+:root[data-style='glas'] .g-set-head__title {
+  padding-top: 12px;
+  color: var(--g-label);
+  font: 700 22px / 28px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-head__note {
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-links {
+  display: block;
+  width: 100%;
+  max-width: 455px;
+  overflow: visible;
+}
+
+:root[data-style='glas'] .g-links__line {
+  fill: none;
+  stroke: var(--g-label-3);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+:root[data-style='glas'] .g-links__line[data-link='dotted'] {
+  stroke-dasharray: 0.1 7;
+  animation: g-fade-in 250ms ease backwards;
+}
+
+/* a line runs from the logo down to its end; a round cap of nothing would leave a dot at the start */
+:root[data-style='glas'] .g-links__line[data-link='line'] {
+  opacity: 0;
+  stroke: var(--g-green);
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+:root[data-style='glas'] .g-links__line[data-link='line'][data-drawn] {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 550ms ease-out;
+}
+
+:root[data-style='glas'] .g-links__logo {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+:root[data-style='glas'] .g-links__face {
+  fill: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-links__face--person {
+  fill: var(--g-accent-soft);
+}
+
+:root[data-style='glas'] .g-links__icon {
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-links__icon[data-off] {
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .g-links__initial {
+  fill: var(--g-accent-ink);
+  font: 700 17px / 22px var(--g-font);
+  text-anchor: middle;
+}
+
+/* the check springs up when the line arrives */
+:root[data-style='glas'] .g-links__done {
+  scale: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 200ms ease;
+}
+
+:root[data-style='glas'] .g-links__done[data-drawn] {
+  scale: 1;
+  transition: scale var(--g-d-bouncy) var(--g-spring-bouncy) 420ms;
+}
+
+:root[data-style='glas'] .g-links__done-edge {
+  fill: var(--g-card);
+}
+
+:root[data-style='glas'] .g-links__done-disc {
+  fill: var(--g-green);
+}
+
+:root[data-style='glas'] .g-links__done-check {
+  color: var(--g-knob);
+}
+
+:root[data-style='glas'] .g-links__name {
+  display: block;
+  overflow: hidden;
+  color: var(--g-label-2);
+  font: 600 12px / 16px var(--g-font);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes g-links-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* ---- One connection ---- */
+:root[data-style='glas'] .settings-page .card.g-set-state {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-set-state__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-set-state__text {
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-set-state__text > p {
+  margin: 0;
+}
+
+:root[data-style='glas'] .g-set-state__name {
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-state__word {
+  color: var(--g-label);
+  font: 700 22px / 28px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-state__way {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  overflow-wrap: anywhere;
+}
+
+/* a page below a page beside the list: its way back stands before the title */
+:root[data-style='glas'] .g-set-split__head {
+  position: relative;
+  display: grid;
+  align-items: center;
+  margin-bottom: -12px;
+}
+
+:root[data-style='glas'] .g-set-split__head > .g-set-split__title {
+  margin-bottom: 0;
+}
+
+:root[data-style='glas'] .g-set-split__head > .g-set-sub__back {
+  position: absolute;
+  left: 0;
+}
+
+/* ---- The windows: a list, a note, what is behind a button ---- */
+:root[data-style='glas'] .g-set-window__list {
+  margin: 0;
+  padding: 0;
+  border-radius: 22px;
+  background: var(--g-group);
+  list-style: none;
+}
+
+:root[data-style='glas'] .g-set-window__list > .g-set-row {
+  position: relative;
+  min-height: 52px;
+}
+
+:root[data-style='glas'] .g-set-window__list > .g-set-row:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 52px;
+  height: 0.5px;
+  background: var(--g-sep);
+}
+
+:root[data-style='glas'] .g-set-diff {
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  text-align: right;
+}
+
+:root[data-style='glas'] .g-set-diff b {
+  color: var(--g-label);
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-set-window__foot {
+  margin: 8px 0 0;
+  padding: 0 16px;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-window__box {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-set-window__box[data-tone='warn'] {
+  display: flex;
+  gap: 10px;
+  background: var(--g-accent-soft);
+}
+
+:root[data-style='glas'] .g-set-window__box > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .g-set-window__box[data-tone='danger'] {
+  color: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .modal-body .g-set-window__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+:root[data-style='glas'] .modal-body .g-set-window__actions > .btn {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: max-content;
+  min-height: 50px;
+  border: 0;
+  border-radius: 25px;
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .modal-body .g-set-window__actions > .btn--ghost {
+  background: var(--g-fill);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .g-set-window__remove {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--g-fill);
+  color: var(--g-red-ink);
+  font: 400 17px / 22px var(--g-font);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-set-window__remove:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Name und Farbe: HAPulse in small ---- */
+:root[data-style='glas'] .settings-page .card.g-look {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-look__window {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 150px;
+  height: 112px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--g-bg);
+  box-shadow: inset 0 0 0 0.5px var(--g-sep);
+}
+
+:root[data-style='glas'] .g-look__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  color: var(--g-label);
+  font: 700 14px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-look__icon {
+  display: flex;
+  flex: none;
+  color: var(--g-accent);
+  animation: g-fade-in 250ms ease backwards;
+}
+
+:root[data-style='glas'] .g-look__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-look__pills {
+  display: flex;
+  gap: 5px;
+}
+
+:root[data-style='glas'] .g-look__pills > i {
+  width: 44px;
+  height: 15px;
+  border-radius: 8px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-look__pills > i:first-child {
+  background: var(--g-accent);
+}
+
+:root[data-style='glas'] .g-look__card {
+  height: 46px;
+  border-radius: 12px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-look__say {
+  margin: 0;
+  color: var(--g-label);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-look__field {
+  position: relative;
+}
+
+:root[data-style='glas'] .g-look__field > .g-set-field {
+  padding-right: 48px;
+}
+
+/* the disc 18 with its cross, in a hit area of 44 */
+:root[data-style='glas'] .g-set-clear {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-card);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-set-clear__disc {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-set-clear:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -4px;
+}
+
+/* ---- Geräte: rows whose text opens the window and whose eye works at once ---- */
+:root[data-style='glas'] .g-devs {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+:root[data-style='glas'] .g-devs > .g-search {
+  background: var(--g-card);
+}
+
+/* hundreds of them can stand on a page: only what is seen is laid out */
+:root[data-style='glas'] .settings-page .g-set-row.g-devs__row {
+  gap: 0;
+  padding: 0 10px 0 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 62px;
+}
+
+:root[data-style='glas'] .settings-page .g-devs__row:not(:first-child)::before {
+  left: 52px;
+}
+
+:root[data-style='glas'] .g-devs__open {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 8px 8px 8px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--g-label);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-devs__open:hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-devs__open:active {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-devs__open:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+:root[data-style='glas'] .g-devs__open > .g-set-row__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='glas'] .g-devs__row[data-hidden] .g-set-row__label {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-devs__star {
+  display: flex;
+  flex: none;
+  color: var(--g-accent-ink);
+}
+
+/* the window: the tile as it will look, then the group */
+:root[data-style='glas'] .g-dev-tile {
+  max-width: 190px;
+  margin: 4px auto 18px;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-dev-tile[data-off] {
+  opacity: 0.42;
+}
+
+:root[data-style='glas'] .g-dev-tile > .g-device {
+  box-shadow: var(--g-shadow-tile-lift);
+}
+
+:root[data-style='glas'] .g-dev-tile__star {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  color: var(--g-accent-ink);
+  animation: g-links-pop var(--g-d-bouncy) var(--g-spring-bouncy) backwards;
+}
+
+:root[data-style='glas'] .modal-body .g-set-window__list > .g-set-row:not(:has(> .g-set-row__icon))::before {
+  left: 16px;
+}
+
+:root[data-style='glas'] .g-set-row.g-dev-name {
+  gap: 12px;
+  padding: 0 48px 0 16px;
+}
+
+:root[data-style='glas'] .g-dev-name__label {
+  flex: none;
+  min-width: 62px;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-dev-name > .g-set-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .g-dev-name:focus-within {
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 2px var(--g-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-links__line[data-link='line'][data-drawn],
+  :root[data-style='glas'] .g-links__done,
+  :root[data-style='glas'] .g-links__done[data-drawn] {
+    transition: none;
+  }
+
+  :root[data-style='glas'] .g-set-row__done {
+    animation: g-fade-in 200ms ease backwards;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] :is(.g-links, .g-look__window) {
+    forced-color-adjust: none;
+  }
+
+  :root[data-style='glas'] :is(.g-set-setup__pill, .g-set-window__remove) {
+    border: 1px solid ButtonText;
+  }
+}

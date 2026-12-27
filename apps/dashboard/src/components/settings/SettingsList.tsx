@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useNavigate, useNavigationType } from 'react-router';
 import {
-  AppWindow, Archive, Bell, ChevronRight, CircleUserRound, Cpu, House, Info, Languages, LayoutGrid, MonitorSmartphone, Palette, Search,
-  ShieldCheck, User, Users, X,
+  Archive, Bell, Cable, ChevronRight, CircleUserRound, Cpu, House, Info, Languages, LayoutGrid, MonitorSmartphone, Palette, Search,
+  ShieldCheck, SunMoon, User, Users, X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { LOCALE_LABELS, formatNumber } from '@hapulse/core';
@@ -18,6 +18,8 @@ import { useDeviceStore } from '../../stores/deviceStore';
 import { useGlobalSettingsStore } from '../../stores/globalSettingsStore';
 import { effectiveMode, useSettingsStore } from '../../stores/settingsStore';
 import { PageHeaderActions } from '../ui/PageHeaderActions';
+import { connectionsSummary } from './connections';
+import { useConnections } from './connectionsStore';
 import { SettingsGroup } from './parts';
 import { SettingsLink, takeListScroll } from './SettingsLink';
 import { SettingsTafel } from './SettingsTafel';
@@ -26,14 +28,15 @@ import type { SettingsAccess, SettingsGroupId, SettingsPageId } from './settings
 
 const ICONS: Record<SettingsPageId, LucideIcon> = {
   account: CircleUserRound,
-  appearance: Palette,
+  appearance: SunMoon,
   language: Languages,
   device: MonitorSmartphone,
   rooms: LayoutGrid,
   devices: Cpu,
   doorbell: Bell,
+  connections: Cable,
   everyone: Users,
-  name: AppWindow,
+  name: Palette,
   backup: Archive,
   about: Info,
 };
@@ -60,6 +63,7 @@ function useRowValues(rooms: number, devices: number): Partial<Record<SettingsPa
   const wall = useDeviceStore((s) => s.wallDisplay);
   const doorbells = useFoundDoorbells().length;
   const managed = useGlobalSettingsStore((s) => s.meta.managed);
+  const connections = useConnections();
   return {
     appearance: t(MODE_KEYS[mode]),
     language: language === 'auto' ? t('settings.value.auto') : LOCALE_LABELS[language],
@@ -67,6 +71,7 @@ function useRowValues(rooms: number, devices: number): Partial<Record<SettingsPa
     rooms: formatNumber(rooms, locale),
     devices: formatNumber(devices, locale),
     doorbell: formatNumber(doorbells, locale),
+    connections: connectionsSummary(connections, locale, t),
     everyone: t(managed ? 'settings.value.on' : 'settings.value.off'),
     name: appName || 'HAPulse',
   };

@@ -1080,7 +1080,8 @@ Ring `inset 0 0 0 2px accent` (Klima-Modi 1,5 px). Labels: Verb, Satzschreibung.
 - Karte/Gruppe deckend, Radius 26 (Seite) / 22 (Sheet) / 18–20 (Desktop-Dialog), keine Ränder.
 - Zeilen min. 44–60 (Standard: einfach 48–52, zweizeilig 56–62); Einzug 16 (Desktop-Karten 20); führendes Symbol 22–24
   in eigener Spalte (Abstand 12–16) bzw. Kreis 32–40.
-- Trennlinie **0,5 px `sep`**, beginnt am Textanfang (z. B. 16, 56, 60, 66), keine nach der letzten Zeile, keine neben
+- Trennlinie **0,5 px `sep`**, beginnt am Textanfang (z. B. 16, 56, 60, 66), endet 16 vor dem rechten Kartenrand wie in
+  iOS (Jannick, 26.12.2026; App `HPSeparator`, das Web folgt), keine nach der letzten Zeile, keine neben
   getönten Problemzeilen.
 - Rechts: Wert `label2`, Chevron 14–18 `label3`; Auswahl = Häkchen `accentInk`; Navigation = Chevron.
 - Ring um ein Symbol (`.g-ring`, Bauteil `components/glas/Ring.tsx`): 36 mit Strich 3 in einer Zeile, 52 mit Strich 4 im
@@ -1246,11 +1247,22 @@ von HAPulse. Code `pages/Settings.tsx`, `components/settings/` (Baum und Suche r
   unten, bleibt beim Scrollen der Seite stehen und scrollt für sich; ihr Titel liegt über der Scroll-Kante. Darunter,
   also auch auf dem iPad im Hochformat, zeigt HAPulse immer nur eins von beiden.
 - **Suche:** Handy Knopf neben dem Avatar, ab 900 px ein Feld über der Liste. Ein Treffer nennt darunter seine Seite.
-- **Darstellung:** drei kleine Übersichten (Hell, Dunkel, Automatisch) zur Auswahl, Akzent als Farbpunkte, Glas-Stärke als
-  Segment. Die Vorschau springt sofort um. Ihre Tab-Leiste ist gemalt (Verlauf des Materials ohne `backdrop-filter`),
+- **Darstellung:** drei kleine Übersichten (Hell, Dunkel, Automatisch) zur Auswahl, Glas-Stärke als Segment. Die Vorschau springt sofort um. Ihre Tab-Leiste ist gemalt (Verlauf des Materials ohne `backdrop-filter`),
   damit die Seite bei höchstens drei Glasflächen bleibt.
 - **Hell/Dunkel gilt nur für das Gerät** (Standard Automatisch, keine Vorgabe des Admins). Einen Schalter „Bearbeiten“
   gibt es nicht: Bearbeitet wird über den Knopf der Seite, die Einstellungen beenden den Bearbeiten-Modus.
+- **Verwaltung** (F130, wie die App; CSS `styles/glas/settings-admin.css`): „Verbindungen“ und „Einstellungen für alle“
+  tragen oben dieselbe Zeichnung (`LinksDrawing`, 364 × 186): Logo 56, Linien zu höchstens vier Kreisen 50, grün mit Haken
+  für „verbunden“, gepunktet für „fehlt“; die Linien laufen nacheinander los, bei reduzierter Bewegung stehen sie sofort.
+  Darunter ein Satz 22/28 700 und eine Zeile 15/20. Zeilen mit zweiter Zeile sind 62 hoch. Eine Verbindung ist eine Seite
+  unter der Seite (`/settings/connections/<teil>`).
+- **Name und Farbe:** kleine Vorschau 150 × 112, Name, Akzent als Farbpunkte, Symbole als Kreise 46 zu fünft in einer Reihe.
+- **Räume und Geräte** (F131, wie die App): „Geräte“ beginnt mit Suche (Kapsel 44 auf Karte), „Ausgeblendet“ und
+  „Favoriten“, darunter die Räume; jede Zeile ist eine Seite (`/settings/devices/room.<id>`) mit „Angezeigt“ und
+  „Ausgeblendet“. In der Zeile steht nur das Auge: Kreis 36 `fill`, bei Ausgeblendetem umgekehrt (`label` mit Symbol in
+  `bg`), Trefferfläche 44. Name und Stern ändert das Fenster „Gerät anpassen“, oben die Kachel, wie sie aussehen wird,
+  ✓ sichert. Räume sortiert man am Griff (drei Striche).
+- **Sicherung laden** fragt in einem Fenster, das jede Änderung als Zeile zeigt („0 → 2“), erst danach ändert sich etwas.
 - **Erklärtexte** stehen als Fußnote 13/18 `label2` unter der Gruppe, gesperrte Bereiche tragen den Hinweis des Admins.
 
 ---
