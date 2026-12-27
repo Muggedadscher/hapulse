@@ -4701,7 +4701,8 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
             Thread.sleep(forTimeInterval: 2)
             XCUIDevice.shared.press(.home)
-            Thread.sleep(forTimeInterval: 2)
+            // the very first card takes iOS longer, the Dynamic Island was still empty after 2 s
+            Thread.sleep(forTimeInterval: live == "heating" ? 6 : 2)
             let top = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 30))
             if phone, live != "closed" {
                 try save(app, "live-\(live)-island-de")
