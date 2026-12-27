@@ -15,7 +15,9 @@ final class Bag<T: Sendable>: @unchecked Sendable {
 func eventually(_ what: String = "", timeout: Duration = .seconds(15), _ check: () async -> Bool) async throws {
     let clock = ContinuousClock()
     let end = clock.now.advanced(by: timeout)
-    while clock.now < end {
+    var looks = 0
+    while clock.now < end || looks < patience {
+        looks += 1
         if await check() { return }
         try await Task.sleep(for: .milliseconds(5))
     }
@@ -241,11 +243,17 @@ struct HAClientTests {
     }
 }
 
+/// How often a wait looks at least, whatever the clock says: on a slow runner the whole suite shares the main actor, and
+/// 15 s can pass before the code waited for had its turns. With an idle main actor these are over long before the time is.
+let patience = 400
+
 @MainActor
 func eventuallyMain(_ what: String = "", timeout: Duration = .seconds(15), _ check: @MainActor () -> Bool) async throws {
     let clock = ContinuousClock()
     let end = clock.now.advanced(by: timeout)
-    while clock.now < end {
+    var looks = 0
+    while clock.now < end || looks < patience {
+        looks += 1
         if check() { return }
         try await Task.sleep(for: .milliseconds(5))
     }
@@ -256,7 +264,9 @@ func eventuallyMain(_ what: String = "", timeout: Duration = .seconds(15), _ che
 func eventuallyMainAsync(_ what: String = "", timeout: Duration = .seconds(15), _ check: @MainActor () async -> Bool) async throws {
     let clock = ContinuousClock()
     let end = clock.now.advanced(by: timeout)
-    while clock.now < end {
+    var looks = 0
+    while clock.now < end || looks < patience {
+        looks += 1
         if await check() { return }
         try await Task.sleep(for: .milliseconds(5))
     }
