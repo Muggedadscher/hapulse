@@ -4687,7 +4687,8 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<12 where !app.switches[bell].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
         settle()
         flip(bell)
-        XCTAssertTrue(waitFor(timeout: 20) { !isOn(bell) && off.exists }, "nothing says that the speakers go on ringing")
+        XCTAssertTrue(waitFor(timeout: 20) { !isOn(bell) && off.exists && status.label.hasPrefix("Hier klingelt es: Lautsprecher\nHome Assistant") },
+                      "nothing says that the speakers go on ringing: \(status.exists ? status.label : "no status")")
         settle()
         try save(app, "doorbell-keeps-ringing-failed-de")
 
@@ -4708,7 +4709,7 @@ final class ScreenshotTests: XCTestCase {
     private func openAgain(_ page: String, _ app: XCUIApplication) {
         let any = app.descendants(matching: .any), row = any["hp.settings.row.\(page)"].firstMatch
         if UIDevice.current.userInterfaceIdiom == .pad {
-            any["hp.settings.row.about"].firstMatch.tap()
+            any["hp.settings.row.device"].firstMatch.tap()
         } else {
             settingsBack(app)
         }

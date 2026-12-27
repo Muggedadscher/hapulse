@@ -308,12 +308,13 @@ private struct SpeakerStatusLine: View {
                     Button(l.t(off ? "glas.context.turnOff" : "doorbell.settings.speakersSetup"), action: retry)
                         .hpText(.footnote, weight: .semibold)
                         .foregroundStyle(.accentPart(.accentInk))
-                        .frame(minHeight: 44, alignment: .top)
-                        .padding(.top, 4)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                         .buttonStyle(.plain)
                         .hpPointer(.text)
                         .accessibilityIdentifier("hp.settings.doorbell.setup")
+                        // as high as a line of text, the touch area reaches beyond it
+                        .padding(.vertical, -9)
                 }
             }
         }
@@ -340,14 +341,15 @@ private struct SpeakerStatusLine: View {
     }
 
     private func words(_ l: Localizer) -> (text: String, again: Bool) {
-        switch status {
+        let rings = l.t("doorbell.settings.soundOf", ["name": .text(l.t("doorbell.settings.speakers"))])
+        return switch status {
         case .idle: (l.t("doorbell.settings.speakersHint"), false)
         case .checking: (l.t("doorbell.settings.speakersChecking"), false)
         case .saving: (l.t("doorbell.settings.speakersSaving"), false)
         case .saved: (l.t("doorbell.settings.speakersSaved"), false)
-        case .missing:
-            (off ? l.t("doorbell.settings.soundOf", ["name": .text(l.t("doorbell.settings.speakers"))]) : l.t("doorbell.settings.speakersMissing"), true)
-        case .failed(let f): (l.t("doorbell.settings.speakersProblem.\(f.problem.rawValue)") + (f.detail.isEmpty ? "" : " (\(f.detail))"), true)
+        case .missing: (off ? rings : l.t("doorbell.settings.speakersMissing"), true)
+        // off, the reason alone would not say that the speakers go on ringing
+        case .failed(let f): ((off ? rings + "\n" : "") + l.t("doorbell.settings.speakersProblem.\(f.problem.rawValue)") + (f.detail.isEmpty ? "" : " (\(f.detail))"), true)
         }
     }
 }
