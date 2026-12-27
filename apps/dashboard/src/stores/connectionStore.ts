@@ -27,6 +27,7 @@ import { useEntityStore } from './entityStore';
 import { onboardingRedirectUrl } from '../app/basename';
 import { startHASettingsSync, stopHASettingsSync } from '../ha/settingsSync';
 import { startGlobalSettings, stopGlobalSettings } from '../ha/globalSettings'; // [fork]
+import { withDemoWeather } from '../ha/demoWeather'; // [fork]
 import { withDoorDemoEntities, withDoorDemoRegistries } from '../door/doorDemo'; // [fork] Türcontroller
 import { startDemoControl, stopDemoControl } from '../ha/demoControl'; // [fork] lab checks, demo only
 import { isDefaultPersistenceAdapter } from '../persistence'; // [fork]
@@ -393,7 +394,7 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
       teardown();
       // [fork] + the door controller "Garden Gate" (door/doorDemo.ts; not in core's demo, the app's check cases use it)
       useEntityStore.getState().setRegistries(withDoorDemoRegistries(DEMO_REGISTRIES));
-      useEntityStore.getState().setEntities(withDoorDemoEntities({ ...DEMO_ENTITIES, 'zone.home': DEMO_ZONE }));
+      useEntityStore.getState().setEntities(withDemoWeather(withDoorDemoEntities({ ...DEMO_ENTITIES, 'zone.home': DEMO_ZONE })));
       // [fork] lab checks: setUrl = the energy page's setup link, setAdmin = the settings as a non-admin sees them
       startDemoControl({
         setUrl: (url) => set({ url }),

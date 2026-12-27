@@ -27,11 +27,10 @@
    The garage card has no header wrapper, its title row is the head; the system monitor's head
    holds symbol and title directly. The pool's cards: pool.css. A card whose
    head carries a control keeps its title in the surface (further below): the zones (view switch), the queue and the
-   library (player choice); on the music page the players' card joins them, so its column starts flush with Now Playing. The headless alarm panel stays a card as it
-   is. ---- */
+   library (player choice); on the music page the players' card joins them, so its column starts flush with Now Playing. ---- */
 :root[data-style='glas']
   :is(
-    .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
+    .security-page :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
@@ -49,7 +48,7 @@
 
 :root[data-style='glas']
   :is(
-    .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
+    .security-page :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
@@ -71,6 +70,7 @@
     .security-page
       :is(
         .people-list-card__header,
+        .alarm-panel-card__header,
         .locks-section-card__header,
         .garage-section-card__title-row,
         .sensor-section-card__header
@@ -97,6 +97,7 @@
       .security-page
         :is(
           .people-list-card__header,
+          .alarm-panel-card__header,
           .locks-section-card__header,
           .garage-section-card__title-row,
           .sensor-section-card__header
@@ -112,14 +113,13 @@
   }
 }
 
-/* ---- A card that is its own surface (title in the surface, a head tafel, the alarm panel, the music page's head) does not
+/* ---- A card that is its own surface (title in the surface, a head tafel, the music page's head) does not
    tint under the pointer: it is content, not a control (GLAS-DESIGN §6.3: rows, links and tiles answer the pointer).
    The classic `.card:hover` would paint `cardHover` on it. A card with its title above the surface has no background
    of its own (above). ---- */
 :root[data-style='glas']
   :is(
     .g-tafel,
-    .security-page .alarm-panel-card,
     .pool-layout .pool-hero,
     .room-page .room-temp-source,
     .music-page .card,
@@ -135,6 +135,7 @@
     .security-page
       :is(
         .people-list-card__title-row,
+        .alarm-panel-card__title-row,
         .locks-section-card__title-row,
         .garage-section-card__title-row,
         .sensor-section-card__title-row
@@ -150,7 +151,7 @@
 /* inside a header the row spans it (the garage's row is the card's own flex item and must not grow) */
 :root[data-style='glas']
   :is(
-    .security-page :is(.people-list-card__title-row, .locks-section-card__title-row, .sensor-section-card__title-row),
+    .security-page :is(.people-list-card__title-row, .alarm-panel-card__title-row, .locks-section-card__title-row, .sensor-section-card__title-row),
     .energy-page .energy-card__header > .energy-card__title-row,
     .system-page :is(.batteries-card__title-row, .activity-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
@@ -164,6 +165,7 @@
     .security-page
       :is(
         .people-list-card__icon-chip,
+        .alarm-panel-card__icon-chip,
         .locks-section-card__icon-chip,
         .garage-section-card__icon-chip,
         .sensor-section-card__icon-chip
@@ -185,6 +187,7 @@
     .security-page
       :is(
         .people-list-card__icon-chip,
+        .alarm-panel-card__icon-chip,
         .locks-section-card__icon-chip,
         .garage-section-card__icon-chip,
         .sensor-section-card__icon-chip
@@ -204,6 +207,7 @@
     .security-page
       :is(
         .people-list-card__title,
+        .alarm-panel-card__title,
         .locks-section-card__title,
         .garage-section-card__title,
         .sensor-section-card__title
@@ -229,6 +233,7 @@
     .security-page
       :is(
         .people-list-card__count,
+        .alarm-panel-card__count,
         .locks-section-card__count,
         .garage-section-card__count,
         .sensor-section-card__count
@@ -246,7 +251,7 @@
 :root[data-style='glas']
   .security-page
   .overview-grid__cell
-  :is(.people-list-card__count, .locks-section-card__count, .garage-section-card__count, .sensor-section-card__count) {
+  :is(.people-list-card__count, .alarm-panel-card__count, .locks-section-card__count, .garage-section-card__count, .sensor-section-card__count) {
   font-weight: 600;
 }
 
@@ -255,7 +260,7 @@
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing.overview-grid__cell
-    :is(.people-list-card__title, .locks-section-card__title, .garage-section-card__title, .sensor-section-card__title) {
+    :is(.people-list-card__title, .alarm-panel-card__title, .locks-section-card__title, .garage-section-card__title, .sensor-section-card__title) {
     flex: none;
     max-width: 100%;
   }
@@ -263,7 +268,7 @@
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing.overview-grid__cell
-    :is(.people-list-card__count, .locks-section-card__count, .garage-section-card__count, .sensor-section-card__count) {
+    :is(.people-list-card__count, .alarm-panel-card__count, .locks-section-card__count, .garage-section-card__count, .sensor-section-card__count) {
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
@@ -300,7 +305,7 @@
 :root[data-style='glas']
   .overview-grid__cell[class*='section-h-']
   :is(
-    .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
+    .security-page :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
@@ -313,7 +318,7 @@
 :root[data-style='glas']
   .overview-grid__cell[class*='section-h-']
   :is(
-    .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
+    .security-page :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
@@ -326,7 +331,7 @@
 :root[data-style='glas']
   .overview-grid__cell[class*='section-h-']
   :is(
-    .security-page :is(.people-list-card, .locks-section-card, .garage-section-card, .sensor-section-card),
+    .security-page :is(.people-list-card, .alarm-panel-card, .locks-section-card, .garage-section-card, .sensor-section-card),
     .energy-page :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water, .energy-gas),
     .system-page :is(.sys-monitor-card, .batteries-card, .activity-card),
     .automations-page :is(.auto-feed-card, .auto-cat-card),
@@ -470,7 +475,7 @@
   }
 }
 
-/* A card without a title above (hero, alarm) next to cards with one: from three columns on (where a hero shares its
+/* A card without a title above (hero) next to cards with one: from three columns on (where a hero shares its
    row) its surface starts on the line of theirs; the lane above it stays free like a row's title lane (44 + 6). A card
    that takes the whole row keeps its place: span 3 does in three columns, span 4 always. In edit mode the span sits on
    the cell's wrapper; edit.css draws the lane there (with the bar in it). */
@@ -483,7 +488,6 @@
     )
     :is(
       .security-page .security-hero-card,
-      .security-page .alarm-panel-card,
       .energy-page .energy-hero,
       .system-page .system-hero-card,
       .automations-page .auto-hero-card,
@@ -498,7 +502,6 @@
     .overview-grid__cell.overview-grid__cell--span-3
     :is(
       .security-page .security-hero-card,
-      .security-page .alarm-panel-card,
       .energy-page .energy-hero,
       .system-page .system-hero-card,
       .automations-page .auto-hero-card,

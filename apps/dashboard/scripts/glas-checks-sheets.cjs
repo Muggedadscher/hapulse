@@ -253,7 +253,7 @@ module.exports = function sheets(h) {
       const ipad = await open('ipadUpright', 'glas', '/');
       res.ipad = await openWin(ipad.page, 'win-people');
       await ipad.close();
-      const widths = { 'win-people': 440, 'win-weather': 500, 'win-lights': 480, 'win-doors': 460, 'win-garage': 560, 'win-locks': 560,
+      const widths = { 'win-people': 440, 'win-weather': 720, 'win-lights': 480, 'win-doors': 460, 'win-garage': 560, 'win-locks': 560,
         'win-alarm': 460, 'win-pool': 480, 'win-media': 480, 'win-climate': 760, 'win-blinds': 780, 'win-waste': 440,
         'win-heating': 780 };
       res.desktop = {};
@@ -563,6 +563,10 @@ module.exports = function sheets(h) {
       for (const name of ['win-weather', 'win-nvr-setup', 'win-nvr-rooms']) {
         const sc = scenes[name];
         const w = await open('phone', 'glas', sc.path, sc);
+        // the choice of the source stands there with a second one only
+        if (name === 'win-weather') {
+          await ev(w.page, () => window.__hapulseDemo.patch('weather.second', { state: 'sunny', attributes: { friendly_name: 'Second' } }));
+        }
         await openWin(w.page, name);
         // the demo Sentinel has no cameras, so the rooms window shows no select: one row as NvrCameraRoomsModal renders it
         if (name === 'win-nvr-rooms') {
@@ -571,7 +575,8 @@ module.exports = function sheets(h) {
             + '<select class="nvr-select__native"><option value="">–</option></select></span></label></div>'));
         }
         res.fields[name] = await ev(w.page, () => [...document.querySelectorAll('.modal-panel input:not([type=checkbox]):not([type=range]), .modal-panel select, .modal-panel textarea')]
-          .filter((e) => __g.visible(e)).map((e) => parseFloat(getComputedStyle(e).fontSize)));
+          // the weather's source lies invisible over its "⋯"
+          .filter((e) => __g.visible(e) || e.matches('.g-wx-more > select')).map((e) => parseFloat(getComputedStyle(e).fontSize)));
         await w.close();
       }
       const r = await open('phone', 'glas', '/', { reduce: true });

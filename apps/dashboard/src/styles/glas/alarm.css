@@ -1,0 +1,301 @@
+/* [fork] Glas — an alarm panel as in the native app (components/security/AlarmPanelCard.tsx): the state and the modes as
+   one list, in the window behind the alarm chip and on the security page. The page card's title and surface are the
+   frame (pages.css), its place while editing is edit.css, the code pad is sheet-content.css. */
+
+/* ---- The window: one panel under a big shield, several with their names ---- */
+:root[data-style='glas'] .alarm-modal__content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-family: var(--g-font);
+}
+
+:root[data-style='glas'] .alarm-modal__content[data-several] {
+  padding-top: 14px;
+}
+
+:root[data-style='glas'] .alarm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] {
+  gap: 20px;
+}
+
+:root[data-style='glas'] .alarm-panel__head {
+  --g-alarm-soft: var(--g-fill);
+  --g-alarm-ink: var(--g-label-2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+:root[data-style='glas'] .alarm-panel__head[data-tone='armed'] {
+  --g-alarm-soft: var(--g-green-soft);
+  --g-alarm-ink: var(--g-green-ink);
+}
+
+:root[data-style='glas'] .alarm-panel__head[data-tone='warning'] {
+  --g-alarm-soft: var(--g-warn-soft);
+  --g-alarm-ink: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .alarm-panel__head[data-tone='triggered'] {
+  --g-alarm-soft: var(--g-red-soft);
+  --g-alarm-ink: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .alarm-panel__shield {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--g-alarm-soft);
+  color: var(--g-alarm-ink);
+  transition: background-color 300ms ease;
+}
+
+:root[data-style='glas'] .alarm-panel__shield > svg {
+  width: 21px;
+  height: 21px;
+  animation: g-alarm-in var(--g-d-bouncy) var(--g-spring-bouncy) backwards;
+}
+
+/* a halo around the shield of a panel that has gone off */
+:root[data-style='glas'] .alarm-panel__head[data-tone='triggered'] > .alarm-panel__shield {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-alarm-soft) 55%, transparent);
+}
+
+/* while the panel arms, waits for the code or has gone off, its shield breathes */
+:root[data-style='glas'] .alarm-panel__head:is([data-tone='warning'], [data-tone='triggered']) > .alarm-panel__shield > svg {
+  animation: g-alarm-breathe 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes g-alarm-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes g-alarm-breathe {
+  to {
+    opacity: 0.55;
+    transform: scale(0.93);
+  }
+}
+
+:root[data-style='glas'] .alarm-panel__name {
+  margin: 0;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+  letter-spacing: 0;
+}
+
+:root[data-style='glas'] .alarm-panel__state {
+  margin: 0;
+  color: var(--g-label-2);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* green and grey are said by the words; amber and red also colour them */
+:root[data-style='glas'] .alarm-panel__head:is([data-tone='warning'], [data-tone='triggered']) .alarm-panel__state {
+  color: var(--g-alarm-ink);
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] > .alarm-panel__head {
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  text-align: center;
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] .alarm-panel__shield {
+  width: 84px;
+  height: 84px;
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] > [data-tone='triggered'] > .alarm-panel__shield {
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--g-alarm-soft) 55%, transparent);
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] .alarm-panel__shield > svg {
+  width: 42px;
+  height: 42px;
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] .alarm-panel__state {
+  color: var(--g-label);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+:root[data-style='glas'] .alarm-panel[data-place='alone'] > [data-tone='triggered'] .alarm-panel__state {
+  color: var(--g-red-ink);
+}
+
+/* ---- The modes: rows of 52, the one that stands out on a ground of its own (radius 20 in the list's 26) ---- */
+:root[data-style='glas'] .alarm-list {
+  position: relative;
+  isolation: isolate;
+  padding: 6px;
+  border-radius: 26px;
+  background: var(--g-group);
+}
+
+/* on the page the card's surface (pages.css) is the list's; its padding of 16 becomes the list's 6 */
+:root[data-style='glas'] .alarm-panel-card > .alarm-list {
+  margin: -10px;
+  background: none;
+}
+
+:root[data-style='glas'] .alarm-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+  cursor: pointer;
+  transition: color 250ms ease, opacity 250ms ease;
+}
+
+:root[data-style='glas'] .alarm-btn > svg {
+  flex: none;
+}
+
+:root[data-style='glas'] .alarm-btn:not([data-marked]) > svg {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .alarm-btn__label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* separators from the names on; the row that stands out has none */
+:root[data-style='glas'] .alarm-btn:not([data-marked]) + .alarm-btn:not([data-marked])::before {
+  content: '';
+  position: absolute;
+  inset: 0 8px auto 50px;
+  height: 0.5px;
+  background: var(--g-sep);
+}
+
+:root[data-style='glas'] .alarm-btn__mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--g-fill);
+  transition: background-color 250ms ease;
+}
+
+:root[data-style='glas'] .alarm-btn[data-marked] {
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .alarm-btn[data-marked='armed'] {
+  color: var(--g-green-ink);
+}
+
+:root[data-style='glas'] .alarm-btn[data-marked='armed'] > .alarm-btn__mark {
+  background: var(--g-green-soft);
+}
+
+:root[data-style='glas'] .alarm-btn[data-marked='urged'] {
+  color: var(--g-on-prominent);
+}
+
+:root[data-style='glas'] .alarm-btn[data-marked='urged'] > .alarm-btn__mark {
+  background: var(--g-prominent);
+}
+
+:root[data-style='glas'] .alarm-btn:disabled {
+  cursor: default;
+}
+
+:root[data-style='glas'] .alarm-btn:disabled:not(.alarm-btn--active) {
+  opacity: 0.45;
+}
+
+:root[data-style='glas'] .alarm-btn:active:not(:disabled) {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .alarm-btn:not(:disabled):hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .alarm-btn:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+/* ---- The page card ---- */
+:root[data-style='glas'] .security-page .alarm-panel-card {
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-style='glas'] .security-page .alarm-panel-card__title-row {
+  display: flex;
+  align-items: center;
+}
+
+:root[data-style='glas'] .security-page .alarm-panel-card__icon-chip {
+  display: flex;
+}
+
+/* the state, while no mode has the tick */
+:root[data-style='glas'] .security-page .alarm-panel-card__count {
+  margin-left: auto;
+}
+
+:root[data-style='glas'] .security-page .alarm-panel-card__count[data-tone='warning'] {
+  color: var(--g-warn-ink);
+}
+
+:root[data-style='glas'] .security-page .alarm-panel-card__count[data-tone='triggered'] {
+  color: var(--g-red-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas']
+    .alarm-panel__head:is([data-tone='calm'], [data-tone='armed'], [data-tone='warning'], [data-tone='triggered'])
+    > .alarm-panel__shield
+    > svg {
+    animation: none;
+  }
+}
+
+/* forced colours take the grounds away: the list and the shield keep an edge, the row that stands out a Highlight one */
+@media (forced-colors: active) {
+  :root[data-style='glas'] :is(.alarm-list, .alarm-panel__shield) {
+    border: 1px solid CanvasText;
+  }
+
+  :root[data-style='glas'] .alarm-btn__mark {
+    border: 2px solid Highlight;
+  }
+
+  :root[data-style='glas'] .alarm-btn:not([data-marked]) + .alarm-btn:not([data-marked])::before {
+    background: CanvasText;
+  }
+}

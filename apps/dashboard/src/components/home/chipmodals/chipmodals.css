@@ -360,11 +360,3 @@
   background: currentColor;
   flex-shrink: 0;
 }
-
-/* ---- Alarm Modal ---- */
-.alarm-modal__content .alarm-panel-card {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-}

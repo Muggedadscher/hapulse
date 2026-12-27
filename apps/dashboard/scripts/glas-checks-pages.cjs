@@ -540,6 +540,7 @@ module.exports = function pages(h) {
       // verriegeln" and "Alle schließen / öffnen" 6 below the head on the page, the surface 10 below them
       const CARDS = [
         ['/security', '.people-list-card', '.people-list-card__title', '.people-list-card__icon-chip', 'above', true],
+        ['/security', '.alarm-panel-card', '.alarm-panel-card__title', '.alarm-panel-card__icon-chip', 'above', 6],
         ['/security', '.locks-section-card', '.locks-section-card__title', '.locks-section-card__icon-chip', 'buttons'],
         ['/security', '.garage-section-card', '.garage-section-card__title', '.garage-section-card__icon-chip', 'buttons'],
         ['/security', '.sensor-section-card', '.sensor-section-card__title', '.sensor-section-card__icon-chip', 'above', true],
@@ -627,7 +628,7 @@ module.exports = function pages(h) {
 
     // ---- K89/K90/K85 the frame. Columns by content width (1920/1440/1100/900: 4/3/2/2; a grid whose cards all span
     //      two columns takes four from 900 px of content), no page wider than the window; a card without a title above
-    //      (hero, alarm panel) starts its surface on the line of its neighbours' surfaces; the heroes are
+    //      (hero) starts its surface on the line of its neighbours' surfaces; the heroes are
     //      tafeln (§7.34): the state as the head's colour (security disarmed/armed/triggered, system healthy), the
     //      symbol in a circle 56, no capitals, no wash, figures coloured only by state; the camera section has neither
     //      head nor surface; no element of a page that became a size container is fixed (windows and menus are
@@ -659,7 +660,7 @@ module.exports = function pages(h) {
               const wide = !!grid && ![...grid.children].some((c) => c.classList.contains('overview-grid__cell')
                 && ![...c.classList].some((k) => k.startsWith('overview-grid__cell--span-')));
               // a headless card next to a card with a title above: same row = cells start on the same line
-              const HEADLESS = '.security-hero-card, .alarm-panel-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card';
+              const HEADLESS = '.security-hero-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card';
               const titled = [...document.querySelectorAll('.page .card')].filter((c) => getComputedStyle(c, '::before').content !== 'none'
                 && getComputedStyle(c).backgroundColor === 'rgba(0, 0, 0, 0)' && c.getClientRects().length);
               const pairs = [];
@@ -1705,7 +1706,7 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // Security H: the hero by alarm state (demo control), the triggered alarm card's ring; a mode reaches the code
+        // Security H: the hero by alarm state (demo control), the alarm list's row that stands out; a mode reaches the code
         // pad (Escape leaves the state), without a code one tap switches; there is no "unlock all", "lock all"
         // locks; the garage's "open all" asks, "close all" closes; the camera badge, people, doors, windows and motion
         if (keepPart('security')) {
@@ -1722,8 +1723,8 @@ module.exports = function pages(h) {
               d.remove();
               return v;
             }, n);
-            const [label, green, red, redRing, actDel, onBadge] = [await tok('--g-label'), await tok('--g-green-ink'),
-              await tok('--g-red-ink'), await tok('--g-red'), await tok('--g-act-del'), await tok('--g-on-badge')];
+            const [label, green, red, actDel, onBadge] = [await tok('--g-label'), await tok('--g-green-ink'),
+              await tok('--g-red-ink'), await tok('--g-act-del'), await tok('--g-on-badge')];
             // the demo's hallway motion burst writes its snapshot back after 3 s and would undo a patch made meanwhile:
             // without the sensor there is no burst (drop, wait a pending one out, drop again; it returns for the badge)
             const HALL = 'binary_sensor.hallway_motion';
@@ -1743,11 +1744,16 @@ module.exports = function pages(h) {
                 return e && getComputedStyle(e).color;
               })) === want;
             }
-            const ring = await ev(page, () => {
-              const cs = getComputedStyle(document.querySelector('.security-page .alarm-panel-card'));
-              return `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor} ${cs.outlineOffset}`;
-            });
-            const ringOk = ring === `solid 2px ${redRing} -2px`;
+            // the one row that stands out: the mode the panel is in, or disarming while it arms or has gone off
+            const rows = {};
+            for (const [st, want] of [['disarmed', 'disarm calm'], ['armed_night', 'night armed'], ['arming', 'disarm urged'],
+              ['triggered', 'disarm urged'], ['unavailable', '']]) {
+              await patch(ALARM, { state: st });
+              await sleep(200);
+              rows[st] = (await ev(page, () => [...document.querySelectorAll('.security-page .alarm-btn[data-marked]')]
+                .map((b) => `${/alarm-btn--(home|away|night|vacation|disarm)/.exec(b.className)[1]} ${b.dataset.marked}`).join())) === want;
+            }
+            const rowsOk = Object.values(rows).every(Boolean);
             await patch(ALARM, { state: 'disarmed' });
             await sleep(200);
 
@@ -1832,8 +1838,8 @@ module.exports = function pages(h) {
             const listsOk = lists.people.length >= 2 && ['doors', 'windows', 'motion'].every((k) => titles.includes(DE[`security.section.label.${k}`]))
               && lists.sensors.every((x) => x.rows.length >= 1 && x.rows.every((r) => !r.endsWith('|') && !r.startsWith('|')));
 
-            const ok = Object.values(hero).every(Boolean) && ringOk && alarmOk && locksOk && garageOk && badgeOk && listsOk;
-            res[`${device}-security`] = { ok, hero, ring: ringOk ? 'ok' : ring, pad, dots, padLeft, direct, locks: [l1, lockButtons, l2],
+            const ok = Object.values(hero).every(Boolean) && rowsOk && alarmOk && locksOk && garageOk && badgeOk && listsOk;
+            res[`${device}-security`] = { ok, hero, rows, pad, dots, padLeft, direct, locks: [l1, lockButtons, l2],
               garage: [gAsked, g1, g2], badge, lists };
           } catch (e) {
             res[`${device}-security`] = { ok: false, error: String(e.message).slice(0, 200) };

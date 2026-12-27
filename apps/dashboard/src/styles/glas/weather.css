@@ -1,0 +1,577 @@
+/* [fork] Glas — the weather window as in the native app (GLAS-DESIGN §7.18; components/home/chipmodals/WeatherModal.tsx,
+   components/glas/weather/WeatherDrawings.tsx). The drawings draw themselves once when they appear; with reduced motion
+   they are simply there. The weather line under the greeting is titles.css. */
+
+:root[data-style='glas'] .weather-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--g-label);
+  font-family: var(--g-font);
+  container: g-wx / inline-size;
+}
+
+:root[data-style='glas'] .weather-modal :is(p, h3, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* for the screen reader: the facts of a row or column in one sentence */
+:root[data-style='glas'] .g-wx-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- "⋯" in the head: the system's menu lies invisible over the circle ---- */
+:root[data-style='glas'] .g-wx-more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-wx-more > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px; /* iOS zooms the page on a smaller field */
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-wx-more:has(> select:focus-visible) > .g-sheet-header__close-circle {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-wx-more:hover > .g-sheet-header__close-circle {
+    background: var(--g-fill-2);
+  }
+}
+
+/* ---- Now ---- */
+:root[data-style='glas'] .g-wx-now {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px 18px 16px;
+  border-radius: 26px;
+  background: var(--bg-card);
+}
+
+:root[data-style='glas'] .g-wx-now::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--g-blue-soft);
+  mask-image: linear-gradient(135deg, rgb(0 0 0), rgb(0 0 0 / 0.35));
+}
+
+:root[data-style='glas'] .g-wx-now__icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: -1;
+  color: var(--g-label-2);
+  opacity: 0.55;
+}
+
+:root[data-style='glas'] .g-wx-now__temp {
+  font-size: 48px;
+  line-height: 54px;
+  font-weight: 700;
+}
+
+:root[data-style='glas'] .g-wx-now__condition {
+  max-width: calc(100% - 112px);
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-wx-now .g-wx-now__span {
+  margin-top: 2px;
+  color: var(--g-label-2);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:root[data-style='glas'] .g-wx-now .g-wx-now__next {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* ---- Cards ---- */
+:root[data-style='glas'] .g-wx-card {
+  overflow: hidden;
+  padding: 14px 16px;
+  border-radius: 26px;
+  background: var(--g-group);
+}
+
+:root[data-style='glas'] .g-wx-card__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root[data-style='glas'] .g-wx-card__head > svg {
+  flex: none;
+}
+
+:root[data-style='glas'] .g-wx-card__head > h3 {
+  font: 600 13px / 18px var(--g-font);
+  letter-spacing: 0;
+}
+
+:root[data-style='glas'] .g-wx-card__head > span {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* ---- Hours: columns of 52, the curve through all of them ---- */
+:root[data-style='glas'] .g-wx-hours__scroll {
+  position: relative;
+  margin: 0 -16px;
+  padding: 0 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+:root[data-style='glas'] .g-wx-hours__scroll:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+/* a mouse without a sideways wheel needs something to pull */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-style='glas'] .g-wx-hours__scroll {
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--g-fill-2) transparent;
+  }
+}
+
+:root[data-style='glas'] .g-wx-hours ul {
+  display: flex;
+  width: max-content;
+}
+
+:root[data-style='glas'] .g-wx-hours li {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 52px;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-wx-hours__time {
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root[data-style='glas'] .g-wx-hours li[data-first] > .g-wx-hours__time {
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-wx-hours li > svg {
+  margin-top: 8px;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-wx-card li > svg[data-wet] {
+  color: var(--g-blue-ink);
+}
+
+:root[data-style='glas'] .g-wx-hours__amount {
+  height: 16px;
+  margin-bottom: 46px;
+  color: var(--g-blue-ink);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+:root[data-style='glas'] .g-wx-hours__temp {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-wx-curve {
+  position: absolute;
+  top: 64px;
+  left: 6px;
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-wx-curve > path {
+  fill: none;
+  stroke: var(--g-orange);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: g-wx-draw 1100ms ease-out backwards;
+}
+
+:root[data-style='glas'] .g-wx-curve > circle {
+  fill: var(--g-orange);
+  stroke: var(--g-group);
+  stroke-width: 2;
+}
+
+@keyframes g-wx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---- Days ---- */
+:root[data-style='glas'] .g-wx-days {
+  padding-bottom: 4px;
+}
+
+:root[data-style='glas'] .g-wx-days li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 50px 24px 50px 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 17px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-wx-days li + li {
+  border-top: 0.5px solid var(--g-sep);
+}
+
+:root[data-style='glas'] .g-wx-days__name {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-wx-days li[data-today] > .g-wx-days__name {
+  overflow: visible;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-wx-days li > svg {
+  justify-self: center;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .g-wx-days__amount {
+  color: var(--g-blue-ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-wx-days__low {
+  color: var(--g-label-2);
+  text-align: right;
+}
+
+:root[data-style='glas'] .g-wx-days__high {
+  font-weight: 600;
+  text-align: right;
+}
+
+:root[data-style='glas'] .g-wx-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-wx-bar__range {
+  position: absolute;
+  inset: 0 auto 0 min(calc(var(--from) * 100%), calc(100% - 6px));
+  width: max(6px, calc((var(--to) - var(--from)) * 100%));
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--g-teal), var(--g-yellow));
+  animation: g-wx-grow 500ms ease-out calc(var(--i) * 40ms) backwards;
+}
+
+@keyframes g-wx-grow {
+  from {
+    width: 6px;
+  }
+}
+
+:root[data-style='glas'] .g-wx-bar__now {
+  position: absolute;
+  top: -4px;
+  left: calc(var(--at) * 100% - 7px);
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--g-group);
+  border-radius: 50%;
+  background: var(--g-label);
+}
+
+/* ---- Sun ---- */
+:root[data-style='glas'] .g-wx-sun {
+  position: relative;
+  height: 104px;
+}
+
+:root[data-style='glas'] .g-wx-sun > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+:root[data-style='glas'] .g-wx-sun path {
+  fill: none;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+:root[data-style='glas'] .g-wx-sun__night {
+  stroke: var(--g-fill-2);
+}
+
+:root[data-style='glas'] .g-wx-sun__day {
+  stroke: var(--g-yellow);
+}
+
+:root[data-style='glas'] .g-wx-sun__horizon {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--g-sep);
+}
+
+:root[data-style='glas'] .g-wx-sun__dot {
+  position: absolute;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 2px solid var(--g-group);
+  border-radius: 50%;
+  background: var(--g-label-3);
+}
+
+:root[data-style='glas'] .g-wx-sun__dot[data-up] {
+  background: var(--g-yellow);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-yellow) 25%, transparent);
+}
+
+:root[data-style='glas'] .g-wx-daylight__times {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .g-wx-daylight__times > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+:root[data-style='glas'] .g-wx-daylight__times svg {
+  color: var(--g-label-2);
+}
+
+/* ---- Tiles: two in a row, four where the window is wide ---- */
+:root[data-style='glas'] .g-wx-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@container g-wx (min-width: 640px) {
+  :root[data-style='glas'] .g-wx-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:root[data-style='glas'] .g-wx-tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 128px;
+  padding: 14px 15px;
+  border-radius: 22px;
+  background: var(--g-group);
+}
+
+:root[data-style='glas'] .g-wx-tile__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-wx-tile__title > svg {
+  flex: none;
+}
+
+:root[data-style='glas'] .g-wx-tile__main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+
+:root[data-style='glas'] .g-wx-tile__value {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-wx-tile__unit {
+  color: var(--g-label-2);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* the wind's unit names the direction and stands below its figure */
+:root[data-style='glas'] .g-wx-tile__wind {
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-wx-tile__wind > :is(.g-wx-tile__value, .g-wx-tile__unit) {
+  display: block;
+}
+
+:root[data-style='glas'] .g-wx-tile__wind > .g-wx-tile__unit,
+:root[data-style='glas'] .g-wx-tile__note {
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+:root[data-style='glas'] .g-wx-compass {
+  flex: none;
+}
+
+:root[data-style='glas'] .g-wx-compass > circle {
+  fill: none;
+  stroke: var(--g-fill-2);
+  stroke-width: 3;
+}
+
+:root[data-style='glas'] .g-wx-compass > text {
+  fill: var(--g-label-2);
+  font: 600 10px var(--g-font);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+:root[data-style='glas'] .g-wx-compass > g {
+  fill: var(--g-blue-ink);
+  rotate: var(--turn);
+  animation: g-wx-turn 800ms ease-out backwards;
+}
+
+@keyframes g-wx-turn {
+  from {
+    rotate: 0deg;
+  }
+}
+
+:root[data-style='glas'] .g-wx-uv {
+  position: relative;
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--g-green), var(--g-yellow), var(--g-orange), var(--g-red), var(--g-purple));
+}
+
+:root[data-style='glas'] .g-wx-uv > span {
+  position: absolute;
+  top: -4px;
+  left: calc(var(--at) * (100% - 14px));
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--g-glyph-dark);
+  border-radius: 50%;
+  background: var(--g-knob);
+  animation: g-wx-slide 700ms ease-out backwards;
+}
+
+@keyframes g-wx-slide {
+  from {
+    left: 0;
+  }
+}
+
+:root[data-style='glas'] .weather-modal .g-wx-foot {
+  padding: 0 4px;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas']
+    :is(.g-wx-curve > path, .g-wx-bar__range, .g-wx-compass > g, .g-wx-uv > span) {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] :is(.g-wx-now, .g-wx-card, .g-wx-tile, .g-wx-bar, .g-wx-uv) {
+    border: 1px solid CanvasText;
+  }
+
+  :root[data-style='glas'] :is(.g-wx-bar__range, .g-wx-sun__horizon) {
+    background: CanvasText;
+  }
+
+  :root[data-style='glas'] :is(.g-wx-bar__now, .g-wx-sun__dot, .g-wx-uv > span) {
+    border-color: Canvas;
+    background: Highlight;
+  }
+
+  :root[data-style='glas'] :is(.g-wx-curve > path, .g-wx-sun__night, .g-wx-sun__day, .g-wx-compass > circle) {
+    stroke: CanvasText;
+  }
+
+  :root[data-style='glas'] .g-wx-compass > :is(text, g) {
+    fill: CanvasText;
+  }
+}

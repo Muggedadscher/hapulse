@@ -1,374 +1,267 @@
-import React from 'react';
+/**
+ * [fork] The weather window, as in the native app (`WeatherWindow`): now with a sentence about what comes, the next 24
+ * hours as a curve, the days as bars in one span, the sun's way and what else the source measures. An admin chooses the
+ * source for everybody behind "⋯". Looks in styles/glas/weather.css.
+ */
+
+import { useId } from 'react';
+import type { ReactNode } from 'react';
 import {
-  Sun, Moon, CloudSun, Cloud, CloudRain, CloudLightning, CloudSnow,
-  Wind, Droplets, Thermometer, Gauge, Eye, ArrowUp, ArrowDown, ChevronDown,
+  CalendarDays, Clock, Cloud, CloudSun, Droplets, Ellipsis, Eye, Gauge, Sun, Sunrise, Sunset, Thermometer, Wind, type LucideIcon,
 } from 'lucide-react';
-import type { HassEntity, Locale, WeatherForecast } from '@hapulse/core';
+import { homeName, sunToday, upcomingForecast, weatherBars } from '@hapulse/core';
+import type { HassEntity, SunTimes, WeatherForecast } from '@hapulse/core';
 import { Modal } from '../../ui/Modal';
 import { EmptyState } from '../../ui/EmptyState';
-import { useWeatherEntity, useWeatherEntities } from '../../../ha/hooks';
+import { weatherIcon } from '../../glas/weatherIcon';
+import { Compass, HoursCurve, SunArc, TemperatureBar, UvScale } from '../../glas/weather/WeatherDrawings';
+import {
+  amount, clock, dayName, daylight, degrees, highLow, hour, sentence, shortHour, weatherTiles, type WeatherTile, type WeatherTileKind,
+} from '../../glas/weather/weatherText';
+import { useCanEdit, useSunEntity, useWeatherEntities, useWeatherEntity } from '../../../ha/hooks';
+import { useWeatherForecast } from '../../../ha/useWeatherForecast';
+import { useLocale, useStateLabel, useT } from '../../../i18n/useT';
+import { useEntityName } from '../../../lib/entityName';
+import { useNow } from '../../../lib/useNow';
+import { useEntityStore } from '../../../stores/entityStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
-import { useCanEdit } from '../../../ha/hooks'; // [fork]
-import { useLocale, useT, useStateLabel } from '../../../i18n/useT';
-import type { TFunction } from '../../../i18n/useT';
-import './WeatherModal.css';
-import { formatNumber, upcomingForecast } from '@hapulse/core'; // [fork]
-import { useWeatherForecast } from '../../../ha/useWeatherForecast'; // [fork]
 
-// ---------------------------------------------------------------------------
-// Icon maps
-// ---------------------------------------------------------------------------
-
-const CONDITION_ICON_LG: Record<string, React.ReactNode> = {
-  sunny:             <Sun           size={56} strokeWidth={1.5} />,
-  'clear-night':     <Moon          size={56} strokeWidth={1.5} />,
-  partlycloudy:      <CloudSun      size={56} strokeWidth={1.5} />,
-  cloudy:            <Cloud         size={56} strokeWidth={1.5} />,
-  rainy:             <CloudRain     size={56} strokeWidth={1.5} />,
-  pouring:           <CloudRain     size={56} strokeWidth={1.5} />,
-  snowy:             <CloudSnow     size={56} strokeWidth={1.5} />,
-  lightning:         <CloudLightning size={56} strokeWidth={1.5} />,
-  'lightning-rainy': <CloudLightning size={56} strokeWidth={1.5} />,
-  fog:               <Wind          size={56} strokeWidth={1.5} />,
-  windy:             <Wind          size={56} strokeWidth={1.5} />,
-  'windy-variant':   <Wind          size={56} strokeWidth={1.5} />,
-  hail:              <CloudRain     size={56} strokeWidth={1.5} />,
-};
-
-const CONDITION_ICON_SM: Record<string, React.ReactNode> = {
-  sunny:             <Sun           size={18} strokeWidth={1.75} />,
-  'clear-night':     <Moon          size={18} strokeWidth={1.75} />,
-  partlycloudy:      <CloudSun      size={18} strokeWidth={1.75} />,
-  cloudy:            <Cloud         size={18} strokeWidth={1.75} />,
-  rainy:             <CloudRain     size={18} strokeWidth={1.75} />,
-  pouring:           <CloudRain     size={18} strokeWidth={1.75} />,
-  snowy:             <CloudSnow     size={18} strokeWidth={1.75} />,
-  lightning:         <CloudLightning size={18} strokeWidth={1.75} />,
-  'lightning-rainy': <CloudLightning size={18} strokeWidth={1.75} />,
-  fog:               <Wind          size={18} strokeWidth={1.75} />,
-  windy:             <Wind          size={18} strokeWidth={1.75} />,
-  'windy-variant':   <Wind          size={18} strokeWidth={1.75} />,
-  hail:              <CloudRain     size={18} strokeWidth={1.75} />,
-};
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function conditionGradient(condition: string, isNight: boolean): string {
-  if (isNight || condition === 'clear-night') {
-    return 'radial-gradient(ellipse 120% 80% at 80% 20%, rgba(63,48,120,0.45) 0%, transparent 65%)';
-  }
-  switch (condition) {
-    case 'sunny':
-      return 'radial-gradient(ellipse 120% 80% at 80% 10%, rgba(232,168,75,0.38) 0%, transparent 65%)';
-    case 'rainy':
-    case 'pouring':
-      return 'radial-gradient(ellipse 120% 80% at 70% 20%, rgba(80,100,160,0.38) 0%, transparent 65%)';
-    case 'snowy':
-      return 'radial-gradient(ellipse 120% 80% at 80% 20%, rgba(180,210,240,0.32) 0%, transparent 65%)';
-    case 'lightning':
-    case 'lightning-rainy':
-      return 'radial-gradient(ellipse 120% 80% at 80% 20%, rgba(120,80,200,0.35) 0%, transparent 65%)';
-    case 'cloudy':
-    case 'partlycloudy':
-    case 'fog':
-      return 'radial-gradient(ellipse 120% 80% at 70% 20%, rgba(110,120,140,0.28) 0%, transparent 65%)';
-    default:
-      return 'radial-gradient(ellipse 120% 80% at 80% 20%, rgba(100,110,130,0.22) 0%, transparent 65%)';
-  }
-}
-
-function formatForecastLabel(datetime: string, isHourly: boolean, t: TFunction, locale: Locale): string {
-  try {
-    const d = new Date(datetime);
-    if (isHourly) {
-      return d.toLocaleTimeString(locale, { hour: 'numeric' });
-    }
-    const today = new Date();
-    const isToday =
-      d.getDate() === today.getDate() &&
-      d.getMonth() === today.getMonth() &&
-      d.getFullYear() === today.getFullYear();
-    if (isToday) return t('home.chipmodals.weather.today');
-    return d.toLocaleDateString(locale, { weekday: 'short' });
-  } catch {
-    return '';
-  }
-}
-
-function detectHourly(forecast: WeatherForecast[]): boolean {
-  const first = forecast[0];
-  const second = forecast[1];
-  if (!first || !second) return false;
-  const diff = new Date(second.datetime).getTime() - new Date(first.datetime).getTime();
-  return diff < 6 * 60 * 60 * 1000; // < 6 hours → hourly
-}
-
-function windBearingLabel(bearing: number | string | undefined): string {
-  if (bearing == null) return '';
-  if (typeof bearing === 'string') return bearing;
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  return dirs[Math.round(bearing / 45) % 8] ?? '';
-}
-
-// ---------------------------------------------------------------------------
-// Stat chip
-// ---------------------------------------------------------------------------
-
-interface StatProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}
-
-function Stat({ icon, label, value }: StatProps) {
-  return (
-    <div className="weather-modal__stat">
-      <span className="weather-modal__stat-icon" aria-hidden="true">{icon}</span>
-      <span className="weather-modal__stat-label">{label}</span>
-      <span className="weather-modal__stat-value">{value}</span>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Forecast row
-// ---------------------------------------------------------------------------
-
-interface ForecastRowProps {
-  entry: WeatherForecast;
-  label: string;
-  tempUnit: string;
-  precipUnit: string; // [fork]
-}
-
-function ForecastRow({ entry, label, tempUnit, precipUnit }: ForecastRowProps) {
-  const locale = useLocale(); // [fork]
-  const icon = CONDITION_ICON_SM[entry.condition] ?? <Cloud size={18} strokeWidth={1.75} />;
-  const precip = entry.precipitation != null && entry.precipitation >= 0.05; // [fork] never "0 mm"
-
-  return (
-    <div className="weather-modal__forecast-row">
-      <span className="weather-modal__forecast-label">{label}</span>
-      <span className="weather-modal__forecast-icon" aria-hidden="true">{icon}</span>
-      {precip ? (
-        <span className="weather-modal__forecast-precip">
-          <Droplets size={12} strokeWidth={1.75} />
-          {formatNumber(entry.precipitation!, locale, { maxDecimals: entry.precipitation! < 10 ? 1 : 0 })} {precipUnit /* [fork] 0.5 mm, not 1 mm */}
-        </span>
-      ) : (
-        <span className="weather-modal__forecast-precip weather-modal__forecast-precip--none" />
-      )}
-      <span className="weather-modal__forecast-hi">
-        <ArrowUp size={11} strokeWidth={2} />
-        {Math.round(entry.temperature)}{tempUnit}
-      </span>
-      {entry.templow != null && (
-        <span className="weather-modal__forecast-lo">
-          <ArrowDown size={11} strokeWidth={2} />
-          {Math.round(entry.templow)}{tempUnit}
-        </span>
-      )}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Modal
-// ---------------------------------------------------------------------------
+const HOURS = 24;
+const DAYS = 10;
 
 interface WeatherModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-// ---------------------------------------------------------------------------
-// Weather entity picker (edit mode only)
-// ---------------------------------------------------------------------------
-
-interface WeatherPickerProps {
-  entities: HassEntity[];
-  value: string;
-  onChange: (id: string) => void;
-}
-
-function WeatherEntityPicker({ entities, value, onChange }: WeatherPickerProps) {
-  const t = useT();
-  return (
-    <div className="weather-modal__picker">
-      <label className="weather-modal__picker-label" htmlFor="weather-entity-select">
-        {t('home.chipmodals.weather.entityLabel')}
-      </label>
-      <div className="weather-modal__picker-select">
-        <select
-          id="weather-entity-select"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          aria-label={t('home.chipmodals.weather.entityLabel')}
-        >
-          {entities.map((e) => (
-            <option key={e.entity_id} value={e.entity_id}>
-              {(e.attributes.friendly_name as string | undefined) ?? e.entity_id}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={14} strokeWidth={2} className="weather-modal__picker-chevron" aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
-
 export function WeatherModal({ open, onClose }: WeatherModalProps) {
   const t = useT();
   const entity = useWeatherEntity();
-  const weatherEntities = useWeatherEntities();
-  const canEdit = useCanEdit(); // [fork] admins choose the weather for everybody
-  const updateCustomization = useSettingsStore((s) => s.updateCustomization);
+  const sources = useWeatherEntities();
+  const canEdit = useCanEdit();
+  const appName = useSettingsStore((s) => s.appName);
+  const home = useEntityStore((s) => (open ? homeName(s.entities, appName) : undefined));
 
   return (
     <Modal
       open={open}
       onClose={onClose}
       title={t('home.chipmodals.weather.title')}
-      icon={<Sun size={20} strokeWidth={1.75} />}
+      subtitle={home}
+      icon={<CloudSun size={20} strokeWidth={1.75} />}
+      trailing={canEdit && sources.length > 1 ? <SourceMenu current={entity} sources={sources} /> : undefined}
     >
-      {canEdit && weatherEntities.length > 0 && (
-        <WeatherEntityPicker
-          entities={weatherEntities}
-          value={entity?.entity_id ?? ''}
-          onChange={(id) => updateCustomization({ weatherEntity: id })}
-        />
-      )}
-
-      {!entity ? (
+      {entity ? (
+        <WeatherContent entity={entity} />
+      ) : (
         <EmptyState
           icon={<Cloud size={32} strokeWidth={1.5} />}
           title={t('home.chipmodals.weather.emptyTitle')}
           description={t('home.chipmodals.weather.emptyDescription')}
         />
-      ) : (
-        <WeatherContent entity={entity} />
       )}
     </Modal>
   );
 }
 
-function WeatherContent({ entity }: { entity: NonNullable<ReturnType<typeof useWeatherEntity>> }) {
+/** The home's weather sources behind "⋯": the system's own menu, with its check mark at the one in use. */
+function SourceMenu({ current, sources }: { current: HassEntity | undefined; sources: readonly HassEntity[] }) {
+  const t = useT();
+  const nameOf = useEntityName();
+  const updateCustomization = useSettingsStore((s) => s.updateCustomization);
+  return (
+    <span className="g-wx-more">
+      <span className="g-sheet-header__close-circle" aria-hidden="true"><Ellipsis size={18} strokeWidth={2.25} /></span>
+      <select
+        value={current?.entity_id ?? ''}
+        aria-label={t('glas.weather.sourceTitle')}
+        title={t('glas.weather.sourceTitle')}
+        onChange={(e) => updateCustomization({ weatherEntity: e.target.value })}
+      >
+        {sources.map((s) => <option key={s.entity_id} value={s.entity_id}>{nameOf(s)}</option>)}
+      </select>
+    </span>
+  );
+}
+
+function WeatherContent({ entity }: { entity: HassEntity }) {
+  const t = useT();
+  const locale = useLocale();
+  const nameOf = useEntityName();
+  const now = useNow(60_000, true);
+  const forecast = useWeatherForecast(entity);
+  const sun = sunToday(useSunEntity(), now);
+  const hours = upcomingForecast(forecast.hourly, true, new Date(now)).slice(0, HOURS);
+  const days = upcomingForecast(forecast.daily, false, new Date(now)).slice(0, DAYS);
+
+  return (
+    <div className="weather-modal">
+      <Now entity={entity} days={days} sentence={sentence(entity, forecast, now, t, locale)} now={now} />
+      {hours.length > 1 && <Hours entity={entity} hours={hours} now={now} />}
+      {days.length > 0 && <Days entity={entity} days={days} now={now} />}
+      {sun && <SunCard sun={sun} now={now} />}
+      <Tiles tiles={weatherTiles(entity, t, locale)} />
+      <p className="g-wx-foot">
+        {t('glas.weather.source', { name: nameOf(entity), time: clock(Date.parse(entity.last_updated), locale) })}
+      </p>
+    </div>
+  );
+}
+
+/** A card of the window: its label small on top, a note at its end. */
+function WeatherCard({ icon: Icon, title, note, className, children }: {
+  icon: LucideIcon; title: string; note?: string | null; className: string; children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section className={`g-wx-card ${className}`} aria-labelledby={id}>
+      <div className="g-wx-card__head">
+        <Icon size={14} strokeWidth={2} aria-hidden="true" />
+        <h3 id={id}>{title}</h3>
+        {note && <span>{note}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Now, large: temperature, condition, today's span, and what comes. */
+function Now({ entity, days, sentence: next, now }: { entity: HassEntity; days: readonly WeatherForecast[]; sentence: string | null; now: number }) {
   const t = useT();
   const locale = useLocale();
   const sl = useStateLabel();
-  const attrs = entity.attributes;
-  const condition     = (attrs.condition as string | undefined) ?? entity.state;
-  const temp          = attrs.temperature as number | undefined;
-  const tempUnit      = (attrs.temperature_unit as string | undefined) ?? '°C';
-  const humidity      = attrs.humidity as number | undefined;
-  const windSpeed     = attrs.wind_speed as number | undefined;
-  const windUnit      = (attrs.wind_speed_unit as string | undefined) ?? 'km/h';
-  const windBearing   = attrs.wind_bearing as number | string | undefined;
-  const windGust      = attrs.wind_gust_speed as number | undefined;
-  const pressure      = attrs.pressure as number | undefined;
-  const pressureUnit  = (attrs.pressure_unit as string | undefined) ?? 'hPa';
-  const visibility    = attrs.visibility as number | undefined;
-  const visibilityUnit = (attrs.visibility_unit as string | undefined) ?? 'km';
-  const apparentTemp  = attrs.apparent_temperature as number | undefined;
-  const dewPoint      = attrs.dew_point as number | undefined;
-  const uvIndex       = attrs.uv_index as number | undefined;
-  const cloudCoverage = attrs.cloud_coverage as number | undefined;
-  const precipUnit    = (attrs.precipitation_unit as string | undefined) ?? 'mm'; // [fork]
-  const forecast      = useWeatherForecast(entity); // [fork] subscribed, Home Assistant dropped the attribute
-  const name          = (attrs.friendly_name as string | undefined) ?? t('home.chipmodals.weather.title');
-
-  // Detect night: no sun entity available here, so check condition
-  const isNight = condition === 'clear-night';
-  const gradient = conditionGradient(condition, isNight);
-  const largeIcon = CONDITION_ICON_LG[condition] ?? <CloudSun size={56} strokeWidth={1.5} />;
-
-  const isHourly = detectHourly(forecast);
-  const forecastToShow = upcomingForecast(forecast, isHourly).slice(0, isHourly ? 8 : 7); // [fork] nothing past
-
-  // Build stat list — only show what's available
-  const stats: StatProps[] = [];
-  if (humidity != null) {
-    stats.push({ icon: <Droplets size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.humidity'), value: `${formatNumber(humidity, locale)}%` }); // [fork] locale
-  }
-  if (apparentTemp != null) {
-    stats.push({ icon: <Thermometer size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.feelsLike'), value: `${Math.round(apparentTemp)}${tempUnit}` });
-  }
-  if (windSpeed != null) {
-    const bearing = windBearingLabel(windBearing);
-    stats.push({
-      icon: <Wind size={14} strokeWidth={1.75} />,
-      label: t('home.chipmodals.weather.stat.wind'),
-      value: `${formatNumber(windSpeed, locale)} ${windUnit}${bearing ? ` ${bearing}` : ''}`, // [fork] locale
-    });
-  }
-  if (windGust != null) {
-    stats.push({ icon: <Wind size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.gusts'), value: `${formatNumber(windGust, locale)} ${windUnit}` }); // [fork] locale
-  }
-  if (pressure != null) {
-    stats.push({ icon: <Gauge size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.pressure'), value: `${Math.round(pressure)} ${pressureUnit}` });
-  }
-  if (visibility != null) {
-    stats.push({ icon: <Eye size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.visibility'), value: `${formatNumber(visibility, locale)} ${visibilityUnit}` }); // [fork] locale
-  }
-  if (dewPoint != null) {
-    stats.push({ icon: <Thermometer size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.dewPoint'), value: `${Math.round(dewPoint)}${tempUnit}` });
-  }
-  if (uvIndex != null) {
-    stats.push({ icon: <Sun size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.uvIndex'), value: String(Math.round(uvIndex)) });
-  }
-  if (cloudCoverage != null) {
-    stats.push({ icon: <Cloud size={14} strokeWidth={1.75} />, label: t('home.chipmodals.weather.stat.cloudCover'), value: `${formatNumber(cloudCoverage, locale)}%` }); // [fork] locale
-  }
-
+  const Icon = weatherIcon(entity.state);
+  const v = entity.attributes.temperature;
+  const today = days.find((d) => new Date(d.datetime).toDateString() === new Date(now).toDateString());
+  const span = highLow(today, t, locale);
   return (
-    <div className="weather-modal__content">
-      {/* Current conditions hero */}
-      <div className="weather-modal__hero" style={{ '--weather-gradient': gradient } as React.CSSProperties}>
-        <div className="weather-modal__hero-wash" aria-hidden="true" />
-        <div className="weather-modal__hero-body">
-          <div className="weather-modal__hero-icon" aria-hidden="true">{largeIcon}</div>
-          <div className="weather-modal__hero-info">
-            <p className="weather-modal__hero-temp">
-              {temp != null ? `${Math.round(temp)}${tempUnit}` : '—'}
-            </p>
-            <p className="weather-modal__hero-condition">
-              {sl('weather', condition)}
-            </p>
-            <p className="weather-modal__hero-name">{name}</p>
-          </div>
-        </div>
+    <section className="g-wx-now">
+      <Icon className="g-wx-now__icon" size={104} strokeWidth={1.1} aria-hidden="true" />
+      {typeof v === 'number' && <p className="g-wx-now__temp">{degrees(v, locale)}</p>}
+      <p className="g-wx-now__condition">{sl('weather', entity.state)}</p>
+      {span && <p className="g-wx-now__span">{span}</p>}
+      {next && <p className="g-wx-now__next">{next}</p>}
+    </section>
+  );
+}
+
+function Hours({ entity, hours, now }: { entity: HassEntity; hours: readonly WeatherForecast[]; now: number }) {
+  const t = useT();
+  const locale = useLocale();
+  const sl = useStateLabel();
+  const title = t('glas.weather.hourly');
+  return (
+    <WeatherCard icon={Clock} title={title} className="g-wx-hours">
+      {/* the arrow keys scroll it */}
+      <div className="g-wx-hours__scroll" tabIndex={0} role="group" aria-label={title}>
+        <ul>
+          {hours.map((h, i) => {
+            const at = Date.parse(h.datetime);
+            const running = at <= now;
+            const falls = amount(h.precipitation, entity, locale);
+            const Icon = weatherIcon(h.condition);
+            const spoken = [running ? t('glas.weather.now') : hour(at, locale), h.condition && sl('weather', h.condition), degrees(h.temperature, locale), falls];
+            return (
+              <li key={h.datetime} data-first={i === 0 || undefined}>
+                <span className="g-wx-spoken">{spoken.filter(Boolean).join(', ')}</span>
+                <span className="g-wx-hours__time" aria-hidden="true">{running ? t('glas.weather.now') : shortHour(at, locale)}</span>
+                <Icon size={22} strokeWidth={1.9} aria-hidden="true" data-wet={falls ? true : undefined} />
+                <span className="g-wx-hours__amount" aria-hidden="true">{falls}</span>
+                <span className="g-wx-hours__temp" aria-hidden="true">{degrees(h.temperature, locale)}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <HoursCurve values={hours.map((h) => h.temperature)} />
       </div>
+    </WeatherCard>
+  );
+}
 
-      {/* Stats grid */}
-      {stats.length > 0 && (
-        <div className="weather-modal__stats">
-          {stats.map((s) => (
-            <Stat key={s.label} {...s} />
-          ))}
-        </div>
-      )}
+/** The days, each with its low and high as a bar in the span of all of them; today's has a mark for now. */
+function Days({ entity, days, now }: { entity: HassEntity; days: readonly WeatherForecast[]; now: number }) {
+  const t = useT();
+  const locale = useLocale();
+  const sl = useStateLabel();
+  const current = entity.attributes.temperature;
+  const bars = weatherBars(days, typeof current === 'number' ? current : undefined);
+  return (
+    <WeatherCard icon={CalendarDays} title={t('glas.weather.days', { count: days.length })} className="g-wx-days">
+      <ul>
+        {days.map((d, i) => {
+          const at = Date.parse(d.datetime);
+          const name = dayName(at, now, t, locale);
+          const falls = amount(d.precipitation, entity, locale);
+          const Icon = weatherIcon(d.condition);
+          const bar = bars[i];
+          const spoken = [name, d.condition && sl('weather', d.condition), falls, highLow(d, t, locale) ?? degrees(d.temperature, locale)];
+          return (
+            <li key={d.datetime} data-today={new Date(at).toDateString() === new Date(now).toDateString() || undefined}>
+              <span className="g-wx-spoken">{spoken.filter(Boolean).join(', ')}</span>
+              <span className="g-wx-days__name" aria-hidden="true">{name}</span>
+              {/* blue from more than a few drops on */}
+              <Icon size={21} strokeWidth={1.75} aria-hidden="true" data-wet={(d.precipitation ?? 0) > 1 || undefined} />
+              <span className="g-wx-days__amount" aria-hidden="true">{falls}</span>
+              <span className="g-wx-days__low" aria-hidden="true">{d.templow !== undefined && degrees(d.templow, locale)}</span>
+              {bar ? <TemperatureBar bar={bar} index={i} /> : <span />}
+              <span className="g-wx-days__high" aria-hidden="true">{degrees(d.temperature, locale)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </WeatherCard>
+  );
+}
 
-      {/* Forecast */}
-      {forecastToShow.length > 0 && (
-        <div className="weather-modal__forecast">
-          <p className="weather-modal__forecast-title">
-            {isHourly ? t('home.chipmodals.weather.hourlyForecast') : t('home.chipmodals.weather.dailyForecast')}
-          </p>
-          <div className="weather-modal__forecast-list">
-            {forecastToShow.map((entry, i) => (
-              <ForecastRow
-                key={i}
-                entry={entry}
-                label={formatForecastLabel(entry.datetime, isHourly, t, locale)}
-                tempUnit={tempUnit}
-                precipUnit={precipUnit}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+function SunCard({ sun, now }: { sun: SunTimes; now: number }) {
+  const t = useT();
+  const locale = useLocale();
+  return (
+    <WeatherCard icon={Sunset} title={t('glas.weather.sun')} note={daylight(sun, now, t, locale)} className="g-wx-daylight">
+      <SunArc sun={sun} now={now} />
+      <div className="g-wx-daylight__times">
+        <span>
+          <Sunrise size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span className="g-wx-spoken">{t('glas.weather.sunrise')}, </span>{clock(sun.rise, locale)}
+        </span>
+        <span>
+          <span className="g-wx-spoken">{t('glas.weather.sunset')}, </span>{clock(sun.set, locale)}
+          <Sunset size={16} strokeWidth={1.75} aria-hidden="true" />
+        </span>
+      </div>
+    </WeatherCard>
+  );
+}
+
+const TILE_ICON: Record<WeatherTileKind, LucideIcon> = {
+  wind: Wind, gusts: Wind, humidity: Droplets, uvIndex: Sun, pressure: Gauge, feelsLike: Thermometer, dewPoint: Thermometer,
+  cloudCover: Cloud, visibility: Eye,
+};
+
+function Tiles({ tiles }: { tiles: readonly WeatherTile[] }) {
+  const t = useT();
+  if (tiles.length === 0) return null;
+  return (
+    <ul className="g-wx-tiles">
+      {tiles.map(({ kind, title, value, unit, note, number }) => {
+        const Icon = TILE_ICON[kind];
+        const wind = kind === 'wind';
+        return (
+          <li key={kind} className="g-wx-tile">
+            <span className="g-wx-tile__title"><Icon size={14} strokeWidth={2} aria-hidden="true" />{title}</span>
+            <span className="g-wx-tile__main">
+              <span className={wind ? 'g-wx-tile__wind' : undefined}>
+                <span className="g-wx-tile__value">{value}</span>{unit && <> <span className="g-wx-tile__unit">{unit}</span></>}
+              </span>
+              {wind && number !== undefined && (
+                <Compass bearing={number} letters={(['n', 'e', 's', 'w'] as const).map((p) => t(`glas.weather.compass.${p}`))} />
+              )}
+            </span>
+            {kind === 'uvIndex' && number !== undefined && <UvScale index={number} />}
+            {note && <span className="g-wx-tile__note">{note}</span>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

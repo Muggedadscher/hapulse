@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { HassEntity } from '@hapulse/core';
-import { isAlarmActionDisabled, isAlarmActionSupported } from '../src/components/security/alarmLogic';
+import {
+  alarmRefused, alarmTone, isAlarmActionDisabled, isAlarmActionSupported, markedAlarmAction, type AlarmAction,
+} from '../src/components/security/alarmLogic';
 import { lockBusy, lockCodeIsNumeric, lockNeedsCode, lockNeedsDialog, lockSummary, lockSummaryText, lockTone } from '../src/components/security/lockLogic';
 import { useToastStore } from '../src/stores/toastStore';
 
@@ -28,6 +30,21 @@ describe('alarm panel buttons', () => {
     expect(isAlarmActionSupported('arm_vacation', 32)).toBe(true);
     expect(isAlarmActionSupported('disarm', 0)).toBe(true);
     expect(isAlarmActionSupported('arm_night', undefined)).toBe(true);
+  });
+  it('one row stands out: the current mode, or disarming while the panel arms, waits for the code or has gone off', () => {
+    const all: AlarmAction[] = ['arm_home', 'arm_away', 'arm_night', 'arm_vacation', 'disarm'];
+    const marked = (state: string, actions = all) => markedAlarmAction(state, actions);
+    expect(['disarmed', 'armed_home', 'armed_vacation'].map((s) => marked(s))).toEqual(['disarm', 'arm_home', 'arm_vacation']);
+    expect(['arming', 'pending', 'triggered'].map((s) => marked(s))).toEqual(['disarm', 'disarm', 'disarm']);
+    expect(['unavailable', 'unknown', 'armed_custom_bypass'].map((s) => marked(s))).toEqual([undefined, undefined, undefined]);
+    expect(marked('armed_night', ['arm_home', 'disarm'])).toBeUndefined();
+    expect(['disarmed', 'unavailable', 'armed_custom_bypass', 'pending', 'triggered'].map(alarmTone))
+      .toEqual(['calm', 'calm', 'armed', 'warning', 'triggered']);
+  });
+  it('a refused code starts the pad over, a missing answer closes it', () => {
+    expect(alarmRefused({ code: 'home_assistant_error', message: 'Invalid code' })).toBe(true);
+    expect(alarmRefused({ code: 3, message: 'Connection lost' })).toBe(false);
+    expect(alarmRefused(new Error('No connection to Home Assistant'))).toBe(false);
   });
 });
 

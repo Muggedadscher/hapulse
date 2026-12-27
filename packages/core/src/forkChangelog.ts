@@ -52,6 +52,40 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 129,
+    date: '2026-12-27',
+    title: { de: 'Wetter und Alarm wie in der App', en: 'Weather and alarm as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Wetter: Unter der Begrüßung steht auch, wann es sich ändert, zum Beispiel „Regen ab 17 Uhr“',
+            en: 'Weather: the line below the greeting also says when it changes, such as “Rain from 5 PM”',
+          },
+          {
+            de: 'Das Wetter-Fenster zeigt die Stunden als Kurve, die Tage als Balken, dazu Sonne, Wind, UV und Luftdruck',
+            en: 'The weather window shows the hours as a curve, the days as bars, plus sun, wind, UV and pressure',
+          },
+          {
+            de: 'Alarm: Die Arten stehen als Liste mit Häkchen, im Fenster darüber ein großes Schild mit dem Zustand',
+            en: 'Alarm: the modes are a list with a check mark, in the window below a large shield with the state',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Hauptraum: Auf schmalen Handys ragt der Pausenknopf nicht mehr über den Rand der Karte',
+            en: 'Main room: on narrow phones the pause button no longer sticks out of the card',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 128,
     date: '2026-12-27',
     title: { de: 'Klima, Rollläden und Hauptraum zum Anfassen', en: 'Climate, blinds and main room to get hold of' },
