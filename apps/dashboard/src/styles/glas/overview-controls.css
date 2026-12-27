@@ -1027,6 +1027,10 @@
 
 /* Forced colours: ring, blind and what is chosen or on stay visible. */
 @media (forced-colors: active) {
+  :root[data-style='glas'] .g-win-list :is(.g-round, .g-win-all > button, .g-blind-row, .g-win-tile, .g-win-humid) {
+    border: 1px solid ButtonBorder;
+  }
+
   :root[data-style='glas'] .g-dial__track {
     stroke: GrayText;
   }
