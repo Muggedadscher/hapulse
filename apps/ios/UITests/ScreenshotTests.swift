@@ -2361,9 +2361,12 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let chart = any["hp.energy.chart"].firstMatch
         XCTAssertTrue(chart.waitForExistence(timeout: 20), "the overview shows no energy chart")
+        // the range first: the swipe that brings up the whole chart can push the buttons above it under the title
+        let week = app.buttons["Woche"].firstMatch
+        reveal(week, app)
+        week.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") }, "after the tap on the week the chart says \(chart.label)")
         reveal(chart, app)
-        app.buttons["Woche"].firstMatch.tap()
-        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
         settle()
         drag(chart)
         XCTAssertTrue(any["hp.energy.bubble"].firstMatch.waitForExistence(timeout: 5), "no value under the finger on the bars")
