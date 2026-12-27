@@ -89,6 +89,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 
 | Funktion | Status | Unterschied und Grund | Fork | Verglichen |
 |---|---|---|---|---|
+| Leiste oben: Pfeil verdeckt keinen Seitennamen | nur Web | Fehler im Browser des Wandtablets, in der App zeichnet iOS die Leiste | F139 | – |
 | Offene Seiten holen sich neue Versionen selbst, auf dem Wand-Display ohne „Was ist neu“ | nur Web | die App wird über iOS installiert | F138 | – |
 | Wandtablet: Geschwindigkeit im Browser, Fully Kiosk wecken | nur Web | betrifft nur den Browser | F90, F91 | – |
 | App-Symbol für den Startbildschirm, installierbare Webseite | nur Web | die App hat ihr eigenes Symbol | – | – |

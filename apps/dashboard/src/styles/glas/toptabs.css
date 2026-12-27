@@ -43,18 +43,21 @@
     display: none;
   }
 
-  /* entries give way to the arrow at their end */
+  /* entries give way to the arrow at their end; the clip does it where a mask on a scroller is not drawn (wall tablet) */
   :root[data-style='glas'] .g-toptabs__row[data-more-right] {
+    clip-path: inset(0 36px 0 0);
     -webkit-mask: linear-gradient(to left, transparent 36px, black 56px);
     mask: linear-gradient(to left, transparent 36px, black 56px);
   }
 
   :root[data-style='glas'] .g-toptabs__row[data-more-left] {
+    clip-path: inset(0 0 0 36px);
     -webkit-mask: linear-gradient(to right, transparent 36px, black 56px);
     mask: linear-gradient(to right, transparent 36px, black 56px);
   }
 
   :root[data-style='glas'] .g-toptabs__row[data-more-left][data-more-right] {
+    clip-path: inset(0 36px);
     -webkit-mask: linear-gradient(to right, transparent 36px, black 56px, black calc(100% - 56px), transparent calc(100% - 36px));
     mask: linear-gradient(to right, transparent 36px, black 56px, black calc(100% - 56px), transparent calc(100% - 36px));
   }
