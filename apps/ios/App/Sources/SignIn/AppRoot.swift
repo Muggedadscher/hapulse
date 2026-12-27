@@ -13,7 +13,7 @@ struct AppRoot: View {
     @Environment(AppController.self) private var app
 
     /// Scenes that show the frame on the demo home (`signin` and no scene start normally).
-    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "scenes", "system", "nvr", "music"]
+    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "scenes", "system", "nvr", "music", "start"]
 
     var body: some View {
         Group {
@@ -36,6 +36,10 @@ struct AppRoot: View {
         }
         .task {
             await app.launchIfNeeded(demo: scene.map(Self.demoScenes.contains) ?? false)
+        }
+        // the next user on this device is not greeted with this one's name
+        .onChange(of: app.phase) { _, phase in
+            if phase == .signedOut { LastOverview.forget() }
         }
     }
 

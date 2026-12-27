@@ -144,7 +144,7 @@ struct SystemListGroup<Rows: View, Last: View>: View {
     }
 
     private func line(_ inset: CGFloat) -> some View {
-        Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, inset).accessibilityHidden(true)
+        HPSeparator(leading: inset)
     }
 }
 

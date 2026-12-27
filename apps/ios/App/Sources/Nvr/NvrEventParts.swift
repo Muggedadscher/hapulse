@@ -148,8 +148,8 @@ struct NvrEventList: View {
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.98))
         .contextMenu {
-            Button(l.t("nvr.player.play"), systemImage: "play") { onPick(ev) }
-            if let onClip { Button(l.t("nvr.clip.event"), systemImage: "arrow.down.to.line") { onClip(ev) } }
+            MenuEntry(l.t("nvr.player.play"), "play") { onPick(ev) }
+            if let onClip { MenuEntry(l.t("nvr.clip.event"), "arrow.down.to.line") { onClip(ev) } }
         } preview: {
             NvrEventPicture(client: client, camera: camera, ts: ev.timestamp, large: true).frame(width: 340, height: 255)
         }

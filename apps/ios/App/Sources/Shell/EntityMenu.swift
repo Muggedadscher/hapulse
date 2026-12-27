@@ -29,7 +29,7 @@ extension View {
     }
 }
 
-/// One entry of a menu, with an SF Symbol.
+/// One entry of a menu, with an SF Symbol in the text's colour: colour stands for a state only.
 struct MenuEntry: View {
     let title: String
     let symbol: String
@@ -45,6 +45,7 @@ struct MenuEntry: View {
         Button(action: action) {
             Label(title, systemImage: symbol)
         }
+        .tint(GlasStyle.glas(.label))
     }
 }
 

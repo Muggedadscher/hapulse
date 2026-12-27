@@ -93,7 +93,7 @@ public struct DemoDoor: Sendable {
         guard scene != .bare else { return }
         let index = Door.stored(.index, .right), thumb = Door.stored(.thumb, .right)
         lines = [
-            (ago(3000), Self.line(.geoeffnet, "Home Assistant")), (ago(2640), Self.line(.erkannt, "Bob", thumb)),
+            (ago(9.5 * day), Self.line(.geoeffnet, "Home Assistant")), (ago(3000), Self.line(.geoeffnet, "Home Assistant")), (ago(2640), Self.line(.erkannt, "Bob", thumb)),
             (ago(1800), Self.line(.angelernt, names.grandma, index)), (ago(1320), Self.line(.erkannt, names.grandma, index)),
             (ago(1201), Self.line(.unbekannt)), (ago(1200), Self.line(.unbekannt)), (ago(180), Self.line(.erkannt, "Alice", thumb)),
             (ago(52), Self.line(.geoeffnet, Door.openSource("Alice"))), (ago(42), Self.line(.erkannt, "Bob", index)),

@@ -22,6 +22,10 @@ private actor Line: HATransport {
     func release() { let g = gates; gates = []; held = 0; for c in g { c.resume() } }
     func releaseFirst() { guard !gates.isEmpty else { return }; held -= 1; gates.removeFirst().resume() }
     nonisolated func open(_ url: URL, headers: [String: String]) async throws -> any HASocket { Sock(inner: try await inner.open(url, headers: headers), line: self) }
+    func holds(_ text: String) -> Bool {
+        guard let type = try? HAClient.decode(text)["type"]?.string, let next = rules[type]?.first else { return false }
+        return next == .hold
+    }
     func filter(_ text: String) async -> String {
         guard let m = try? HAClient.decode(text), let t = m["type"]?.string else { return text }
         seen.append(t)
@@ -46,7 +50,14 @@ private actor Line: HATransport {
     struct Sock: HASocket {
         let inner: any HASocket
         let line: Line
-        func send(_ text: String) async throws { try await inner.send(await line.filter(text)) }
+        /// A held message keeps nobody else waiting: it stands for an answer that takes long, not for a blocked line.
+        func send(_ text: String) async throws {
+            if await line.holds(text) {
+                Task { try? await inner.send(await line.filter(text)) }
+            } else {
+                try await inner.send(await line.filter(text))
+            }
+        }
         func receive() async throws -> String { try await inner.receive() }
         func close() async { await inner.close() }
     }

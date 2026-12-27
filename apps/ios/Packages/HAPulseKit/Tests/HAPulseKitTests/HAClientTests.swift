@@ -95,6 +95,65 @@ struct HAClientTests {
         await c.stop()
     }
 
+    @Test func aConnectAsksInOrderAndWithoutWaiting() async throws {
+        let ha = FakeHA()
+        let c = try makeClient(ha)
+        // the first is never answered: the others must not wait for it
+        for type in ["slow", "subscribe_entities", "subscribe_events", "persistent_notification/subscribe"] {
+            try await c.subscribe(["type": .string(type)]) { _ in }
+        }
+        await c.start()
+        try await eventually("all asked") { await ha.received.count == 5 }
+        #expect(await ha.received.compactMap { $0["type"]?.string }
+            == ["auth", "slow", "subscribe_entities", "subscribe_events", "persistent_notification/subscribe"])
+        #expect(await ha.connections == 1)
+        // one that stays without an answer starts the connection over
+        try await eventually("anew") { await ha.connections == 2 }
+        await c.stop()
+    }
+
+    @Test func idsNeverOvertakeEachOther() async throws {
+        let ha = FakeHA()
+        let c = try makeClient(ha)
+        await c.start()
+        try await eventually("connected") { await connected(c) }
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<200 { group.addTask { _ = try? await c.command(["type": "ping"]) } }
+        }
+        #expect(await ha.received.count == 201)
+        #expect(await ha.reusedIds == 0)
+        await c.stop()
+    }
+
+    /// Opens at once while the token is on its way; after a long wait the socket is a fresh one.
+    @Test(arguments: [(limit: 5000, sockets: 1), (limit: 10, sockets: 2)])
+    func opensWhileTheTokenIsRefreshed(limit: Int, sockets: Int) async throws {
+        let ha = FakeHA()
+        var o = HAClient.Options()
+        o.unauthenticatedLimit = .milliseconds(limit)
+        let gate = Mailbox()
+        let c = try HAClient(baseURL: URL(string: "https://ha.example:8123/")!, transport: ha, token: { await gate.take() ?? "" }, options: o)
+        await c.start()
+        try await eventually("open") { await ha.connections == 1 }
+        #expect(await ha.received.isEmpty)
+        try await Task.sleep(for: .milliseconds(30))
+        await gate.put("good")
+        try await eventually("connected") { await connected(c) }
+        #expect(await ha.connections == sockets)
+        if sockets == 2 { #expect(await !ha.isOpen(1)) }
+        await c.stop()
+    }
+
+    @Test func aFailedTokenLeavesNothingOpen() async throws {
+        let ha = FakeHA()
+        let c = try HAClient(baseURL: URL(string: "https://ha.example:8123/")!, transport: ha, token: { throw HAError.authInvalid })
+        await c.start()
+        try await eventually("refused") { if case .authFailed = await c.status { true } else { false } }
+        #expect(await ha.connections == 1)
+        #expect(await !ha.isOpen(1))
+        await c.stop()
+    }
+
     @Test func unsubscribeStopsEvents() async throws {
         let ha = FakeHA()
         let c = try makeClient(ha)

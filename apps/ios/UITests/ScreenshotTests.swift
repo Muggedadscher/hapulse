@@ -311,6 +311,23 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The overview while the home is on its way: the greeting is there, the rest stands in grey where it comes.
+    @MainActor
+    func testOverviewStart() throws {
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-hp-scene", "start", "-hp-locale", "de", "-hp-scheme", scheme, "-hp.start.room", "Wohnzimmer"]
+            app.launch()
+            let any = app.descendants(matching: .any)
+            XCTAssertTrue(any["hp.home.start"].firstMatch.waitForExistence(timeout: 20), "no placeholder")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Guten '")).firstMatch.exists, "no greeting")
+            XCTAssertFalse(app.buttons["hp.chip.lights"].exists, "chips beside the placeholder")
+            settle()
+            try save(app, "overview-start-de-\(scheme)")
+            app.terminate()
+        }
+    }
+
     /// The avatar menu (German, light and dark): the avatar at the top right opens "Benachrichtigungen" and
     /// "Einstellungen"; "Benachrichtigungen" opens the sheet, where × and "Alle verwerfen" dismiss (demo home) down
     /// to the empty state; "Einstellungen" opens the settings. On iPhone and iPad.
@@ -873,6 +890,7 @@ final class ScreenshotTests: XCTestCase {
         any["hp.door.finger.0"].firstMatch.tap()
         let name = app.textFields["hp.door.finger.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 5), "the finger did not open")
+        XCTAssertTrue(any["hp.door.finger.used"].firstMatch.waitForExistence(timeout: 5), "no Zuletzt benutzt")
         settle()
         try save(app, "door-finger-de-light")
         name.tap()
@@ -4132,6 +4150,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(go.waitForExistence(timeout: 5), "no calendar")
         settle()
         try save(app, "nvr-camera-date")
+        // the time opens its wheel right there
+        app.buttons["hp.nvr.date.time"].tap()
+        XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5), "the time opens no wheel")
+        settle()
+        try save(app, "nvr-camera-date-time")
+        // beside the open wheel (not the status bar, iOS keeps a tap there); at a point, because what lies behind it counts
+        // as covered
+        go.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(waitFor { !app.pickerWheels.firstMatch.exists }, "the wheel stays")
+        XCTAssertTrue(go.exists, "the tap beside the wheel went through it")
         go.tap()
         XCTAssertTrue(waitFor(timeout: 25) { !go.exists && status.staticTexts["Wiedergabe"].exists }, "the date does not play")
         golive.tap()
@@ -4157,6 +4185,19 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["hp.nvr.clip.create"].tap()
         XCTAssertTrue(app.buttons["hp.nvr.clip.share"].waitForExistence(timeout: 20), "the clip does not get ready")
         try save(app, "nvr-camera-clip-ready")
+        app.buttons["hp.nvr.clip.close"].tap()
+        XCTAssertTrue(waitFor { !clip.exists }, "the clip bar stays")
+        // the button: it begins at the picture, and pulling the timeline sets the end at once
+        app.buttons["hp.nvr.cam.clip"].tap()
+        XCTAssertTrue(waitFor { app.buttons["hp.nvr.clip.to"].isSelected }, "the end is not ready to be pulled")
+        XCTAssertFalse(app.buttons["hp.nvr.clip.create"].isEnabled, "a clip without a length can be made")
+        settle()
+        try save(app, "nvr-camera-clip-begin")
+        line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).press(forDuration: 0.05, thenDragTo: line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)))
+        XCTAssertTrue(waitFor { app.buttons["hp.nvr.clip.create"].isEnabled }, "pulling the timeline sets no end")
+        XCTAssertTrue(app.buttons["hp.nvr.clip.to"].isSelected, "the end is not on the line any more")
+        settle()
+        try save(app, "nvr-camera-clip-pulled")
         app.buttons["hp.nvr.clip.close"].tap()
         XCTAssertTrue(waitFor { !clip.exists }, "the clip bar stays")
         app.buttons["hp.nvr.cam.snapshot"].tap()

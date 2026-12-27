@@ -45,7 +45,7 @@ struct BatteryModeRows: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .overlay(alignment: .top) {
-                        if i > 0 { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 52) }
+                        if i > 0 { HPSeparator(leading: 52) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -120,7 +120,7 @@ struct BatteryLimitSlider: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
-        .overlay(alignment: .top) { if separator { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 16) } }
+        .overlay(alignment: .top) { if separator { HPSeparator(leading: 16) } }
     }
 
     /// The value's stop; should Home Assistant have changed under the draft, the nearest one.

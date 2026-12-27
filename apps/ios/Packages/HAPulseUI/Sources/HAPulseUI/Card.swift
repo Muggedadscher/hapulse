@@ -154,8 +154,27 @@ public struct HPSection<Content: View>: View {
     }
 }
 
+/// The line between two rows of a list: from where the text begins to where the row's content ends, as in a list of iOS
+/// itself (never to the card's edge).
+public struct HPSeparator: View {
+    let leading: CGFloat
+
+    public init(leading: CGFloat = 16) {
+        self.leading = leading
+    }
+
+    public var body: some View {
+        Rectangle()
+            .fill(.glas(.sep))
+            .frame(height: 0.5)
+            .padding(.leading, leading)
+            .padding(.trailing, 16)
+            .accessibilityHidden(true)
+    }
+}
+
 /// An inset grouped list (web `.g-group`): `group` surface, radius 22, rows without padding of their own, a hairline
-/// `sep` between rows that starts at `separatorInset` (16 without, 60 with a leading circle) and none after the last.
+/// (`HPSeparator`) between rows that starts at `separatorInset` (16 without, 60 with a leading circle) and none after the last.
 public struct HPListGroup<Content: View>: View {
     let separatorInset: CGFloat
     /// `card` beside cards on a page: in the dark `group` is lighter than they are
@@ -175,11 +194,7 @@ public struct HPListGroup<Content: View>: View {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     VStack(spacing: 0) {
                         if index > 0 {
-                            Rectangle()
-                                .fill(.glas(.sep))
-                                .frame(height: 0.5)
-                                .padding(.leading, separatorInset)
-                                .accessibilityHidden(true)
+                            HPSeparator(leading: separatorInset)
                         }
                         row
                     }
