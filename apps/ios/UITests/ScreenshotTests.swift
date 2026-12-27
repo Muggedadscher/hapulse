@@ -608,6 +608,146 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// "Sprechen" at a camera with a speaker (the drawn Sentinel's doorbell; no microphone is opened and nothing is
+    /// sent): in the ring window with one tap from the still to talking, when the speaker takes long or does not open,
+    /// without the microphone's permission, on a Wand-Display and in the largest text; then on the camera's page and on
+    /// the front door's.
+    @MainActor
+    func testTalk() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let talk = app.buttons["hp.doorbell.talk"].firstMatch
+        func ring(_ extra: [String] = []) {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring", "-hp-nvr", "busy"] + extra
+            app.launch()
+            XCTAssertTrue(talk.waitForExistence(timeout: 40), "no Sprechen although the doorbell has a speaker")
+        }
+        func says(_ button: XCUIElement, _ value: String, _ timeout: TimeInterval = 25) -> Bool {
+            waitFor(timeout: timeout) { button.exists && button.value as? String ?? "" == value }
+        }
+
+        // slow: grey and "Verbindet" until the camera listens; four buttons beside each other
+        ring(["-hp-talk", "slow"])
+        let row = ["reply", "talk", "open", "close"].map { app.buttons["hp.doorbell.\($0)"].firstMatch }
+        XCTAssertTrue(row.allSatisfy(\.exists), "not all four buttons")
+        XCTAssertTrue(zip(row, row.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX + 1 && abs($0.frame.minY - $1.frame.minY) < 1 },
+                      "the buttons do not stand in one row: \(row.map(\.frame))")
+        XCTAssertTrue(app.frame.contains(row[0].frame) && app.frame.contains(row[3].frame), "the row is wider than the screen")
+        settle()
+        try save(app, "talk-ring-ready-de")
+        talk.tap()
+        XCTAssertTrue(says(talk, "Verbindet"), "no word while it connects: \(String(describing: talk.value))")
+        XCTAssertTrue(any["hp.doorbell.sound"].firstMatch.waitForExistence(timeout: 20), "Sprechen does not start the live picture")
+        XCTAssertEqual(talk.value as? String, "Verbindet", "it says to be on before the camera listens")
+        try save(app, "talk-ring-connecting-de")
+        XCTAssertTrue(says(talk, "Mikrofon an"), "the slow speaker never opened")
+        try save(app, "talk-ring-on-de")
+        // the second tap: off, the picture runs on
+        talk.tap()
+        XCTAssertTrue(says(talk, "", 5), "the microphone stays on")
+        XCTAssertTrue(any["hp.doorbell.sound"].firstMatch.exists, "the picture stopped with the talk")
+        // closing while talking
+        talk.tap()
+        XCTAssertTrue(says(talk, "Mikrofon an"), "no second talk")
+        app.buttons["hp.doorbell.close"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !any["hp.doorbell.ring"].exists }, "the ring window stayed")
+        app.terminate()
+
+        // the camera's speaker does not open: said in the window, and the button is ready again
+        ring(["-hp-talk", "fails"])
+        talk.tap()
+        XCTAssertTrue(any["hp.doorbell.talkFailed"].firstMatch.waitForExistence(timeout: 25), "nothing says that it failed")
+        XCTAssertTrue(says(talk, "", 5), "it still says to connect")
+        try save(app, "talk-ring-failed-de")
+        app.terminate()
+
+        // no permission for the microphone: why, and the way to the settings; the picture runs all the same
+        ring(["-hp-talk", "denied"])
+        talk.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "nothing explains the missing microphone")
+        XCTAssertTrue(alert.staticTexts["Mikrofon ist aus"].exists && alert.buttons["Einstellungen"].exists, "the wrong question")
+        settle()
+        try save(app, "talk-ring-denied-de")
+        alert.buttons["Abbrechen"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !alert.exists }, "the question stayed")
+        XCTAssertTrue(says(talk, "", 5), "it talks without a microphone")
+        app.terminate()
+
+        // the largest text: nothing cut off, and the picture still shows who rings
+        ring(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        XCTAssertTrue(row.allSatisfy { $0.exists && app.frame.contains($0.frame) }, "a button is cut off: \(row.map(\.frame))")
+        settle()
+        try save(app, "talk-ring-large-de")
+        let picture = any["hp.doorbell.picture"].firstMatch.frame
+        let watch = app.buttons["hp.doorbell.live"].firstMatch.frame, camera = app.buttons["hp.doorbell.camera"].firstMatch.frame
+        XCTAssertGreaterThan(picture.height, 180, "the words push the picture away: \(picture)")
+        XCTAssertTrue(picture.insetBy(dx: -1, dy: -1).contains(watch), "\"Live ansehen\" leaves the picture: \(watch) in \(picture)")
+        XCTAssertFalse(watch.intersects(camera), "two buttons lie on each other: \(watch), \(camera)")
+        app.terminate()
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            ring(["-hp-wall", "on"])
+            talk.tap()
+            XCTAssertTrue(says(talk, "Mikrofon an", 40), "no talk from a Wand-Display")
+            try save(app, "talk-ring-wall-de")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            settle()
+            XCTAssertEqual(talk.value as? String, "Mikrofon an", "turning ends the talk")
+            try save(app, "talk-ring-wall-landscape-de")
+            XCUIDevice.shared.orientation = .portrait
+            app.terminate()
+        }
+
+        // the camera's page: bottom left, opposite the sound; the status says it in words
+        app.launchArguments = ["-hp-scene", "nvr", "-hp-locale", "de", "-hp-scheme", "light", "-hp-buttons", "stay", "-hp-doorbell", "on", "-hp-nvr", "busy"]
+        app.launch()
+        let tile = any["hp.nvr.camera.1"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
+        for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
+        tile.tap()
+        let status = any["hp.nvr.cam.status"].firstMatch, page = app.buttons["hp.nvr.cam.talk"].firstMatch
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
+        XCTAssertTrue(page.exists && page.isEnabled, "no button to talk on the camera's page")
+        XCTAssertLessThan(page.frame.maxX, app.buttons["hp.nvr.cam.sound"].firstMatch.frame.minX, "the microphone is not left of the sound")
+        page.tap()
+        XCTAssertTrue(says(page, "Mikrofon an"), "no talk on the camera's page")
+        XCTAssertTrue(waitFor { status.staticTexts["Live · Mikrofon an"].exists }, "the status does not say it")
+        try save(app, "talk-camera-on-de")
+        app.buttons["hp.nvr.cam.full"].tap()
+        let exit = app.buttons["hp.nvr.cam.exit"]
+        XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
+        XCTAssertTrue(says(page, "Mikrofon an", 5), "full screen ends the talk")
+        try save(app, "talk-camera-full-de")
+        exit.tap()
+        XCTAssertTrue(waitFor { !exit.exists }, "full screen does not end")
+        // a recording: nobody to talk to
+        let line = any["hp.nvr.timeline"].firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no timeline")
+        line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)).press(forDuration: 0.05, thenDragTo: line.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Wiedergabe"].exists }, "scrolling back does not play the recording")
+        XCTAssertTrue(says(page, "", 5), "the talk goes on in a recording")
+        XCTAssertFalse(page.isEnabled, "a recording can be talked to")
+        try save(app, "talk-camera-recording-de")
+        app.buttons["hp.nvr.cam.golive"].tap()
+        XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "not live again")
+        XCTAssertTrue(page.isEnabled && page.value as? String ?? "" == "", "the talk begins by itself")
+        app.terminate()
+
+        // the front door's page, once its picture is live
+        let door = launchDoor()
+        openDoorPage(door)
+        let parts = door.descendants(matching: .any), button = door.buttons["hp.door.talk"].firstMatch
+        XCTAssertFalse(button.exists, "a button to talk without a video")
+        scrollUp(to: parts["hp.door.live"].firstMatch, door)
+        parts["hp.door.live"].firstMatch.tap()
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "no button to talk on the front door's page")
+        button.tap()
+        XCTAssertTrue(says(button, "Mikrofon an"), "no talk on the front door's page")
+        try save(door, "talk-door-de")
+        door.terminate()
+    }
+
     /// Settings → "Klingel" (admins): the doorbell with its lock, where it rings, the speakers with Home Assistant's
     /// answer, and trying it; on the iPad also "Dieses Gerät". Nothing plays: the gong is silent in a scene.
     @MainActor
@@ -4408,6 +4548,140 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Settings → "Mitteilungen" (draft picture 6): the choices, "Klingel" with sound and quick replies, the way when iOS
+    /// does not let the app notify, and the admins' part under "Verbindungen" with the devices.
+    @MainActor
+    func testNotificationSettings() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let page = any["hp.settings.page.notifications"].firstMatch
+        func start(_ scheme: String, _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-doorbell", "on", "-hp-sensors", "on"] + more
+            app.launch()
+            let row = app.buttons["hp.settings.row.notifications"].firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 20), "no way to the notifications")
+            settle()
+            row.tap()
+            XCTAssertTrue(page.waitForExistence(timeout: 10), "the page did not open")
+            settle()
+        }
+        func flip(_ id: String) {
+            let s = app.switches[id].firstMatch
+            XCTAssertTrue(s.waitForExistence(timeout: 10), "\(id) is missing")
+            let before = s.value as? String
+            s.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -40, dy: 0)).tap()
+            XCTAssertTrue(waitFor { s.value as? String != before }, "\(id) did not change")
+        }
+
+        start("light")
+        XCTAssertFalse(any["hp.notify.state"].exists, "something stands in the way")
+        XCTAssertTrue(any["hp.notify.danger"].firstMatch.label.contains("Immer an"), "danger says \(any["hp.notify.danger"].firstMatch.label)")
+        try save(app, "notifications-de-light")
+        switchScheme(to: "dark")
+        try save(app, "notifications-de-dark")
+        switchScheme(to: "light")
+        flip("hp.notify.person")
+        flip("hp.notify.person")
+
+        let ring = app.buttons["hp.notify.ring"].firstMatch
+        XCTAssertTrue(ring.label.contains("Mit Bild"), "the doorbell's row says \(ring.label)")
+        ring.tap()
+        XCTAssertTrue(any["hp.notify.ring.page"].firstMatch.waitForExistence(timeout: 10), "the doorbell's page did not open")
+        XCTAssertTrue(app.switches["hp.notify.reply.0"].firstMatch.exists, "no quick replies")
+        settle()
+        try save(app, "notifications-ring-de-light")
+        app.buttons["hp.notify.ring.sound"].firstMatch.tap()
+        let standard = app.buttons["Standard"].firstMatch
+        XCTAssertTrue(standard.waitForExistence(timeout: 10), "the sounds did not open")
+        standard.tap()
+        XCTAssertTrue(waitFor { app.buttons["hp.notify.ring.sound"].firstMatch.value as? String == "Standard" }, "the sound was not taken")
+        flip("hp.notify.ring.on")
+        XCTAssertTrue(waitFor { !app.switches["hp.notify.ring.picture"].exists }, "a doorbell that is off still offers its picture")
+        app.terminate()
+
+        start("light", ["-hp-push", "denied"])
+        XCTAssertTrue(any["hp.notify.state"].firstMatch.waitForExistence(timeout: 10), "it does not say that iOS stands in the way")
+        XCTAssertFalse(app.switches["hp.notify.faults"].firstMatch.isEnabled, "a choice without effect can be made")
+        try save(app, "notifications-denied-de-light")
+        app.terminate()
+
+        start("light", ["-hp-push", "unasked", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXL"])
+        try save(app, "notifications-unasked-large-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on"]
+        app.launch()
+        let connections = app.buttons["hp.settings.row.connections"].firstMatch
+        XCTAssertTrue(connections.waitForExistence(timeout: 20), "no way to the connections")
+        for _ in 0..<4 where !connections.isHittable { app.swipeUp() }
+        settle()
+        connections.tap()
+        let part = app.buttons["hp.connections.push"].firstMatch
+        XCTAssertTrue(part.waitForExistence(timeout: 10), "the notifications are not among the connections")
+        settle()
+        part.tap()
+        let device = app.buttons["hp.notify.device.demo-other"].firstMatch
+        XCTAssertTrue(device.waitForExistence(timeout: 10), "no devices")
+        settle()
+        try save(app, "notifications-connection-de-light")
+        device.tap()
+        let remove = app.buttons["hp.notify.device.remove"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 10), "the device did not open")
+        settle()
+        try save(app, "notifications-device-de-light")
+        remove.tap()
+        let sure = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Gerät entfernen", "hp.notify.device.remove")).firstMatch
+        XCTAssertTrue(sure.waitForExistence(timeout: 10), "removing does not ask")
+        sure.tap()
+        XCTAssertTrue(waitFor { !device.exists && any["hp.notify.admin.service"].exists }, "the device is still there")
+    }
+
+    /// The notifications themselves, shown by the demo home (draft pictures 1 and 2): the banner on the home screen, held
+    /// for the large view with its buttons, and "Öffnen", which leads into the ring window.
+    @MainActor
+    func testNotifications() throws {
+        let app = XCUIApplication()
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
+                                      ("smoke", "Rauch", "Ich kümmere mich")] {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-nvr", "busy", "-hp-notify", kind]
+            app.launch()
+            XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
+            // iOS asks once, at the first; the button that allows is the last one in every language. After that only the
+            // time until the app has handed the notification over: it comes 6 s later, and as a banner of iOS only if the
+            // app is not in front.
+            let question = board.alerts.firstMatch
+            if kind != "ring" {
+                Thread.sleep(forTimeInterval: 3)
+            } else if question.waitForExistence(timeout: 4) {
+                question.buttons.element(boundBy: question.buttons.count - 1).tap()
+            }
+            XCUIDevice.shared.press(.home)
+            let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
+            XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification for \(kind)")
+            Thread.sleep(forTimeInterval: 0.8) // it fades in
+            try save(app, "notification-\(kind)-de-light")
+            banner.press(forDuration: 2)
+            let action = board.buttons[button].firstMatch
+            // on the iPad holding did not open it: pulled down it does
+            if !action.waitForExistence(timeout: 1.5), banner.exists {
+                let from = banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350)))
+            }
+            XCTAssertTrue(action.waitForExistence(timeout: 10), "\(kind) has no \"\(button)\"")
+            settle(5)
+            try save(app, "notification-\(kind)-large-de-light")
+            if kind == "ring" {
+                action.tap()
+                XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "the app did not open")
+                XCTAssertTrue(app.descendants(matching: .any)["hp.doorbell.ring"].firstMatch.waitForExistence(timeout: 15), "the ring window did not open")
+                settle()
+                try save(app, "notification-ring-opened-de-light")
+            }
+            app.terminate()
+        }
+    }
+
     /// "Verbindungen" in the settings, for admins: everything connected, one part missing, the switch for the whole house,
     /// each part's page and the window for a Music Assistant of one's own.
     @MainActor
@@ -4884,6 +5158,103 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(run.isEnabled, "it can be set up without the blueprint")
         settle()
         try save(app, "heating-setup-blocked-de-light")
+        app.terminate()
+    }
+
+    /// Two-factor sign-in: the reminder with "Später", saving and entering the code, "it is on", the notice, the row in the
+    /// settings and switching it off. "In Passwörter sichern" itself needs a real iPhone.
+    @MainActor
+    func testTwoFactor() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let later = app.buttons["hp.twofactor.later"].firstMatch, setUp = app.buttons["hp.twofactor.setup"].firstMatch
+        let on = app.buttons["hp.twofactor.on"].firstMatch, field = app.textFields["hp.twofactor.code"].firstMatch
+        let hint = app.buttons["hp.hint.two-factor"].firstMatch
+        func start(_ mfa: String, _ more: [String] = [], scene: String = "shell") {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light", "-hp-mfa", mfa] + more
+            app.launch()
+        }
+
+        // it asks by itself, "Später" leaves the notice, and the same day it does not ask again
+        start("off")
+        XCTAssertTrue(later.waitForExistence(timeout: 25), "no reminder on the overview")
+        settle()
+        try save(app, "twofactor-ask-de-light")
+        switchScheme(to: "dark")
+        try save(app, "twofactor-ask-de-dark")
+        switchScheme(to: "light")
+        later.tap()
+        XCTAssertTrue(waitFor { !later.exists }, "\"Später\" does not close")
+        XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice after \"Später\"")
+        settle()
+        try save(app, "twofactor-hint-de-light")
+        XCTAssertFalse(later.waitForExistence(timeout: 6), "it asks twice a day")
+
+        // the notice leads to the setup; the key for another app; a wrong code; the right one
+        hint.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the setup did not open")
+        XCTAssertFalse(on.isEnabled, "it can be switched on without a code")
+        settle()
+        try save(app, "twofactor-setup-de-light")
+        app.buttons["hp.twofactor.other"].firstMatch.tap()
+        XCTAssertTrue(any["hp.twofactor.key"].waitForExistence(timeout: 10), "the key did not open")
+        settle()
+        try save(app, "twofactor-key-de-light")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(waitFor { field.isHittable }, "no way back from the key")
+        field.tap()
+        field.typeText("482")
+        settle()
+        try save(app, "twofactor-typing-de-light")
+        field.typeText("0")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "000000")
+        XCTAssertTrue(waitFor { on.isEnabled }, "six digits are not enough")
+        reveal(on, app)
+        on.tap()
+        XCTAssertTrue(any["hp.twofactor.problem"].firstMatch.waitForExistence(timeout: 10), "a wrong code is not named")
+        XCTAssertTrue(waitFor { !on.isEnabled }, "the wrong code stayed")
+        settle()
+        try save(app, "twofactor-wrong-de-light")
+        switchScheme(to: "dark")
+        try save(app, "twofactor-wrong-de-dark")
+        switchScheme(to: "light")
+        field.tap()
+        field.typeText("482913")
+        reveal(on, app)
+        on.tap()
+        let finish = app.buttons["hp.twofactor.finish"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 10), "the right code does not switch it on")
+        settle()
+        try save(app, "twofactor-done-de-light")
+        switchScheme(to: "dark")
+        try save(app, "twofactor-done-de-dark")
+        finish.tap()
+        XCTAssertTrue(waitFor { !finish.exists && !hint.exists }, "the notice stayed")
+        app.terminate()
+
+        // the settings: on, switched off with a question, set up again
+        start("on", scene: "settings")
+        let row = app.buttons["hp.settings.twofactor"].firstMatch
+        if !row.waitForExistence(timeout: 5) { any["hp.settings.account"].firstMatch.tap() }
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "no row in the account")
+        settle()
+        try save(app, "twofactor-settings-de-light")
+        row.tap()
+        let off = app.buttons["hp.question.confirm"].firstMatch
+        XCTAssertTrue(off.waitForExistence(timeout: 10), "switching off does not ask")
+        settle()
+        try save(app, "twofactor-off-de-light")
+        off.tap()
+        XCTAssertTrue(waitFor { row.exists && row.label.contains("Aus") }, "it is still on")
+        row.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the row does not lead to the setup")
+        app.terminate()
+
+        // a Wand-Display is never asked
+        start("off", ["-hp-wall", "on"])
+        XCTAssertTrue(any["hp.chip.lights"].firstMatch.waitForExistence(timeout: 25), "no overview")
+        XCTAssertFalse(later.waitForExistence(timeout: 6), "a Wand-Display asks")
+        XCTAssertFalse(hint.exists, "a Wand-Display has the notice")
         app.terminate()
     }
 

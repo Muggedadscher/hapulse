@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useSyncExternalStore } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ChevronLeft } from 'lucide-react';
 import { useCanEdit, useRooms } from '../ha/hooks';
@@ -14,6 +14,9 @@ import { useSettingsLocked } from '../ha/managedHooks';
 import { useT } from '../i18n/useT';
 import { useUIStore } from '../stores/uiStore';
 import { DoorbellSettings } from '../doorbell/DoorbellSettings';
+import { PushDevicePage, PUSH_PAGE, pushDeviceOf, usePushDeviceName } from '../push/PushConnection';
+import { PUSH_RING, PushRing, PushSettings } from '../push/PushSettings';
+import { usePushLoad, usePushStore } from '../push/pushStore';
 import { AboutPage } from '../components/settings/AboutPage';
 import { AccountPage } from '../components/settings/AccountPage';
 import { AppearancePage } from '../components/settings/AppearancePage';
@@ -37,6 +40,7 @@ import './Settings.css';
 
 const PAGES: Record<SettingsPageId, ComponentType> = {
   account: AccountPage,
+  notifications: PushSettings,
   appearance: AppearancePage,
   language: LanguagePage,
   device: DeviceSettings,
@@ -58,27 +62,54 @@ const subscribeSplit = (onChange: () => void) => {
 };
 const isSplit = () => window.matchMedia(SPLIT).matches;
 
+interface SubPage {
+  id: string;
+  title: string;
+  body: ReactNode;
+  /** where back leads */
+  above: string;
+}
+
+/** The page below a page that an address names: one connection, the devices of a room, the doorbell's notifications. */
+function useSubPage(page: SettingsPageId | null, id: string): SubPage | null {
+  const t = useT();
+  const rooms = useRooms();
+  const pushDevice = page === 'connections' ? pushDeviceOf(id) : null;
+  const pushDeviceName = usePushDeviceName(pushDevice);
+  if (page === 'connections') {
+    if (pushDevice) return { id, title: pushDeviceName, body: <PushDevicePage id={pushDevice} />, above: PUSH_PAGE };
+    const part = CONNECTION_PARTS.find((p) => p === id);
+    return part ? { id, title: t(CONNECTION_TITLES[part]), body: <ConnectionDetail part={part} />, above: settingsPath(page) } : null;
+  }
+  if (page === 'devices') {
+    const scope = deviceScopeOf(id, rooms);
+    return scope && { id: scope, title: deviceScopeTitle(scope, rooms, t), body: <DeviceScopePage scope={scope} />, above: settingsPath(page) };
+  }
+  if (page === 'notifications' && id === PUSH_RING) {
+    return { id, title: t('notify.ring'), body: <PushRing />, above: settingsPath(page) };
+  }
+  return null;
+}
+
 export function Settings() {
   const t = useT();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const split = useSyncExternalStore(subscribeSplit, isSplit);
-  const access = { admin: useCanEdit(), locked: useSettingsLocked() };
+  // a home without the notification service does not show its page
+  const push = usePushStore((s) => s.phase === 'ready' || s.phase === 'failed');
+  const access = { admin: useCanEdit(), locked: useSettingsLocked(), push };
   // Nothing here is edited in the edit mode of the pages: it ends, and its "Fertig" with it.
   const setEditMode = useUIStore((s) => s.setEditMode);
   useEffect(() => setEditMode(false), [setEditMode]);
   // A page this user may not open (yet: whether they are an admin arrives after the connection) shows the list.
   const page = openSettingsPage(settingsPageOf(pathname), access);
-  // one connection is a page of its own below "Verbindungen"
-  const part = page === 'connections' ? CONNECTION_PARTS.find((p) => p === settingsSubOf(pathname)) : undefined;
-  // so are the devices of one room below "Geräte"
-  const rooms = useRooms();
-  const scope = page === 'devices' ? deviceScopeOf(settingsSubOf(pathname), rooms) : null;
-  const sub = part ?? scope ?? undefined;
+  const sub = useSubPage(page, settingsSubOf(pathname));
   // the list's row shows how they are, too
   useConnectionChecks(access.admin && (split || !page || page === 'connections'), page === 'connections');
-  const title = part ? t(CONNECTION_TITLES[part]) : scope ? deviceScopeTitle(scope, rooms, t) : page ? t(SETTINGS_TITLES[page]) : '';
-  const back = () => backToSettings(navigate, state, sub && page ? settingsPath(page) : undefined);
+  usePushLoad(page === 'notifications');
+  const title = sub ? sub.title : page ? t(SETTINGS_TITLES[page]) : '';
+  const back = () => backToSettings(navigate, state, sub?.above);
 
   if (split) {
     const shown = page ?? 'appearance';
@@ -89,16 +120,16 @@ export function Settings() {
           <div className="g-set-split__list">
             <SettingsList access={access} selected={shown} />
           </div>
-          <section key={sub ?? shown} className="g-set-split__page" data-settings-page={shown} data-settings-part={sub} aria-labelledby="g-set-title">
+          <section key={sub?.id ?? shown} className="g-set-split__page" data-settings-page={shown} data-settings-part={sub?.id} aria-labelledby="g-set-title">
             <div className="g-set-split__head">
               {sub && (
                 <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={back}>
                   <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
-              <h2 id="g-set-title" className="g-set-split__title">{title || t(SETTINGS_TITLES[shown])}</h2>
+              <h2 id="g-set-title" className="g-set-split__title">{sub || page ? title : t(SETTINGS_TITLES[shown])}</h2>
             </div>
-            {part ? <ConnectionDetail part={part} /> : scope ? <DeviceScopePage scope={scope} /> : <Page />}
+            {sub ? sub.body : <Page />}
           </section>
         </div>
       </SettingsSplit>
@@ -115,14 +146,14 @@ export function Settings() {
 
   const Page = PAGES[page];
   return (
-    <div key={sub ?? page} className="page settings-page g-set-sub stagger-rise" data-settings-page={page} data-settings-part={sub}>
+    <div key={sub?.id ?? page} className="page settings-page g-set-sub stagger-rise" data-settings-page={page} data-settings-part={sub?.id}>
       <div className="g-set-sub__bar">
         <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={back}>
           <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
         <h1 className="g-set-sub__title">{title}</h1>
       </div>
-      {part ? <ConnectionDetail part={part} /> : scope ? <DeviceScopePage scope={scope} /> : <Page />}
+      {sub ? sub.body : <Page />}
     </div>
   );
 }

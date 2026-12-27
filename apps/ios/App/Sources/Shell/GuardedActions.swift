@@ -18,6 +18,9 @@ struct LockRequest: Equatable {
     var words: Words?
     /// After Home Assistant took the call (the doorbell's button then says "Geöffnet").
     var onDone: (@MainActor () -> Void)?
+    /// The person has said so already ("Öffnen" in a notification): no question, Face ID comes at once. A lock with a
+    /// code still asks for it, and so does a device that has nothing to ask with (no code set).
+    var decided = false
     /// every request is a new one, also the same again
     private let id = UUID()
 
@@ -137,7 +140,8 @@ private struct LockRequests: ViewModifier {
                 guard let new else { return }
                 request = nil
                 guard !new.entities.isEmpty else { return }
-                if Locks.needsDialog(new.service, new.entities) { ask(new) } else { run(new, code: "") }
+                let settled = new.decided && !new.entities.contains(where: Locks.needsCode) && DeviceOwner.method != nil
+                if Locks.needsDialog(new.service, new.entities), !settled { ask(new) } else { run(new, code: "") }
             }
             .alert(pending.map { $0.words?.title ?? l.t($0.service != .lock ? "security.locks.unlock" : "security.locks.lock") } ?? "",
                    isPresented: $asking, presenting: pending) { r in

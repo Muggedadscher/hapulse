@@ -152,19 +152,49 @@ public final class DoorbellState {
         rings[doorbellId] = Doorbell.merge(((rings[doorbellId] ?? []) + [at]).sorted())
     }
 
-    /// Shows the ring window, or counts up the open one of the same door.
-    public func open(_ doorbellId: String, at: Int64, test: Bool = false) {
+    /// The ring window came from a notification: the person has answered already. `open`: with "Öffnen".
+    public struct Answer: Equatable, Sendable {
+        public var open: Bool
+        /// every tap is a new one
+        public let id = UUID()
+    }
+
+    /// Until the window has taken it (`takeAnswer`).
+    public private(set) var answer: Answer?
+
+    /// Shows the ring window for a notification that was tapped; one that is open for this door stays as it is.
+    public func answer(_ doorbellId: String, at: Int64, open: Bool) {
+        if ring?.doorbellId != doorbellId || ring?.test == true {
+            ring = Ring(doorbellId: doorbellId, at: at, lastAt: at, count: 1, test: false)
+        }
+        answer = Answer(open: open)
+    }
+
+    public func takeAnswer() -> Answer? {
+        defer { answer = nil }
+        return answer
+    }
+
+    /// Shows the ring window, or counts up the open one of the same door. false: it shows this very ring already (a
+    /// tapped notification was quicker than Home Assistant).
+    @discardableResult
+    public func open(_ doorbellId: String, at: Int64, test: Bool = false) -> Bool {
         if var cur = ring, cur.doorbellId == doorbellId {
+            if !test, !cur.test, abs(at - cur.lastAt) < 2000 { return false }
             cur.lastAt = at
             cur.count += 1
             cur.test = cur.test && test
             ring = cur
-            return
+            return true
         }
         ring = Ring(doorbellId: doorbellId, at: at, lastAt: at, count: 1, test: test)
+        return true
     }
 
-    public func close() { ring = nil }
+    public func close() {
+        ring = nil
+        answer = nil
+    }
 
     /// The history's rings; live rings that came before the answer stay.
     public func setRings(_ doorbellId: String, _ list: [Int64]) {

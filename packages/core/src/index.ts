@@ -382,6 +382,19 @@ export type { WasteBin, WasteCollection, DetectWasteOptions } from './waste.js';
 
 // [fork] Sentinel NVR — the data model now lives in the shared package @sentinel-nvr/web/api
 export { oauthCallbackMatches } from './oauthGuard.js'; // [fork]
+// [fork] Two-factor sign-in of Home Assistant
+export {
+  TOTP_DIGITS,
+  TOTP_MODULE,
+  applePasswordsLink,
+  localDay,
+  readTwoFactorAnswer,
+  signInHost,
+  twoFactorAskDue,
+  twoFactorDigits,
+  twoFactorState,
+} from './twoFactor.js';
+export type { RawTwoFactorUser, TwoFactorAnswer, TwoFactorSetup, TwoFactorState } from './twoFactor.js';
 export { formatNumber } from './numberFormat.js'; // [fork]
 export type { NumberFormatOptions } from './numberFormat.js'; // [fork]
 

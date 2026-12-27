@@ -23,6 +23,7 @@ const ON: ConnectionStates = {
   cameras: { is: 'on', count: 1 },
   music: { is: 'on', own: false },
   assistant: { is: 'on' },
+  push: { is: 'absent' },
 };
 const MISSING: ConnectionState = { is: 'missing' };
 const FAILED: ConnectionState = { is: 'failed' };
@@ -47,8 +48,8 @@ describe('connections', () => {
   });
 
   it('the rows and the value in the list', () => {
-    expect(CONNECTION_PARTS.map((p) => connectionNote(p, ON[p], t))).toEqual([
-      'Home Assistant 2026.12.1', 'Sentinel · 1 Kamera', 'Automatisch über Home Assistant', 'Automatisch gefunden',
+    expect(CONNECTION_PARTS.map((p) => connectionNote(p, p === 'push' ? { is: 'on', count: 2 } : ON[p], t))).toEqual([
+      'Home Assistant 2026.12.1', 'Sentinel · 1 Kamera', 'Automatisch über Home Assistant', 'Automatisch gefunden', '2 Geräte',
     ]);
     expect(connectionNote('cameras', { is: 'on', count: 2 }, t)).toBe('Sentinel · 2 Kameras');
     expect(connectionNote('music', { is: 'on', own: true }, t)).toBe('Eigener Server');

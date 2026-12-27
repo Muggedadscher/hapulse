@@ -21,6 +21,8 @@ public struct SentinelCamera: Codable, Equatable, Sendable, Identifiable {
     public var codecs: String?
     /// Kept as JSON: no view shows it so far (nor does the web).
     public var detection: JSONValue?
+    /// The camera has a speaker and the server can use it (`SentinelPlayer.talk`); absent = no.
+    public var intercom: Bool?
 
     public enum RecordingState: String, Sendable { case off, stalled, offline, ok }
 

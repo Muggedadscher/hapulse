@@ -183,7 +183,7 @@ const SCENES = {
     return note;
   } },
   settings: { path: '/settings' },
-  ...Object.fromEntries(['account', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'connections', 'everyone', 'name',
+  ...Object.fromEntries(['account', 'notifications', 'appearance', 'language', 'device', 'rooms', 'devices', 'doorbell', 'connections', 'everyone', 'name',
     'about'].map((id) => [`settings-${id}`, { path: `/settings/${id}` }])),
   'settings-devices-room': { path: '/settings/devices/room.living_room' },
   'settings-devices-search': { path: '/settings/devices', act: async (page) => {

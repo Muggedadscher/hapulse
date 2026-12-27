@@ -50,6 +50,8 @@ struct DemoSentinel: SentinelHTTP {
                 let mine = events.filter { $0.1 == cam.id }
                 var o: JSONObject = ["id": .string(cam.id), "name": .string(cam.name), "recording": true, "online": .bool(cam.online),
                                      "stalled": .bool(cam.stalled), "eventsToday": .number(Double(mine.count))]
+                // the doorbell has a speaker
+                if cam.id == "1", look == .busy, LaunchOptions.current.doorbell != nil { o["intercom"] = true }
                 if let last = mine.first { o["lastEventTs"] = .number(now - last.0 * 60_000) }
                 return .object(o)
             }))

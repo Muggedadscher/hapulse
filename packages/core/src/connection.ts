@@ -36,6 +36,7 @@ import type { RawHistoryState } from './sensorHistory.js'; // [fork]
 import { subscribeConfig as libSubscribeConfig, type HassConfig } from 'home-assistant-js-websocket'; // [fork]
 import { parseForecast, type ForecastType } from './weatherForecast.js'; // [fork]
 import type { WeatherForecast } from './types.js'; // [fork]
+import { twoFactorState } from './twoFactor.js'; // [fork]
 
 /** Raw payload shape returned by `auth/current_user` WebSocket message. */
 interface RawCurrentUser {
@@ -43,6 +44,8 @@ interface RawCurrentUser {
   name: string;
   is_owner: boolean;
   is_admin: boolean;
+  credentials?: { auth_provider_type: string }[]; // [fork]
+  mfa_modules?: { id: string; enabled: boolean }[]; // [fork]
 }
 
 /** Options for connectToHA. */
@@ -122,6 +125,7 @@ export class HAConnection {
       name: raw.name,
       is_owner: raw.is_owner,
       is_admin: raw.is_admin,
+      twoFactor: twoFactorState(raw), // [fork]
     };
   }
 

@@ -6,6 +6,32 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F144 — 2026-12-27
+
+**Mitteilungen auf iPhone und iPad** · _Notifications on iPhone and iPad_
+
+### Neu / Added
+
+- Einstellungen → Mitteilungen: Jeder wählt selbst, was ihm die App meldet, wenn sie zu ist. Die Seite erscheint, sobald der Dienst für Mitteilungen läuft  
+  _Settings → Notifications: everybody chooses what the app tells them while it is closed. The page appears once the notification service runs_
+- Für die Klingel lassen sich Bild, Ton und zwei Antworten wählen  
+  _For the doorbell you can choose the picture, the sound and two replies_
+- Verbindungen → Mitteilungen zeigt Admins den Dienst und alle Geräte, auch die, die nichts bekommen  
+  _Connections → Notifications shows admins the service and all devices, including those that get nothing_
+
+## F143 — 2026-12-27
+
+**Zwei-Faktor einrichten** · _Set up two-factor sign-in_
+
+### Neu / Added
+
+- Wer sich nur mit Passwort anmeldet, kann Zwei-Faktor jetzt direkt in HAPulse einrichten. Auf iPhone und iPad sichert ein Tipp den Code in „Passwörter“  
+  _Anyone who signs in with a password alone can now set up two-factor sign-in right in HAPulse. On iPhone and iPad one tap saves the code in “Passwords”_
+- HAPulse erinnert höchstens einmal am Tag daran, „Später“ schließt das Fenster. Bis es eingerichtet ist, steht es auch in den Hinweisen auf der Übersicht  
+  _HAPulse reminds you at most once a day, “Later” closes the window. Until it is set up, it is also listed under the notices on the overview_
+- Ein- und ausschalten lässt es sich jederzeit in den Einstellungen unter „Konto und Verbindung“  
+  _You can switch it on and off at any time in the settings under “Account and connection”_
+
 ## F142 — 2026-12-27
 
 **Webseiten-Symbol in deiner Farbe** · _Website icon in your colour_

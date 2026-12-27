@@ -64,10 +64,14 @@ struct ShellRoot: View {
 
     var body: some View {
         AppShell()
+            // where a tapped notification leads; it needs the doorbells, so it lies inside
+            .modifier(PushHost())
             // rings answered on every page: the ring window, the chime, the list of rings
             .modifier(DoorbellHost())
             // the front door's fingers and what an enrolment at the door says, on every page
             .modifier(DoorHost())
+            // once a day the way to a second factor, for whoever signs in with the password alone
+            .modifier(TwoFactorHost())
             .modifier(HomeIconSync())
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)

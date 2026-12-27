@@ -301,7 +301,7 @@ private struct Camera: View {
     }
 
     private func stage(_ video: CameraPlayer, _ p: SentinelPlayer) -> some View {
-        NvrStage(video: video, poster: poster, full: filled ? NvrStage.Full(name: camera?.name ?? "") { fill(false) } : nil)
+        NvrStage(video: video, poster: poster, talks: camera?.intercom == true, full: filled ? NvrStage.Full(name: camera?.name ?? "") { fill(false) } : nil)
             .overlay(alignment: .bottomLeading) {
                 if let shot {
                     NvrShotCard(shot: shot) { self.shot = nil }.id(shot.id)
@@ -380,7 +380,7 @@ private struct Camera: View {
     private func text(_ p: SentinelPlayer, _ l: Localizer) -> String {
         switch p.label {
         case .none: ""
-        case .live: l.t("nvr.cameras.live")
+        case .live: NvrTalkText.live(l, p.talk.state == .on)
         case .failed: l.t("nvr.error.title")
         default: l.t("nvr.player.\(p.label.rawValue)")
         }
@@ -543,12 +543,15 @@ struct NvrStage: View {
 
     let video: CameraPlayer
     let poster: UIImage?
+    /// the camera has a speaker
+    var talks = false
     var full: Full?
     /// full screen: the controls are hidden
     @State private var bare = false
     /// counts the touches of the controls, each lets them stay a while longer
     @State private var touched = 0
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
     /// the speed to go back to when the finger lifts
     @State private var before: Double?
 
@@ -594,9 +597,9 @@ struct NvrStage: View {
             if !hidden { controls(p, l).padding(.horizontal, 12).padding(.bottom, full == nil ? 12 : 24).transition(.opacity) }
         }
         .hpAnimation(HPMotion.smooth, value: hidden)
-        // like Apple's player: gone after a while, not while it is paused or VoiceOver looks for them
-        .task(id: "\(full != nil) \(bare) \(touched) \(p.paused)") {
-            guard full != nil, !bare, !p.paused, !UIAccessibility.isVoiceOverRunning, !LaunchOptions.current.buttonsStay else { return }
+        // like Apple's player: gone after a while, not while it is paused, the user talks or VoiceOver looks for them
+        .task(id: "\(full != nil) \(bare) \(touched) \(p.paused) \(p.talk.state)") {
+            guard full != nil, !bare, !p.paused, p.talk.state == .off, !UIAccessibility.isVoiceOverRunning, !LaunchOptions.current.buttonsStay else { return }
             try? await Task.sleep(for: .seconds(4))
             if !Task.isCancelled { bare = true }
         }
@@ -610,10 +613,11 @@ struct NvrStage: View {
     private func head(_ full: Full, _ p: SentinelPlayer, _ l: Localizer) -> some View {
         ZStack {
             NvrCameraTitle(name: full.name, player: p)
-            HStack {
+            HStack(spacing: 22) {
                 button("arrow.down.right.and.arrow.up.left", l.t("common.close"), "exit", full.onExit)
                     .hpGlass(.clear, in: Circle(), interactive: true)
                 Spacer()
+                talk(p)
                 sound(p, l)
             }
         }
@@ -627,6 +631,14 @@ struct NvrStage: View {
         button(p.sound ? "speaker.wave.2.fill" : "speaker.slash.fill", l.t("nvr.player.sound"), "sound") { p.setSound(!p.sound) }
             .hpGlass(.clear, in: Circle(), interactive: true)
             .accessibilityAddTraits(p.sound ? .isSelected : [])
+    }
+
+    /// Dimmed in a recording: there is nobody at the door.
+    @ViewBuilder private func talk(_ p: SentinelPlayer) -> some View {
+        if talks {
+            TalkButton(look: .picture, id: "hp.nvr.cam.talk", video: video, begin: { video }, onFail: { session.notify("nvr.talk.failed") }) { touched += 1 }
+                .disabled(!p.live)
+        }
     }
 
     private func controls(_ p: SentinelPlayer, _ l: Localizer) -> some View {
@@ -655,6 +667,7 @@ struct NvrStage: View {
             .hpGlass(.clear, in: Capsule(), interactive: true)
             if full == nil {
                 HStack {
+                    talk(p)
                     Spacer()
                     sound(p, l)
                 }
@@ -703,10 +716,12 @@ private struct NvrHold: UIGestureRecognizerRepresentable {
 
 /// Dimmed while it can do nothing (live: no pause, no speed).
 struct NvrControlStyle: ButtonStyle {
+    /// false for a button that is its own glass: it dims only its symbol, a pale glass is lost over a bright picture
+    var dims = true
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(enabled ? 1 : 0.4).hpPressScale(configuration.isPressed, to: 0.9)
+        configuration.label.opacity(enabled || !dims ? 1 : 0.4).hpPressScale(configuration.isPressed, to: 0.9)
     }
 }
 

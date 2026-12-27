@@ -23,6 +23,10 @@
     "langs": "all",
     "reason": "starts with the name of a setting (customization.entityOverrides)"
   },
+  "twoFactor.pick": {
+    "langs": ["de", "en", "es", "fr", "it", "sv"],
+    "reason": "starts with the name iOS"
+  },
   "settings.connection.rooms": {
     "langs": [
       "en",
@@ -235,5 +239,16 @@
       "sv"
     ],
     "reason": "the value beside its name in the app's window (\"Columns … one of 3\")"
+  },
+  "notify.denied.note": {
+    "langs": [
+      "en",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "sv"
+    ],
+    "reason": "starts with iOS, which Apple writes small"
   }
 }

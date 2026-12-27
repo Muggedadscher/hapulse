@@ -22,6 +22,14 @@ describe('settings list', () => {
     ]);
   });
 
+  it('"Mitteilungen" comes first for everybody, in a home with the service', () => {
+    for (const access of [ADMIN, USER, MANAGED_USER]) {
+      expect(settingsGroups({ ...access, push: true })[0]!.pages[0]).toBe('notifications');
+      expect(settingsPages(access)).not.toContain('notifications');
+      expect(openSettingsPage('notifications', access)).toBeNull();
+    }
+  });
+
   it('nobody else sees "Verwaltung"; name and colour only without the shared management', () => {
     expect(settingsGroups(USER)).toEqual([
       { id: 'you', pages: ['appearance', 'language', 'device', 'name', 'backup'] },

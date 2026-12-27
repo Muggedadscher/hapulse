@@ -30,7 +30,8 @@ export type HintKind =
   | 'doorbell-missed'
   | 'door-controller-offline'
   | 'door-finger-lockout'
-  | 'door-guest-expired';
+  | 'door-guest-expired'
+  | 'two-factor';
 
 export type HintSeverity = 'critical' | 'warning' | 'info';
 
@@ -75,6 +76,8 @@ export interface HintOptions {
   doorControllers?: readonly { lock: string; lockout?: string | undefined }[] | undefined;
   /** Names of door guests whose time is over (`doorGuests`): to be extended or deleted. */
   doorGuestsExpired?: readonly string[] | undefined;
+  /** The signed-in user has a password but no two-factor sign-in (`twoFactorState` = off). */
+  twoFactorMissing?: boolean | undefined;
 }
 
 export interface HintResult {
@@ -98,7 +101,7 @@ const KIND_ORDER: readonly HintKind[] = [
   'alarm-triggered', 'leak', 'smoke', 'garage-open', 'lock-open',
   'garage-fault', 'lock-fault', 'window-open', 'door-open', 'alarm-pending', 'camera-not-recording',
   'door-controller-offline', 'door-finger-lockout',
-  'doorbell-missed', 'door-guest-expired', 'heating-missing', 'waste-soon',
+  'doorbell-missed', 'two-factor', 'door-guest-expired', 'heating-missing', 'waste-soon',
 ];
 
 const SEVERITY: Record<HintKind, HintSeverity> = {
@@ -119,6 +122,7 @@ const SEVERITY: Record<HintKind, HintSeverity> = {
   'door-controller-offline': 'warning',
   'door-finger-lockout': 'warning',
   'door-guest-expired': 'info',
+  'two-factor': 'info',
 };
 
 function deviceClass(e: HassEntity): string | undefined {
@@ -202,6 +206,7 @@ export function collectHints(entities: readonly HassEntity[], opts: HintOptions)
   if (guests.length > 0) {
     hints.push({ id: 'door-guest-expired', kind: 'door-guest-expired', severity: 'info', count: guests.length, entityIds: [], names: [...guests] });
   }
+  if (opts.twoFactorMissing) hints.push({ id: 'two-factor', kind: 'two-factor', severity: SEVERITY['two-factor'], count: 1, entityIds: [] });
   for (const room of opts.heatingMissing ?? []) {
     const ids = room.thermostats.filter((id) => !hidden.has(id)).sort();
     if (ids.length === 0) continue;

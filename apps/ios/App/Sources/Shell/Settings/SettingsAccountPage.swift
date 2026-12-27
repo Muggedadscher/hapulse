@@ -8,6 +8,9 @@ struct SettingsAccountPage: View {
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
+    @Environment(WindowNav.self) private var nav
+    /// "Zwei-Faktor ausschalten?"
+    @State private var asksOff = false
 
     var body: some View {
         let l = model.localizer
@@ -16,6 +19,12 @@ struct SettingsAccountPage: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.settings.page.account")
+        // set up or switched off elsewhere meanwhile?
+        .task { _ = try? await session.twoFactor.refresh() }
+        .sheet(isPresented: $asksOff) {
+            QuestionSheet(title: l.t("twoFactor.offTitle"), question: l.t("twoFactor.offBody"), confirm: l.t("twoFactor.turnOff")) { turnOff() }
+                .hpFeedback()
+        }
     }
 
     // MARK: connection
@@ -67,6 +76,22 @@ struct SettingsAccountPage: View {
                         Text("••••••••" + (app.tokenTail ?? "")).hpText(.subhead).foregroundStyle(.glas(.label2))
                     }
                 }
+                if let state = session.user?.twoFactor, state != .unavailable {
+                    Button {
+                        if state == .on { asksOff = true } else { nav.twoFactor = .setup }
+                    } label: {
+                        HPListRow(l.t("twoFactor.row"), icon: "lucide.shield-check", bare: true) {
+                            HStack(spacing: 6) {
+                                Text(l.t(state == .on ? "twoFactor.on" : "twoFactor.off")).hpText(.subhead).foregroundStyle(.glas(.label2))
+                                HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .hpPointer(.row)
+                    .accessibilityIdentifier("hp.settings.twofactor")
+                }
                 HPListRow(l.t("settings.connection.row.data"), icon: "lucide.layout-grid", bare: true) {
                     Text("\(NumberFormat.format(Double(session.rooms.count), locale: locale, maxDecimals: 0)) \(l.t("settings.connection.rooms")) · \(NumberFormat.format(Double(session.entities.entities.count), locale: locale, maxDecimals: 0)) \(l.t("settings.connection.entities"))")
                         .hpText(.subhead).foregroundStyle(.glas(.label2))
@@ -90,6 +115,17 @@ struct SettingsAccountPage: View {
                 .buttonStyle(.plain)
                 .hpPointer(.row)
                 .accessibilityIdentifier("hp.session.signout")
+            }
+        }
+    }
+
+    private func turnOff() {
+        Task {
+            do {
+                try await session.twoFactor.turnOff()
+                session.feel(.success)
+            } catch {
+                session.notify("twoFactor.unreachable")
             }
         }
     }
