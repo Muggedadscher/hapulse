@@ -81,28 +81,28 @@
   },
   {
     "locale": "en",
-    "key": "onboarding.advancedToggle",
-    "out": "Advanced: connect with an access token"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Zoom out"
   },
   {
     "locale": "en",
-    "key": "pool.target.missed",
-    "out": "Out of reach today"
+    "key": "pool.target.finishByDesc",
+    "out": "The filter time is met by then"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Arm Home"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarm"
   },
   {
     "locale": "en",
-    "key": "settings.account.signOutTitle",
-    "out": "Sign out?"
+    "key": "settings.account.signIn",
+    "out": "Sign-in"
   },
   {
     "locale": "en",
-    "key": "settings.status.idle",
-    "out": "Idle"
+    "key": "settings.status.disconnected",
+    "out": "Disconnected"
   },
   {
     "locale": "en",
@@ -1402,28 +1402,28 @@
   },
   {
     "locale": "de",
-    "key": "onboarding.advancedToggle",
-    "out": "Erweitert: mit Zugriffstoken verbinden"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Herauszoomen"
   },
   {
     "locale": "de",
-    "key": "pool.target.missed",
-    "out": "Heute nicht mehr zu schaffen"
+    "key": "pool.target.finishByDesc",
+    "out": "Bis dahin ist die Filterzeit erreicht"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Anwesend scharf"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarm"
   },
   {
     "locale": "de",
-    "key": "settings.account.signOutTitle",
-    "out": "Abmelden?"
+    "key": "settings.account.signIn",
+    "out": "Anmeldung"
   },
   {
     "locale": "de",
-    "key": "settings.status.idle",
-    "out": "Inaktiv"
+    "key": "settings.status.disconnected",
+    "out": "Getrennt"
   },
   {
     "locale": "de",
@@ -2723,28 +2723,28 @@
   },
   {
     "locale": "es",
-    "key": "onboarding.advancedToggle",
-    "out": "Avanzado: conectar con un token de acceso"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Alejar"
   },
   {
     "locale": "es",
-    "key": "pool.target.missed",
-    "out": "Hoy ya no se alcanza"
+    "key": "pool.target.finishByDesc",
+    "out": "Para entonces se alcanza el tiempo de filtrado"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armar en casa"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarma"
   },
   {
     "locale": "es",
-    "key": "settings.account.signOutTitle",
-    "out": "¿Cerrar sesión?"
+    "key": "settings.account.signIn",
+    "out": "Acceso"
   },
   {
     "locale": "es",
-    "key": "settings.status.idle",
-    "out": "Inactivo"
+    "key": "settings.status.disconnected",
+    "out": "Desconectado"
   },
   {
     "locale": "es",
@@ -4044,28 +4044,28 @@
   },
   {
     "locale": "fr",
-    "key": "onboarding.advancedToggle",
-    "out": "Avancé : se connecter avec un jeton d’accès"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Zoom arrière"
   },
   {
     "locale": "fr",
-    "key": "pool.target.missed",
-    "out": "Plus atteignable aujourd’hui"
+    "key": "pool.target.finishByDesc",
+    "out": "La durée de filtration est atteinte d’ici là"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armer à domicile"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.account.signOutTitle",
-    "out": "Se déconnecter ?"
+    "key": "settings.account.signIn",
+    "out": "Connexion"
   },
   {
     "locale": "fr",
-    "key": "settings.status.idle",
-    "out": "Inactif"
+    "key": "settings.status.disconnected",
+    "out": "Déconnecté"
   },
   {
     "locale": "fr",
@@ -5365,28 +5365,28 @@
   },
   {
     "locale": "it",
-    "key": "onboarding.advancedToggle",
-    "out": "Avanzate: connetti con un token di accesso"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Riduci"
   },
   {
     "locale": "it",
-    "key": "pool.target.missed",
-    "out": "Oggi non più raggiungibile"
+    "key": "pool.target.finishByDesc",
+    "out": "Entro quell’ora il tempo di filtrazione è raggiunto"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Attiva in casa"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Allarme"
   },
   {
     "locale": "it",
-    "key": "settings.account.signOutTitle",
-    "out": "Uscire?"
+    "key": "settings.account.signIn",
+    "out": "Accesso"
   },
   {
     "locale": "it",
-    "key": "settings.status.idle",
-    "out": "Inattivo"
+    "key": "settings.status.disconnected",
+    "out": "Disconnesso"
   },
   {
     "locale": "it",
@@ -6686,28 +6686,28 @@
   },
   {
     "locale": "pt",
-    "key": "onboarding.advancedToggle",
-    "out": "Avançado: ligar com um token de acesso"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Afastar"
   },
   {
     "locale": "pt",
-    "key": "pool.target.missed",
-    "out": "Hoje já não é possível"
+    "key": "pool.target.finishByDesc",
+    "out": "Até lá o tempo de filtragem é atingido"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armar em casa"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.account.signOutTitle",
-    "out": "Terminar sessão?"
+    "key": "settings.account.signIn",
+    "out": "Início de sessão"
   },
   {
     "locale": "pt",
-    "key": "settings.status.idle",
-    "out": "Inativo"
+    "key": "settings.status.disconnected",
+    "out": "Desligado"
   },
   {
     "locale": "pt",
@@ -8007,28 +8007,28 @@
   },
   {
     "locale": "sv",
-    "key": "onboarding.advancedToggle",
-    "out": "Avancerat: anslut med en åtkomsttoken"
+    "key": "nvr.timeline.zoomOut",
+    "out": "Zooma ut"
   },
   {
     "locale": "sv",
-    "key": "pool.target.missed",
-    "out": "Hinns inte i dag"
+    "key": "pool.target.finishByDesc",
+    "out": "Då är filtertiden uppnådd"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Larma Hemma"
+    "key": "security.alarmCard.fallbackName",
+    "out": "Larm"
   },
   {
     "locale": "sv",
-    "key": "settings.account.signOutTitle",
-    "out": "Logga ut?"
+    "key": "settings.account.signIn",
+    "out": "Inloggning"
   },
   {
     "locale": "sv",
-    "key": "settings.status.idle",
-    "out": "Inaktiv"
+    "key": "settings.status.disconnected",
+    "out": "Frånkopplad"
   },
   {
     "locale": "sv",

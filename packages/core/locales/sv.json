@@ -1442,6 +1442,8 @@
   "nvr.talk.failed": "Det går inte att prata just nu",
   "nvr.talk.micOff": "Mikrofonen är av",
   "nvr.talk.micOffApp": "Tillåt HAPulse att använda mikrofonen i Inställningar, sedan kan du prata.",
+  "nvr.talk.micOffWeb": "Tillåt den här sidan att använda mikrofonen i webbläsaren, sedan kan du prata.",
+  "nvr.talk.needsHttps": "För att prata måste sidan öppnas via https.",
   "nvr.settings.appearance": "Utseende",
   "nvr.settings.mode": "Utseende",
   "nvr.settings.mode.light": "Ljust",

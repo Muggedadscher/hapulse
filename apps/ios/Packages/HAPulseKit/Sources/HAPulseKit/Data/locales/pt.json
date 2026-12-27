@@ -1945,6 +1945,8 @@
   "nvr.talk.failed": "De momento não é possível falar",
   "nvr.talk.micOff": "O microfone está desligado",
   "nvr.talk.micOffApp": "Permite que o HAPulse use o microfone nas Definições e poderás falar.",
+  "nvr.talk.micOffWeb": "Permite que esta página use o microfone no navegador e poderás falar.",
+  "nvr.talk.needsHttps": "Para falar, a página tem de ser aberta com https.",
   "nvr.talk.on": "Microfone ligado",
   "nvr.talk.speak": "Falar",
   "nvr.time.dAgo": "há {n} d",

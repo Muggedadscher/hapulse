@@ -1442,6 +1442,8 @@
   "nvr.talk.failed": "Ahora mismo no se puede hablar",
   "nvr.talk.micOff": "El micrófono está desactivado",
   "nvr.talk.micOffApp": "Permite a HAPulse usar el micrófono en Ajustes y podrás hablar.",
+  "nvr.talk.micOffWeb": "Permite a esta página usar el micrófono en el navegador y podrás hablar.",
+  "nvr.talk.needsHttps": "Para hablar, la página debe abrirse con https.",
   "nvr.settings.appearance": "Apariencia",
   "nvr.settings.mode": "Apariencia",
   "nvr.settings.mode.light": "Claro",
