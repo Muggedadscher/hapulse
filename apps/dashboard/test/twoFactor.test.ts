@@ -2,7 +2,7 @@
 // window. The rules shared with the app are checked against it (apps/ios/tools/export, twofactor.json).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readTwoFactorAnswer } from '@hapulse/core';
-import { codeDevice } from '../src/account/device';
+import { appleDevice, codeDevice } from '../src/account/device';
 
 const api = vi.hoisted(() => ({ startTwoFactor: vi.fn(), confirmTwoFactor: vi.fn(), refreshTwoFactor: vi.fn(), setTwoFactorState: vi.fn() }));
 vi.mock('../src/account/twoFactorApi', () => api);
@@ -26,6 +26,11 @@ it('knows which password app fits the device', () => {
   expect(device('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('apple');
   expect(device('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('desktop');
   expect(device('Mozilla/5.0 (Linux; Android 16; Pixel 9)', 5)).toBe('android');
+  const name = (userAgent: string, maxTouchPoints = 0) => appleDevice({ userAgent, maxTouchPoints });
+  expect(name('Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X)', 5)).toBe('iPhone');
+  expect(name('Mozilla/5.0 (iPad; CPU OS 27_0 like Mac OS X)', 5)).toBe('iPad');
+  expect(name('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('iPad');
+  expect(name('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('iPhone');
 });
 
 describe('the setup', () => {

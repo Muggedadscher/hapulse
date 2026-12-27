@@ -13,7 +13,7 @@ import { Modal } from '../components/ui/Modal';
 import { useT } from '../i18n/useT';
 import { copyText } from '../lib/copyText';
 import { useConnectionStore } from '../stores/connectionStore';
-import { codeDevice } from './device';
+import { appleDevice, codeDevice } from './device';
 import { turnOffTwoFactor } from './twoFactorApi';
 import { useTwoFactorStore } from './twoFactorStore';
 import './twofactor.css';
@@ -126,7 +126,7 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
       <h3 className="mfa-head">{t('twoFactor.askHead')}</h3>
       <p className="mfa-text">{t('twoFactor.askText')}</p>
       <div className="mfa-list">
-        <div className="mfa-row"><KeyRound {...ROW_ICON} /><span>{t(device === 'android' ? 'twoFactor.askWhereApp' : 'twoFactor.askWhere')}</span></div>
+        <div className="mfa-row"><KeyRound {...ROW_ICON} /><span>{t(device === 'android' ? 'twoFactor.askWhereApp' : 'twoFactor.askWhere', { device: appleDevice() })}</span></div>
         <div className="mfa-row"><LogIn {...ROW_ICON} /><span>{t('twoFactor.askWhen')}</span></div>
       </div>
       <p className="mfa-foot">{t('twoFactor.askFoot')}</p>
@@ -175,7 +175,7 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
     <div className="mfa mfa--one" role="status">
       <Mark done />
       <h3 className="mfa-head">{t('twoFactor.doneHead')}</h3>
-      <p className="mfa-text">{t(device === 'android' ? 'twoFactor.doneTextApp' : 'twoFactor.doneText')}</p>
+      <p className="mfa-text">{t(device === 'android' ? 'twoFactor.doneTextApp' : 'twoFactor.doneText', { device: appleDevice() })}</p>
     </div>
   );
 

@@ -32,6 +32,8 @@ struct TwoFactorSheet: View {
 
     private var flow: TwoFactorFlow { session.twoFactor }
     /// The demo has no address of its own.
+    /// "iPhone" or "iPad", for the texts that name the device
+    private var deviceName: [String: I18nArg] { ["device": .text(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")] }
     private var host: String { app.isDemo ? "ha.example.org" : TwoFactor.host(app.address) }
 
     var body: some View {
@@ -85,7 +87,7 @@ struct TwoFactorSheet: View {
         .padding(.top, 2)
         .padding(.bottom, 20)
         HPListGroup {
-            HPListRow(l.t("twoFactor.askWhere"), icon: "lucide.key-round", minHeight: 52, bare: true)
+            HPListRow(l.t("twoFactor.askWhere", deviceName), icon: "lucide.key-round", minHeight: 52, bare: true)
             HPListRow(l.t("twoFactor.askWhen"), icon: "lucide.log-in", minHeight: 52, bare: true)
         }
         Text(l.t("twoFactor.askFoot")).hpText(.footnote).foregroundStyle(.glas(.label2))
@@ -196,7 +198,7 @@ struct TwoFactorSheet: View {
                 .padding(.bottom, 8)
             Text(l.t("twoFactor.doneHead")).hpText(.title2).foregroundStyle(.glas(.label))
                 .accessibilityAddTraits(.isHeader)
-            Text(l.t("twoFactor.doneText")).hpText(.body).foregroundStyle(.glas(.label2))
+            Text(l.t("twoFactor.doneText", deviceName)).hpText(.body).foregroundStyle(.glas(.label2))
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 340)

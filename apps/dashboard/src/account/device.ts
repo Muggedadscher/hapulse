@@ -9,3 +9,8 @@ export function codeDevice(nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> 
   if (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1) return 'apple';
   return /Android/.test(nav.userAgent) ? 'android' : 'desktop';
 }
+
+/** The Apple device the texts speak of: this iPad, else the iPhone (this one, or the one that scans the code). */
+export function appleDevice(nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> = navigator): 'iPad' | 'iPhone' {
+  return codeDevice(nav) === 'apple' && !/iPhone|iPod/.test(nav.userAgent) ? 'iPad' : 'iPhone';
+}
