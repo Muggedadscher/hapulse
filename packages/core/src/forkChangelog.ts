@@ -62,7 +62,7 @@ export const FORK_RELEASES: ForkRelease[] = [
         items: [
           {
             de: 'Im Klingelfenster gibt es den Knopf „Sprechen“: Ein Tipp startet Live-Bild, Ton und Mikrofon zusammen, ein zweiter schaltet das Mikrofon wieder aus',
-            en: 'The doorbell window has a “Speak” button: one tap starts the live picture, the sound and the microphone together, a second tap turns the microphone off again',
+            en: 'The doorbell window has a “Talk” button: one tap starts the live picture, the sound and the microphone together, a second tap turns the microphone off again',
           },
           {
             de: 'Auf der Kameraseite und der Haustür-Seite sitzt das Mikrofon unten links im Bild, gegenüber vom Ton',
