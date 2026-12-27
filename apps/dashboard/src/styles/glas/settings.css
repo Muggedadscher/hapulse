@@ -552,11 +552,6 @@
     height: 44px;
     pointer-events: none;
   }
-
-  :root[data-style='glas'] .g-set-sub__done {
-    right: 16px;
-    left: auto;
-  }
 }
 
 @media (min-width: 900px) {
@@ -583,13 +578,6 @@
     content: none;
   }
 
-  :root[data-style='glas'] .g-set-sub__bar > .g-set-sub__done,
-  :root[data-style='glas'] .g-set-sub__bar > .g-set-sub__done:hover {
-    right: 0;
-    left: auto;
-    color: var(--g-accent-ink);
-  }
-
   :root[data-style='glas'] .g-set-sub__bar > .g-back:focus-visible {
     outline: 2px solid var(--g-focus);
     outline-offset: 2px;
@@ -604,16 +592,6 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  cursor: pointer;
-}
-
-:root[data-style='glas'] .g-set-sub__bar > .g-set-sub__done {
-  height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 22px;
-  color: var(--g-accent-ink);
-  font: 600 17px / 22px var(--g-font);
   cursor: pointer;
 }
 
@@ -937,35 +915,36 @@
   color: var(--g-label-2);
 }
 
-:root[data-style='glas'] .g-rooms__eye {
+:root[data-style='glas'] .g-set-eye {
   position: relative;
   display: grid;
   flex: none;
   place-items: center;
   width: 36px;
-  height: 32px;
-  margin-left: 4px;
+  height: 36px;
+  margin: 0 4px;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 50%;
   background: var(--g-fill);
   color: var(--g-label);
   cursor: pointer;
 }
 
-:root[data-style='glas'] .g-rooms__row--hidden > .g-rooms__eye {
-  margin-right: 8px;
-  color: var(--g-label-2);
+/* the eye of what is hidden is inverted, as in the edit mode of the pages */
+:root[data-style='glas'] .g-set-eye[aria-pressed='true'] {
+  background: var(--g-label);
+  color: var(--g-bg);
 }
 
-:root[data-style='glas'] .g-rooms__eye::after {
+:root[data-style='glas'] .g-set-eye::after {
   content: '';
   position: absolute;
-  inset: -6px -4px;
+  inset: -4px;
 }
 
 @media (hover: hover) {
-  :root[data-style='glas'] .g-rooms__eye:hover {
+  :root[data-style='glas'] .g-set-eye[aria-pressed='false']:hover {
     background: var(--g-fill-2);
   }
 }
@@ -990,7 +969,7 @@
   cursor: grabbing;
 }
 
-:root[data-style='glas'] :is(.g-rooms__eye, .g-rooms__grip):focus-visible {
+:root[data-style='glas'] :is(.g-set-eye, .g-rooms__grip):focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: 0;
 }
@@ -1000,7 +979,7 @@
   animation: g-fade-in 250ms ease backwards;
 }
 
-:root[data-style='glas'] .g-rooms__row[data-fresh] > .g-rooms__eye > svg {
+:root[data-style='glas'] .g-rooms__row[data-fresh] > .g-set-eye > svg {
   animation: g-eye 450ms var(--g-spring-bouncy) backwards;
 }
 
@@ -1074,215 +1053,10 @@
   outline-offset: -2px;
 }
 
-/* ---- Geräte: the search above its list ---- */
-:root[data-style='glas'] .settings-page .g-entities .entities-search {
-  margin-bottom: 16px;
-}
-
-/* ---- Geräte (upstream's window "Entitäten bearbeiten", S11): the search, then the rooms as grouped lists (summary row 52 with the number `label2`
-   and the chevron `label3`), the entities as rows 52 (symbol in a circle 32 `fill`, name 17/22, the id 13/18 `label2`),
-   the buttons round 36 like the device window's (the favourite on in yellow's soft tone, the eye of a hidden entity
-   inverted); renaming in a field ---- */
-:root[data-style='glas'] .settings-page .g-entities .entity-group {
-  border: 0;
-  border-radius: 26px;
-  background: var(--g-card);
-  box-shadow: none;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-group__summary {
-  overflow-wrap: anywhere;
-  gap: 8px;
-  min-height: 52px;
-  padding: 4px 16px;
-  color: var(--g-label);
-  font: 600 17px / 22px var(--g-font);
-}
-
-@media (hover: hover) {
-  :root[data-style='glas'] .settings-page .g-entities .entity-group__summary:hover {
-    background: var(--g-hover);
-  }
-}
-
-/* under a finger the row keeps its resting look after a tap (K108) */
-@media (hover: none) {
-  :root[data-style='glas'] .settings-page .g-entities .entity-group__summary:hover {
-    background: transparent;
-  }
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-group__summary:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-  border-radius: 26px;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-group__count {
-  flex: none;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-group__chevron {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--g-label-3);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-rows {
-  border-top: 0;
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row {
-  gap: 12px;
-  min-height: 52px;
-  padding: 4px 16px;
-  border-bottom: 0;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row + .entity-row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
-}
-
-/* no tint, neither under the pointer nor after a tap (K108): the row is not a control, its buttons are */
-:root[data-style='glas'] .settings-page .g-entities .entity-row:hover {
-  background-color: transparent;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__info {
-  gap: 0;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__name {
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__name--hidden {
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__id {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-rename-input {
-  height: 36px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--g-fill);
-  color: var(--g-label);
-  font: 400 17px / 22px var(--g-font);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-rename-input:focus {
-  box-shadow: inset 0 0 0 2px var(--g-focus);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls {
-  gap: 8px;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn {
-  position: relative;
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > :is(.icon-btn--ghost, .icon-btn--default) {
-  background: var(--g-fill);
-  color: var(--g-label);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn > svg {
-  width: 17px;
-  height: 17px;
-}
-
-@media (hover: hover) {
-  :root[data-style='glas']
-    .settings-page
-    .g-entities
-    .entity-row__controls
-    > :is(.icon-btn--ghost, .icon-btn--default):hover:not(:disabled) {
-    background: var(--g-fill-2);
-    color: var(--g-label);
-  }
-}
-
-/* the favourite: the star is the button before the eye; on = the accent variant */
-:root[data-style='glas']
-  .settings-page
-  .g-entities
-  .entity-row__controls
-  > .icon-btn--accent:not(:first-child):nth-last-child(2),
-:root[data-style='glas']
-  .settings-page
-  .g-entities
-  .entity-row__controls
-  > .icon-btn--accent:not(:first-child):nth-last-child(2):hover {
-  background: var(--g-yellow-soft);
-  color: var(--g-yellow-ink);
-  opacity: 1;
-}
-
-/* the eye of a hidden entity (the last button; its name is struck through) */
-:root[data-style='glas'] .settings-page .g-entities .entity-row:has(.entity-row__name--hidden) .entity-row__controls > .icon-btn:last-child,
-:root[data-style='glas']
-  .settings-page
-  .g-entities
-  .entity-row:has(.entity-row__name--hidden)
-  .entity-row__controls
-  > .icon-btn:last-child:hover {
-  background: var(--g-label);
-  color: var(--bg);
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: 2px;
-}
-
-:root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn:active:not(:disabled) {
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-style='glas'] .settings-page .g-entities .entity-row__controls > .icon-btn:active:not(:disabled) {
-    transform: scale(0.92);
-  }
-}
-
 /* ---- Reduced motion, forced colours ---- */
 @media (prefers-reduced-motion: reduce) {
   :root[data-style='glas'] .g-set-dot[data-pulse]::after,
-  :root[data-style='glas'] .g-rooms__row[data-fresh] > .g-rooms__eye > svg {
+  :root[data-style='glas'] .g-rooms__row[data-fresh] > .g-set-eye > svg {
     animation: none;
   }
 
@@ -1321,16 +1095,7 @@
   }
 
   /* fills that were a control's only edge */
-  :root[data-style='glas'] :is(.g-rooms__eye, .g-set-search__field, .settings-page .entity-row__controls > .icon-btn) {
+  :root[data-style='glas'] :is(.g-set-eye, .g-set-search__field) {
     border: 1px solid ButtonText;
-  }
-
-  :root[data-style='glas'] .settings-page .g-entities .entity-rename-input {
-    border: 1px solid CanvasText;
-  }
-
-  :root[data-style='glas'] .settings-page .g-entities .entity-rename-input:focus {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
   }
 }

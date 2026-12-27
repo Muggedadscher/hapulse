@@ -370,7 +370,7 @@ module.exports = function pages(h) {
       const FIELDS = [
         ['devices', '/devices', '.g-search__input', '.g-search', 44],
         ['automations', '/automations', '.g-search__input', '.g-search', 44], // a page's head row: a capsule as high as its hit area
-        ['settings', '/settings/devices', '.settings-text-input', null],
+        ['settings', '/settings/devices', '.g-search__input', '.g-search', 44],
         ['music', '/music', '.g-search__input', '.g-search', 44],
       ];
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
@@ -389,11 +389,13 @@ module.exports = function pages(h) {
               d.style.background = 'var(--g-fill)';
               document.body.appendChild(d);
               const fill = getComputedStyle(d).backgroundColor;
+              d.style.background = 'var(--g-card)'; // the settings' devices, as in the app
+              const card = getComputedStyle(d).backgroundColor;
               d.remove();
               const r = el.getBoundingClientRect();
               const s = shown.getBoundingClientRect();
               const visible = barSel ? s.height : r.height - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth);
-              return { hit: r.height, visible, top: Math.min(r.top, s.top), x: r.left + Math.min(40, r.width / 2), bg: cs.backgroundColor, fill, font: getComputedStyle(el).fontSize, visTop: barSel ? s.top : r.top + parseFloat(cs.borderTopWidth) };
+              return { hit: r.height, visible, top: Math.min(r.top, s.top), x: r.left + Math.min(40, r.width / 2), bg: cs.backgroundColor, fill, card, font: getComputedStyle(el).fontSize, visTop: barSel ? s.top : r.top + parseFloat(cs.borderTopWidth) };
             }, [input, bar]);
             // a click at the hit area's upper edge: 2 px above the visible field where that is lower
             await page.mouse.click(a.x, a.visTop + (height < 44 ? -2 : 2));
@@ -403,7 +405,7 @@ module.exports = function pages(h) {
             await sleep(100);
             const typed = await field.inputValue();
             const reached = typed.endsWith('ab');
-            const ok = Math.abs(a.hit - 44) < 0.6 && Math.abs(a.visible - height) < 0.6 && a.bg === a.fill && a.font === '17px' && focused && reached;
+            const ok = Math.abs(a.hit - 44) < 0.6 && Math.abs(a.visible - height) < 0.6 && (a.bg === a.fill || a.bg === a.card) && a.font === '17px' && focused && reached;
             res[`${device}-${name}`] = { ok, hit: a.hit, visible: a.visible, bg: a.bg, font: a.font, focused, typed };
           } catch (e) {
             res[`${device}-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
@@ -3084,29 +3086,43 @@ module.exports = function pages(h) {
             await page.locator('[data-language="auto"]').click();
             await sleep(300);
             r.languageBack = [(await state(page)).language, await title()];
-            // Geräte: search, a group, rename, star, eye
+            // Geräte: a search, the found device's window (name, favourite, shown), then its room, where it stands below
             await to(page, 'devices');
-            await page.locator(`input[aria-label="${DE['settings.entities.searchAria']}"]`).fill('lamp');
+            await page.locator('.g-devs .g-search__input').fill('lamp');
             await sleep(300);
-            r.search = await ev(page, () => [...document.querySelectorAll('.g-entities .entity-group__summary')].map((s) => s.textContent.trim()));
-            await page.locator('.g-entities .entity-group__summary').first().click();
-            await sleep(300);
-            const id = (await page.locator('.g-entities .entity-group[open] .entity-row__id').first().textContent()).trim();
-            // the row by its id; the new name still contains the search word, so the row stays in the list
-            const entity = page.locator('.g-entities .entity-row')
-              .filter({ has: page.locator('.entity-row__id', { hasText: new RegExp(`^${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
-            await entity.locator('.entity-row__controls .icon-btn').nth(0).click();
-            await sleep(150);
-            await entity.locator('.entity-rename-input').fill('Testlampe');
-            await page.keyboard.press('Enter');
-            await sleep(200);
-            await entity.locator('.entity-row__controls .icon-btn').nth(1).click();
-            await sleep(150);
-            await entity.locator('.entity-row__controls .icon-btn').nth(2).click();
-            await sleep(200);
+            r.search = await ev(page, () => [...document.querySelectorAll('.g-devs__row .g-set-row__label')].map((s) => s.textContent.trim()));
+            const id = await page.locator('.g-devs__row').first().getAttribute('data-device');
+            await page.locator('.g-devs__open').first().click();
+            await page.waitForSelector('[role="dialog"] .g-dev-tile');
+            await settleAnimations(page);
+            const rowOf = page.locator(`.g-devs__row[data-device="${id}"]`);
+            const inWindow = page.locator('[role="dialog"]');
+            const original = await inWindow.locator('.g-set-field').getAttribute('placeholder');
+            await inWindow.locator('.g-set-clear').click();
+            const emptied = await inWindow.locator('.g-device__name').textContent();
+            await inWindow.locator('.g-set-field').fill('Testlampe');
+            await inWindow.getByRole('switch', { name: DE['manage.device.favorite'] }).click();
+            await inWindow.getByRole('switch', { name: DE['manage.device.show'] }).click();
+            r.tile = [emptied === original, await inWindow.locator('.g-device__name').textContent(), await inWindow.locator('.g-dev-tile__star').count(),
+              await inWindow.locator('.g-dev-tile[data-off]').count(), ((await state(page)).customization || {}).entityOverrides?.[id]?.name ?? null];
+            await inWindow.locator('.g-sched-done').click();
+            await page.waitForSelector('[role="dialog"]', { state: 'detached' });
+            await settleAnimations(page);
             const c = (await state(page)).customization || {};
             r.entity = [id, c.entityOverrides?.[id]?.name ?? null, (c.favorites || []).includes(id), (c.hiddenEntities || []).includes(id),
-              (await entity.locator('.entity-row__name').textContent()).trim()];
+              (await rowOf.locator('.g-set-row__label').evaluate((e) => e.firstChild.textContent)).trim()];
+            // the hidden ones: a page of their own; its eye brings the device back and leaves the page empty; back to the list
+            await page.locator('.g-search__clear').click();
+            await page.locator('[data-scope="hidden"]').click();
+            await page.waitForSelector('[data-settings-part="hidden"]');
+            await settleAnimations(page);
+            r.hidden = [await rowOf.getAttribute('data-hidden'), await rowOf.locator('.g-set-row__sub').textContent()];
+            await rowOf.locator('.g-set-eye').click();
+            await page.waitForSelector('.g-no-results');
+            r.hidden.push(((await state(page)).customization.hiddenEntities || []).includes(id));
+            await page.locator('.g-set-sub__back').click();
+            await page.waitForSelector('[data-scope="hidden"]');
+            await settleAnimations(page);
             // rooms: the first one down with the keyboard, then the first one's eye
             await to(page, 'rooms');
             const rooms = () => ev(page, () => [...document.querySelectorAll('.g-rooms__row:not(.g-rooms__row--hidden)')].map((e) => e.dataset.room));
@@ -3117,7 +3133,7 @@ module.exports = function pages(h) {
               await sleep(300);
             }
             const rooms1 = await rooms();
-            await page.locator('.g-rooms__eye').first().click();
+            await page.locator('.g-rooms__row .g-set-eye').first().click();
             await sleep(200);
             const rc = (await state(page)).customization || {};
             r.rooms = [rooms0.slice(0, 2), rooms1.slice(0, 2), (rc.roomOrder || []).slice(0, 2), rc.hiddenRooms || [],
@@ -3284,6 +3300,8 @@ module.exports = function pages(h) {
             && g.mode.join() === `${mode},dark,aurora` && g.accent === 'number' && g.accentReset === true && g.look.join() === 'Testhaus,0'
             && g.language.join() === 'en,Language' && g.languageBack.join() === `auto,${DE['settings.language.label']}`
             && g.search.length > 0 && g.entity[1] === 'Testlampe' && g.entity[2] === true && g.entity[3] === true && g.entity[4] === 'Testlampe'
+            && JSON.stringify(g.tile) === JSON.stringify([true, 'Testlampe', 1, 1, null])
+            && g.hidden[0] === 'true' && / · Home Assistant: /.test(g.hidden[1]) && g.hidden[2] === false
             && g.rooms[1].join() === [...g.rooms[0]].reverse().join() && g.rooms[2].join() === g.rooms[1].join()
             && g.rooms[3].join() === g.rooms[1][0] && g.rooms[4] === 1
             && g.exported.join() === 'hapulse-settings.json,Testhaus,true' && g.importDialog[0] === false && /json/.test(g.importDialog[1])
@@ -4142,11 +4160,9 @@ module.exports = function pages(h) {
     await block('pagesSettingsSplit', async () => {
       const res = {};
       for (const [width, height] of [[1510, 730], [1180, 820], [1100, 600]]) {
-        const { page, close } = await open('desktop', 'glas', '/settings/devices', { viewport: { width, height } });
+        const { page, close } = await open('desktop', 'glas', '/settings/devices/none', { viewport: { width, height } });
         try {
-          // a page that is longer than the window: the devices with every group open
-          await ev(page, () => document.querySelectorAll('.g-entities details').forEach((d) => { d.open = true; }));
-          await sleep(200);
+          // (a page that is longer than the window: the devices without a room)
           const look = (share) => ev(page, async (at) => {
             const doc = document.scrollingElement;
             doc.scrollTo({ top: (doc.scrollHeight - innerHeight) * at, behavior: 'instant' });

@@ -52,6 +52,31 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 131,
+    date: '2026-12-27',
+    title: { de: 'Räume und Geräte verwalten wie in der App', en: 'Managing rooms and devices as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Unter Einstellungen → Geräte ist jeder Raum eine eigene Seite. „Ausgeblendet“ und „Favoriten“ stehen gesammelt darüber',
+            en: 'Under Settings → Devices every room is a page of its own. “Hidden” and “Favourites” stand together above them',
+          },
+          {
+            de: 'Ein Tipp auf ein Gerät öffnet „Gerät anpassen“ mit Name, Favorit und „In HAPulse zeigen“. Eine kleine Kachel zeigt vorher, wie es aussieht',
+            en: 'A tap on a device opens “Edit device” with name, favourite and “Show in HAPulse”. A small tile shows beforehand how it looks',
+          },
+          {
+            de: 'Die Suche findet Geräte auch über ihren Namen in Home Assistant und ohne Rücksicht auf Akzente',
+            en: 'The search also finds devices by their name in Home Assistant, and accents do not matter',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 130,
     date: '2026-12-27',
     title: { de: 'Verwaltung in den Einstellungen wie in der App', en: 'Management in the settings as in the app' },
