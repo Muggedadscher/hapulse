@@ -9,7 +9,6 @@
    (test/glasSelectors.test.ts) fails when one of the classes disappears upstream. */
 
 :root[data-style='glas'] .btn--primary,
-:root[data-style='glas'] .toggle-switch input:checked + .toggle-switch__track,
 :root[data-style='glas'] .vacuum-card__btn--start:hover,
 :root[data-style='glas'] .changelog-modal__done,
 /* the energy page's solar parts take the chart's yellow instead (energy.css, §2.4) */
@@ -37,13 +36,6 @@
 /* The one place that writes white on the accent instead of --on-accent. */
 :root[data-style='glas'] .energy-empty-state__btn {
   --accent-contrast: var(--g-on-prominent);
-}
-
-/* Switch knobs on the orange track are white in both modes (GLAS-DESIGN §7.28, token knob). Classic paints them with
-   --on-accent, which the re-scope above turns dark. Since stage 5 the switches in list rows and in the detail are the
-   iOS switch (controls.css, K91) and the tiles have none (cards.css, K95); what is left here is the legacy switch. */
-:root[data-style='glas'] .toggle-switch input:checked ~ .toggle-switch__knob {
-  background: var(--g-knob);
 }
 
 /* Focus rings keep the ink on the orange areas above (global :focus-visible and the switch tracks draw them with

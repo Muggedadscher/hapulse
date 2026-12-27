@@ -1,7 +1,6 @@
 /**
  * [fork] Glas frame (stage 2) — Lucide symbol for a Home Assistant weather condition (plan
- * docs/glas/PLAN-ETAPPE-2.md K44; used by the weather line and the desktop weather pill). Own table on purpose:
- * upstream's WeatherHero.tsx is not mounted anywhere and may disappear.
+ * docs/glas/PLAN-ETAPPE-2.md K44; used by the weather line and the desktop weather pill).
  */
 
 import {
