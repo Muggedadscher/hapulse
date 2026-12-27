@@ -2367,6 +2367,7 @@ final class ScreenshotTests: XCTestCase {
         week.tap()
         XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") }, "after the tap on the week the chart says \(chart.label)")
         reveal(chart, app)
+        pullClear(chart, app)
         settle()
         drag(chart)
         XCTAssertTrue(any["hp.energy.bubble"].firstMatch.waitForExistence(timeout: 5), "no value under the finger on the bars")
@@ -3761,6 +3762,18 @@ final class ScreenshotTests: XCTestCase {
             app.swipeUp(velocity: .slow)
         }
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
+    }
+
+    /// Pulls the page down until `element` stands whole below the title: `reveal` swipes until its lower edge shows, and
+    /// how far a swipe rolls differs from run to run. Held at the end, so that nothing rolls on.
+    private func pullClear(_ element: XCUIElement, _ app: XCUIApplication, top: CGFloat = 140) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<4 where element.frame.minY < top {
+            let far = min(top - element.frame.minY + 30, 200)
+            origin.withOffset(CGVector(dx: 6, dy: app.frame.midY - 100))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 6, dy: app.frame.midY - 100 + far)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        XCTAssertGreaterThanOrEqual(element.frame.minY, top, "\(element) stands under the title")
     }
 
     /// Slides a card's strip until `chip` stands whole in it.
