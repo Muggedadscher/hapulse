@@ -6,6 +6,19 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F145 — 2026-12-28
+
+**An der Klingel sprechen** · _Talk at the doorbell_
+
+### Neu / Added
+
+- Im Klingelfenster gibt es den Knopf „Sprechen“: Ein Tipp startet Live-Bild, Ton und Mikrofon zusammen, ein zweiter schaltet das Mikrofon wieder aus  
+  _The doorbell window has a “Talk” button: one tap starts the live picture, the sound and the microphone together, a second tap turns the microphone off again_
+- Auf der Kameraseite und der Haustür-Seite sitzt das Mikrofon unten links im Bild, gegenüber vom Ton  
+  _On the camera page and the front door page the microphone sits at the bottom left of the picture, opposite the sound_
+- Der Knopf erscheint nur bei Klingeln, über die man sprechen kann. Im Browser braucht das Mikrofon eine https-Adresse  
+  _The button only appears for doorbells you can talk through. In the browser the microphone needs an https address_
+
 ## F144 — 2026-12-27
 
 **Mitteilungen auf iPhone und iPad** · _Notifications on iPhone and iPad_

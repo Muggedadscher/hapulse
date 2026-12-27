@@ -63,7 +63,7 @@ export function NvrCameraPage() {
     <NvrUi client={cfg.client}>
       <div className="page nvr-page">
         <CameraPage
-          camId={camId} name={name} earliest={stats?.earliest} startAt={startAt} posterTs={posterTs}
+          camId={camId} name={name} earliest={stats?.earliest} startAt={startAt} posterTs={posterTs} intercom={cam?.intercom}
           storagePrefix="hapulse-nvr-ar-" // keep the aspect cache key this install already uses
           brand={TELEMETRY_BRAND}
           crossOrigin
