@@ -105,9 +105,24 @@ public enum PushAction: Hashable, Sendable {
         case "show": self = .show
         case "not-today": self = .notToday
         default:
-            guard id.hasPrefix("reply."), let i = Int(id.dropFirst(6)), i >= 0 else { return nil }
+            guard id.hasPrefix("reply."), let i = Int(id.dropFirst(6).prefix { $0 != "." }), i >= 0 else { return nil }
             self = .reply(i)
         }
+    }
+
+    /// The identifier of a button that iOS shows: a quick reply's carries its words, because the buttons the app has
+    /// registered may be older than the notification.
+    public func buttonID(_ note: PushNote) -> String {
+        guard case .reply(let i) = self, let replies = note.replies, replies.indices.contains(i) else { return id }
+        return id + "." + replies[i]
+    }
+
+    /// What was pressed. A quick reply says at the door what stood on the button, not what is at that place by now.
+    public static func pressed(_ buttonID: String, _ note: inout PushNote) -> PushAction? {
+        guard let action = PushAction(id: buttonID) else { return nil }
+        guard case .reply = action, buttonID.count > action.id.count + 1 else { return action }
+        note.replies = [String(buttonID.dropFirst(action.id.count + 1))]
+        return .reply(0)
     }
 
     /// Opens the app (which asks for the device to be unlocked); the others are done from the lock screen.

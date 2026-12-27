@@ -61,9 +61,16 @@ final class PushCenter: NSObject {
     func launched() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        center.setNotificationCategories(NoteButtons.categories(localizer))
+        registerButtons()
         Task { await refresh() }
     }
+
+    private func registerButtons() {
+        UNUserNotificationCenter.current().setNotificationCategories(NoteButtons.categories(localizer, ring: known.ring))
+    }
+
+    /// This home's doorbell and the replies this person wants (`PushRegistration.ring`).
+    func rings(_ note: PushNote?) { if known.noteRing(note) { registerButtons() } }
 
     // MARK: the service
 
@@ -192,7 +199,8 @@ final class PushCenter: NSObject {
 
     private func answered(_ note: PushNote, title: String, _ id: String) async {
         guard id != UNNotificationDismissActionIdentifier else { return }
-        let action = PushAction(id: id)
+        var note = note
+        let action = PushAction.pressed(id, &note)
         guard let action, !action.opensApp else {
             if note.kind == .ring, PushSample.isSample(note) { demoRing = PushSample(title: title, body: "", note: note, level: .passive) }
             way = PushRoute.of(note, action).map { Way(route: $0) }

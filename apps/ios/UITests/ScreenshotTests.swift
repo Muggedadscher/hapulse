@@ -4488,18 +4488,30 @@ final class ScreenshotTests: XCTestCase {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
                                       ("smoke", "Rauch", "Ich kümmere mich")] {
-            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-notify", kind]
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-nvr", "busy", "-hp-notify", kind]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
-            // iOS asks once; the button that allows is the last one in every language
+            // iOS asks once, at the first; the button that allows is the last one in every language. After that only the
+            // time until the app has handed the notification over: it comes 6 s later, and as a banner of iOS only if the
+            // app is not in front.
             let question = board.alerts.firstMatch
-            if question.waitForExistence(timeout: 5) { question.buttons.element(boundBy: question.buttons.count - 1).tap() }
+            if kind != "ring" {
+                Thread.sleep(forTimeInterval: 3)
+            } else if question.waitForExistence(timeout: 4) {
+                question.buttons.element(boundBy: question.buttons.count - 1).tap()
+            }
             XCUIDevice.shared.press(.home)
             let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
             XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification for \(kind)")
+            Thread.sleep(forTimeInterval: 0.8) // it fades in
             try save(app, "notification-\(kind)-de-light")
-            banner.press(forDuration: 1.2)
+            banner.press(forDuration: 2)
             let action = board.buttons[button].firstMatch
+            // on the iPad holding did not open it: pulled down it does
+            if !action.waitForExistence(timeout: 1.5), banner.exists {
+                let from = banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350)))
+            }
             XCTAssertTrue(action.waitForExistence(timeout: 10), "\(kind) has no \"\(button)\"")
             settle(5)
             try save(app, "notification-\(kind)-large-de-light")

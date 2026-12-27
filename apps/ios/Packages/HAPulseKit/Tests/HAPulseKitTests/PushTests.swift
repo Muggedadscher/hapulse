@@ -85,6 +85,15 @@ private actor FakeService: PushService {
         #expect(PushAction.of(note(.ring) { $0.lockEntity = "lock.x"; $0.cameraId = "1"; $0.done = true }) == [.live])
         #expect(PushAction.of(note(.rain)) == [.show, .notToday])
         for a in [PushAction.open, .live, .reply(0), .reply(1), .take, .show, .notToday] { #expect(PushAction(id: a.id) == a) }
+        // a button carries its words: they are said, also when the doorbell's replies have changed since
+        var ring = note(.ring) { $0.replyEntity = "select.x"; $0.replies = ["Neu", "Paket, bitte. Danke"] }
+        #expect(PushAction.reply(1).buttonID(ring) == "reply.1.Paket, bitte. Danke" && PushAction.open.buttonID(ring) == "open")
+        #expect(PushAction.reply(5).buttonID(ring) == "reply.5" && PushAction(id: "reply.1.Paket, bitte. Danke") == .reply(1))
+        #expect(PushAction.pressed("reply.1.Paket, bitte. Danke", &ring) == .reply(0) && ring.replies == ["Paket, bitte. Danke"])
+        ring.replies = ["Neu"]
+        #expect(PushAction.pressed("reply.0.Alt", &ring) == .reply(0) && ring.replies == ["Alt"])
+        ring.replies = ["Neu"]
+        #expect(PushAction.pressed("reply.0", &ring) == .reply(0) && PushAction.pressed("open", &ring) == .open && ring.replies == ["Neu"])
         #expect(PushAction(id: "reply.x") == nil && PushAction(id: "com.apple.UNNotificationDefaultActionIdentifier") == nil)
     }
 }
@@ -215,7 +224,10 @@ private actor FakeService: PushService {
         #expect(r.isDue(me, user: "2", now: now))
         me.permission = .denied
         #expect(r.isDue(me, user: "1", now: now))
+        let ring = PushNote(kind: .ring, id: "", at: 0)
+        #expect(r.ring == nil && !r.noteRing(nil) && r.noteRing(ring) && !r.noteRing(ring) && r.ring == ring)
         r.forget()
+        #expect(r.ring == nil)
         #expect(r.origin == nil && r.isDue(registration(r.deviceID), user: "1", now: now) && r.deviceID == me.id)
     }
 

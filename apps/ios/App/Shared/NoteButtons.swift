@@ -13,17 +13,20 @@ enum NoteButtons {
             case .live, .show: .foreground
             case .reply, .take, .notToday: []
             }
-            return UNNotificationAction(identifier: a.id, title: PushWords.action(a, note, l), options: options,
+            return UNNotificationAction(identifier: a.buttonID(note), title: PushWords.action(a, note, l), options: options,
                                         icon: UNNotificationActionIcon(systemImageName: PushWords.symbol(a, note)))
         }
     }
 
     /// Every kind, once with its buttons and once settled. A locked iPhone that hides previews still names what happened:
-    /// "Rauch: Küche" must not read "Mitteilung".
-    static func categories(_ l: Localizer) -> Set<UNNotificationCategory> {
+    /// "Rauch: Küche" must not read "Mitteilung". `ring`: this home's doorbell; the large view needs a moment to
+    /// start, until then these are the buttons.
+    static func categories(_ l: Localizer, ring: PushNote?) -> Set<UNNotificationCategory> {
         Set(PushNote.Kind.allCases.flatMap { kind -> [UNNotificationCategory] in
             var note = PushNote(kind: kind, id: "", at: 0)
-            if kind == .ring {
+            if kind == .ring, let ring {
+                note = ring
+            } else if kind == .ring {
                 note.lockEntity = "lock"
                 note.cameraId = "camera"
             }

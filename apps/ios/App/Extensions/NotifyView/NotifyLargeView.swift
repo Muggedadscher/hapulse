@@ -10,7 +10,7 @@ struct NotifyLargeView: View {
 
     var body: some View {
         Group {
-            if let note = model.note { content(note, model.localizer) } else { Color.clear.frame(height: 1) }
+            if let note = model.note, let l = model.localizer { content(note, l) } else { Color.clear.frame(height: 1) }
         }
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)

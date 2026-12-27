@@ -32,7 +32,7 @@ final class NotifyViewController: UIViewController, UNNotificationContentExtensi
         let content = notification.request.content
         guard let note = PushNote.read(content.userInfo) else { return }
         model.show(note, picture: content.attachments.first.flatMap(Self.image))
-        extensionContext?.notificationActions = NoteButtons.make(note, model.localizer)
+        if let l = model.localizer { extensionContext?.notificationActions = NoteButtons.make(note, l) }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -50,7 +50,8 @@ final class NotifyViewController: UIViewController, UNNotificationContentExtensi
 @MainActor
 @Observable
 final class NotifyModel {
-    private(set) var localizer = Localizer(locale: .en)
+    /// Reading the words takes a moment, and somebody is waiting for the view: only once, in the right language.
+    private(set) var localizer: Localizer?
     private(set) var note: PushNote?
     private(set) var picture: UIImage?
     /// when the picture was taken; nil: it is the one of the ring and does not renew itself
@@ -59,7 +60,8 @@ final class NotifyModel {
 
     func show(_ note: PushNote, picture: UIImage?) {
         self.note = note
-        localizer = Localizer(locale: I18n.resolveLanguage(pref: "auto", haLanguage: nil, deviceLanguages: (note.locale.map { [$0] } ?? []) + Locale.preferredLanguages))
+        let language = I18n.resolveLanguage(pref: "auto", haLanguage: nil, deviceLanguages: (note.locale.map { [$0] } ?? []) + Locale.preferredLanguages)
+        if localizer?.locale != language { localizer = Localizer(locale: language) }
         if let picture { self.picture = picture }
         renewal?.cancel()
         guard note.done != true, let url = note.pictureURL(live: true) else { return }

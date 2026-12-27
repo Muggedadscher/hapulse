@@ -1,4 +1,5 @@
 import Foundation
+import HAPulsePush
 
 /// When this device tells the service about itself: after anything that matters has changed, and once a day, so the service
 /// knows that somebody still uses it (it forgets a device after 90 days).
@@ -14,6 +15,7 @@ public struct PushRegistration: Sendable {
     private static let idKey = "hp.push.device"
     private static let toldKey = "hp.push.told"
     private static let originKey = "hp.push.origin"
+    private static let ringKey = "hp.push.ring"
 
     private nonisolated(unsafe) let defaults: UserDefaults
 
@@ -29,6 +31,17 @@ public struct PushRegistration: Sendable {
 
     /// Where the service was reached last, for a button pressed while the app is closed.
     public var origin: String? { defaults.string(forKey: Self.originKey) }
+
+    /// The home's only doorbell as its notification comes, so that the right buttons stand there from the first moment, also
+    /// when the app was started by the notification. nil: none, or several with different buttons.
+    public var ring: PushNote? { defaults.data(forKey: Self.ringKey).flatMap { try? JSONDecoder().decode(PushNote.self, from: $0) } }
+
+    /// true: it is another one than before.
+    public func noteRing(_ note: PushNote?) -> Bool {
+        guard note != ring else { return false }
+        defaults.set(note.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.ringKey)
+        return true
+    }
 
     /// `user`: another person on this device is told anew.
     private static func fingerprint(_ r: Push.Registration, user: String) -> String {
@@ -50,6 +63,7 @@ public struct PushRegistration: Sendable {
     public func forget() {
         defaults.removeObject(forKey: Self.toldKey)
         defaults.removeObject(forKey: Self.originKey)
+        defaults.removeObject(forKey: Self.ringKey)
     }
 
     /// Apple's test servers or the real ones, from the app's provisioning profile: a build from a Mac carries one that says

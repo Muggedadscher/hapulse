@@ -38,6 +38,21 @@ public struct PushSample: Equatable, Sendable {
         d.formatted(Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
     }
 
+    /// What a ring of this doorbell carries, as the service sends it (without its picture). `options`: the doorbell's
+    /// quick replies, `off`: those this person does not want.
+    public static func ring(_ bell: Doorbell.Config, _ options: [String], off: [String], id: String = "", at: Double = 0) -> PushNote {
+        var note = PushNote(kind: .ring, id: id, at: at)
+        note.entityId = bell.entityId
+        note.cameraId = bell.cameraId
+        note.lockEntity = bell.lockEntity
+        let replies = PushText.replies(options, off: off).filter(\.on).map(\.text)
+        if !replies.isEmpty, let entity = bell.quickReplyEntity {
+            note.replyEntity = entity
+            note.replies = replies
+        }
+        return note
+    }
+
     /// What the home offers for a sample.
     public struct Home: Equatable, Sendable {
         public var doorbell: Doorbell.Config?
@@ -67,14 +82,7 @@ public struct PushSample: Equatable, Sendable {
         switch kind {
         case .ring:
             guard let bell = home.doorbell else { return nil }
-            note.entityId = bell.entityId
-            note.cameraId = bell.cameraId
-            note.lockEntity = bell.lockEntity
-            let replies = PushText.replies(home.replies, off: prefs.ringRepliesOff).filter(\.on).map(\.text)
-            if !replies.isEmpty, let entity = bell.quickReplyEntity {
-                note.replyEntity = entity
-                note.replies = replies
-            }
+            note = ring(bell, home.replies, off: prefs.ringRepliesOff, id: note.id, at: ms)
             return sample(.timeSensitive, bell.name, l.t("push.ring.body"))
         case .smoke, .gas, .leak, .alarm:
             guard let d = home.dangers[kind] else { return nil }

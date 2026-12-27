@@ -25,11 +25,32 @@ struct PushHost: ViewModifier {
                 guard lead.ready, let route = lead.way == nil ? nil : center.takeWay() else { return }
                 Task { await go(route) }
             }
+            .task(id: Ring(ready: session.loaded && center.store.phase == .ready, off: center.store.prefs.ringRepliesOff)) { await rings() }
             .task(id: session.loaded) {
                 guard session.loaded, let kind = LaunchOptions.current.notify.flatMap(PushNote.Kind.init(rawValue:)) else { return }
                 try? await Task.sleep(for: .seconds(2)) // rooms and doorbell
-                _ = await center.show(kind, .of(session, doorbell, model.localizer), after: 3)
+                _ = await center.show(kind, .of(session, doorbell, model.localizer), after: 6)
             }
+    }
+
+    private struct Ring: Equatable {
+        let ready: Bool
+        let off: [String]
+    }
+
+    /// The buttons of a ring, once the doorbell and this person's choices are known. Asked now and then instead of
+    /// following every state of the home.
+    private func rings() async {
+        guard session.loaded, center.store.phase == .ready else { return }
+        let locale = Locale(identifier: model.localizer.locale.rawValue)
+        var doors = doorbell.doorbells(session, locale: locale)
+        for _ in 0..<10 where doors.isEmpty { // the registries come a moment later
+            guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            doors = doorbell.doorbells(session, locale: locale)
+        }
+        guard doors.count == 1, let bell = doors.first else { return center.rings(nil) }
+        let options = Doorbell.quickReplyOptions(bell.quickReplyEntity.flatMap { session.entities[$0] })
+        center.rings(PushSample.ring(bell, options, off: center.store.prefs.ringRepliesOff))
     }
 
     private struct Lead: Equatable {
