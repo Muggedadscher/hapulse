@@ -4764,6 +4764,103 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Two-factor sign-in: the reminder with "Später", saving and entering the code, "it is on", the notice, the row in the
+    /// settings and switching it off. "In Passwörter sichern" itself needs a real iPhone.
+    @MainActor
+    func testTwoFactor() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let later = app.buttons["hp.twofactor.later"].firstMatch, setUp = app.buttons["hp.twofactor.setup"].firstMatch
+        let on = app.buttons["hp.twofactor.on"].firstMatch, field = app.textFields["hp.twofactor.code"].firstMatch
+        let hint = app.buttons["hp.hint.two-factor"].firstMatch
+        func start(_ mfa: String, _ more: [String] = [], scene: String = "shell") {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light", "-hp-mfa", mfa] + more
+            app.launch()
+        }
+
+        // it asks by itself, "Später" leaves the notice, and the same day it does not ask again
+        start("off")
+        XCTAssertTrue(later.waitForExistence(timeout: 25), "no reminder on the overview")
+        settle()
+        try save(app, "twofactor-ask-de-light")
+        switchScheme(to: "dark")
+        try save(app, "twofactor-ask-de-dark")
+        switchScheme(to: "light")
+        later.tap()
+        XCTAssertTrue(waitFor { !later.exists }, "\"Später\" does not close")
+        XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice after \"Später\"")
+        settle()
+        try save(app, "twofactor-hint-de-light")
+        XCTAssertFalse(later.waitForExistence(timeout: 6), "it asks twice a day")
+
+        // the notice leads to the setup; the key for another app; a wrong code; the right one
+        hint.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the setup did not open")
+        XCTAssertFalse(on.isEnabled, "it can be switched on without a code")
+        settle()
+        try save(app, "twofactor-setup-de-light")
+        app.buttons["hp.twofactor.other"].firstMatch.tap()
+        XCTAssertTrue(any["hp.twofactor.key"].waitForExistence(timeout: 10), "the key did not open")
+        settle()
+        try save(app, "twofactor-key-de-light")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(waitFor { field.isHittable }, "no way back from the key")
+        field.tap()
+        field.typeText("482")
+        settle()
+        try save(app, "twofactor-typing-de-light")
+        field.typeText("0")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "000000")
+        XCTAssertTrue(waitFor { on.isEnabled }, "six digits are not enough")
+        reveal(on, app)
+        on.tap()
+        XCTAssertTrue(any["hp.twofactor.problem"].firstMatch.waitForExistence(timeout: 10), "a wrong code is not named")
+        XCTAssertTrue(waitFor { !on.isEnabled }, "the wrong code stayed")
+        settle()
+        try save(app, "twofactor-wrong-de-light")
+        switchScheme(to: "dark")
+        try save(app, "twofactor-wrong-de-dark")
+        switchScheme(to: "light")
+        field.tap()
+        field.typeText("482913")
+        reveal(on, app)
+        on.tap()
+        let finish = app.buttons["hp.twofactor.finish"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 10), "the right code does not switch it on")
+        settle()
+        try save(app, "twofactor-done-de-light")
+        switchScheme(to: "dark")
+        try save(app, "twofactor-done-de-dark")
+        finish.tap()
+        XCTAssertTrue(waitFor { !finish.exists && !hint.exists }, "the notice stayed")
+        app.terminate()
+
+        // the settings: on, switched off with a question, set up again
+        start("on", scene: "settings")
+        let row = app.buttons["hp.settings.twofactor"].firstMatch
+        if !row.waitForExistence(timeout: 5) { any["hp.settings.account"].firstMatch.tap() }
+        XCTAssertTrue(row.waitForExistence(timeout: 20), "no row in the account")
+        settle()
+        try save(app, "twofactor-settings-de-light")
+        row.tap()
+        let off = app.buttons["hp.question.confirm"].firstMatch
+        XCTAssertTrue(off.waitForExistence(timeout: 10), "switching off does not ask")
+        settle()
+        try save(app, "twofactor-off-de-light")
+        off.tap()
+        XCTAssertTrue(waitFor { row.exists && row.label.contains("Aus") }, "it is still on")
+        row.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the row does not lead to the setup")
+        app.terminate()
+
+        // a Wand-Display is never asked
+        start("off", ["-hp-wall", "on"])
+        XCTAssertTrue(any["hp.chip.lights"].firstMatch.waitForExistence(timeout: 25), "no overview")
+        XCTAssertFalse(later.waitForExistence(timeout: 6), "a Wand-Display asks")
+        XCTAssertFalse(hint.exists, "a Wand-Display has the notice")
+        app.terminate()
+    }
+
     /// The video package on a stream made inside the app: a decoded picture live, a recording, a cut and a fast run to
     /// a place. No network, no sound, not the real Sentinel.
     @MainActor

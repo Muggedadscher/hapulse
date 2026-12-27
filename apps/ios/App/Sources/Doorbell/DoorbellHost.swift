@@ -213,9 +213,9 @@ final class RingPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
     }
 }
 
-/// Hands the view's window to the ring presenter. Only a window, never its loss: when the iPad builds its tabs anew the old
+/// Hands on the view's window (ring presenter, `TwoFactorHost`). Only a window, never its loss: when the iPad builds its tabs anew the old
 /// probe can leave after the new one has come, and no ring found a window any more. (The presenter holds it weakly.)
-private struct WindowReader: UIViewRepresentable {
+struct WindowReader: UIViewRepresentable {
     let found: (UIWindow) -> Void
     func makeUIView(context: Context) -> Probe { Probe(found: found) }
     func updateUIView(_ uiView: Probe, context: Context) {}

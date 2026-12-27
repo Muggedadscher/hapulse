@@ -51,7 +51,7 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
     public var textKeys: [String] {
         switch self {
         case .account:
-            ["settings.connection.row.status", "settings.connection.row.url", "settings.connection.row.token",
+            ["settings.connection.row.status", "settings.connection.row.url", "settings.connection.row.token", "twoFactor.row",
              "settings.connection.row.data", "settings.connection.signOut", "settings.connection.disconnect"]
         case .device: ["device.settings.wallDisplay"]
         case .doorbell:

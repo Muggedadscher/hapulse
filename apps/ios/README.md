@@ -328,6 +328,12 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     `HeatingSetupService`): die Fenster hängen an der Raumseite, nicht an der Karte, denn die Karte verschwindet mit dem
     neuen Plan. Im Demo-Haus fehlt der Plan im Schlafzimmer; Bilder-Szenen zeigen das nur mit
     `-hp-heating open|blocked|fails|slow`. Bilder: `testHeatingSetup`.
+  - Zwei-Faktor (`Sources/Account`, Regeln `TwoFactor`, Ablauf `TwoFactorFlow` im Kit): `TwoFactorHost` erinnert höchstens
+    einmal am Tag, nur auf der Übersicht, nie über einem anderen Fenster und nie auf einem Wand-Display; dazu die Zeile in
+    „Hinweise“ und die in „Konto und Verbindung“. Das angefangene Einrichten gehört der Sitzung, nicht dem Fenster: wer in
+    „Passwörter“ gesichert hat und später zurückkommt, muss denselben Schlüssel vorfinden. Der Link `apple-otpauth` nennt
+    als Aussteller die Adresse des Hauses, daran findet „Passwörter“ die gespeicherte Anmeldung. Im Demo-Haus nur mit
+    `-hp-mfa off|asked|on` (jeder sechsstellige Code gilt, `000000` ist falsch). Bilder: `testTwoFactor`.
   - Raumseite (Abgleich mit dem Web: `docs/raumseite-abgleich.md`): oben Temperatur und Luftfeuchte (`RoomGlanceRow`,
     Tipp öffnet die Quelle), an der Überschrift „Licht“ der Knopf für alle Lichter, in „Klima“ breite Kacheln mit − +
     (`ClimateTile`) und darunter der Heizplan (`HeatingPlanCard`). Alles andere wird im Detail bedient:

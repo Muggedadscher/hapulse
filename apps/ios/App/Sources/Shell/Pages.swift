@@ -226,6 +226,7 @@ struct OverviewPage: View {
     @State private var dayPart = DayPart(.now)
     @Environment(AppModel.self) private var model
     @Environment(AppController.self) private var app
+    @Environment(DeviceMode.self) private var device
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
     @Environment(DoorbellModel.self) private var doorbell
@@ -325,7 +326,9 @@ struct OverviewPage: View {
         let doors = doorbell.doorbells(session, locale: Locale(identifier: l.locale.rawValue))
         let cameras = NvrAccess.client(session)
         let hints = HintsSection.hints(session, l, now: now, cameras: cameras == nil ? [] : sentinel.cameras,
-                                       doorbellMissed: doorbell.missedForHints(doors))
+                                       doorbellMissed: doorbell.missedForHints(doors),
+                                       // nobody signs in on a Wand-Display
+                                       twoFactorMissing: session.user?.twoFactor == .off && !device.wallDisplay)
         let rooms = RoomsOverview.rooms(session)
         let devices = ShellDevice.list(session)
         let favorites = FavoritesSection.devices(session)

@@ -68,6 +68,8 @@ struct ShellRoot: View {
             .modifier(DoorbellHost())
             // the front door's fingers and what an enrolment at the door says, on every page
             .modifier(DoorHost())
+            // once a day the way to a second factor, for whoever signs in with the password alone
+            .modifier(TwoFactorHost())
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)

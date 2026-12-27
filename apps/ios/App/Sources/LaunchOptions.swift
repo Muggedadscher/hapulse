@@ -53,6 +53,9 @@ struct LaunchOptions {
     var backup: String?
     /// `-hp-buttons stay`: the camera's full screen keeps its buttons. (A UI test on a busy Mac waits longer than the 4 s they show.)
     var buttonsStay = false
+    /// `-hp-mfa off|asked|on`: the demo home's user signs in with the password alone (`asked`: today's reminder is over) or
+    /// with a code, too. Without it the demo offers no two-factor sign-in.
+    var twoFactor: String?
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -76,6 +79,6 @@ struct LaunchOptions {
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
                              managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
-                             heating: value("-hp-heating"), backup: value("-hp-backup"), buttonsStay: value("-hp-buttons") == "stay")
+                             heating: value("-hp-heating"), backup: value("-hp-backup"), buttonsStay: value("-hp-buttons") == "stay", twoFactor: value("-hp-mfa"))
     }
 }

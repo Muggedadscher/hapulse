@@ -36,7 +36,8 @@ struct HAPulseApp: App {
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
                                                                                     door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),
                                                                                     managed: options.managed,
-                                                                                    heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped)) }))
+                                                                                    heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped),
+                                                                                    twoFactor: options.twoFactor.map { $0 == "on" }) }))
     }
 
     var body: some Scene {
