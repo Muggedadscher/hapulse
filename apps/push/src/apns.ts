@@ -17,7 +17,10 @@ export interface ApnsKey {
 export interface ApnsRequest {
   env: ApnsEnv;
   token: string;
-  collapseId: string;
+  /** Same id = the same notification. A Live Activity has none, its token names it. */
+  collapseId?: string;
+  /** A push for a Live Activity: another kind and another topic. */
+  live?: boolean;
   priority: 5 | 10;
   /** Epoch seconds until Apple keeps trying. */
   expiration: number;
@@ -186,11 +189,11 @@ export class Apns implements ApnsSender {
         [constants.HTTP2_HEADER_PATH]: `/3/device/${req.token}`,
         authorization: `bearer ${jwt}`,
         'apns-id': randomUUID(),
-        'apns-topic': this.topic,
-        'apns-push-type': 'alert',
+        'apns-topic': req.live ? `${this.topic}.push-type.liveactivity` : this.topic,
+        'apns-push-type': req.live ? 'liveactivity' : 'alert',
         'apns-priority': String(req.priority),
         'apns-expiration': String(req.expiration),
-        'apns-collapse-id': req.collapseId,
+        ...(req.collapseId ? { 'apns-collapse-id': req.collapseId } : {}),
       });
       let status = 0;
       let body = '';

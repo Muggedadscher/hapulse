@@ -5,6 +5,7 @@ import { chmodSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Note } from './note.js';
+import { emptyLive, type LiveState } from './live.js';
 import { sanitizePrefs, type Prefs } from './prefs.js';
 import { emptyState, type RulesState } from './rules.js';
 
@@ -29,6 +30,23 @@ export interface Device {
   seenAt: number;
 }
 
+/** Apple's addresses for the Live Activities of one device, and what it has been told. */
+export interface LiveDevice {
+  /** For starting a card while the app is closed. Empty where iOS gives none (switched off, too old). */
+  start: string;
+  cards: Record<string, LiveDeviceCard>;
+}
+export interface LiveDeviceCard {
+  /** For changing this card; the app sends it once iOS has shown the card. */
+  token: string;
+  /** The newest content that got through; 0 = started, nothing known to be shown. */
+  rev: number;
+  /** The sound "preheated" was made. */
+  rang?: boolean;
+  /** Ended, or swiped away: nothing more goes there. */
+  over?: boolean;
+}
+
 export interface StoreData {
   v: 1;
   devices: Device[];
@@ -36,6 +54,9 @@ export interface StoreData {
   /** Per user: rain warnings are off until then (epoch ms). */
   rainOffUntil: Record<string, number>;
   rules: RulesState;
+  live: LiveState;
+  /** By device id. */
+  liveDevices: Record<string, LiveDevice>;
   /** The last thing sent, for the admin page. */
   last: { at: number; kind: Note['kind'] } | null;
   /** Why the newest attempt failed (Apple's word for it), for the admin page; null once something got through again. */
@@ -46,7 +67,7 @@ export interface StoreData {
 export const DEVICE_EXPIRES_MS = 90 * 24 * 3_600_000;
 export const MAX_DEVICES_PER_USER = 20;
 
-const empty = (): StoreData => ({ v: 1, devices: [], prefs: {}, rainOffUntil: {}, rules: emptyState(), last: null, problem: null });
+const empty = (): StoreData => ({ v: 1, devices: [], prefs: {}, rainOffUntil: {}, rules: emptyState(), live: emptyLive(), liveDevices: {}, last: null, problem: null });
 
 export class Store {
   readonly data: StoreData;
@@ -77,6 +98,8 @@ export class Store {
         prefs: Object.fromEntries(Object.entries(d.prefs ?? {}).map(([id, p]) => [id, sanitizePrefs(p)])),
         rainOffUntil: d.rainOffUntil ?? {},
         rules: { ...base.rules, ...(d.rules ?? {}) },
+        live: { ...base.live, ...(d.live ?? {}) },
+        liveDevices: d.liveDevices ?? {},
         last: d.last ?? null,
         problem: d.problem ?? null,
       };
@@ -117,13 +140,21 @@ export class Store {
     const own = rest.filter((d) => d.userId === device.userId).sort((a, b) => b.seenAt - a.seenAt);
     const tooMany = new Set(own.slice(MAX_DEVICES_PER_USER - 1).map((d) => d.id));
     this.data.devices = [...rest.filter((d) => !tooMany.has(d.id)), device];
+    this.#dropLive();
   }
 
   removeDevice(id: string): void {
     this.data.devices = this.data.devices.filter((d) => d.id !== id);
+    this.#dropLive();
   }
 
   dropExpired(now: number): void {
     this.data.devices = this.data.devices.filter((d) => now - d.seenAt < DEVICE_EXPIRES_MS);
+    this.#dropLive();
+  }
+
+  /** Addresses of devices that are gone. */
+  #dropLive(): void {
+    for (const id of Object.keys(this.data.liveDevices)) if (!this.data.devices.some((d) => d.id === id)) delete this.data.liveDevices[id];
   }
 }

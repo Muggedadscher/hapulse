@@ -5,6 +5,7 @@
 //   GET    /push/api/me                    → { prefs, devices, state }        what the page "Mitteilungen" shows
 //   PUT    /push/api/prefs     { … }       → { prefs }                        only the fields that change
 //   PUT    /push/api/device    { … }       → { device }                       the app signs its device in, on every start
+//   PUT    /push/api/live      { id, start? } | { id, card, token }  → 204    Apple's addresses for Live Activities
 //   DELETE /push/api/device    { id }      → 204                              own device (sign-out); an admin any
 //   POST   /push/api/test      { id }      → { ok, reason? }                  "Probe an dieses iPhone"
 //   POST   /push/api/action    { action: 'take', note } | { action: 'rain-off-today' } → 204
@@ -15,6 +16,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { LoginRateLimited, type HaUser, type ValidateToken } from '../../assistant/src/haAuth.js';
 import type { ApnsEnv, ApnsSender } from './apns.js';
 import type { HouseWatch } from './house.js';
+import type { LivePost } from './livepost.js';
 import type { Note } from './note.js';
 import type { Pictures } from './pictures.js';
 import { reachable, type Post } from './post.js';
@@ -30,6 +32,7 @@ export interface ServerDeps {
   validate: ValidateToken;
   store: Store;
   post: Post;
+  live: LivePost;
   pictures: Pictures;
   apns: ApnsSender;
   watch: Pick<HouseWatch, 'rules' | 'house' | 'state' | 'personName'>;
@@ -83,12 +86,17 @@ function originOf(v: unknown): string {
   }
 }
 
+/** Apple: make no assumptions about the length; hexadecimal is fixed. Empty = there is none. */
+function parseToken(v: unknown): string {
+  const token = text(v, 400).toLowerCase();
+  if (token !== '' && !/^[0-9a-f]{32,400}$/.test(token)) throw new HttpError(400, 'bad_token');
+  return token;
+}
+
 export function parseDevice(raw: Record<string, unknown>, user: HaUser, now: number): Device {
   const id = text(raw.id, 64);
   if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) throw new HttpError(400, 'bad_id');
-  // Apple: make no assumptions about the length; hexadecimal is fixed
-  const token = text(raw.token, 400).toLowerCase();
-  if (token !== '' && !/^[0-9a-f]{32,400}$/.test(token)) throw new HttpError(400, 'bad_token');
+  const token = parseToken(raw.token);
   const permission = PERMISSIONS.find((p) => p === raw.permission);
   if (!permission) throw new HttpError(400, 'bad_permission');
   return {
@@ -127,7 +135,7 @@ export function testNote(now: number): Note {
 }
 
 export function createPushServer(deps: ServerDeps): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
-  const { store, post, pictures, watch } = deps;
+  const { store, post, live, pictures, watch } = deps;
   const now = deps.now ?? Date.now;
   const log = deps.log ?? (() => {});
   const peers = new Set(deps.allowedPeers);
@@ -178,6 +186,8 @@ export function createPushServer(deps: ServerDeps): (req: IncomingMessage, res: 
       case 'PUT prefs': {
         store.data.prefs[user.id] = sanitizePrefs(await readJson(req), store.prefs(user.id));
         await store.save();
+        // the switch "Live-Anzeigen" ends or allows cards at once
+        void live.sync();
         return sendJson(res, 200, { prefs: store.prefs(user.id) });
       }
       case 'PUT device': {
@@ -185,6 +195,20 @@ export function createPushServer(deps: ServerDeps): (req: IncomingMessage, res: 
         store.putDevice(device);
         await store.save();
         return sendJson(res, 200, { device: deviceView(device) });
+      }
+      case 'PUT live': {
+        const body = await readJson(req);
+        const device = store.data.devices.find((d) => d.id === body.id && d.userId === user.id);
+        if (!device) throw new HttpError(404, 'unknown_device');
+        const card = text(body.card, 64);
+        if (body.card !== undefined && !/^[a-z0-9-]{3,64}$/.test(card)) throw new HttpError(400, 'bad_card');
+        live.register(device.id, {
+          ...(body.start === undefined ? {} : { start: parseToken(body.start) }),
+          ...(card ? { card, token: parseToken(body.token) } : {}),
+        });
+        await store.save();
+        void live.sync();
+        return done();
       }
       case 'DELETE device': {
         const { id } = await readJson(req);
