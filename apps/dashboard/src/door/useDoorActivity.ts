@@ -5,8 +5,8 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { buildDoorActivity, DOOR_ACTIVITY_DAYS, doorbellRingsFromHistory, groupDoorActivity } from '@hapulse/core';
-import type { DoorActivityRow, DoorController, RawLogbookRow } from '@hapulse/core';
+import { buildDoorActivity, DOOR_ACTIVITY_DAYS, doorbellRingsFromHistory, doorFingerLog, groupDoorActivity } from '@hapulse/core';
+import type { DoorActivityRow, DoorController, DoorFingerLog, RawLogbookRow } from '@hapulse/core';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useDoorbellUi } from '../doorbell/doorbellStore';
@@ -21,6 +21,8 @@ export interface DoorActivity {
   rows: DoorActivityRow[];
   /** the lines come from the activity automation (names, wrong fingers); false = only openings and rings */
   fromAutomation: boolean;
+  /** when which finger opened, for "Zuletzt benutzt" in a finger's window */
+  fingers: DoorFingerLog;
   loaded: boolean;
 }
 
@@ -90,6 +92,6 @@ export function useDoorActivity(controller: DoorController | null, stem: string 
     const rings = demo ? doorDemoActivity().rings : doorbellId ? doorbellRings : buttonRings;
     const since = Date.now() - DOOR_ACTIVITY_DAYS * 86_400_000;
     const { items, fromAutomation } = buildDoorActivity({ lockRows, rings, lastOpenedRows, contactRows, since });
-    return { rows: groupDoorActivity(items), fromAutomation, loaded };
+    return { rows: groupDoorActivity(items), fromAutomation, fingers: doorFingerLog(lockRows), loaded };
   }, [demo, doorbellId, doorbellRings, buttonRings, lockRows, lastOpenedRows, contactRows, loaded]);
 }

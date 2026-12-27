@@ -615,6 +615,17 @@
   overflow: hidden;
 }
 
+:root[data-style='glas'] .g-hero-pill__off {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-style='glas'] .g-hero-pill__off > :last-child {
+  display: none;
+}
+
 :root[data-style='glas'] .g-hero-pill:active {
   scale: 0.95;
   transition-duration: 90ms;
@@ -702,8 +713,12 @@
 }
 
 @container g-octl (max-width: 318px) {
-  :root[data-style='glas'] .g-hero-pill__words > :last-child {
+  :root[data-style='glas'] :is(.g-hero-pill__words > :last-child, .g-hero-pill__off > :first-child) {
     display: none;
+  }
+
+  :root[data-style='glas'] .g-hero-pill__off > :last-child {
+    display: inline;
   }
 }
 

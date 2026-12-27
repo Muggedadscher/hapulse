@@ -8,6 +8,8 @@
  * is not in the registries, so it comes from the action names Home Assistant lists (`doorServiceStem`).
  */
 
+import { sameDoorName } from './doorFingers.js';
+import type { DoorFinger } from './doorFingers.js';
 import type { EntityRegistryEntry, HassEntity, Registries } from './types.js';
 
 /** The firmware's entity names (`original_name`, docs/02-firmware.md "Entitäten in Home Assistant"). */
@@ -521,6 +523,53 @@ export function groupDoorActivity(items: readonly DoorActivityItem[]): DoorActiv
 
 /** Days of activity the page reads (Home Assistant keeps 10 by default; user decision 22.12.2026). */
 export const DOOR_ACTIVITY_DAYS = 10;
+
+// ---------------------------------------------------------------------------
+// When a finger opened last
+// ---------------------------------------------------------------------------
+
+/** `at` = the opening (epoch ms); `not-yet` = not once since it was enrolled; `not-lately` = not in the days Home Assistant keeps. */
+export type DoorFingerUse = { at: number } | 'not-yet' | 'not-lately';
+
+/** What the automation's lines say about fingers: the openings, newest first, and how far back the lines reach (epoch ms). */
+export interface DoorFingerLog {
+  openings: { at: number; person?: string | undefined; finger?: string | undefined }[];
+  since: number | null;
+}
+
+export function doorFingerLog(lockRows: readonly RawLogbookRow[]): DoorFingerLog {
+  const log: DoorFingerLog = { openings: [], since: null };
+  for (const r of lockRows) {
+    if (typeof r.when !== 'number' || typeof r.message !== 'string' || typeof r.state === 'string') continue;
+    const ev = parseDoorLogMessage(r.message);
+    if (!ev) continue;
+    const at = r.when * 1000;
+    log.since = Math.min(log.since ?? at, at);
+    if (ev.kind === 'erkannt') log.openings.push({ at, person: ev.person, finger: ev.finger });
+  }
+  log.openings.sort((a, b) => b.at - a.at);
+  return log;
+}
+
+/** The controller's clock may be a little off. */
+const CLOCK_MS = 60_000;
+
+/**
+ * When a finger opened last; null when the lines cannot tell. `person`: as the lines name them, `fingers`: all of that
+ * person's fingers, as stored.
+ */
+export function doorFingerUse(finger: DoorFinger, person: string, fingers: readonly string[], log: DoorFingerLog, now: number): DoorFingerUse | null {
+  // a finger enrolled again under the same name starts anew
+  const enrolled = finger.enrolledAt === null ? -Infinity : finger.enrolledAt - CLOCK_MS;
+  const own = log.openings.filter((o) => o.person === person && o.at >= enrolled);
+  const last = own.find((o) => sameDoorName(o.finger ?? '', finger.name));
+  if (last) return { at: last.at };
+  // an opening under a name none of the fingers has: one of them was renamed, it could be this one
+  if (own.some((o) => !fingers.some((f) => sameDoorName(f, o.finger ?? '')))) return null;
+  if (log.since === null) return null;
+  if (finger.enrolledAt !== null && log.since <= finger.enrolledAt + CLOCK_MS) return 'not-yet';
+  return log.since <= now - (DOOR_ACTIVITY_DAYS - 1) * 86_400_000 ? 'not-lately' : null;
+}
 
 // ---------------------------------------------------------------------------
 // The activity automation

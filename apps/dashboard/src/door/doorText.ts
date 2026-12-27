@@ -1,7 +1,7 @@
 /** [fork] Words the row on "Sicherheit", the page "Haustür" and its windows share (the app's `DoorText.swift`). */
 
 import { DOOR_FINGERS, DOOR_HANDS, doorFingerKey, doorFingerStored, tidyDoorName } from '@hapulse/core';
-import type { DoorEnroll, DoorFinger, DoorGuest, DoorView } from '@hapulse/core';
+import type { DoorEnroll, DoorFinger, DoorFingerUse, DoorGuest, DoorView } from '@hapulse/core';
 import type { TFunction, TKey } from '../i18n/useT';
 
 export function doorStateKey(state: DoorView): TKey {
@@ -16,6 +16,17 @@ export function doorWhen(at: number, now: number, locale: string): string {
   if (new Date(at).toDateString() === new Date(now).toDateString()) return new Intl.DateTimeFormat(locale, time).format(at);
   const day: Intl.DateTimeFormatOptions = now - at < 6 * DAY_MS ? { weekday: 'short' } : { day: 'numeric', month: 'short' };
   return new Intl.DateTimeFormat(locale, { ...day, ...time }).format(at);
+}
+
+/** "Heute, 17:00", "Mo., 08:42", "Noch nicht": when a finger opened last. */
+export function doorUseText(use: DoorFingerUse, now: number, t: TFunction, locale: string): string {
+  if (use === 'not-yet') return t('door.fp.usedNotYet');
+  if (use === 'not-lately') return t('door.fp.usedNotLately');
+  const on = new Date(use.at).toDateString();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const day = on === new Date(now).toDateString() ? t('door.act.today') : on === yesterday.toDateString() ? t('door.act.yesterday') : null;
+  return day ? `${day}, ${new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(use.at)}` : doorWhen(use.at, now, locale);
 }
 
 /** "22. Dezember", with the year when it is not this one. */

@@ -55,6 +55,7 @@ const DEFAULT_SPANS: Partial<Record<string, number>> = {
   devices: 4,
   hero: 2,
   rooms: 4,
+  nvr: 4, // [fork] the cameras too, as in the app
 };
 
 function getSpan(id: string, stored: Record<string, number>): number {

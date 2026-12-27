@@ -54,6 +54,18 @@
   margin: 0 0 var(--g-card-gap);
 }
 
+/* ---- A tablet upright: the card is a full row, its pictures as wide as beside the sidebar, not one across the page ---- */
+
+@media (min-width: 600px) and (max-width: 899.98px) {
+  :root[data-style='glas'] .home-page .nvr-home .nvr-gl__cams[data-several] {
+    grid-auto-columns: min(calc(100% - 20px), 360px);
+  }
+
+  :root[data-style='glas'] .home-page .nvr-home .nvr-gl__cams:not([data-several]) {
+    grid-auto-columns: min(100%, 440px);
+  }
+}
+
 /* ---- From 900 px: the phone's look; the strips end at the card's edge (the next card follows beside it), a camera
    at most as wide as on the phone ---- */
 
