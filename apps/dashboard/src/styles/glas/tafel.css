@@ -161,6 +161,13 @@
   }
 }
 
+/* four figures where three fit: two and two, not three and one */
+@container g-tafel (410px <= width < 540px) {
+  :root[data-style='glas'] .g-tafel__grid[data-min='130'][data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 :root[data-style='glas'] .g-tafel__cell {
   display: flex;
   flex-direction: column;
@@ -272,7 +279,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Notes (system): rows to the card's edges with a hairline above each, the symbol in its ink ---- */
+/* ---- Notes (system): rows to the card's edges with a hairline above each (16 to both edges), the symbol in its ink ---- */
 :root[data-style='glas'] .g-tafel__notes {
   margin: 0 -16px -16px;
   padding: 0;
@@ -289,8 +296,7 @@
   min-height: 52px;
   padding: 8px 16px;
   border: 0;
-  border-top: 0.5px solid var(--g-sep);
-  background: none;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) 16px 0 / calc(100% - 32px) 0.5px no-repeat;
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
   text-align: left;
@@ -299,12 +305,12 @@
 
 @media (hover: hover) {
   :root[data-style='glas'] .g-tafel__note:hover {
-    background: var(--g-hover);
+    background-color: var(--g-hover);
   }
 }
 
 :root[data-style='glas'] .g-tafel__note:active {
-  background: var(--g-fill);
+  background-color: var(--g-fill);
 }
 
 :root[data-style='glas'] .g-tafel__note:focus-visible {

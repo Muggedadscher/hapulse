@@ -252,7 +252,7 @@
 }
 
 :root[data-style='glas'] .security-page .people-list__row + .people-list__row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 68px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 84px) 0.5px;
 }
 
 :root[data-style='glas'] .security-page .people-list__avatar {
@@ -329,7 +329,7 @@
 }
 
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__row + .motion-list__row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 68px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 84px) 0.5px;
 }
 
 :root[data-style='glas'] .security-page .sensor-section-card .motion-list__icon {
@@ -460,7 +460,7 @@
 }
 
 :root[data-style='glas'] .scenes-page .scene-feed-card__list > li + li {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 60px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 60px 0 / calc(100% - 76px) 0.5px;
 }
 
 :root[data-style='glas'] .scenes-page .scene-feed-row__icon {

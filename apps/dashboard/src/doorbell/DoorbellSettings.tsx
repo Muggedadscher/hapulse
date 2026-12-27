@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, BellRing, ChevronDown, Lock, MonitorSmartphone, Play, Smartphone, Volume1, Volume2 } from 'lucide-react';
+import { Bell, BellRing, ChevronsUpDown, Lock, MonitorSmartphone, Play, Smartphone, Volume1, Volume2 } from 'lucide-react';
 import {
   chimeTone,
   chimeVolume,
@@ -33,7 +33,8 @@ import { useDoorbellUi } from './doorbellStore';
 import { useDoorbells, useFoundDoorbells } from './useDoorbells';
 import { doorbellGain, playChime, unlockChime } from './chime';
 import { useDeviceStore } from '../stores/deviceStore';
-import { SpeakerRows } from './DoorbellSpeakers';
+import { SpeakerRows, speakerPlan } from './DoorbellSpeakers';
+import { writeDoorbellSpeakers } from './speakerSync';
 import './doorbell.css';
 
 export function SettingsSwitch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
@@ -222,6 +223,11 @@ function FoundRow({ found, locks }: { found: FoundDoorbell; locks: { entityId: s
   const t = useT();
   const cfg = useNvrConfig();
   const [setting, save] = useDoorbellSetting(found.entityId);
+  /** Off, its speakers fall silent too: their automation goes and comes back with the doorbell. */
+  const setOn = (on: boolean) => {
+    if (setting.speakers.length > 0) void writeDoorbellSpeakers(speakerPlan(t, found, setting.speakers, setting.speakerVolume, on));
+    save({ enabled: on });
+  };
   const lock = setting.lockEntity ?? '';
   const thumb = found.cameraId && nvrUsable(cfg) ? cfg.client.snapshotUrl(found.cameraId, Math.floor(Date.now() / 300_000), 160) : null;
   const sub = [found.area, found.cameraId ? null : t('doorbell.settings.noCamera')].filter(Boolean).join(' · ');
@@ -233,13 +239,13 @@ function FoundRow({ found, locks }: { found: FoundDoorbell; locks: { entityId: s
         label={found.name}
         hint={sub || undefined}
       >
-        <SettingsSwitch checked={setting.enabled} onChange={(v) => save({ enabled: v })} label={found.name} />
+        <SettingsSwitch checked={setting.enabled} onChange={setOn} label={found.name} />
       </SettingsRow>
       {setting.enabled && locks.length > 0 && (
         <SettingsRow lead={<Chip tone="info"><Lock size={14} strokeWidth={1.75} /></Chip>} label={t('doorbell.settings.lock')}>
           <label className="doorbell-settings__pick">
             <span className="doorbell-settings__pick-value">{lockName}</span>
-            <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />
+            <ChevronsUpDown size={14} strokeWidth={2} aria-hidden="true" />
             <select
               value={lock}
               aria-label={t('doorbell.settings.lock')}

@@ -76,7 +76,8 @@ export async function readSpeakerAutomation(doorbellEntityId: string): Promise<{
   const res = await rest(liveConnection(), 'GET', automationPath(doorbellEntityId));
   if (res.status === 404) return null;
   if (!res.ok) throw new SpeakerSetupError('offline', `HTTP ${res.status}`);
-  return readDoorbellSpeakerAutomation(await res.json());
+  // one that somebody rewrote by hand is there, only not as wanted
+  return readDoorbellSpeakerAutomation(await res.json()) ?? { speakers: [], volume: 0 };
 }
 
 interface BrowseItem {
@@ -130,11 +131,14 @@ export async function applySpeakerAutomation(input: DoorbellSpeakerAutomationInp
   const conn = liveConnection();
   if (input.speakers.length === 0) {
     const res = await rest(conn, 'DELETE', automationPath(input.doorbellEntityId));
-    if (!res.ok && res.status !== 404) throw new SpeakerSetupError('offline', `HTTP ${res.status}`);
+    // Home Assistant answers 400 "Resource not found" to an id it does not have
+    const gone = res.status === 404 || (res.status === 400 && /not found/i.test(await res.text().catch(() => '')));
+    if (!res.ok && !gone) throw new SpeakerSetupError('offline', `HTTP ${res.status}`);
     return;
   }
   // the REST check first: without an allowed origin nothing is uploaded or half set up
-  await rest(conn, 'GET', automationPath(input.doorbellEntityId));
+  const probe = await rest(conn, 'GET', automationPath(input.doorbellEntityId));
+  if (!probe.ok && probe.status !== 404) throw new SpeakerSetupError('offline', `HTTP ${probe.status}`);
   await ensureGong(conn);
   const cfg = doorbellSpeakerAutomation(input);
   await validate(conn, cfg);

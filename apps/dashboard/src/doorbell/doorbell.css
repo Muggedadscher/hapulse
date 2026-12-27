@@ -424,8 +424,21 @@ button.doorbell-history__row {
   color: var(--text);
   cursor: pointer;
 }
-/* "Einrichten" in the speakers' footer: a link in the text, as iOS writes it */
+/* below the speakers: whether Home Assistant has them, with a sign, and "Einrichten" under the text */
+.doorbell-speakers__status {
+  display: flex;
+  gap: 10px;
+}
+.doorbell-speakers__status > svg {
+  flex: none;
+  color: var(--positive);
+}
+.doorbell-speakers__status:is([data-speakers-status='missing'], [data-speakers-status='error']) > svg {
+  color: var(--danger);
+}
 .doorbell-speakers__retry {
+  display: block;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;

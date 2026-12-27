@@ -627,7 +627,7 @@
   border: 0;
   background-repeat: no-repeat;
   background-position: 36px 0;
-  background-size: calc(100% - 36px) 0.5px;
+  background-size: calc(100% - 52px) 0.5px;
 }
 
 :root[data-style='glas'] .entity-detail__activity-row + .entity-detail__activity-row {
@@ -681,7 +681,7 @@
   color: var(--g-label);
   background-repeat: no-repeat;
   background-position: 56px 0;
-  background-size: calc(100% - 56px) 0.5px;
+  background-size: calc(100% - 72px) 0.5px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -766,7 +766,7 @@
 }
 
 :root[data-style='glas'] .entity-detail__attr-list {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 32px) 0.5px;
 }
 
 :root[data-style='glas'] .entity-detail__attr-row {
@@ -776,7 +776,7 @@
   border-bottom: 0;
   background-repeat: no-repeat;
   background-position: 16px 0;
-  background-size: calc(100% - 16px) 0.5px;
+  background-size: calc(100% - 32px) 0.5px;
 }
 
 :root[data-style='glas'] .entity-detail__attr-row + .entity-detail__attr-row {
@@ -796,7 +796,7 @@
 /* the empty text sits in the attributes' group, under the row */
 :root[data-style='glas'] .entity-detail__section > .entity-detail__attr-empty {
   border-radius: 0;
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 32px) 0.5px;
 }
 
 /* ---- Camera ---- */

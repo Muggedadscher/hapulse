@@ -110,14 +110,6 @@
   transition: background-color 150ms ease;
 }
 
-/* separators from the text start (16) to the edge */
-:root[data-style='glas'] :is(.g-avatar-menu__item + .g-avatar-menu__item, .g-hmenu__item + .g-hmenu__item) {
-  background-image: linear-gradient(var(--g-sep), var(--g-sep));
-  background-repeat: no-repeat;
-  background-position: 16px 0;
-  background-size: calc(100% - 16px) 0.5px;
-}
-
 @media (hover: hover) {
   :root[data-style='glas'] :is(.g-avatar-menu__item, .g-hmenu__item):hover {
     background-color: var(--g-hover);
@@ -146,8 +138,10 @@
   white-space: nowrap;
 }
 
+/* the symbol stands in front of the words, as in iOS's menus */
 :root[data-style='glas'] :is(.g-avatar-menu__icon, .g-hmenu__icon) {
   flex: none;
+  order: -1;
   color: var(--g-label);
 }
 
@@ -172,13 +166,14 @@
 }
 
 :root[data-style='glas'] .g-hmenu__check {
+  order: -2;
   display: flex;
   flex: none;
   width: 18px;
 }
 
 /* a choice of many: what is chosen below its name; its items take the menu's place, the way back stays on top */
-:root[data-style='glas'] .g-hmenu__value {
+:root[data-style='glas'] :is(.g-hmenu__value, .g-avatar-menu__value) {
   display: block;
   overflow: hidden;
   color: var(--g-label-2);
@@ -207,7 +202,6 @@
 /* a switch after a group's choices */
 :root[data-style='glas'] [role='menuitemradio'] + .g-hmenu__item[role='menuitemcheckbox'] {
   border-top: 0.5px solid var(--g-sep);
-  background-image: none;
 }
 
 /* group gap before the host's account menu (SaaS) */
@@ -597,7 +591,7 @@
     content: '';
     position: absolute;
     top: 0;
-    right: 0;
+    right: 16px;
     left: 62px;
     height: 0.5px;
     background: var(--g-sep);

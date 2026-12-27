@@ -98,7 +98,7 @@
   border-radius: 0;
   background-repeat: no-repeat;
   background-position: var(--g-row-sep, 16px) 0;
-  background-size: calc(100% - var(--g-row-sep, 16px)) 0.5px;
+  background-size: calc(100% - var(--g-row-sep, 16px) - 16px) 0.5px;
 }
 
 :root[data-style='glas'] .modal-body .people-modal__row + .people-modal__row,
