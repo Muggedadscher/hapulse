@@ -81,28 +81,28 @@
   },
   {
     "locale": "en",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finishing sign-in…"
+    "key": "onboarding.advancedToggle",
+    "out": "Advanced: connect with an access token"
   },
   {
     "locale": "en",
-    "key": "pool.times.addFirst",
-    "out": "Add a run time"
+    "key": "pool.target.missed",
+    "out": "Out of reach today"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Cancel"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Arm Home"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Home"
+    "key": "settings.account.signOutTitle",
+    "out": "Sign out?"
   },
   {
     "locale": "en",
-    "key": "settings.title",
-    "out": "Settings"
+    "key": "settings.status.idle",
+    "out": "Idle"
   },
   {
     "locale": "en",
@@ -1402,28 +1402,28 @@
   },
   {
     "locale": "de",
-    "key": "onboarding.finishingSignIn",
-    "out": "Anmeldung wird abgeschlossen…"
+    "key": "onboarding.advancedToggle",
+    "out": "Erweitert: mit Zugriffstoken verbinden"
   },
   {
     "locale": "de",
-    "key": "pool.times.addFirst",
-    "out": "Laufzeit hinzufügen"
+    "key": "pool.target.missed",
+    "out": "Heute nicht mehr zu schaffen"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Abbrechen"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Anwesend scharf"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Haus"
+    "key": "settings.account.signOutTitle",
+    "out": "Abmelden?"
   },
   {
     "locale": "de",
-    "key": "settings.title",
-    "out": "Einstellungen"
+    "key": "settings.status.idle",
+    "out": "Inaktiv"
   },
   {
     "locale": "de",
@@ -2723,28 +2723,28 @@
   },
   {
     "locale": "es",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalizando inicio de sesión…"
+    "key": "onboarding.advancedToggle",
+    "out": "Avanzado: conectar con un token de acceso"
   },
   {
     "locale": "es",
-    "key": "pool.times.addFirst",
-    "out": "Añadir hora de marcha"
+    "key": "pool.target.missed",
+    "out": "Hoy ya no se alcanza"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Cancelar"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar en casa"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Casa"
+    "key": "settings.account.signOutTitle",
+    "out": "¿Cerrar sesión?"
   },
   {
     "locale": "es",
-    "key": "settings.title",
-    "out": "Ajustes"
+    "key": "settings.status.idle",
+    "out": "Inactivo"
   },
   {
     "locale": "es",
@@ -4044,28 +4044,28 @@
   },
   {
     "locale": "fr",
-    "key": "onboarding.finishingSignIn",
-    "out": "Finalisation de la connexion…"
+    "key": "onboarding.advancedToggle",
+    "out": "Avancé : se connecter avec un jeton d’accès"
   },
   {
     "locale": "fr",
-    "key": "pool.times.addFirst",
-    "out": "Ajouter une plage"
+    "key": "pool.target.missed",
+    "out": "Plus atteignable aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Annuler"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armer à domicile"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Maison"
+    "key": "settings.account.signOutTitle",
+    "out": "Se déconnecter ?"
   },
   {
     "locale": "fr",
-    "key": "settings.title",
-    "out": "Réglages"
+    "key": "settings.status.idle",
+    "out": "Inactif"
   },
   {
     "locale": "fr",
@@ -5365,28 +5365,28 @@
   },
   {
     "locale": "it",
-    "key": "onboarding.finishingSignIn",
-    "out": "Completamento accesso…"
+    "key": "onboarding.advancedToggle",
+    "out": "Avanzate: connetti con un token di accesso"
   },
   {
     "locale": "it",
-    "key": "pool.times.addFirst",
-    "out": "Aggiungi una fascia"
+    "key": "pool.target.missed",
+    "out": "Oggi non più raggiungibile"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Annulla"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Attiva in casa"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Casa"
+    "key": "settings.account.signOutTitle",
+    "out": "Uscire?"
   },
   {
     "locale": "it",
-    "key": "settings.title",
-    "out": "Impostazioni"
+    "key": "settings.status.idle",
+    "out": "Inattivo"
   },
   {
     "locale": "it",
@@ -6686,28 +6686,28 @@
   },
   {
     "locale": "pt",
-    "key": "onboarding.finishingSignIn",
-    "out": "A concluir o início de sessão…"
+    "key": "onboarding.advancedToggle",
+    "out": "Avançado: ligar com um token de acesso"
   },
   {
     "locale": "pt",
-    "key": "pool.times.addFirst",
-    "out": "Adicionar período"
+    "key": "pool.target.missed",
+    "out": "Hoje já não é possível"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Cancelar"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Armar em casa"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Casa"
+    "key": "settings.account.signOutTitle",
+    "out": "Terminar sessão?"
   },
   {
     "locale": "pt",
-    "key": "settings.title",
-    "out": "Definições"
+    "key": "settings.status.idle",
+    "out": "Inativo"
   },
   {
     "locale": "pt",
@@ -8007,28 +8007,28 @@
   },
   {
     "locale": "sv",
-    "key": "onboarding.finishingSignIn",
-    "out": "Slutför inloggning…"
+    "key": "onboarding.advancedToggle",
+    "out": "Avancerat: anslut med en åtkomsttoken"
   },
   {
     "locale": "sv",
-    "key": "pool.times.addFirst",
-    "out": "Lägg till en körtid"
+    "key": "pool.target.missed",
+    "out": "Hinns inte i dag"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.numpad.cancel",
-    "out": "Avbryt"
+    "key": "security.alarmPanel.action.armHome",
+    "out": "Larma Hemma"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.home",
-    "out": "Hem"
+    "key": "settings.account.signOutTitle",
+    "out": "Logga ut?"
   },
   {
     "locale": "sv",
-    "key": "settings.title",
-    "out": "Inställningar"
+    "key": "settings.status.idle",
+    "out": "Inaktiv"
   },
   {
     "locale": "sv",

@@ -63,6 +63,7 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: HAPulse verbindet sich mit Home Assistant, Sentinel und Music Assistant in deinem Heimnetz.
+        NSMicrophoneUsageDescription: Damit du an der Klingel sprechen kannst.
         NSPhotoLibraryAddUsageDescription: HAPulse sichert Clips und Schnappschüsse deiner Kameras in Fotos, wenn du das auswählst.
         # a camera in picture in picture goes on when the app is left
         UIBackgroundModes: [audio]

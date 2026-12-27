@@ -121,7 +121,7 @@ struct DoorPage: View {
 
     private var camera: DoorCamera? {
         guard let client = NvrAccess.client(session), let id = bell?.cameraId else { return nil }
-        return DoorCamera(client: client, id: id)
+        return DoorCamera(client: client, id: id, talks: doorbell.talkers.contains(id))
     }
 
     /// The rings of the doorbell; nil = the door has none, the controller's button counts.
@@ -132,6 +132,8 @@ struct DoorPage: View {
 struct DoorCamera {
     let client: SentinelClient
     let id: String
+    /// it has a speaker to talk through
+    var talks = false
 }
 
 /// Reads the activity when the page opens and again after everything that writes a line: shortly after, and once more
@@ -198,12 +200,12 @@ private struct DoorHero: View {
         Group {
             if let camera, wide {
                 DoorSplit(fraction: 0.46) {
-                    LivePicture(client: camera.client, camera: camera.id, place: .door(fills: true))
+                    LivePicture(client: camera.client, camera: camera.id, place: .door(fills: true), talks: camera.talks)
                     words(l, running).padding(20)
                 }
             } else {
                 VStack(spacing: 0) {
-                    if let camera { LivePicture(client: camera.client, camera: camera.id, place: .door(fills: false)) }
+                    if let camera { LivePicture(client: camera.client, camera: camera.id, place: .door(fills: false), talks: camera.talks) }
                     words(l, running).padding(16)
                 }
             }

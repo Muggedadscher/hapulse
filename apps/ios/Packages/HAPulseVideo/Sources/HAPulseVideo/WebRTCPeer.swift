@@ -1,3 +1,4 @@
+import AVFAudio
 import Foundation
 import SentinelKit
 import WebRTC
@@ -7,6 +8,10 @@ import WebRTC
 @MainActor final class WebRTCPeer: SentinelPeer {
     var onEvent: ((SentinelPeerEvent) -> Void)?
     private let core: PeerCore
+    #if DEBUG
+    /// instead of the real microphone (demo house, UI tests)
+    var pretends: PretendMicrophone?
+    #endif
 
     init(setup: SentinelPeerSetup, sink: FrameSink?) {
         core = PeerCore(sink: sink)
@@ -23,7 +28,17 @@ import WebRTC
     func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void) { core.run { $0.stats(done) } }
     func setSound(_ on: Bool, kept: Bool) { core.run { $0.setSound(on, kept: kept) } }
 
+    func setMicrophone(_ on: Bool, _ done: @escaping @MainActor (Bool) -> Void) {
+        #if DEBUG
+        if let pretends { return pretends.set(on, voice: { [weak self] in self?.onEvent?(.voice($0)) }, done) }
+        #endif
+        core.run { $0.setMicrophone(on, done) }
+    }
+
     func close() {
+        #if DEBUG
+        pretends?.set(false, voice: { _ in }) { _ in }
+        #endif
         core.run { $0.close() }
     }
 }
@@ -44,6 +59,7 @@ final class PeerCore: NSObject, @unchecked Sendable {
     private var channel: RTCDataChannel?
     private var video: RTCVideoTrack?
     private var sound = (on: false, kept: false)
+    private var talks = false
     private var closed = false
 
     init(sink: FrameSink?) { self.sink = sink }
@@ -68,10 +84,14 @@ final class PeerCore: NSObject, @unchecked Sendable {
         guard let pc = Self.factory.peerConnection(with: c, constraints: Self.none, delegate: self) else { return }
         self.pc = pc
         if let label = setup.dataChannel { channel = pc.dataChannel(forLabel: label, configuration: RTCDataChannelConfiguration()) }
-        // the app only listens, also where the camera could be talked to
         let receive = RTCRtpTransceiverInit()
         receive.direction = .recvOnly
-        if setup.audio != nil { pc.addTransceiver(of: .audio, init: receive) }
+        // a camera with a speaker: the way back is agreed on from the start but carries nothing, and no microphone is
+        // touched, until there is a track (`setMicrophone`)
+        let both = RTCRtpTransceiverInit()
+        both.direction = .sendRecv
+        talks = setup.audio == .sendrecv
+        if setup.audio != nil { pc.addTransceiver(of: .audio, init: talks ? both : receive) }
         if setup.video != nil { pc.addTransceiver(of: .video, init: receive) }
     }
 
@@ -132,6 +152,21 @@ final class PeerCore: NSObject, @unchecked Sendable {
         Self.audio.want(ObjectIdentifier(self), sound.on, kept: sound.kept)
     }
 
+    /// WebRTC starts and stops recording with the track; the device says when the microphone really runs.
+    func setMicrophone(_ on: Bool, _ done: @escaping @MainActor (Bool) -> Void) {
+        let me = ObjectIdentifier(self)
+        let sender = closed ? nil : pc?.transceivers.first { $0.mediaType == .audio }?.sender
+        guard on else {
+            sender?.track = nil
+            Self.audio.endTalk(me)
+            return answer(done, true)
+        }
+        guard talks, let sender, AVAudioApplication.shared.recordPermission == .granted else { return answer(done, false) }
+        Self.audio.talk(me, .init(ready: { [weak self] ok in self?.answer(done, ok) }, voice: { [weak self] in self?.tell(.voice($0)) },
+                                  lost: { [weak self] in self?.tell(.microphoneLost) }))
+        sender.track = Self.factory.audioTrack(with: Self.factory.audioSource(with: nil), trackId: "microphone")
+    }
+
     /// The tracks may have changed (first ones, renegotiation).
     private func tracks() {
         guard let pc, !closed else { return }
@@ -151,6 +186,7 @@ final class PeerCore: NSObject, @unchecked Sendable {
         if let sink { video?.remove(sink) }
         video = nil
         Self.audio.want(ObjectIdentifier(self), false, kept: false)
+        Self.audio.endTalk(ObjectIdentifier(self))
         channel?.close()
         channel = nil
         pc?.delegate = nil

@@ -36,6 +36,9 @@ import Observation
     /// network is not back yet when the phone is unlocked)
     static let rebuildGapsMs: [Double] = [1000, 4000]
 
+    /// talking to the person at the door, only while live (`setTalk`)
+    public let talk: SentinelTalk
+
     @ObservationIgnored public let gate: SentinelFrameGate
     @ObservationIgnored private let parts: SentinelPlayerParts
     @ObservationIgnored private let relayOnly: SentinelRelayOnly
@@ -115,6 +118,7 @@ import Observation
         self.parts = parts
         self.gate = gate
         self.relayOnly = relayOnly
+        talk = SentinelTalk(time: parts.time, log: parts.log)
     }
 
     /// A forgotten `stop()` must not leave a stream running.
@@ -137,6 +141,7 @@ import Observation
 
     /// Ends every stream (camera left).
     public func stop() {
+        talk.stop()
         teardown()
         live = false
         paused = false
@@ -188,6 +193,7 @@ import Observation
         if picture != (width, height) { picture = (width, height) }
         if live {
             if label == .loading { label = .live }
+            talk.pictures()
             return
         }
         if shown, let s = swap, s.width != 0, width == s.width { swapVisible("marker") }
@@ -266,6 +272,7 @@ import Observation
         endSession()
         guard live else { return }
         label = .failed
+        talk.fail("live")
         let wait = Self.retriesMs[min(liveFailures, Self.retriesMs.count - 1)]
         liveFailures += 1
         parts.log("live-failed", ["n": .number(Double(liveFailures))])
@@ -291,6 +298,7 @@ import Observation
         frames = 0
         let s = SentinelSession(parts: parts, relayOnly: relayOnly, mode: mode, epoch: epoch, url: signalingURL)
         session = s
+        talk.stream(mode == .live ? s : nil)
         applySound()
         return s
     }
@@ -306,6 +314,7 @@ import Observation
         capTimer = nil
         let s = session
         session = nil
+        talk.stream(nil)
         s?.stop()
         awaitStart = false
         rewinding = false
@@ -350,6 +359,7 @@ import Observation
             if session == nil { label = .noRecording } // a running picture goes on
             return
         }
+        talk.stop()
         paused = false
         pausedTs = nil
         failedTs = nil
@@ -632,6 +642,14 @@ import Observation
         }
     }
 
+    /// Talking to the person at the door, both hear each other: the sound comes on with it.
+    public func setTalk(_ on: Bool) {
+        guard on else { return talk.stop() }
+        guard hasCamera, live, !suspended else { return }
+        setSound(true)
+        talk.start()
+    }
+
     public func setSound(_ on: Bool) {
         sound = on
         applySound()
@@ -862,6 +880,7 @@ import Observation
     public func suspend() {
         guard !suspended else { return }
         suspended = true
+        talk.stop()
         if !live, recorded != nil || failedTs != nil { hiddenTs = aim }
         gate.hold()
         teardown()

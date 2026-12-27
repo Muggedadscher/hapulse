@@ -19,19 +19,24 @@ struct LivePicture: View {
     let client: SentinelClient
     let camera: String
     let place: Place
+    /// the camera has a speaker: with a button to talk (in the ring window it stands with the others)
+    var talks = false
     /// live without a tap (Wand-Display)
     var startsLive = false
     /// every new still, also (small) while the video runs: the ring window glows in its colours
     var onStill: ((UIImage) -> Void)?
     /// a button was tapped
     var onTouch: () -> Void = {}
+    /// the ring window's, whose button "Sprechen" starts it too
+    var shared: LiveCamera?
     @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
     /// The app is in the background. Not from `scenePhase`: the ring window hangs in a `UIHostingController` of its own,
     /// where that always says "background" (24.12.2026: no new stills and no glow there).
     @State private var away = false
     @State private var image: UIImage?
     @State private var at: Date?
-    @State private var video: CameraPlayer?
+    @State private var own = LiveCamera()
 
     var body: some View {
         let l = model.localizer
@@ -51,6 +56,12 @@ struct LivePicture: View {
             .accessibilityHidden(true)
             .overlay(alignment: .topLeading) { state(l).padding(12) }
             .overlay(alignment: .bottom) { if video == nil { play(l).padding(.bottom, 16) } }
+            .overlay(alignment: .bottomLeading) {
+                if talks, place != .ring, let video {
+                    TalkButton(look: .picture, id: id("talk"), video: video, begin: { video }, onFail: { session.notify("nvr.talk.failed") }, onTouch: onTouch)
+                        .padding(12)
+                }
+            }
             .overlay(alignment: .bottomTrailing) { if let video, live || place != .ring { sound(video, l).padding(12) } }
             .hpAnimation(HPMotion.smooth, value: video == nil)
             .hpAnimation(HPMotion.smooth, value: live)
@@ -69,7 +80,9 @@ struct LivePicture: View {
             .accessibilityIdentifier(id("picture"))
     }
 
-    private var live: Bool { video?.player.label == .live }
+    private var running: LiveCamera { shared ?? own }
+    private var video: CameraPlayer? { running.video }
+    private var live: Bool { running.live }
     private var shown: UIImage? { image ?? NvrPictures.last(camera, of: client) }
     private func id(_ part: String) -> String { (place == .ring ? "hp.doorbell." : "hp.door.") + part }
 
@@ -98,7 +111,7 @@ struct LivePicture: View {
             HStack(spacing: 6) {
                 if live {
                     HPBreathing(dot: 8, color: .liveDot)
-                    Text(l.t("doorbell.live"))
+                    Text(verbatim: NvrTalkText.live(l, video?.player.talk.state == .on))
                 } else if video != nil {
                     ProgressView().controlSize(.mini).tint(.white)
                     Text(l.t("door.loading"))
@@ -150,17 +163,8 @@ struct LivePicture: View {
         .accessibilityIdentifier(id("sound"))
     }
 
-    private func start() {
-        guard video == nil else { return }
-        let v = NvrAccess.player(client, camera: camera)
-        video = v
-        v.player.goLive()
-    }
-
-    private func stop() {
-        video?.player.stop()
-        video = nil
-    }
+    private func start() { running.start(client, camera) }
+    private func stop() { running.stop() }
 
     private func follow() async {
         guard !away else { return }

@@ -22,6 +22,9 @@ struct LaunchOptions {
     var assistant: String?
     /// `-hp-nvr busy|calm|offline|setup`: a drawn Sentinel for all pages with cameras (`DemoSentinel`, debug builds only).
     var nvr: String?
+    /// `-hp-talk denied|fails|slow`: talking through the drawn Sentinel's doorbell: the microphone is not allowed, the
+    /// speaker does not open, or takes 8 s.
+    var talk: String?
     /// `-hp-airfilter on`: the demo home gets an air filter with switches, choices and numbers (the web's demo has no
     /// device with these), for the devices page's window.
     var airFilter: String?
@@ -72,7 +75,7 @@ struct LaunchOptions {
         return LaunchOptions(scene: value("-hp-scene"), locale: locale, localeGiven: value("-hp-locale").flatMap(AppLocale.init(rawValue:)) != nil,
                              scheme: scheme, accentHue: value("-hp-accent").flatMap(Double.init), room: value("-hp-room"), detail: value("-hp-detail"),
                              doorbell: value("-hp-doorbell"), assistant: value("-hp-assistant"),
-                             nvr: value("-hp-nvr"),
+                             nvr: value("-hp-nvr"), talk: value("-hp-talk"),
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
                              managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
