@@ -14,6 +14,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/core/package.json ./packages/core/
 COPY apps/dashboard/package.json ./apps/dashboard/
+# [fork] Workspace der Mitteilungen; npm ci verlangt alle Manifeste
+COPY apps/push/package.json ./apps/push/
 
 RUN npm ci
 
