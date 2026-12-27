@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F139 — 2026-12-27
+
+**Leiste oben am Wandtablet** · _Top bar on the wall tablet_
+
+### Behoben / Fixed
+
+- Der Pfeil am Ende der Leiste liegt am Wandtablet nicht mehr auf dem nächsten Seitennamen  
+  _On the wall tablet the arrow at the end of the bar no longer sits on the next page’s name_
+
 ## F138 — 2026-12-27
 
 **Offene Seiten aktualisieren sich selbst** · _Open pages update themselves_

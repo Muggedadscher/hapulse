@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 139,
+    date: '2026-12-27',
+    title: { de: 'Leiste oben am Wandtablet', en: 'Top bar on the wall tablet' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Pfeil am Ende der Leiste liegt am Wandtablet nicht mehr auf dem nächsten Seitennamen',
+            en: 'On the wall tablet the arrow at the end of the bar no longer sits on the next page’s name',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 138,
     date: '2026-12-27',
     title: { de: 'Offene Seiten aktualisieren sich selbst', en: 'Open pages update themselves' },
