@@ -195,6 +195,14 @@ module.exports = function nvr(h) {
     const log = [];
     log.set = (key, v) => { opts[key] = v; };
     log.fail = (v) => log.set('fail', v);
+    // the recordings here are VP9 files: a browser that knows H.264 would take the player's MSE path and wait for ever
+    await ctx.addInitScript(() => {
+      for (const M of [window.MediaSource, window.ManagedMediaSource]) {
+        if (!M) continue;
+        const known = M.isTypeSupported.bind(M);
+        M.isTypeSupported = (type) => !/avc1/.test(type) && known(type);
+      }
+    });
     await ctx.routeWebSocket(/^wss?:\/\/192\.0\.2\.10\//, (ws) => {
       log.push('ws ' + ws.url().replace(/^.*\/public\//, ''));
       ws.close();
@@ -588,12 +596,12 @@ module.exports = function nvr(h) {
     const frame = (page) => ev(page, () => {
       const q = (s) => document.querySelector(s);
       const vis = (s) => !!q(s) && __g.visible(q(s));
-      const tabs = q('.app-tabs');
+      const tabs = q('.app-tabs, .g-toptabs__row'); // below 900 px: the phone's bar, an upright tablet's words on top
       const meta = q('meta[name="theme-color"]');
       return {
         flag: document.documentElement.hasAttribute('data-g-immersive'),
         scheme: q('.app-content') ? q('.app-content').getAttribute('data-glas-scheme') : null,
-        tabs: vis('.app-tabs'),
+        tabs: vis('.app-tabs, .g-toptabs'),
         chips: vis('.home-chips'),
         sidebar: vis('.app-sidebar'),
         cluster: vis('.app-header-cluster-wrapper'),
@@ -803,7 +811,8 @@ module.exports = function nvr(h) {
         ['desktop', 'dark']]) {
         const key = `${device}-${mode}`;
         const wide = DEVICES[device].viewport.width >= 900;
-        const o = await open(device, 'glas', '/', { mode });
+        // from the cameras' overview: the page after "back", so its bars and colours are the ones to come back
+        const o = await open(device, 'glas', '/nvr', { mode });
         try {
           const before = await frame(o.page);
           // the frame jumps with the sidebar instead of gliding (F49, data-g-frame-snap): no margin or left transition
@@ -835,7 +844,7 @@ module.exports = function nvr(h) {
             if (on.overflow > 1) b.push('page runs past the window ' + on.overflow);
           } else {
             if (!before.tabs || on.tabs || on.chips) b.push('bars on the page ' + JSON.stringify([before.tabs, on.tabs, on.chips]));
-            if (!after.tabs || !after.chips) b.push('bars not back ' + JSON.stringify([after.tabs, after.chips]));
+            if (!after.tabs) b.push('tab bar not back');
             if (after.lens !== '0' || after.lensMoves.length) b.push(`lens glides (${after.lens}, ${after.lensMoves})`);
           }
           if (!(on.themeLum < 0.02) || after.themeColor !== before.themeColor) b.push(`browser colour ${before.themeColor} → ${on.themeColor} → ${after.themeColor}`);
@@ -1090,6 +1099,8 @@ module.exports = function nvr(h) {
         });
         await step('zoom', async () => {
           const h = () => ev(page, () => document.querySelector('.nvr-vtl .vtl-scroll').scrollHeight);
+          // the tabs before put a new timeline there: as high as its box until the day is laid out
+          await until(page, () => { const el = document.querySelector('.nvr-vtl .vtl-scroll'); return el.scrollHeight > el.clientHeight * 1.5; });
           const h0 = await h();
           await click(L('nvr.timeline.zoomIn'));
           await sleep(400);

@@ -58,32 +58,48 @@
   pointer-events: none;
 }
 
+/* ---- What the bars take: 84 at the bottom for the floating tab bar on the phone, 54 at the top for the page bar on an
+   upright tablet (toptabs.css, app/glas/GlasTopTabs.tsx). Everything fixed or scrolled clear of them reads these; they
+   change with the window's size only ---- */
+:root[data-style='glas'] {
+  --g-bar-top: 0px;
+  --g-bar-bottom: 84px;
+}
+
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 480px) {
+  :root[data-style='glas']:not([data-g-immersive]) {
+    --g-bar-top: 54px;
+    --g-bar-bottom: 0px;
+  }
+}
+
 /* ======================================================================= Phone */
 @media (max-width: 899px) {
   :root[data-style='glas'] .app-content {
-    padding-top: calc(60px + env(safe-area-inset-top, 0px));
+    padding-top: calc(60px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
   }
 
   :root[data-style='glas'] .app-content:has(> .app-banner) {
-    padding-top: calc(120px + env(safe-area-inset-top, 0px));
+    padding-top: calc(120px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
   }
 
   /* A control the keyboard reaches is scrolled clear of the scroll edge (96) and of the floating tab bar (its top 84
      above the bottom inset) with its ring — focus not hidden, WCAG 2.4.11 (K109) */
   :root[data-style='glas'] {
-    scroll-padding-block: calc(96px + env(safe-area-inset-top, 0px)) calc(96px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-block: calc(96px + var(--g-bar-top) + env(safe-area-inset-top, 0px))
+      calc(12px + var(--g-bar-bottom) + env(safe-area-inset-bottom, 0px));
   }
 
   /* content runs under the floating tab bar */
   :root[data-style='glas'] .app-main {
-    padding: 0 16px calc(132px + env(safe-area-inset-bottom, 0px));
+    padding: 0 16px calc(48px + var(--g-bar-bottom) + env(safe-area-inset-bottom, 0px));
   }
 
   /* ---- Avatar (components/glas/AvatarMenu.tsx): 44 button, 40 glass circle; a page head's "⋯"
      (components/glas/HeaderMenu.tsx, stage 7 N2) the same circle, left of the avatar ---- */
   :root[data-style='glas'] :is(.g-avatar__btn, .g-hmenu__btn) {
     position: fixed;
-    top: calc(8px + env(safe-area-inset-top, 0px));
+    top: calc(8px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
     right: 14px;
     z-index: 120;
     width: 44px;
@@ -152,7 +168,7 @@
   :root[data-style='glas'] .g-back {
     --g-surface-tint: var(--g-tint-back-button);
     position: fixed;
-    top: calc(8px + env(safe-area-inset-top, 0px));
+    top: calc(8px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
     left: 16px;
     z-index: 120;
     border-radius: 50%;
@@ -180,7 +196,7 @@
   /* ---- "Fertig" while editing (K24): hit area 44, capsule 40, next to the avatar or alone ---- */
   :root[data-style='glas'] .g-done {
     position: fixed;
-    top: calc(8px + env(safe-area-inset-top, 0px));
+    top: calc(8px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
     right: 16px;
     z-index: 120;
     display: flex;
@@ -230,7 +246,7 @@
 
   /* ---- Scroll edge: 96 high, page colour to transparent + blur, small title (K21, K22) ---- */
   :root[data-style='glas'] .g-edge {
-    height: calc(96px + env(safe-area-inset-top, 0px));
+    height: calc(96px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
   }
 
   :root[data-style='glas'] .g-edge::before {
@@ -246,7 +262,7 @@
   :root[data-style='glas'] .g-edge__title {
     --g-o: clamp(0, (var(--g-y, 0) - 24) / 28, 1);
     position: absolute;
-    top: calc(8px + env(safe-area-inset-top, 0px));
+    top: calc(8px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
     left: 72px;
     right: 72px;
     height: 44px;

@@ -58,6 +58,7 @@ const UPSTREAM_MENUS = '.rooms-menu--open, .app-more-menu--open';
  * (`null` = the pressed element itself). The sidebar is a panel, not a control: no sheen. */
 const SHEEN: readonly (readonly [press: string, glass: string | null])[] = [
   ['.app-tabs', '.g-tabs__glass'],
+  ['.g-toptabs', '.g-tabs__glass'],
   ['.g-avatar__btn', '.g-avatar__glass'],
   ['.g-back', null],
   ['.header-cluster .notifications-wrap', null],
@@ -204,7 +205,9 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
       // the overview's greeting stands beside the avatar, not below the band: it goes with the first pixels, and the
       // small title says the home's name instead of the greeting
       const own = title?.dataset['gEdgeTitle'];
-      titleRef.current = { top: title && own === undefined ? docTop(title) : null, band };
+      const top = title && own === undefined ? docTop(title) : null;
+      // the same on an upright tablet, where every page's title stands beside the avatar (toptabs.css)
+      titleRef.current = { top: top !== null && top < band ? null : top, band };
       setH1((own ?? title?.textContent)?.trim() || null);
       scheduleRef.current();
     };

@@ -947,13 +947,13 @@ async function frameChecks(browser, url, out) {
     await close();
   });
 
-  // 3. Minimised: a 52 circle with the shown symbol in its middle at 375, 390, 430 and 820 (iPad upright); expanded,
-  //    the lens covers the shown entry. The bar is the viewport minus 32 wide, from 600 px at most 560 and centred
-  //    (K33). Behind "Mehr" (settings) the lens sits on "Mehr". Desktop: the sidebar lens on the active entry (2 px in
+  // 3. Minimised: a 52 circle with the shown symbol in its middle at 375, 390 and 430; expanded,
+  //    the lens covers the shown entry. The bar is the viewport minus 32 wide, from 600 px (a phone held across) at
+  //    most 560 and centred (K33). Behind "Mehr" (settings) the lens sits on "Mehr". Desktop: the sidebar lens on the active entry (2 px in
   //    at the top and the bottom, K40).
   await block('tabGeometry', async () => {
     const res = {};
-    for (const device of ['phone375', 'phone', 'phone430', 'ipadUpright']) {
+    for (const device of ['phone375', 'phone', 'phone430']) {
       const { page, close } = await open(device, 'glas', '/');
       await settleAnimations(page);
       const lens = await ev(page, () => {
@@ -996,9 +996,89 @@ async function frameChecks(browser, url, out) {
       const vw = DEVICES[d].viewport.width;
       return near(w, vw >= 600 ? Math.min(560, vw - 32) : vw - 32) && near(left, right);
     };
-    out.tabGeometryOk = ['phone375', 'phone', 'phone430', 'ipadUpright'].every((d) => zero(res[d].lens) && barOk(d)
+    out.tabGeometryOk = ['phone375', 'phone', 'phone430'].every((d) => zero(res[d].lens) && barOk(d)
       && near(res[d].circle.w, 52) && near(res[d].circle.h, 52) && near(res[d].circle.dx, 0) && near(res[d].circle.dy, 0))
       && res.moreRoute.picked && zero(res.moreRoute) && zero(res.sidebar);
+  });
+
+  // 3b. An upright tablet has every page as a word in one bar on top (app/glas/GlasTopTabs.tsx): the shown entry in sight
+  //     under the lens, an arrow where more follow, targets 44, title and avatar clear of the bar, the rooms below their
+  //     entry. Held across it has the sidebar, a phone held across keeps its tab bar; the camera page hides the bar.
+  await block('topTabs', async () => {
+    const res = {};
+    const bars = (page) => ev(page, () => ['.g-toptabs', '.app-tabs', '.app-sidebar']
+      .filter((s) => { const el = document.querySelector(s); return !!el && __g.visible(el); }));
+    const look = (page) => ev(page, () => {
+      const q = (s) => document.querySelector(s);
+      const row = q('.g-toptabs__row');
+      const bar = __g.r(q('.g-toptabs'));
+      const entry = __g.r(q('.g-toptabs [data-g-tab-pick]'));
+      const lens = __g.r(q('.g-toptabs .g-tabs__lens'));
+      const title = q('main .page__header-row .page__title, main .home-title__date, main .g-set-sub__title');
+      const avatar = __g.r(q('.g-avatar__btn'));
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const text = range.getBoundingClientRect();
+      const bottom = bar.y + bar.h;
+      return {
+        shown: q('.g-toptabs [data-g-tab-pick]').textContent,
+        entries: row.querySelectorAll('.g-toptabs__item').length,
+        margins: [bar.x, innerWidth - bar.right].map(Math.round),
+        lens: Math.abs(lens.x - entry.x) <= 1 && Math.abs(lens.w - entry.w) <= 1 && Math.abs(lens.y - bar.y - 4) <= 1,
+        inSight: entry.x >= bar.x && entry.right <= bar.right,
+        arrows: [row.scrollLeft > 4, row.scrollLeft < row.scrollWidth - row.clientWidth - 4].map((more, i) =>
+          more === !!q(`.g-toptabs__turn[data-end="${i ? 'right' : 'left'}"]`)),
+        clear: text.top >= bottom && avatar.y >= bottom && text.right <= avatar.x,
+        small: __g.small('.g-toptabs__item, .g-toptabs__turn'),
+        wide: document.documentElement.scrollWidth - innerWidth,
+        roots: __g.badAncestors(q('.g-toptabs > .g-tabs__glass')),
+      };
+    });
+    for (const device of ['wall', 'ipadUpright']) {
+      const { page, close } = await open(device, 'glas', '/');
+      await settleAnimations(page);
+      const r = (res[device] = { bars: await bars(page), home: await look(page) });
+      for (const key of ['nav.security', 'nav.settings']) {
+        await ev(page, (label) => [...document.querySelectorAll('.g-toptabs__item')].find((el) => el.textContent === label).click(), DE[key]);
+        await until(page, (label) => document.querySelector('.g-toptabs [data-g-tab-pick]')?.textContent === label, DE[key]);
+        await settleAnimations(page);
+        await until(page, () => {
+          const e = document.querySelector('.g-toptabs [data-g-tab-pick]')?.getBoundingClientRect();
+          return !!e && e.left >= 16 && e.right <= innerWidth - 16;
+        });
+        r[key] = await look(page);
+      }
+      await close();
+      const room = await open(device, 'glas', '/room/living_room');
+      await settleAnimations(room.page);
+      r.room = await look(room.page);
+      await room.page.locator('.g-toptabs__item[aria-haspopup]').tap();
+      await until(room.page, () => !!document.querySelector('.rooms-menu--open'));
+      await settleAnimations(room.page);
+      r.menu = await ev(room.page, () => {
+        const m = __g.r(document.querySelector('.rooms-menu--open'));
+        const e = __g.r(document.querySelector('.g-toptabs__item[aria-haspopup]'));
+        const bar = __g.r(document.querySelector('.g-toptabs'));
+        return { below: m.y >= bar.y + bar.h && m.y - bar.y - bar.h < 12, left: Math.round(m.x - e.x), inside: m.right <= innerWidth && m.bottom <= innerHeight };
+      });
+      const { width, height } = DEVICES[device].viewport;
+      await room.page.setViewportSize({ width: height, height: width });
+      await until(room.page, () => !document.querySelector('.g-toptabs'));
+      r.across = await bars(room.page);
+      await room.close();
+    }
+    const phone = await open('phone', 'glas', '/');
+    await phone.page.setViewportSize({ width: 844, height: 390 });
+    await settleAnimations(phone.page);
+    res.phoneAcross = await bars(phone.page);
+    await phone.close();
+    out.topTabs = res;
+    const good = (l) => l.lens && l.inSight && l.clear && l.arrows.every(Boolean) && l.small.length === 0 && l.wide <= 0
+      && l.roots.length === 0 && Math.abs(l.margins[0] - l.margins[1]) <= 1 && l.margins[0] >= 16 && l.entries > 5;
+    out.topTabsOk = ['wall', 'ipadUpright'].every((d) => same(res[d].bars, ['.g-toptabs'])
+      && ['home', 'nav.security', 'nav.settings', 'room'].every((k) => good(res[d][k]))
+      && res[d]['nav.settings'].shown === DE['nav.settings'] && res[d].menu.below && res[d].menu.inside
+      && same(res[d].across, ['.app-sidebar'])) && same(res.phoneAcross, ['.app-tabs']);
   });
 
   // 4. Minimised, only "Tab-Leiste einblenden" can take the focus; Enter on it expands the bar and puts the focus on
@@ -1476,7 +1556,7 @@ async function frameChecks(browser, url, out) {
   });
 
   out.framePageErrors = pageErrors;
-  return out.tabsMinOk && out.tabGeometryOk && out.tabsExpandOk && out.avatarMenuOk && out.notificationsOk
+  return out.tabsMinOk && out.tabGeometryOk && out.topTabsOk && out.tabsExpandOk && out.avatarMenuOk && out.notificationsOk
     && out.menusOk && out.frameRoutesOk && out.editEverywhereOk && out.opaqueOk && out.sidebarOk && out.reducedMotionFrameOk
     && out.focusWalkOk && pageErrors.length === 0;
 }

@@ -545,7 +545,7 @@
 
   :root[data-style='glas'] .g-set-sub__title {
     position: fixed;
-    top: calc(8px + env(safe-area-inset-top, 0px));
+    top: calc(8px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
     right: 72px;
     left: 72px;
     z-index: 120;

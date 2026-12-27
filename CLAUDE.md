@@ -106,7 +106,8 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   eigenen Schalter. Chips stehen nur auf der Übersicht (App, seit F127 auch Web).
 - **iPad in der App** (08.12.): im Hochformat stehen die Seiten einzeln in der Leiste oben, im Querformat steht die
   Seitenleiste mit den Gruppen Zuhause, Bereiche und System. Im Hochformat gibt es keine eingeblendete Seitenleiste. Im Web
-  gibt es die Seitenleiste ab 900 px und den Inspector ab 1100 px.
+  gibt es die Seitenleiste ab 900 px, den Inspector ab 1100 px und von 600 bis 899 px (iPad hochkant, Wandtablet) seit F136
+  dieselbe Leiste oben (`app/glas/GlasTopTabs.tsx`, GLAS-DESIGN §7.1).
 - **Desktop sieht aus wie das Handy, nur breiter** (F46). Eine eigene Desktop-Gestalt gibt es nur mit Grund.
 - **Übersicht:** jede Karte so hoch wie ihr Inhalt (Masonry, F81). Ein gleich hohes Raster ist abgelehnt (12.10.). Leere
   Bereiche sind ausgeblendet, im Bearbeiten-Modus sichtbar.
