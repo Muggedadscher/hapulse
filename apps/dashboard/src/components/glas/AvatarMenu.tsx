@@ -104,7 +104,8 @@ export function AvatarMenu() {
                   onClick={() => run(() => setSheetOpen(true))}
                 >
                   <span className="g-avatar-menu__text">
-                    {count > 0 ? t('glas.avatar.notificationsCount', { count }) : t('glas.avatar.notifications')}
+                    {t('glas.avatar.notifications')}
+                    {count > 0 && <span className="g-avatar-menu__value">{t('glas.notifications.unread', { count })}</span>}
                   </span>
                   <Bell className="g-avatar-menu__icon" size={20} strokeWidth={1.75} aria-hidden="true" />
                 </button>

@@ -72,7 +72,7 @@ export async function writeDoorbellSpeakers(plan: SpeakerPlan): Promise<void> {
   checks.set(id, (checks.get(id) ?? 0) + 1); // a check on its way tells the state before this change
   tell(id, { kind: 'saving' });
   if (running) return;
-  let result: SpeakerStatus = SPEAKERS_IDLE;
+  let result: SpeakerStatus;
   for (;;) {
     const next = writes.get(id)!;
     const { enabled, ...input } = next;

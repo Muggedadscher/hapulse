@@ -88,14 +88,6 @@
   transition: background-color 150ms ease;
 }
 
-/* separators from the text start (16) to the edge */
-:root[data-style='glas'] .g-ctx__item:not(:first-child) {
-  background-image: linear-gradient(var(--g-sep), var(--g-sep));
-  background-repeat: no-repeat;
-  background-position: 16px 0;
-  background-size: calc(100% - 16px) 0.5px;
-}
-
 @media (hover: hover) {
   :root[data-style='glas'] .g-ctx__item:hover {
     background-color: var(--g-hover);
@@ -123,8 +115,10 @@
   white-space: nowrap;
 }
 
+/* the symbol stands in front of the words, as in iOS's menus */
 :root[data-style='glas'] .g-ctx__icon {
   flex: none;
+  order: -1;
 }
 
 /* the group band before "Hide" is a desktop thing */
@@ -163,10 +157,6 @@
     min-height: 44px;
     padding: 0 12px;
     border-radius: 14px;
-  }
-
-  :root[data-style='glas'] .g-ctx__item:not(:first-child) {
-    background-image: none;
   }
 
   :root[data-style='glas'] .g-ctx__band {

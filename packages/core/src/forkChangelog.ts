@@ -52,6 +52,48 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 133,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Menüs, Listen und Klingel wie in der App', en: 'Menus, lists and doorbell as in the app' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'In Menüs steht das Symbol vor dem Text, ohne Trennlinien dazwischen',
+            en: 'In menus the symbol stands in front of the words, without lines in between',
+          },
+          {
+            de: 'Trennlinien in Listen enden überall vor dem Kartenrand',
+            en: 'Lines in lists end before the card’s edge everywhere',
+          },
+          {
+            de: 'Einstellungen → Klingel: Die Lautstärke steht direkt unter ihrem Schalter, ein Haken zeigt, ob die Lautsprecher in Home Assistant eingerichtet sind',
+            en: 'Settings → Doorbell: the volume stands right below its switch, a tick shows whether the speakers are set up in Home Assistant',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ist eine Klingel ausgeschaltet, klingeln auch ihre Lautsprecher nicht mehr',
+            en: 'When a doorbell is switched off, its speakers no longer ring either',
+          },
+          {
+            de: 'Der letzte Lautsprecher lässt sich abwählen, ohne dass „nicht erreichbar“ erscheint. Bleibt in Home Assistant eine alte Automation zurück, sagt HAPulse es',
+            en: 'The last speaker can be deselected without “not reachable” appearing. If an old automation stays behind in Home Assistant, HAPulse says so',
+          },
+          {
+            de: 'Geräte: Die vier Zahlen oben stehen neben einem offenen Gerät zwei und zwei statt drei und eine',
+            en: 'Devices: beside an open device the four numbers at the top stand two and two instead of three and one',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 132,
     date: '2026-12-27',
     app: 'same',

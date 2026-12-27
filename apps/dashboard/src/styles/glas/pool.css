@@ -113,12 +113,12 @@
   background-image: linear-gradient(var(--g-sep), var(--g-sep));
   background-position: 16px 0;
   background-repeat: no-repeat;
-  background-size: calc(100% - 16px) 0.5px;
+  background-size: calc(100% - 32px) 0.5px;
 }
 
 :root[data-style='glas'] :is(.pool-card__body, .pool-modal__list) > .pool-row + .pool-row {
   background-position: 52px 0;
-  background-size: calc(100% - 52px) 0.5px;
+  background-size: calc(100% - 68px) 0.5px;
 }
 
 /* the explanation under the surface */

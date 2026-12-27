@@ -6,6 +6,28 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F133 — 2026-12-27
+
+**Menüs, Listen und Klingel wie in der App** · _Menus, lists and doorbell as in the app_
+
+### Geändert / Changed
+
+- In Menüs steht das Symbol vor dem Text, ohne Trennlinien dazwischen  
+  _In menus the symbol stands in front of the words, without lines in between_
+- Trennlinien in Listen enden überall vor dem Kartenrand  
+  _Lines in lists end before the card’s edge everywhere_
+- Einstellungen → Klingel: Die Lautstärke steht direkt unter ihrem Schalter, ein Haken zeigt, ob die Lautsprecher in Home Assistant eingerichtet sind  
+  _Settings → Doorbell: the volume stands right below its switch, a tick shows whether the speakers are set up in Home Assistant_
+
+### Behoben / Fixed
+
+- Ist eine Klingel ausgeschaltet, klingeln auch ihre Lautsprecher nicht mehr  
+  _When a doorbell is switched off, its speakers no longer ring either_
+- Der letzte Lautsprecher lässt sich abwählen, ohne dass „nicht erreichbar“ erscheint. Bleibt in Home Assistant eine alte Automation zurück, sagt HAPulse es  
+  _The last speaker can be deselected without “not reachable” appearing. If an old automation stays behind in Home Assistant, HAPulse says so_
+- Geräte: Die vier Zahlen oben stehen neben einem offenen Gerät zwei und zwei statt drei und eine  
+  _Devices: beside an open device the four numbers at the top stand two and two instead of three and one_
+
 ## F132 — 2026-12-27
 
 **Heizplan einrichten wie in der App** · _Set up a heating plan as in the app_
