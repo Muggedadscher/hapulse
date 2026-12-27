@@ -12,6 +12,13 @@ public struct PushSample: Equatable, Sendable {
 
     public enum Level: String, Sendable { case critical, timeSensitive, active, passive }
 
+    public init(title: String, body: String, note: PushNote, level: Level) {
+        self.title = title
+        self.body = body
+        self.note = note
+        self.level = level
+    }
+
     public static let kinds: [PushNote.Kind] = [.ring, .leak, .smoke, .alarm, .rain, .waste, .person, .fault]
 
     /// A sample's note: nobody but the app itself knows about it.

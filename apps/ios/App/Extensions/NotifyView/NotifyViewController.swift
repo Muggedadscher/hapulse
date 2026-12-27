@@ -8,7 +8,7 @@ import UserNotificationsUI
 /// The large view under a notification that is held: the door's picture, renewed while one looks, where it is wet and
 /// where not, the next hours' rain with the open windows. The buttons below it are iOS's own, with this notification's
 /// words (the doorbell's quick replies, the room's name).
-final class NotifyViewController: UIViewController, UNNotificationContentExtension {
+final class NotifyViewController: UIViewController, @preconcurrency UNNotificationContentExtension {
     private let model = NotifyModel()
 
     override func viewDidLoad() {
