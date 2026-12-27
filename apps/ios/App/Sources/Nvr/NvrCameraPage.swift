@@ -51,9 +51,6 @@ private struct Camera: View {
     @State private var poster: UIImage?
     @State private var visible = false
     @State private var turning = UUID()
-    #if DEBUG
-    @State private var runs = true
-    #endif
     @State private var now = Date.now.timeIntervalSince1970 * 1000
 
     var body: some View {
@@ -219,7 +216,7 @@ private struct Camera: View {
     private func keys(_ p: SentinelPlayer, _ book: SentinelDayBook, _ timeline: SentinelTimelineModel, _ clip: SentinelClipMaker) -> some View {
         let l = model.localizer
         func event(later: Bool) {
-            if let ev = book.neighbour(of: p.position ?? Date.now.timeIntervalSince1970 * 1000, later: later, off: off) { p.play(at: ev.playTs) }
+            if let ev = book.neighbour(of: p.eventPlace, later: later, off: off) { p.play(ev) }
         }
         return Group {
             Button(l.t(p.paused ? "nvr.player.play" : "nvr.player.pause")) { p.togglePause() }.keyboardShortcut(.space, modifiers: []).disabled(p.live)
@@ -406,11 +403,6 @@ private struct Camera: View {
                         let link = SentinelURL.timelineLink(origin: client.origin, cameraId: moment.camera, atMs: video?.player.position)
                         UIApplication.shared.open(URL(string: link) ?? entry)
                     }
-                    #if DEBUG
-                    // to compare on a real iPhone (Jannick 22.12.2026), until one of the two is chosen
-                    Toggle(isOn: $runs) { Text(verbatim: "Läuft zum Ziel") }
-                        .onChange(of: runs) { video?.player.runsToTarget = runs }
-                    #endif
                 } label: {
                     Label(model.localizer.t("glas.headerMenu.label"), systemImage: "ellipsis")
                 }
