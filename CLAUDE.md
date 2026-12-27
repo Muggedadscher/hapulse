@@ -229,7 +229,10 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   jede Zeile eine Seite `/settings/<seite>` (`components/settings/*Page.tsx`), ab 1100 px zweispaltig. Neue Einstellungen
   in `settingsNav.ts` eintragen, sonst findet die Suche sie nicht (Test `test/settingsNav.test.ts`). Es gibt keinen Schalter
   „Bearbeiten“ mehr (`editingEnabled` bleibt nur im Datenmodell, im Web ohne Wirkung), und Hell/Dunkel wählt jedes Gerät
-  selbst (Standard Automatisch). Aussehen: GLAS-DESIGN §7.35.
+  selbst (Standard Automatisch). Aussehen: GLAS-DESIGN §7.35. Seit F130 folgt die Verwaltung der App: „Verbindungen“
+  (`ConnectionsPage`, Regeln in `connections.ts`, je Teil eine Unterseite `/settings/connections/<teil>`), „Einstellungen für
+  alle“ samt Sicherung (`EveryonePage`, `useBackup`; Regeln in Core `settingsBackup.ts`, Speichern in `ha/settingsBackup.ts`)
+  und „Name und Farbe“ (`NamePage`).
 
 - **Kameraquelle Sentinel**: Ist Sentinel nutzbar (URL + Token), kommen alle Kameras aus
   Sentinel, HA-`camera.*` sind überall ausgeblendet (`nvr/cameraSource.ts`); Räume zeigen die

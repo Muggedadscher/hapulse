@@ -175,7 +175,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 16px;
   height: 0.5px;
   background: var(--g-sep);
@@ -1010,75 +1010,45 @@
   }
 }
 
-/* ---- Name und Symbol: the symbols as small home-screen tiles ---- */
+/* ---- Name und Farbe: the symbols as discs 46, five beside each other; the chosen one prominent and a little larger ---- */
 :root[data-style='glas'] .g-appicons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 16px 4px;
-  padding: 18px 12px;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  gap: 14px 0;
+  padding: 16px 8px;
 }
 
 :root[data-style='glas'] .g-appicons__opt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 4px 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
   border: 0;
-  border-radius: 16px;
-  background: none;
+  border-radius: 50%;
+  background: var(--g-fill);
   color: var(--g-label-2);
   cursor: pointer;
+  transition:
+    scale var(--g-d-bouncy) var(--g-spring-bouncy),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+:root[data-style='glas'] .g-appicons__opt[aria-checked='true'] {
+  background: var(--g-prominent);
+  color: var(--g-on-prominent);
+  scale: 1.06;
+}
+
+:root[data-style='glas'] .g-appicons__opt:active {
+  scale: 0.94;
 }
 
 :root[data-style='glas'] .g-appicons__opt:focus-visible {
   outline: 2px solid var(--g-focus);
-  outline-offset: 0;
-}
-
-:root[data-style='glas'] .g-appicons__tile {
-  display: flex;
-  border-radius: 15px;
-  transition:
-    translate var(--g-d-bouncy) var(--g-spring-bouncy),
-    scale var(--g-d-bouncy) var(--g-spring-bouncy),
-    box-shadow 200ms ease;
-}
-
-:root[data-style='glas'] .g-appicons__none {
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 15px;
-  background: var(--g-fill-solid);
-  color: var(--g-label-2);
-}
-
-:root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__tile {
-  box-shadow: var(--g-shadow-lift-context);
-  scale: 1.08;
-  translate: 0 -3px;
-}
-
-:root[data-style='glas'] .g-appicons__name {
-  max-width: 100%;
-  overflow: hidden;
-  padding: 1px 8px;
-  border-radius: 10px;
-  font: 400 13px / 18px var(--g-font);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* the chosen one also by its name, not only by the shadow; the name lies on the shadow, which would dim its text */
-:root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__name {
-  position: relative;
-  z-index: 1;
-  background: linear-gradient(var(--g-accent-soft), var(--g-accent-soft)), var(--g-card);
-  color: var(--g-accent-ink);
-  font-weight: 600;
+  outline-offset: 3px;
 }
 
 /* ---- Abmelden asks ---- */
@@ -1322,7 +1292,7 @@
     animation-delay: 0s !important;
   }
 
-  :root[data-style='glas'] .g-appicons__opt[aria-checked='true'] > .g-appicons__tile,
+  :root[data-style='glas'] .g-appicons__opt,
   :root[data-style='glas'] .g-dots__dot:active {
     scale: none;
     translate: none;

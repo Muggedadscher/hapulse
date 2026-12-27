@@ -63,18 +63,21 @@ async function adopt(conn: Conn): Promise<void> {
   }
 }
 
-async function push(): Promise<void> {
+/** false: the write failed. */
+async function push(): Promise<boolean> {
   const conn = _conn;
-  if (!conn) return;
+  if (!conn) return false;
   const payload = extractUser(useSettingsStore.getState());
   const json = JSON.stringify(payload);
-  if (json === _lastJson) return;
+  if (json === _lastJson) return true;
   _lastJson = json;
   try {
     await conn.setUserData(USER_SETTINGS_KEY, payload);
+    return true;
   } catch (err) {
     console.warn('[HAPulse] userSettingsSync: writing the user settings failed:', err);
     _lastJson = null; // retry with the next change
+    return false;
   }
 }
 
@@ -111,11 +114,10 @@ export function stopUserSettingsSync(): void {
   _lastJson = null;
 }
 
-/** Flush a pending push (tests). */
-export async function flushUserSettingsPush(): Promise<void> {
-  if (_debounce != null) {
-    clearTimeout(_debounce);
-    _debounce = null;
-    await push();
-  }
+/** Send a pending push now; false when Home Assistant did not take it. */
+export async function flushUserSettingsPush(): Promise<boolean> {
+  if (_debounce == null) return true;
+  clearTimeout(_debounce);
+  _debounce = null;
+  return push();
 }

@@ -770,3 +770,18 @@ export { supportsForecast, preferredForecastType, parseForecast, upcomingForecas
 export { weatherWet, weatherOutlook, weatherBars, sunToday, windBearing, windFrom, uvClass } from './weather.js'; // [fork]
 export type { WeatherWet, WeatherOutlook, WeatherBar, SunTimes, WindFrom, UvClass } from './weather.js'; // [fork]
 export type { ForecastType } from './weatherForecast.js';
+
+// [fork] the settings as a file (as the app's SettingsBackup.swift)
+export {
+  BACKUP_FILE_NAME,
+  BACKUP_KINDS,
+  BACKUP_MAX_BYTES,
+  applyBackupChange,
+  backupChange,
+  backupDifferences,
+  backupStillUndone,
+  backupUndo,
+  isEmptyChange,
+  readBackup,
+} from './settingsBackup.js';
+export type { BackupChange, BackupDifference, BackupKind } from './settingsBackup.js';

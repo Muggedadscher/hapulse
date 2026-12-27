@@ -107,7 +107,8 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/ha/globalSettings.ts` | Lesen/Anwenden/Schreiben von `hapulse:global` (HA `system_data`), Einrichten, Teilen |
 | `apps/dashboard/src/ha/userSettingsSync.ts` | USER-Felder unter `hapulse:user-settings` (nur im verwalteten Modus) |
 | `apps/dashboard/src/ha/managedHooks.ts` | `useIsManaged`, `useSettingsLocked`, `useEditingEnabled` |
-| `apps/dashboard/src/components/settings/{GlobalSettingsAdmin,ManagedHint}.tsx`, `GlobalSettings.css` | Admin-Zeilen + Bestätigung, Sperrhinweis |
+| `apps/dashboard/src/components/settings/{EveryonePage,LinksDrawing,useBackup}.tsx`, `GlobalSettings.css`, `src/ha/settingsBackup.ts`, `packages/core/src/settingsBackup.ts` | „Einstellungen für alle“ mit Übernehmen und Sicherung (laden zeigt vorher, was sich ändert, und geht zurück) |
+| `apps/dashboard/src/components/settings/{ConnectionsPage,MusicServerModal}.tsx`, `{connections,connectionsStore}.ts` | „Verbindungen“: Zustand von Zuhause, Kameras, Musik und Assistent, Einrichten, Teilen der Zugänge |
 | `apps/dashboard/src/components/home/FavoriteToggle.tsx` | Stern im Entity-Detailfenster (eigene Favoriten) |
 | `apps/dashboard/test/globalSettings.test.ts` | Tests mit nachgebautem HA (user_data/system_data) |
 | `apps/dashboard/test/cameraSource.test.ts` | Kameraquelle, Filter, Raumzuordnung, Namensvorschlag |

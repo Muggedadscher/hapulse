@@ -20,7 +20,6 @@
 :root[data-style='glas'] .entity-detail__activity-dot--active,
 :root[data-style='glas'] .numpad-modal__dot--filled,
 :root[data-style='glas'] .numpad-key--confirm,
-:root[data-style='glas'] .global-confirm__share input,
 :root[data-style='glas'] .icon-btn--accent,
 :root[data-style='glas'] .section-height-dot--filled,
 :root[data-style='glas'] .overview-span-dot--filled,
@@ -31,7 +30,7 @@
 :root[data-style='glas'] .app-sidebar__header,
 :root[data-style='glas'] .dash-boot__mark,
 :root[data-style='glas'] .onboarding__header > span:first-child,
-:root[data-style='glas'] .g-appicons__tile {
+:root[data-style='glas'] .g-links__logo {
   --accent: var(--g-prominent);
   --on-accent: var(--g-on-prominent);
 }
@@ -58,7 +57,6 @@
     .changelog-modal__done,
     .energy-empty-state__btn,
     .numpad-key--confirm,
-    .global-confirm__share input,
     .icon-btn--accent,
     .onboarding__connect-btn
   ):focus-visible,

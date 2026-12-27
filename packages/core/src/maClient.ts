@@ -52,6 +52,8 @@ export class MusicAssistantClient {
   #ready: Promise<void> | null = null;
   #pending = new Map<string, PendingRequest>();
   #nextId = 0;
+  /** [fork] what the server said it is */
+  #version: string | null = null;
 
   constructor(url: string, token: string) {
     // Normalize: accept "http(s)://host:8095" or a bare "host:8095".
@@ -59,6 +61,12 @@ export class MusicAssistantClient {
     const withScheme = /^(https?|wss?):\/\//.test(base) ? base : `http://${base}`;
     this.#url = withScheme.replace(/^http/, 'ws') + '/ws';
     this.#token = token;
+  }
+
+  /** [fork] Signs in and tells the server's version (null when it does not say); throws when it cannot be reached or refuses. */
+  async version(): Promise<string | null> {
+    await this.#connect();
+    return this.#version;
   }
 
   /** Connect + authenticate (memoized; re-armed after a drop). */
@@ -89,6 +97,7 @@ export class MusicAssistantClient {
         }
         // ServerInfo greeting → authenticate.
         if (!authenticated && (msg['server_version'] != null || msg['server_id'] != null)) {
+          this.#version = typeof msg['server_version'] === 'string' ? msg['server_version'] : null; // [fork]
           ws.send(JSON.stringify({ message_id: 'auth', command: 'auth', args: { token: this.#token } }));
           return;
         }
