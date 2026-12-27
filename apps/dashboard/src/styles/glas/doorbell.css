@@ -161,6 +161,11 @@
   margin-left: -4px;
   border-radius: 12px;
 }
+/* below a doorbell that is off, inside its card */
+:root[data-style='glas'] .settings-card > .doorbell-speakers__status {
+  margin: 0 0 4px;
+}
+
 :root[data-style='glas'] .settings-page .doorbell-speakers__retry {
   color: var(--g-accent-ink);
   font-weight: 600;

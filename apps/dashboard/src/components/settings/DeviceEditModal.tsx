@@ -93,7 +93,7 @@ function DeviceForm({ entity, item, edit, onEdit, onSave }: DeviceFormProps) {
   const on = look.on && !NEVER_ON.includes(domainOf(item.id));
   return (
     <>
-      <div className="g-dev-tile" data-off={edit.hidden || undefined} aria-hidden="true">
+      <div className="g-dev-tile" data-off={edit.hidden || undefined} data-favorite={edit.favorite || undefined} aria-hidden="true">
         <div className="g-device" data-on={on || undefined} data-tone={look.tone}>
           <span className="g-device__open">
             <span className="g-device__circle"><DomainIcon entity={entity} size={20} /></span>

@@ -6,6 +6,19 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F135 — 2026-12-27
+
+**Kleine Korrekturen: Start, Klingel, Linien** · _Small fixes: start, doorbell, lines_
+
+### Behoben / Fixed
+
+- Eine Seite, die man direkt öffnet, wartet auf die Geräte, statt kurz „Noch nichts zu sichern“ zu zeigen  
+  _A page opened directly waits for the devices instead of saying for a moment that there is nothing_
+- Klingel: Läuten die Lautsprecher weiter, obwohl die Klingel aus ist, steht das in den Einstellungen und lässt sich dort ausschalten  
+  _Doorbell: if the speakers go on ringing although the doorbell is off, the settings say so and turn them off_
+- Kleinigkeiten: Die Linien der Müllabholung enden vor dem Kartenrand, der Stern verdeckt in „Gerät anpassen“ keinen langen Namen mehr, und Rahmen um ausgewählte Zeilen folgen den runden Ecken  
+  _Details: the lines of the waste card end before its edge, the star no longer covers a long name in “Customize device”, and the frame around a focused row follows the round corners_
+
 ## F134 — 2026-12-27
 
 **Start ohne Ladekreis** · _Starting without a spinner_
