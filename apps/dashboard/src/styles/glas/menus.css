@@ -74,7 +74,7 @@
 /* under the avatar, growing out of it: its centre is 22 px left of the menu's right edge, 28 px above the menu (the
    "⋯" menu's place and growth point come from code, under its circle) */
 :root[data-style='glas'] .g-avatar-menu {
-  top: calc(58px + env(safe-area-inset-top, 0px));
+  top: calc(58px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
   right: 16px;
   transform-origin: calc(100% - 22px) -28px;
 }
@@ -85,7 +85,7 @@
 }
 
 :root[data-style='glas'] :is(.g-avatar-menu__content, .g-hmenu__content) {
-  max-height: calc(100dvh - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 74px - var(--g-bar-top) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   animation: g-fade-in 200ms ease 110ms backwards;

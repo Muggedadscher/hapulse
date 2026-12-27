@@ -152,7 +152,7 @@
 /* ======================================================================= Phone */
 @media (max-width: 899px) {
   :root[data-style='glas'] .app-banner {
-    top: calc(58px + env(safe-area-inset-top, 0px));
+    top: calc(58px + var(--g-bar-top) + env(safe-area-inset-top, 0px));
     left: 16px;
     right: 16px;
     width: auto;
@@ -166,7 +166,7 @@
   :root[data-style='glas'] .toaster {
     left: 16px;
     right: 16px;
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px + var(--g-bar-bottom) + env(safe-area-inset-bottom, 0px));
     width: auto;
   }
 

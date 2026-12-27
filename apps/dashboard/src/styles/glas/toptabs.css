@@ -1,0 +1,206 @@
+/* [fork] Glas — the page bar on top on an upright tablet (GLAS-DESIGN §7.1; the wall tablet and an iPad in portrait, as
+   in the native app). Markup app/glas/GlasTopTabs.tsx, which also says when it is there; glass and lens are the tab
+   bar's (tabbar.css). Shell.css moves what is fixed at the top by --g-bar-top. */
+
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 480px) {
+  /* 46 high, 12 from the top: as wide as its entries, at most to 16 from both edges */
+  :root[data-style='glas'] .g-toptabs {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 16px;
+    left: 16px;
+    z-index: 200;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    height: 46px;
+    margin-inline: auto;
+  }
+
+  :root[data-style='glas'][data-g-immersive] .g-toptabs {
+    display: none;
+  }
+
+  :root[data-style='glas'] .g-toptabs > .g-tabs__glass {
+    z-index: 0;
+    border-radius: 23px;
+    transition: none;
+  }
+
+  :root[data-style='glas'] .g-toptabs__row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 46px;
+    padding: 0 4px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 48px;
+    scrollbar-width: none;
+    border-radius: 23px;
+  }
+
+  :root[data-style='glas'] .g-toptabs__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* entries give way to the arrow at their end */
+  :root[data-style='glas'] .g-toptabs__row[data-more-right] {
+    -webkit-mask: linear-gradient(to left, transparent 36px, black 56px);
+    mask: linear-gradient(to left, transparent 36px, black 56px);
+  }
+
+  :root[data-style='glas'] .g-toptabs__row[data-more-left] {
+    -webkit-mask: linear-gradient(to right, transparent 36px, black 56px);
+    mask: linear-gradient(to right, transparent 36px, black 56px);
+  }
+
+  :root[data-style='glas'] .g-toptabs__row[data-more-left][data-more-right] {
+    -webkit-mask: linear-gradient(to right, transparent 36px, black 56px, black calc(100% - 56px), transparent calc(100% - 36px));
+    mask: linear-gradient(to right, transparent 36px, black 56px, black calc(100% - 56px), transparent calc(100% - 36px));
+  }
+
+  :root[data-style='glas'] .g-toptabs .g-tabs__lens {
+    z-index: 0;
+    border-radius: 19px;
+  }
+
+  :root[data-style='glas'] .g-toptabs__row[data-g-lens] > .g-tabs__lens {
+    opacity: 1;
+  }
+
+  :root[data-style='glas'] .g-toptabs__row:is([data-g-lens='a'], [data-g-lens='b']) > .g-tabs__lens {
+    transition:
+      translate 0.75s var(--g-spring-snappy),
+      width 0.75s var(--g-spring-snappy),
+      opacity 200ms ease;
+  }
+
+  /* the bar's whole height is the target, the lens shows 38 of it */
+  :root[data-style='glas'] .g-toptabs__item {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 23px;
+    background: none;
+    color: var(--g-label);
+    font: 600 15px / 20px var(--g-font);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 160ms ease-out;
+  }
+
+  :root[data-style='glas'] .g-toptabs__item[data-g-tab-pick] {
+    color: var(--g-tab-ink);
+  }
+
+  :root[data-style='glas'] .g-toptabs__item:active {
+    opacity: 0.6;
+  }
+
+  :root[data-style='glas'] .g-toptabs__item:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  :root[data-style='glas'] .g-toptabs__turn {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 23px;
+    background: none;
+    color: var(--g-label);
+    cursor: pointer;
+  }
+
+  :root[data-style='glas'] .g-toptabs__turn[data-end='left'] {
+    left: 0;
+  }
+
+  :root[data-style='glas'] .g-toptabs__turn[data-end='right'] {
+    right: 0;
+  }
+
+  :root[data-style='glas'] .g-toptabs__turn:active {
+    opacity: 0.5;
+  }
+
+  /* ---- The page's title beside the avatar, as the overview's greeting (titles.css): its row is 44 high, below the
+     bar. The banner takes that place while it shows ---- */
+  :root[data-style='glas'] .page > .page__header-row {
+    margin-top: -52px;
+  }
+
+  /* date, greeting and weather are higher than the row and start a little lower */
+  :root[data-style='glas'] .home-page__header {
+    margin-top: -42px;
+  }
+
+  :root[data-style='glas'] .app-content:has(> .app-banner) .page > :is(.page__header-row, .home-page__header) {
+    margin-top: 0;
+  }
+
+  :root[data-style='glas'] .page > .page__header-row > .page__title {
+    min-width: 0;
+    margin-right: 108px;
+    font-size: 32px;
+    line-height: 44px;
+  }
+
+  /* the page runs under the bar: the edge is opaque behind it and fades below the title's row */
+  :root[data-style='glas'] .g-edge::before {
+    -webkit-mask: linear-gradient(black 72%, transparent);
+    mask: linear-gradient(black 72%, transparent);
+  }
+
+  :root[data-style='glas'] .home-page .hints-card__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ---- The rooms open below their entry, no sheet from the bottom ---- */
+  :root[data-style='glas'] .rooms-menu {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    right: auto;
+    bottom: auto;
+    left: min(var(--rooms-menu-left, 16px), 100vw - 336px);
+    width: 320px;
+    padding: 6px 0;
+    border-radius: 26px;
+    transform: none;
+    transform-origin: 40px 0;
+    transition:
+      opacity 200ms ease,
+      display 200ms allow-discrete;
+  }
+
+  :root[data-style='glas'] .rooms-menu--open {
+    animation: g-materialize var(--g-d-snappy) var(--g-spring-snappy) backwards;
+  }
+
+  /* it still catches the tap that closes the menu */
+  :root[data-style='glas'] .app-layout::before {
+    background: none;
+  }
+
+  /* no tab bar to stand above */
+  :root[data-style='glas'] .toaster {
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-toptabs__row[data-g-lens] > .g-tabs__lens {
+    transition: opacity 200ms ease;
+  }
+}

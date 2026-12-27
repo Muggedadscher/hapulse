@@ -58,6 +58,8 @@ import { forkReleasesSince } from '@hapulse/core'; // [fork]
 import { useT, useStateLabel, useLocale } from '../i18n/useT'; // [fork] useLocale
 import type { TKey } from '../i18n/useT';
 import { HomeSky } from './glas/HomeSky'; // [fork]
+import { GlasTopTabs, TOP_TABS } from './glas/GlasTopTabs'; // [fork]
+import { useMediaQuery } from '../lib/useMediaQuery'; // [fork]
 import { GlasRuntime } from './glas/GlasRuntime'; // [fork] Glas frame (docs/glas/PLAN-ETAPPE-2.md)
 import { GlasTabBar } from './glas/GlasTabBar'; // [fork]
 import { GlasNavGroups } from './glas/GlasNavGroups'; // [fork]
@@ -406,6 +408,9 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const handleTabRoomsClick = useCallback(() => {
     activeTriggerRef.current = tabRoomsRef.current;
+    // [fork] Glas: from the bar on top the rooms open below their entry (styles/glas/toptabs.css)
+    const left = tabRoomsRef.current?.getBoundingClientRect().left ?? 0;
+    document.documentElement.style.setProperty('--rooms-menu-left', `${Math.round(left)}px`);
     toggleRooms();
   }, [toggleRooms]);
 
@@ -536,7 +541,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   /* ---- Mobile tab bar ---- */
   // All visible nav items in user order. If ≤5, show them all; if >5 show first 4 + "More".
   const allVisibleIds = orderedIds.filter((id) => !hiddenNav.includes(id));
-  const showMore      = allVisibleIds.length > 5;
+  const topTabs       = useMediaQuery(TOP_TABS); // [fork] Glas: an upright tablet has every page in a bar on top
+  const showMore      = !topTabs && allVisibleIds.length > 5; // [fork] topTabs
   const primaryTabIds = showMore ? allVisibleIds.slice(0, 4) : allVisibleIds;
   const moreTabIds    = showMore ? allVisibleIds.slice(4)    : [];
   // [fork] Glas: routes behind "Mehr" (the tab bar marks "Mehr" there); rooms = every /room/…
@@ -718,7 +724,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       {/* More menu — mobile-only bottom-sheet for overflow nav items */}
       <div
         ref={moreMenuRef}
-        className={`app-more-menu${moreOpen ? ' app-more-menu--open' : ''}`}
+        className={`app-more-menu${moreOpen && showMore ? ' app-more-menu--open' : ''}`} // [fork] showMore
         role="menu"
         aria-label={t('nav.moreNavigation')}
         onPointerDown={(e) => e.stopPropagation()}
@@ -758,6 +764,15 @@ export function AppLayout({ children }: AppLayoutProps) {
       </div>
 
       {/* ---- Mobile bottom tab bar ---- */}
+      {topTabs ? ( // [fork] Glas: upright tablets
+        <GlasTopTabs
+          tabs={allVisibleIds.flatMap((id) => NAV_MAP.get(id) ?? [])}
+          roomsActive={isRoomsActive}
+          roomsOpen={roomsOpen}
+          roomsRef={tabRoomsRef}
+          onRooms={handleTabRoomsClick}
+        />
+      ) : (
       <nav className="app-tabs" aria-label={t('nav.mainNavigation')}>
         <GlasTabBar morePaths={morePaths} moreOpen={moreOpen} moreRef={tabMoreRef} />{/* [fork] Glas layers (K20) */}
         {primaryTabIds.map(renderMobileTab)}
@@ -776,6 +791,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </button>
         )}
       </nav>
+      )}{/* [fork] */}
 
       <ForkChangelogModal
         open={whatsNewOpen}

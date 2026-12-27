@@ -126,7 +126,7 @@
 
 :root[data-style='glas'] .g-flex:active .g-glass::after,
 :root[data-style='glas'] .g-glass.g-flex:active::after,
-:root[data-style='glas'] .app-tabs:active > .g-tabs__glass::after,
+:root[data-style='glas'] :is(.app-tabs, .g-toptabs):active > .g-tabs__glass::after,
 :root[data-style='glas'] .g-avatar__btn:active .g-avatar__glass::after,
 :root[data-style='glas'] .g-hmenu__btn:active .g-hmenu__glass::after,
 :root[data-style='glas'] .g-back:active::after,
