@@ -70,13 +70,13 @@ export function DashboardApp({ basename, accountMenu, demo = false }: DashboardA
     const s = useSettingsStore.getState();
     applyAppearance(resolveAppearance(s)); // [fork] device override + Glas
     document.title = s.appName || 'HAPulse';
-    syncAppIcon(s.appIcon, s.appIconHidden); // [fork]
+    syncAppIcon(s); // [fork]
 
     // Keep the DOM in sync with future settings changes.
     useSettingsStore.subscribe((state) => {
       applyAppearance(resolveAppearance(state)); // [fork] device override + Glas
       document.title = state.appName || 'HAPulse';
-      syncAppIcon(state.appIcon, state.appIconHidden); // [fork]
+      syncAppIcon(state); // [fork]
     });
 
     // Keep the DOM in sync with OS color-scheme changes (auto mode).
