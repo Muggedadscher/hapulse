@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 're
 import { Guard } from './Guard';
 import { AppLayout } from './AppLayout';
 import { useT } from '../i18n/useT';
+import { useConnectionStore } from '../stores/connectionStore'; // [fork]
 import { PageErrorBoundary } from './PageErrorBoundary'; // [fork]
 import { keptScrollY } from './glas/glasNavigate'; // [fork]
 
@@ -52,6 +53,14 @@ function ScrollToTop() {
   return null;
 }
 
+/** [fork] The app starts on the overview with the real frame around it; whoever goes to another page before the home has
+ *  answered waits there, instead of seeing it empty. */
+function StartGate({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const waiting = useConnectionStore((s) => !s.booted && !s.demo && s.status !== 'connected');
+  return waiting && pathname !== '/' ? <PageFallback /> : children;
+}
+
 function PageFallback() {
   const t = useT();
   return (
@@ -84,6 +93,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
             <Guard>
               <AppLayout>
                 <PageErrorBoundary>
+                <StartGate>{/* [fork] */}
                 <Suspense fallback={<PageFallback />}>
                   <Routes>
                     <Route path="/" element={<Home />} />
@@ -102,6 +112,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/system/*" element={<System />} /> {/* [fork] /*: its pages (components/system/systemNav.ts) */}
                   </Routes>
                 </Suspense>
+                </StartGate>
                 </PageErrorBoundary>
               </AppLayout>
             </Guard>

@@ -1,9 +1,10 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { HomeTitle } from '../components/home/HomeTitle';
+import { HomeStart } from '../components/home/HomeStart'; // [fork]
 import { ScenesCard } from '../components/home/ScenesCard';
-import { HeroRoomCard } from '../components/home/HeroRoomCard';
+import { HeroRoomCard, mostActive } from '../components/home/HeroRoomCard';
 import { DevicesCard } from '../components/home/DevicesCard';
 import { ClimateCard } from '../components/home/ClimateCard';
 import { BlindsCard } from '../components/home/BlindsCard';
@@ -33,11 +34,13 @@ import {
   useRooms,
   useEntityMap,
 } from '../ha/hooks';
-import { detectWasteBins, overviewDevices } from '@hapulse/core'; // [fork]
+import { detectWasteBins, greetingName, overviewDevices } from '@hapulse/core'; // [fork]
 import { useEntityStore } from '../stores/entityStore'; // [fork]
+import { useConnectionStore } from '../stores/connectionStore'; // [fork]
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
+import { keepOverview } from '../lib/lastOverview'; // [fork]
 import './Page.css';
 import './Home.css';
 
@@ -482,6 +485,16 @@ export function Home() {
     }
   }
 
+  // [fork] While the home is on its way: grey shapes instead of empty cards; what is greeted is kept for the next start
+  const started = Object.keys(entities).length > 0;
+  const user = useConnectionStore((s) => s.currentUser);
+  const demo = useConnectionStore((s) => s.demo);
+  const greeted = started ? greetingName(user, entities) : undefined;
+  const mainRoom = started ? mostActive(roomsWithDevices, entities)?.name : undefined;
+  useEffect(() => {
+    if (started && !demo) keepOverview({ name: greeted ?? undefined, room: mainRoom });
+  }, [started, demo, greeted, mainRoom]);
+
   // [fork] Glas renders the chips after the title, so the tab order follows the page (K86).
   const chipsBar = (
     <SummaryChipsBar
@@ -501,13 +514,13 @@ export function Home() {
       <div className="home-page__header">
         <HomeTitle entities={entities} />
         <PageHeaderActions>
-          <EditToggle className="home-page__edit-toggle" />
+          {started && <EditToggle className="home-page__edit-toggle" />}{/* [fork] started */}
         </PageHeaderActions>
       </div>
-      {chipsBar}{/* [fork] Glas: the summary chips below the title */}
+      {started ? chipsBar : <HomeStart heroClass={spanClass(getSpan('hero', homeSectionSpans))} />}{/* [fork] Glas: the summary chips below the title */}
 
       {/* Sortable overview grid */}
-      <SortableGrid
+      {started && <SortableGrid
         items={visibleIds}
         onReorder={handleReorder}
         editMode={editMode}
@@ -592,7 +605,7 @@ export function Home() {
             </SortableItem>
           );
         })}
-      </SortableGrid>
+      </SortableGrid>}
 
       <ClimateAllModal open={climateModalOpen} onClose={() => setClimateModalOpen(false)} />
       <BlindsAllModal open={blindsModalOpen} onClose={() => setBlindsModalOpen(false)} />

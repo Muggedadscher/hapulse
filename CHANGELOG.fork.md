@@ -6,6 +6,20 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F134 — 2026-12-27
+
+**Start ohne Ladekreis** · _Starting without a spinner_
+
+### Geändert / Changed
+
+- Die Übersicht steht beim Öffnen sofort da: mit Begrüßung, Leiste und grauen Formen, bis die Werte aus Home Assistant kommen  
+  _The overview is there at once when you open it: with the greeting, the bar and grey shapes until the values arrive from Home Assistant_
+
+### Behoben / Fixed
+
+- Der Hinweis „Verbindung verloren“ verdeckt auf der Übersicht nicht mehr die Begrüßung  
+  _The notice “Connection lost” no longer covers the greeting on the overview_
+
 ## F133 — 2026-12-27
 
 **Menüs, Listen und Klingel wie in der App** · _Menus, lists and doorbell as in the app_
