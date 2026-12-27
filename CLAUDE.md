@@ -118,7 +118,8 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   iOS-Grün. Es gilt nur die Systemschrift.
 - **Riskante Aktionen** (Öffnen, Entriegeln, Alarm) fragen im Sheet nach und gehen nie per Wischen.
 - **Nicht wieder vorschlagen:** gleich hohes Raster, Zoom-„+“ über der Vorschaubild-Zeit, Pool-Kamerakachel,
-  Animation bei Sprung oder Suchlauf.
+  Animation bei Sprung oder Suchlauf (Überblenden, Gleiten). Der schnelle Vorlauf des Videos bis zum Ziel ist dagegen
+  gewollt (27.12.2026).
 
 ### Prüfliste vor dem Zeigen (Apple, iOS 27 und iPadOS 27; Quellen GLAS-DESIGN §9)
 

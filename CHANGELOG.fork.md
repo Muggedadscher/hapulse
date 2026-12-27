@@ -6,6 +6,20 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F141 — 2026-12-27
+
+**Kameras: Bei einem Sprung läuft das Video zum Ziel** · _Cameras: a jump runs to its place_
+
+### Geändert / Changed
+
+- Springst du in einer laufenden Aufnahme, läuft das Video schnell bis zum Ziel, wie in der App. Liegt es mehr als eine Stunde entfernt, springt es wie bisher  
+  _When you jump inside a playing recording, the video runs fast to that place, as in the app. If it is more than an hour away, it cuts to it as before_
+
+### Behoben / Fixed
+
+- Am Wandtablet hat das Kamerabild links und rechts keinen schwarzen Rand mehr  
+  _The camera picture has no black edges on the wall tablet any more_
+
 ## F140 — 2026-12-27
 
 **Letzte Angleichungen an die App** · _Last steps towards the app_
