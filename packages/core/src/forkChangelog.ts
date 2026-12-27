@@ -192,7 +192,7 @@ export const FORK_RELEASES: ForkRelease[] = [
   {
     version: 135,
     date: '2026-12-27',
-    app: 'later',
+    app: 'same',
     title: { de: 'Kleine Korrekturen: Start, Klingel, Linien', en: 'Small fixes: start, doorbell, lines' },
     sections: [
       {
