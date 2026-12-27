@@ -1434,7 +1434,8 @@ describe('iOS export', () => {
         const list = (times(12, (i) => event(i)) as ReturnType<typeof event>[]).sort((a, b) => b.timestamp - a.timestamp);
         const vh = pick([400, 687]);
         const px = pick([0, vh / 259_200_000, vh / 7_200_000, vh / 1_000_000, vh / 120_000]);
-        return { events: list, px, vh, out: groupsMod.groupEvents(list, px).map((g: never) => {
+        const bars = px > 0 ? groupsMod.groupBars(groupsMod.groupEvents(list, px, groupsMod.CAPSULE_PX), px, T0, T0 - 600_000).map((b: { top: number; height: number }) => [b.top, b.top + b.height]) : [];
+        return { now: T0, events: list, px, vh, bars, out: groupsMod.groupEvents(list, px).map((g: never) => {
           const x = g as { events: { id: string }[]; cls: string };
           return { ids: x.events.map((e) => e.id), cls: x.cls, zoom: groupsMod.groupZoomPx(g, px, vh, vh / 120_000), label: groupsMod.groupCountLabel(x.events.length) };
         }) };
