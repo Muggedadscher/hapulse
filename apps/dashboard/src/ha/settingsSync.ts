@@ -148,13 +148,13 @@ function shouldSync(): boolean {
 // Push (local → HA), debounced
 // ---------------------------------------------------------------------------
 
-async function pushSnapshot(): Promise<void> {
+async function pushSnapshot(): Promise<boolean> { // [fork] false: Home Assistant did not take it
   const conn = getLiveConnection();
-  if (!conn || !shouldSync()) return;
+  if (!conn || !shouldSync()) return false;
 
   const snapshot = currentSnapshot();
   const json = JSON.stringify(snapshot);
-  if (json === _lastSnapshotJson) return; // nothing actually changed since HA last saw it
+  if (json === _lastSnapshotJson) return true; // nothing actually changed since HA last saw it
 
   // Optimistically record before the write settles — a subscribe_user_data
   // echo of this exact write must be recognized as "no change" the moment it
@@ -163,9 +163,19 @@ async function pushSnapshot(): Promise<void> {
 
   try {
     await conn.setUserData(SETTINGS_KEY, snapshot);
+    return true;
   } catch (err) {
     console.warn('[HAPulse] settingsSync: failed to write settings to Home Assistant:', err);
+    return false;
   }
+}
+
+/** [fork] Send a pending push now; false when Home Assistant did not take it. */
+export async function flushHASettingsPush(): Promise<boolean> {
+  if (_debounceTimer == null) return true;
+  clearTimeout(_debounceTimer);
+  _debounceTimer = null;
+  return pushSnapshot();
 }
 
 function schedulePush(): void {
