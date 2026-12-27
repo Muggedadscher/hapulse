@@ -654,7 +654,7 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
   (`aria-haspopup="dialog"`).
 - **Zustände:** aktiv = `tabInk` + gefülltes Symbol (`fill: currentColor`, Detail-Punkte mit `stroke: var(--g-bg)`) +
   Linse; inaktiv = `label`. **Minimiert:** Glasfläche `scale(.1453, .8387)` mit Ursprung unten links (→ 52 × 52 Kreis),
-  Radius `179px / 31px` (kompensiert), aktives Symbol wandert in den Kreis (`translate(26 − cx, 12.5px)`), übrige
+  Radius `179px / 31px` (kompensiert), Füllung .84 (ohne Linse braucht das Symbol sie über dunklen Bildern), aktives Symbol wandert in den Kreis (`translate(26 − cx, 12.5px)`), übrige
   `opacity 0` + `scale(.5)`, Beschriftungen aus; unsichtbarer 52-px-Knopf „Tab-Leiste einblenden“; `--flex 1.1`.
   **Versteckt** (Sheet, Kontextmenü, Kamera): `translateY(14px) scale(.94)`, Glas fade + blur 8 px.
 - **Hell/Dunkel:** Glas regular; Linse deckend `#E6E6E9` / `#3C3C3D` (Skizze: `rgba(120,120,128,.16)` / `rgba(255,255,255,.14)`; Etappe 7, K109, §2.5 Regel 2).

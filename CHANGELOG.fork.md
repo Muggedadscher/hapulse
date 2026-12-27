@@ -25,6 +25,8 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle  
   _After a jump the timeline stays in place when you zoom_
+- Handy: Beim Scrollen über dunkle Bilder bleibt der kleine runde Knopf der Leiste gut lesbar  
+  _Phone: the small round button of the bar stays readable while you scroll over dark pictures_
 
 ## F136 — 2026-12-27
 

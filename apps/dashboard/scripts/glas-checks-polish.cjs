@@ -36,6 +36,11 @@ module.exports = function polish(h) {
     // pointer does — on a touch screen it rests at 0.85 over the live picture
     { kind: /^DIV\.nvr-pill-ctl\b/, props: ['opacity'], why: 'a tap on the picture shows the player capsule in full' },
   ];
+  /** Focus rings the picture without focus misjudges. */
+  const RINGS_OK = [
+    // a white band parts the ring from the coloured arc around it (schedule.css), so the arc is not beside it
+    /\bsched-ring__knob\b/,
+  ];
   /** Computed values a tap could leave changed; an outline counts only while it is drawn. */
   const PROPS = ['backgroundColor', 'backgroundImage', 'boxShadow', 'transform', 'translate', 'scale', 'filter', 'opacity',
     'color', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'textDecorationLine'];
@@ -1061,6 +1066,14 @@ module.exports = function polish(h) {
           if (r.ratio < f.ratio) Object.assign(f, { ratio: r.ratio, bg: r.bg, fg: t.fg });
         }
       };
+      /** The shadow of a floating surface (tab bar, menu) darkens the text just beside it while the page scrolls past;
+       *  the text's own colours are measured without it. */
+      const noFloatingShadows = () => {
+        for (const e of document.querySelectorAll('body *')) {
+          const c = getComputedStyle(e);
+          if (/^(fixed|absolute)$/.test(c.position) && c.backdropFilter !== 'none' && c.boxShadow !== 'none') e.style.boxShadow = 'none';
+        }
+      };
       /** Measures what the viewport shows now; what was unstable gets one more try. Returns the measured counts. */
       const measureHere = async (page, where) => {
         const tally = {};
@@ -1068,6 +1081,7 @@ module.exports = function polish(h) {
           let again = false;
           await hold(page);
           try {
+            await ev(page, noFloatingShadows);
             const meta = await ev(page, contrastTargets);
             for (const [k, v] of Object.entries(meta.skip)) res.skip[k] = (res.skip[k] || 0) + v;
             for (const [k, v] of Object.entries(meta.skipKinds)) {
@@ -1178,7 +1192,8 @@ module.exports = function polish(h) {
             }
             if (!r) continue;
             checked++;
-            const bad = !r.fv ? 'not focus-visible' : !r.n ? 'no ring' : r.share < 0.9 ? 'below 3:1' : null;
+            const bad = !r.fv ? 'not focus-visible' : !r.n ? 'no ring'
+              : r.share < 0.9 && !(r.median >= 3 && RINGS_OK.some((k) => k.test(t.kind))) ? 'below 3:1' : null;
             if (bad) res.ringFindings.push({ where, kind: t.kind, label: t.label, why: bad, ...r });
           }
         } finally {

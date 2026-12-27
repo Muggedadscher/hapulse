@@ -85,6 +85,10 @@ export const FORK_RELEASES: ForkRelease[] = [
             de: 'Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle',
             en: 'After a jump the timeline stays in place when you zoom',
           },
+          {
+            de: 'Handy: Beim Scrollen über dunkle Bilder bleibt der kleine runde Knopf der Leiste gut lesbar',
+            en: 'Phone: the small round button of the bar stays readable while you scroll over dark pictures',
+          },
         ],
       },
     ],
