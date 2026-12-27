@@ -6,6 +6,24 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F132 — 2026-12-27
+
+**Heizplan einrichten wie in der App** · _Set up a heating plan as in the app_
+
+### Geändert / Changed
+
+- Das Fenster „Heizplan einrichten“ ist kürzer und klarer: Thermostate und Fenster zum Abhaken, zwei Temperaturen, ein Knopf  
+  _The window “Set up heating plan” is shorter and clearer: thermostats and windows to tick, two temperatures, one button_
+- Beim Einrichten hakt HAPulse jeden Schritt ab. Klappt einer nicht, steht dort welcher, und ein neuer Versuch macht da weiter  
+  _While setting up, HAPulse ticks off every step. If one fails it says which, and a new try continues there_
+- Am Ende geht es mit einem Tipp direkt zu den Zeiten  
+  _At the end one tap leads straight to the times_
+
+### Behoben / Fixed
+
+- Hat der Raum inzwischen von einem anderen Gerät aus einen Heizplan bekommen, wird er nicht mehr überschrieben  
+  _If the room has got a heating plan from another device meanwhile, it is no longer overwritten_
+
 ## F131 — 2026-12-27
 
 **Räume und Geräte verwalten wie in der App** · _Managing rooms and devices as in the app_

@@ -18,6 +18,8 @@
  * the demo connection an HA address (the demo has none), so the energy page's empty state shows its link to the HA
  * energy settings (plan docs/glas/PLAN-ETAPPE-5.md K92, §7.31). `admin(false)` makes the demo user a non-admin, so a
  * check sees the settings as a non-admin does (the style row, plan docs/glas/PLAN-ETAPPE-7.md K111).
+ * `heatingFault({ problem })` keeps the heating plan's setup from starting, `heatingFault({ step })` stops the next one at
+ * that step (demoHeating.ts), null takes it back.
  * Outside demo mode the object does not exist.
  */
 
@@ -25,6 +27,7 @@ import type { AreaRegistryEntry, EntityRegistryEntry, HassEntity, HassEntityAttr
 import { useEntityStore } from '../stores/entityStore';
 import { useUIStore } from '../stores/uiStore';
 import { clearDemoCalls, demoCalls, failDemoCalls, type DemoCall } from './demoCalls';
+import { setDemoHeatingFault } from './demoHeating';
 import { demoEnergyLoads, setDemoEnergyConfigured, setDemoEnergyHold } from './demoEnergy';
 
 export interface DemoPatch {
@@ -51,6 +54,7 @@ interface DemoControl {
   energyLoads: () => number;
   setUrl: (url: string) => void;
   admin: (on: boolean) => void;
+  heatingFault: typeof setDemoHeatingFault;
 }
 
 type DemoWindow = Window & { __hapulseDemo?: DemoControl };
@@ -126,6 +130,7 @@ export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin
     calls: demoCalls,
     clearCalls: clearDemoCalls,
     failCalls: failDemoCalls,
+    heatingFault: setDemoHeatingFault,
     energyConfigured: setDemoEnergyConfigured,
     energyHold: setDemoEnergyHold,
     energyLoads: demoEnergyLoads,
