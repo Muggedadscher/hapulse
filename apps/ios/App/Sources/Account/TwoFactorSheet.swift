@@ -285,6 +285,9 @@ private struct CodeField: View {
         .onChange(of: code) { _, new in
             let digits = TwoFactor.code(new)
             if digits != new { code = digits }
+            // complete: the keyboard goes by itself. On the iPad the window slides down with it, away from under a tap on
+            // "Einschalten", which then did nothing.
+            if digits.count == TwoFactor.digits { typing.wrappedValue = false }
         }
     }
 
