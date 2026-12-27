@@ -52,6 +52,31 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 141,
+    date: '2026-12-27',
+    title: { de: 'Mitteilungen auf iPhone und iPad', en: 'Notifications on iPhone and iPad' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Einstellungen → Mitteilungen: Jeder wählt selbst, was ihm die App meldet, wenn sie zu ist. Die Seite erscheint, sobald der Dienst für Mitteilungen läuft',
+            en: 'Settings → Notifications: everybody chooses what the app tells them while it is closed. The page appears once the notification service runs',
+          },
+          {
+            de: 'Für die Klingel lassen sich Bild, Ton und zwei Antworten wählen',
+            en: 'For the doorbell you can choose the picture, the sound and two replies',
+          },
+          {
+            de: 'Verbindungen → Mitteilungen zeigt Admins den Dienst und alle Geräte, auch die, die nichts bekommen',
+            en: 'Connections → Notifications shows admins the service and all devices, including those that get nothing',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 140,
     date: '2026-12-27',
     title: { de: 'Letzte Angleichungen an die App', en: 'Last steps towards the app' },

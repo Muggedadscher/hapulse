@@ -81,33 +81,33 @@
   },
   {
     "locale": "en",
-    "key": "nvr.player.pip",
-    "out": "Picture in picture"
+    "key": "nvr.player.openInSafari",
+    "out": "Open in Safari"
   },
   {
     "locale": "en",
-    "key": "onboarding.tokenSubmit",
-    "out": "Connect with access token"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Mixed content blocked: this page is served over HTTPS but your HA URL uses HTTP. Use your Nabu Casa URL or set up a reverse proxy with HTTPS."
   },
   {
     "locale": "en",
-    "key": "pool.weekday.thu",
-    "out": "Thu"
+    "key": "pool.weekday.mon",
+    "out": "Mon"
   },
   {
     "locale": "en",
-    "key": "security.empty.description",
-    "out": "Add an alarm panel, cameras, door sensors, or locks in Home Assistant."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Enter code"
   },
   {
     "locale": "en",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Sparkles"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Leaf"
   },
   {
     "locale": "en",
-    "key": "settings.version.copy",
-    "out": "Copy"
+    "key": "settings.value.off",
+    "out": "Off"
   },
   {
     "locale": "en",
@@ -1407,33 +1407,33 @@
   },
   {
     "locale": "de",
-    "key": "nvr.player.pip",
-    "out": "Bild-in-Bild"
+    "key": "nvr.player.openInSafari",
+    "out": "In Safari öffnen"
   },
   {
     "locale": "de",
-    "key": "onboarding.tokenSubmit",
-    "out": "Mit Zugriffstoken verbinden"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Gemischte Inhalte blockiert: Diese Seite wird über HTTPS ausgeliefert, deine HA-URL nutzt aber HTTP. Verwende deine Nabu-Casa-URL oder richte einen Reverse-Proxy mit HTTPS ein."
   },
   {
     "locale": "de",
-    "key": "pool.weekday.thu",
-    "out": "Do"
+    "key": "pool.weekday.mon",
+    "out": "Mo"
   },
   {
     "locale": "de",
-    "key": "security.empty.description",
-    "out": "Füge eine Alarmzentrale, Kameras, Türsensoren oder Schlösser in Home Assistant hinzu."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Code eingeben"
   },
   {
     "locale": "de",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Funkeln"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Blatt"
   },
   {
     "locale": "de",
-    "key": "settings.version.copy",
-    "out": "Kopieren"
+    "key": "settings.value.off",
+    "out": "Aus"
   },
   {
     "locale": "de",
@@ -2733,33 +2733,33 @@
   },
   {
     "locale": "es",
-    "key": "nvr.player.pip",
-    "out": "Imagen en imagen"
+    "key": "nvr.player.openInSafari",
+    "out": "Abrir en Safari"
   },
   {
     "locale": "es",
-    "key": "onboarding.tokenSubmit",
-    "out": "Conectar con token de acceso"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Contenido mixto bloqueado: esta página se sirve por HTTPS pero tu URL de HA usa HTTP. Usa tu URL de Nabu Casa o configura un proxy inverso con HTTPS."
   },
   {
     "locale": "es",
-    "key": "pool.weekday.thu",
-    "out": "Jue"
+    "key": "pool.weekday.mon",
+    "out": "Lun"
   },
   {
     "locale": "es",
-    "key": "security.empty.description",
-    "out": "Añade un panel de alarma, cámaras, sensores de puerta o cerraduras en Home Assistant."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Introducir código"
   },
   {
     "locale": "es",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Destellos"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Hoja"
   },
   {
     "locale": "es",
-    "key": "settings.version.copy",
-    "out": "Copiar"
+    "key": "settings.value.off",
+    "out": "Desactivado"
   },
   {
     "locale": "es",
@@ -4059,33 +4059,33 @@
   },
   {
     "locale": "fr",
-    "key": "nvr.player.pip",
-    "out": "Image dans l’image"
+    "key": "nvr.player.openInSafari",
+    "out": "Ouvrir dans Safari"
   },
   {
     "locale": "fr",
-    "key": "onboarding.tokenSubmit",
-    "out": "Se connecter avec un jeton"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Contenu mixte bloqué : cette page est servie en HTTPS alors que votre adresse HA utilise HTTP. Utilisez votre adresse Nabu Casa ou mettez en place un proxy inverse en HTTPS."
   },
   {
     "locale": "fr",
-    "key": "pool.weekday.thu",
-    "out": "Jeu"
+    "key": "pool.weekday.mon",
+    "out": "Lun"
   },
   {
     "locale": "fr",
-    "key": "security.empty.description",
-    "out": "Ajoutez une centrale d’alarme, des caméras, des capteurs d’ouverture ou des serrures dans Home Assistant."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Saisir le code"
   },
   {
     "locale": "fr",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Étincelles"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Feuille"
   },
   {
     "locale": "fr",
-    "key": "settings.version.copy",
-    "out": "Copier"
+    "key": "settings.value.off",
+    "out": "Désactivé"
   },
   {
     "locale": "fr",
@@ -5385,33 +5385,33 @@
   },
   {
     "locale": "it",
-    "key": "nvr.player.pip",
-    "out": "Picture in picture"
+    "key": "nvr.player.openInSafari",
+    "out": "Apri in Safari"
   },
   {
     "locale": "it",
-    "key": "onboarding.tokenSubmit",
-    "out": "Connetti con token di accesso"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Contenuto misto bloccato: questa pagina è servita via HTTPS ma il tuo URL HA usa HTTP. Usa il tuo URL Nabu Casa o configura un reverse proxy con HTTPS."
   },
   {
     "locale": "it",
-    "key": "pool.weekday.thu",
-    "out": "Gio"
+    "key": "pool.weekday.mon",
+    "out": "Lun"
   },
   {
     "locale": "it",
-    "key": "security.empty.description",
-    "out": "Aggiungi una centrale allarme, telecamere, sensori porta o serrature in Home Assistant."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Inserisci il codice"
   },
   {
     "locale": "it",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Scintille"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Foglia"
   },
   {
     "locale": "it",
-    "key": "settings.version.copy",
-    "out": "Copia"
+    "key": "settings.value.off",
+    "out": "Non attivo"
   },
   {
     "locale": "it",
@@ -6711,33 +6711,33 @@
   },
   {
     "locale": "pt",
-    "key": "nvr.player.pip",
-    "out": "Imagem na imagem"
+    "key": "nvr.player.openInSafari",
+    "out": "Abrir no Safari"
   },
   {
     "locale": "pt",
-    "key": "onboarding.tokenSubmit",
-    "out": "Ligar com token de acesso"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Conteúdo misto bloqueado: esta página é servida por HTTPS mas o teu URL do HA usa HTTP. Usa o teu URL Nabu Casa ou configura um proxy inverso com HTTPS."
   },
   {
     "locale": "pt",
-    "key": "pool.weekday.thu",
-    "out": "Qui"
+    "key": "pool.weekday.mon",
+    "out": "Seg"
   },
   {
     "locale": "pt",
-    "key": "security.empty.description",
-    "out": "Adiciona um painel de alarme, câmaras, sensores de porta ou fechaduras no Home Assistant."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Introduzir código"
   },
   {
     "locale": "pt",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Brilhos"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Folha"
   },
   {
     "locale": "pt",
-    "key": "settings.version.copy",
-    "out": "Copiar"
+    "key": "settings.value.off",
+    "out": "Desativado"
   },
   {
     "locale": "pt",
@@ -8037,33 +8037,33 @@
   },
   {
     "locale": "sv",
-    "key": "nvr.player.pip",
-    "out": "Bild-i-bild"
+    "key": "nvr.player.openInSafari",
+    "out": "Öppna i Safari"
   },
   {
     "locale": "sv",
-    "key": "onboarding.tokenSubmit",
-    "out": "Anslut med åtkomsttoken"
+    "key": "onboarding.tokenMixedContent",
+    "out": "Blandat innehåll blockerat: denna sida levereras via HTTPS men din HA-URL använder HTTP. Använd din Nabu Casa-URL eller sätt upp en reverse proxy med HTTPS."
   },
   {
     "locale": "sv",
-    "key": "pool.weekday.thu",
-    "out": "Tor"
+    "key": "pool.weekday.mon",
+    "out": "Mån"
   },
   {
     "locale": "sv",
-    "key": "security.empty.description",
-    "out": "Lägg till en larmpanel, kameror, dörrsensorer eller lås i Home Assistant."
+    "key": "security.alarmPanel.numpad.dialogAria",
+    "out": "Ange kod"
   },
   {
     "locale": "sv",
-    "key": "settings.appearance.appIcon.sparkles",
-    "out": "Glitter"
+    "key": "settings.appearance.appIcon.leaf",
+    "out": "Löv"
   },
   {
     "locale": "sv",
-    "key": "settings.version.copy",
-    "out": "Kopiera"
+    "key": "settings.value.off",
+    "out": "Av"
   },
   {
     "locale": "sv",

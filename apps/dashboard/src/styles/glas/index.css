@@ -30,6 +30,7 @@
 @import './automations.css';
 @import './settings.css';
 @import './settings-admin.css';
+@import './push.css';
 @import './onboarding.css';
 @import './home.css';
 @import './home-start.css'; /* [fork] the overview while the home is on its way */

@@ -1,11 +1,12 @@
 /**
  * [fork] Settings → Verbindungen (admins), as the app's: what HAPulse is connected to, drawn as lines that find their
- * way from HAPulse to the home, the cameras, the music and the assistant, and as a list. Only what does not connect by
+ * way from HAPulse to the home, the cameras, the music, the assistant and the notifications, and as a
+ * list. Only what does not connect by
  * itself has something to set up. Whether everybody in the house uses it stands below. Rules in `connections.ts`.
  */
 
 import { useState } from 'react';
-import { Cctv, ChevronRight, House, Music, Pencil, Server, Sparkles, Users } from 'lucide-react';
+import { Bell, Cctv, ChevronRight, House, Music, Pencil, Server, Sparkles, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { setShareSecrets } from '../../ha/globalSettings';
 import { useLocale, useT } from '../../i18n/useT';
@@ -14,6 +15,7 @@ import { resolveNvrConfig } from '../../nvr/config';
 import { NvrSetupModal } from '../../nvr/components/NvrSetup';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useGlobalSettingsStore } from '../../stores/globalSettingsStore';
+import { PushConnection } from '../../push/PushConnection';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { SettingsSwitch } from '../../doorbell/DoorbellSettings';
 import { Card } from '../ui/Card';
@@ -25,7 +27,7 @@ import { MusicServerModal } from './MusicServerModal';
 import { SettingsLink } from './SettingsLink';
 import { SettingsGroup } from './parts';
 
-const ICONS: Record<ConnectionPart, LucideIcon> = { home: House, cameras: Cctv, music: Music, assistant: Sparkles };
+const ICONS: Record<ConnectionPart, LucideIcon> = { home: House, cameras: Cctv, music: Music, assistant: Sparkles, push: Bell };
 
 export function ConnectionsPage() {
   const t = useT();
@@ -48,7 +50,7 @@ export function ConnectionsPage() {
               </span>
             </>
           );
-          return state.is === 'missing' ? (
+          return state.is === 'missing' && part === 'cameras' ? (
             <div key={part} className="g-set-row g-set-row--two" data-connection={part}>
               {text}
               <button
@@ -149,8 +151,13 @@ function ShareGroup() {
   );
 }
 
-/** One connection: who answers and which way it goes; an address of one's own is behind a row of its own. */
+/** One connection. The notifications have lists instead: a device that gets nothing is what one looks for there. */
 export function ConnectionDetail({ part }: { part: ConnectionPart }) {
+  return part === 'push' ? <PushConnection /> : <ConnectionTafel part={part} />;
+}
+
+/** Who answers and which way it goes; an address of one's own is behind a row of its own. */
+function ConnectionTafel({ part }: { part: Exclude<ConnectionPart, 'push'> }) {
   const t = useT();
   const state = useConnections()[part];
   const [open, setOpen] = useState(false);

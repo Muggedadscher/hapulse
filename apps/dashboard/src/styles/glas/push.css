@@ -1,0 +1,69 @@
+/* [fork] Settings → "Mitteilungen", "Klingel" and "Verbindungen" → "Mitteilungen" (src/push). The rows are the settings'
+   own (settings.css); here only what those pages have beside them. */
+
+/* what stands in the way, with what helps */
+:root[data-style='glas'] .settings-page .card.g-push-state {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-push-state__text {
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-push-state__title {
+  margin: 0;
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .g-push-state__note {
+  margin: 2px 0 0;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-push-state .g-set-setup {
+  margin-top: 6px;
+}
+
+:root[data-style='glas'] .g-push-state .g-set-setup:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* a line of its own above the footnote */
+:root[data-style='glas'] .g-push-failed {
+  display: block;
+  color: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .g-push-value {
+  white-space: normal;
+}
+
+:root[data-style='glas'] .g-push-value[data-warn] {
+  color: var(--g-warn-ink);
+}
+
+/* beside it the dangers' names wrap, not these two words */
+:root[data-style='glas'] .g-push-always {
+  flex: none;
+}
+
+/* the menu of a row: the same words as a row's value, the whole height to hit */
+:root[data-style='glas'] .g-push-pick {
+  min-height: 44px;
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .g-push-pick:has(> select:focus-visible) {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

@@ -141,14 +141,14 @@ struct PushRingPage: View {
             }
             if p.ring, !replies.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    HPCardHead(l.t("notify.ring.replies"), icon: "lucide.message-square")
+                    HPCardHead(l.t("notify.ring.replies"), icon: "lucide.message-square-text")
                         .accessibilityAddTraits(.isHeader)
                     HPListGroup(separatorInset: SettingLine.inset) {
                         ForEach(Array(replies.enumerated()), id: \.element.text) { i, reply in
                             SettingSwitchRow(title: reply.text, id: "hp.notify.reply.\(i)", on: reply.on) { on in
                                 let options = options
                                 change { $0.ringRepliesOff = PushText.setReply(reply.text, on: on, options: options, off: $0.ringRepliesOff) }
-                            } lead: { SettingIcon(PushWords.isParcel(reply.text) ? "lucide.package" : "lucide.message-square") }
+                            } lead: { SettingIcon(PushWords.isParcel(reply.text) ? "lucide.package" : "lucide.message-square-text") }
                         }
                     }
                     SettingFoot(l.t("notify.ring.replies.foot"))

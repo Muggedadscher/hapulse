@@ -9,6 +9,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { MusicAssistantClient } from '@hapulse/core';
 import { AssistantError, fetchAssistantStatus } from '../../assistant/client';
 import { useMusicAssistant } from '../../ha/hooks';
+import { PushError, pushService } from '../../push/client';
 import { nvrUsable, resolveNvrConfig } from '../../nvr/config';
 import { getLiveConnection, useConnectionStore } from '../../stores/connectionStore';
 import { useEntityStore } from '../../stores/entityStore';
@@ -20,7 +21,7 @@ type Asked = Exclude<ConnectionPart, 'home'>;
 const TIMEOUT_MS = 10_000;
 const CHECKING: ConnectionState = { is: 'checking' };
 
-const useAnswers = create<Record<Asked, ConnectionState>>(() => ({ cameras: CHECKING, music: CHECKING, assistant: CHECKING }));
+const useAnswers = create<Record<Asked, ConnectionState>>(() => ({ cameras: CHECKING, music: CHECKING, assistant: CHECKING, push: CHECKING }));
 
 /** Signs in to a Music Assistant and out again: its version, or why not. */
 export async function askMusicServer(url: string, token: string): Promise<{ version: string | null } | 'refused' | 'noAnswer'> {
@@ -73,6 +74,16 @@ async function askAssistant(): Promise<ConnectionState> {
   }
 }
 
+/** Without Apple's key the service cannot send anything yet. */
+async function askPush(): Promise<ConnectionState> {
+  try {
+    const { hasKey, devices } = await pushService().overview();
+    return hasKey ? { is: 'on', count: devices.length } : { is: 'missing' };
+  } catch (err) {
+    return { is: err instanceof PushError && err.problem === 'absent' ? 'absent' : 'failed' };
+  }
+}
+
 let round = 0;
 
 /** Asks while `active`, and again when something they depend on changes or `again` is another value. */
@@ -98,6 +109,7 @@ export function useConnectionChecks(active: boolean, again: unknown): void {
     void askCameras(url, token).then(put('cameras'));
     void askMusic(maUrl, maToken, listed, players).then(put('music'));
     void askAssistant().then(put('assistant'));
+    void askPush().then(put('push'));
   }, [active, ready, listed, players, url, token, maUrl, maToken, again]);
 }
 

@@ -13,13 +13,14 @@ import type { TKey } from '../../i18n/useT';
 export const SETTINGS_PATH = '/settings';
 
 export type SettingsPageId =
-  | 'account' | 'appearance' | 'language' | 'device'
+  | 'account' | 'notifications' | 'appearance' | 'language' | 'device'
   | 'rooms' | 'devices' | 'doorbell'
   | 'connections' | 'everyone' | 'name' | 'backup'
   | 'about';
 
 export const SETTINGS_TITLES: Record<SettingsPageId, TKey> = {
   account: 'settings.page.account',
+  notifications: 'notify.title',
   appearance: 'settings.appearance.mode.label',
   language: 'settings.language.label',
   device: 'device.settings.section',
@@ -55,6 +56,8 @@ export interface SettingsAccess {
   admin: boolean;
   /** shared settings are read-only here: managed and no admin (`useSettingsLocked`) */
   locked: boolean;
+  /** this home has the notification service (`usePushStore`) */
+  push?: boolean;
 }
 
 export type SettingsGroupId = 'you' | 'home' | 'admin';
@@ -64,8 +67,8 @@ export interface SettingsGroupDef {
   pages: SettingsPageId[];
 }
 
-export function settingsGroups({ admin, locked }: SettingsAccess): SettingsGroupDef[] {
-  const you: SettingsPageId[] = ['appearance', 'language', 'device'];
+export function settingsGroups({ admin, locked, push }: SettingsAccess): SettingsGroupDef[] {
+  const you: SettingsPageId[] = [...(push ? (['notifications'] as const) : []), 'appearance', 'language', 'device'];
   if (!admin) you.push(...(locked ? [] : (['name'] as const)), 'backup');
   const home: SettingsPageId[] = admin ? ['rooms', 'devices', 'doorbell'] : locked ? [] : ['rooms'];
   const groups: SettingsGroupDef[] = [
@@ -84,6 +87,9 @@ export function settingsPages(access: SettingsAccess): SettingsPageId[] {
 /** What the search knows: the texts that stand on a page. */
 const SEARCH: Record<SettingsPageId, readonly TKey[]> = {
   account: ['settings.connection.row.status', 'settings.account.address', 'settings.account.signIn', 'settings.connection.signOut'],
+  notifications: [
+    'notify.ring', 'notify.rain', 'notify.waste', 'notify.person', 'notify.faults', 'notify.danger', 'notify.ring.sound',
+  ],
   appearance: [
     'settings.look.title', 'settings.appearance.mode.light', 'settings.appearance.mode.dark', 'glas.strength.label',
     'glas.reduceTransparency.label',
@@ -96,7 +102,7 @@ const SEARCH: Record<SettingsPageId, readonly TKey[]> = {
     'doorbell.settings.chime', 'doorbell.settings.lock', 'doorbell.settings.walls', 'doorbell.settings.phones',
     'doorbell.settings.speakers', 'doorbell.settings.test',
   ],
-  connections: ['cameraSource.room.title', 'nav.music', 'nav.assistant', 'connections.share'],
+  connections: ['cameraSource.room.title', 'nav.music', 'nav.assistant', 'connections.share', 'notify.devices'],
   everyone: ['manage.all.defaults', 'manage.backup.save', 'manage.backup.load'],
   name: ['settings.appearance.appName.label', 'settings.appearance.accent.label', 'settings.appearance.appIcon.label'],
   backup: ['manage.backup.save', 'manage.backup.load'],

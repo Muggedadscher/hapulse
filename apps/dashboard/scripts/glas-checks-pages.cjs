@@ -3251,7 +3251,7 @@ module.exports = function pages(h) {
             const lists = [...page.querySelectorAll('.settings-card')].filter((c) => c.querySelector('.g-set-row[data-page]')).map((card) => [...card.querySelectorAll('.g-set-row')].map((r) => {
               const b = getComputedStyle(r, '::before');
               return { h: Math.round(r.getBoundingClientRect().height),
-                bare: !r.previousElementSibling || r.previousElementSibling.matches('[aria-current]'), // no line at the row that is shown
+                bare: !r.previousElementSibling || r.matches('[aria-current]') || r.previousElementSibling.matches('[aria-current]'), // no line around the row that is shown
                 line: b.content === 'none' || b.content === 'normal' ? 'none'
                   : `${Math.round(parseFloat(b.left))} ${b.height} ${b.backgroundColor === tok('--g-sep', 'backgroundColor')}` };
             }));
@@ -3294,7 +3294,7 @@ module.exports = function pages(h) {
           const g = got.glas || {};
           const ran = !g.error && !!got.glasManaged && !got.glasManaged.error;
           const m = got.glasManaged || {};
-          const fine = ran && g.list === 'appearance,language,device,rooms,devices,doorbell,connections,everyone,name' && g.found.join() === 'doorbell'
+          const fine = ran && g.list === 'notifications,appearance,language,device,rooms,devices,doorbell,connections,everyone,name' && g.found.join() === 'doorbell'
             && g.name.join() === 'Testhaus,Testhaus'
             && g.icon.join() === 'heart,false,/icons/heart.svg' && g.iconNone.join() === 'true,none'
             && g.mode.join() === `${mode},dark,aurora` && g.accent === 'number' && g.accentReset === true && g.look.join() === 'Testhaus,0'
@@ -3305,7 +3305,7 @@ module.exports = function pages(h) {
             && g.rooms[1].join() === [...g.rooms[0]].reverse().join() && g.rooms[2].join() === g.rooms[1].join()
             && g.rooms[3].join() === g.rooms[1][0] && g.rooms[4] === 1
             && g.exported.join() === 'hapulse-settings.json,Testhaus,true' && g.importDialog[0] === false && /json/.test(g.importDialog[1])
-            && g.connections.join() === `home,cameras,music,2,1,${DE['connections.missing.cameras']}`
+            && g.connections.join() === `home,cameras,music,push,3,1,${DE['connections.missing.cameras']}`
             && g.connection.join() === [`/settings/connections/music ${DE['nav.music']}`, DE['connections.connected'],
               `/settings/connections ${DE['settings.page.connections']}`].join()
             && g.badFile === DE['manage.backup.bad'] && g.sameFile === DE['manage.backup.nothing'] && g.diff === 'color,homeName'
@@ -3314,7 +3314,7 @@ module.exports = function pages(h) {
             && g.whatsNew.title === 1 && g.whatsNew.releases > 10 && g.whatsNewClosed === 0
             && g.link.join() === 'https://github.com/Muggedadscher/hapulse,_blank,noopener noreferrer' && g.connect === '/onboarding'
             && m.meta && m.meta.includes('Alice') && m.share.join() === 'true,true' && m.defaults === true && m.locked === 0
-            && m.user[0] === 'appearance,language,device,backup' && m.user[1] === (device === 'phone' ? 'list' : 'appearance')
+            && m.user[0] === 'notifications,appearance,language,device,backup' && m.user[1] === (device === 'phone' ? 'list' : 'appearance')
             && m.userLocked.join() === '1,false';
           const L = look || {};
           const rowH = device === 'phone' ? 52 : 48;

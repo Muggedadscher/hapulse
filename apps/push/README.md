@@ -57,6 +57,15 @@ Anmeldung mit dem Home-Assistant-Token der HAPulse-Sitzung (`Authorization: Bear
 Der Dienst schaltet nichts im Haus. Türen und Antworten der Klingel steuert die App selbst mit dem Zugang des Menschen.
 In der Mitteilung stehen unter `hp` die Angaben für die große Ansicht (`NoteData` in `note.ts`).
 
+## Schlüssel von Apple
+
+Im bezahlten Entwicklerkonto, als Inhaber oder Admin: Certificates, Identifiers & Profiles → Keys → „+“, einen Namen eintragen,
+„Apple Push Notification service (APNs)“ ankreuzen, unter „Configure“ die Umgebung wählen, dann Continue, Confirm, Download.
+
+- Die Datei `.p8` lässt sich nur einmal laden. Sie gehört nur auf den Server.
+- Umgebung: direkt vom Mac installierte Apps brauchen „Sandbox“, TestFlight und App Store „Production“.
+- Der Dienst braucht dazu die Key ID (steht beim Schlüssel) und die Team ID (steht unter „Membership“), je 10 Zeichen.
+
 ## Einrichten auf dem Server
 
 1. Container oder Rechner mit Node ≥ 22, Benutzer `hapulse-push` ohne Login. Netz: Home Assistant, Sentinel,
