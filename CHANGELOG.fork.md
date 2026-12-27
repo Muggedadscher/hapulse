@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F142 — 2026-12-27
+
+**Webseiten-Symbol in deiner Farbe** · _Website icon in your colour_
+
+### Geändert / Changed
+
+- Das Symbol der Webseite nimmt neben dem gewählten Symbol jetzt auch die Akzentfarbe an, wie das Icon der App. Ein schon auf dem Startbildschirm abgelegtes Symbol ändert sich erst, wenn du es neu ablegst  
+  _The website’s icon now takes the accent colour as well as the chosen symbol, like the app’s icon. One that is already on the home screen only changes when you add it again_
+
 ## F141 — 2026-12-27
 
 **Kameras: Bei einem Sprung läuft das Video zum Ziel** · _Cameras: a jump runs to its place_
