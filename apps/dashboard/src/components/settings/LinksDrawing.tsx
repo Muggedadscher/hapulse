@@ -1,5 +1,5 @@
 /**
- * [fork] HAPulse above, below it what or who belongs to it (at most four): lines run down to each, a check springs up
+ * [fork] HAPulse above, below it what or who belongs to it (at most five): lines run down to each, a check springs up
  * where one arrives, and what is missing keeps a dotted line. The heads of "Verbindungen" and "Einstellungen für alle",
  * as the app's `LinksDrawing.swift` (364 × 186, it scales with the card). The words below it say what it shows.
  */
@@ -20,7 +20,8 @@ export interface LinksNode {
 }
 
 const WIDTH = 364;
-const GAP = 88;
+/** The columns' width: 88, five of them a little closer. */
+const pitchOf = (count: number) => Math.min(88, WIDTH / Math.max(1, count));
 
 /** Which lines are drawn: one after the other, at once with reduced motion. */
 export function useDrawnLines(ids: readonly string[]): ReadonlySet<string> {
@@ -56,10 +57,11 @@ export function useDrawnLines(ids: readonly string[]): ReadonlySet<string> {
 export function LinksDrawing({ nodes, drawn }: { nodes: readonly LinksNode[]; drawn: ReadonlySet<string> }) {
   const icon = useSettingsStore((s) => s.appIcon);
   const mid = WIDTH / 2;
+  const pitch = pitchOf(nodes.length);
   return (
     <svg className="g-links" viewBox={`0 0 ${WIDTH} 186`} aria-hidden="true" focusable="false">
       {nodes.map((n, i) => {
-        const x = mid + (i - (nodes.length - 1) / 2) * GAP;
+        const x = mid + (i - (nodes.length - 1) / 2) * pitch;
         // from under the logo, first straight, then swinging out
         return n.link !== 'none' && (
           <path
@@ -76,7 +78,7 @@ export function LinksDrawing({ nodes, drawn }: { nodes: readonly LinksNode[]; dr
         <span className="g-links__logo"><PulseLogo size={56} icon={icon} /></span>
       </foreignObject>
       {nodes.map((n, i) => {
-        const x = mid + (i - (nodes.length - 1) / 2) * GAP;
+        const x = mid + (i - (nodes.length - 1) / 2) * pitch;
         const Icon = n.icon;
         return (
           <g key={n.id} className="g-links__node" data-node={n.id}>
@@ -91,7 +93,7 @@ export function LinksDrawing({ nodes, drawn }: { nodes: readonly LinksNode[]; dr
               <circle className="g-links__done-disc" cx={x + 18} cy={116} r={10} />
               <Check className="g-links__done-check" x={x + 12} y={110} size={12} strokeWidth={3.6} />
             </g>
-            <foreignObject x={x - 43} y={166} width={86} height={18}>
+            <foreignObject x={x - pitch / 2 + 1} y={166} width={pitch - 2} height={18}>
               <span className="g-links__name">{n.name}</span>
             </foreignObject>
           </g>

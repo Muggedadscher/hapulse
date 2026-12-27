@@ -11,17 +11,22 @@ let package = Package(
     products: [
         .library(name: "HAPulseKit", targets: ["HAPulseKit"]),
         .library(name: "SentinelKit", targets: ["SentinelKit"]),
+        .library(name: "HAPulsePush", targets: ["HAPulsePush"]),
     ],
     targets: [
         .target(
             name: "HAPulseKit",
+            dependencies: ["HAPulsePush"],
             resources: [.copy("Data")]
         ),
+        // What a notification carries. On its own, without texts and colours: the extension that loads the picture may
+        // use only little memory.
+        .target(name: "HAPulsePush"),
         // Sentinel NVR client without UI (models, URLs, requests); the player comes with the camera stages.
         .target(name: "SentinelKit", dependencies: ["HAPulseKit"]),
         .testTarget(
             name: "HAPulseKitTests",
-            dependencies: ["HAPulseKit", "SentinelKit"],
+            dependencies: ["HAPulseKit", "HAPulsePush", "SentinelKit"],
             resources: [.copy("Fixtures")]
         ),
     ]

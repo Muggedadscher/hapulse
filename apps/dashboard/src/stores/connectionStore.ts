@@ -401,6 +401,7 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
       startDemoControl({
         setUrl: (url) => set({ url }),
         setAdmin: (on) => set((s) => (s.currentUser ? { currentUser: { ...s.currentUser, is_admin: on } } : s)),
+        setTwoFactor: (twoFactor) => set((s) => (s.currentUser ? { currentUser: { ...s.currentUser, twoFactor } } : s)),
       });
       startDemoTemperatureUnit(); // [fork]
 

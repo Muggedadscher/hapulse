@@ -101,7 +101,8 @@ import Testing
                                       c.lockout = $0["lockout"]?.string
                                       return c
                                   },
-                                  doorGuestsExpired: Self.ids(h["doorGuestsExpired"]), locale: Locale(identifier: "en"))
+                                  doorGuestsExpired: Self.ids(h["doorGuestsExpired"]),
+                                  twoFactorMissing: h["twoFactorMissing"]?.bool == true, locale: Locale(identifier: "en"))
             let want = h["hints"]?.array ?? []
             #expect(r.hints.map(\.id) == want.compactMap { $0["id"]?.string }, "home \(i)")
             for (got, w) in zip(r.hints, want) {

@@ -1,7 +1,7 @@
 import HAPulseUI
 import SwiftUI
 
-/// HAPulse above, below it what or who belongs to it (at most four): lines run down to each, a check springs up where
+/// HAPulse above, below it what or who belongs to it (at most five): lines run down to each, a check springs up where
 /// one arrives, and what is missing keeps a dotted line. The heads of "Verbindungen" and "Einstellungen für alle".
 struct LinksDrawing<ID: Hashable>: View {
     enum Face {
@@ -95,22 +95,25 @@ struct LinksDrawing<ID: Hashable>: View {
             // when the line arrives
             .hpAnimation(done ? HPMotion.bouncy.delay(0.42) : HPMotion.smooth, value: done)
             .position(x: x + 18, y: 116)
-            // with the large sizes there is no room for four names side by side
+            // with the large sizes there is no room for the names side by side
             if !typeSize.isAccessibilitySize {
                 Text(verbatim: node.name).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(width: 86)
+                    .frame(width: pitch - 2)
                     .position(x: x, y: 174)
             }
         }
     }
 
-    /// The middle of a node's column: 88 apart, centred.
+    /// The columns' width: 88, five of them a little closer.
+    private var pitch: CGFloat { min(88, Self.size.width / CGFloat(max(1, nodes.count))) }
+
+    /// The middle of a node's column, all of them centred.
     private func place(_ id: ID) -> CGFloat {
         let i = nodes.firstIndex { $0.id == id } ?? 0
-        return Self.size.width / 2 + (CGFloat(i) - CGFloat(nodes.count - 1) / 2) * 88
+        return Self.size.width / 2 + (CGFloat(i) - CGFloat(nodes.count - 1) / 2) * pitch
     }
 }
 

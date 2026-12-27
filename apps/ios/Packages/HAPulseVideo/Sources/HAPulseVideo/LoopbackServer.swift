@@ -8,10 +8,12 @@ import WebRTC
 extension CameraPlayer {
     /// A player on a pretend Sentinel inside the app: a real WebRTC stream with a drawn picture, for the simulator and
     /// the UI tests. It proves signaling, decoder, screen and the marked jump, not the network or the real plugin.
-    public static func loopback() -> CameraPlayer {
+    /// `microphone`: whether the pretend user allows it; the camera's speaker answers after `speaker`, `opens` = false: with a no.
+    public static func loopback(microphone: Bool = true, speaker: Duration = .milliseconds(600), opens: Bool = true) -> CameraPlayer {
         let server = LoopbackServer()
+        (server.speaker, server.opens) = (speaker, opens)
         _ = LoopbackLog.shared
-        let p = CameraPlayer { peer in
+        let p = CameraPlayer(pretendsAllowed: microphone) { peer in
             SentinelPlayerParts(peer: peer, socket: { LoopbackSocket(server, url: $0) }, relay: { server.command($0, $1) },
                                 time: SentinelSystemTime(), userAgent: device, screen: size, log: { LoopbackLog.shared.add($0, $1) })
         }
@@ -54,6 +56,7 @@ extension CameraPlayer {
 /// The plugin's side of a session, reduced to what the player uses (docs/API.md §6 of the plugin).
 @MainActor private final class LoopbackServer {
     fileprivate var sender: LoopbackSender?
+    fileprivate var speaker = Duration.milliseconds(600), opens = true
     private var start = 0.0, since = Date(), rate = 1.0
 
     private var position: Double { start + Date().timeIntervalSince(since) * 1000 * rate }
@@ -122,13 +125,19 @@ extension CameraPlayer {
             asked = true
             say(["type": .string("createLocalDescription"), "reqId": .number(1), "dtype": .string("offer"), "setup": .object([
                 "configuration": .object(["iceServers": .array([])]),
-                "audio": .object(["direction": .string("recvonly")]), "video": .object(["direction": .string("recvonly")])])])
+                "audio": .object(["direction": .string("sendrecv")]), "video": .object(["direction": .string("recvonly")])])])
         case "response" where m["reqId"]?.number == 1:
             guard let sdp = m["description"]?["sdp"]?.string else { return }
             sender.answer(sdp) { [weak self] answer in
                 self?.say(["type": .string("setRemoteDescription"), "reqId": .number(2),
                            "description": .object(["type": .string("answer"), "sdp": .string(answer)])])
                 self?.say(["type": .string("sessionStarted"), "id": .string("loopback")])
+            }
+        case "talk":
+            let on = m["on"] == .bool(true), ok = !on || server.opens, wait = server.speaker
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: wait)
+                self?.say(["type": .string("talk"), "on": .bool(on && ok)].merging(ok ? ["ok": .bool(true)] : ["error": .string("failed")]) { a, _ in a })
             }
         case "iceCandidate":
             guard let c = m["candidate"]?["candidate"]?.string else { return }
@@ -145,6 +154,27 @@ extension CameraPlayer {
     private func say(_ m: [String: JSONValue]) {
         guard let d = try? JSONEncoder().encode(JSONValue.object(m)) else { return }
         onText?(String(decoding: d, as: UTF8.self))
+    }
+}
+
+/// A microphone that hears a pretend voice.
+@MainActor final class PretendMicrophone {
+    private var speaking: Task<Void, Never>?
+
+    func set(_ on: Bool, voice: @escaping @MainActor (Double) -> Void, _ done: @escaping @MainActor (Bool) -> Void) {
+        speaking?.cancel()
+        speaking = nil
+        if on {
+            speaking = Task { @MainActor in
+                var n = 0.0
+                while !Task.isCancelled {
+                    voice(max(0, 0.45 + 0.35 * sin(n / 3) + 0.2 * sin(n / 1.3)))
+                    n += 1
+                    try? await Task.sleep(for: .milliseconds(80))
+                }
+            }
+        }
+        done(true)
     }
 }
 

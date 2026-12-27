@@ -697,12 +697,13 @@ describe('iOS export', () => {
       const lock = i % 3 === 0 ? list.find((e) => e.entity_id.startsWith('lock.')) : undefined;
       const doorControllers = lock ? [{ lock: lock.entity_id, lockout: i % 2 ? undefined : `binary_sensor.n${i % 5}` }] : [];
       const doorGuestsExpired = i % 7 === 0 ? ['Handwerker Müller', 'Oma Ruth'].slice(0, 1 + (i % 2)) : [];
-      Object.assign(opts, { doorControllers, doorGuestsExpired });
+      const twoFactorMissing = i % 5 === 0;
+      Object.assign(opts, { doorControllers, doorGuestsExpired, twoFactorMissing });
       const chips = core.chipCounts(map, { poolPump: 'switch.pool_pump', poolRequired: ['switch.pool_pump', 'sensor.pool_temp'] });
       const result = core.collectHints(list, opts as never);
       homes.push({
         entities: list, hidden, doorOpenMinutes: opts.doorOpenMinutes ?? null, waste, camerasNotRecording: opts.camerasNotRecording, heatingMissing,
-        doorbellMissed: doorbellMissed ?? null, doorControllers, doorGuestsExpired,
+        doorbellMissed: doorbellMissed ?? null, doorControllers, doorGuestsExpired, twoFactorMissing,
         chips: {
           // the app has no insertion order of the entity map: people sorted by entity id
           peopleHome: chips.peopleHome.map((e: { entity_id: string }) => e.entity_id).sort(),
@@ -2395,6 +2396,27 @@ describe('iOS export', () => {
       { supported_features: 'x' }, { supported_features: -1 }, { supported_features: 2 }, { supported_features: null }, { supported_features: 4294967297 }]
       .map((a) => ({ attributes: a ?? null, service: core.doorbellOpenService(a === undefined ? undefined : ({ attributes: a } as never)) }));
     writeText(join(FIX, 'doorbell.json'), `{"homes": [\n${homes.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"live": ${JSON.stringify(live)},\n"history": ${JSON.stringify(history)},\n"locks": ${JSON.stringify(locks)}}\n`);
+  });
+
+  it('golden: two-factor sign-in', () => {
+    // core twoFactor.ts: whether it is on, the answers of its setup, the code typed, the link into "Passwords", when to ask
+    const password = { auth_provider_type: 'homeassistant' }, network = { auth_provider_type: 'trusted_networks' };
+    const totp = (enabled: boolean) => ({ id: 'totp', name: 'Authenticator app', enabled }), notify = (enabled: boolean) => ({ id: 'notify', enabled });
+    const users = [{}, { credentials: [password] }, { mfa_modules: [totp(false)] }, { credentials: [network], mfa_modules: [totp(false)] },
+      { credentials: [password], mfa_modules: [totp(false)] }, { credentials: [password], mfa_modules: [totp(true)] },
+      { credentials: [password], mfa_modules: [totp(false), notify(true)] }, { credentials: [password], mfa_modules: [notify(false)] },
+      { credentials: [network, password], mfa_modules: [notify(false), totp(false)] }, { credentials: [], mfa_modules: [totp(true)] }]
+      .map((user) => ({ user, state: core.twoFactorState(user) }));
+    const form = (more: object, holders: object | null = { code: 'ABC234', qr_code: '<svg/>' }) => ({ type: 'form', flow_id: 'f1', description_placeholders: holders, ...more });
+    const answers = [form({}), form({ errors: null }), form({ errors: { base: 'invalid_code' } }), form({ errors: { base: 'other' } }), form({}, null), form({}, { code: '' }),
+      form({ flow_id: 5 }), { type: 'create_entry' }, { type: 'abort' }, {}, null].map((raw) => ({ raw, answer: core.readTwoFactorAnswer(raw) }));
+    const codes = ['', '4', '482 913', '482-913', '48291377', 'abc', '٤٨٢٩١٣', ' 4 8 2 '].map((text) => ({ text, code: core.twoFactorDigits(text) }));
+    const links = [['ABC234', 'Alice', 'ha.example.org'], ['ABC234', 'Jörg Müller', '192.0.2.5'], ['ABC234', "a&b=c/d?e's (1)*!~", 'ha.example.org'], ['ABC234', 'Alice', '']]
+      .map(([secret, account, host]) => ({ secret, account, host, link: core.applePasswordsLink(secret!, account!, host!) }));
+    const hosts = ['https://ha.example.org', 'https://HA.Example.org:8123/lovelace', 'http://192.0.2.5:8123'].map((url) => ({ url, host: core.signInHost(url) }));
+    const days = ['2026-12-27T00:00:00Z', '2026-12-27T23:59:59Z', '2027-01-01T00:00:00Z', '2026-03-05T12:00:00Z']
+      .map((at) => ({ at, day: core.localDay(new Date(at)), due: (['on', 'off', 'unavailable', undefined] as const).map((s) => [undefined, '2026-12-26', '2026-12-27'].map((asked) => core.twoFactorAskDue(s, asked, new Date(at)))) }));
+    writeJson(join(FIX, 'twofactor.json'), { users, answers, codes, links, hosts, days });
   });
 
   it('golden: doorbell settings', () => {

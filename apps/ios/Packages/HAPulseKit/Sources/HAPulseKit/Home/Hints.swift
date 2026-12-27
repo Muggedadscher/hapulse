@@ -51,7 +51,7 @@ public enum Hints {
         case garageFault = "garage-fault", lockFault = "lock-fault", windowOpen = "window-open", doorOpen = "door-open"
         case alarmPending = "alarm-pending", cameraNotRecording = "camera-not-recording"
         case doorControllerOffline = "door-controller-offline", doorFingerLockout = "door-finger-lockout"
-        case doorbellMissed = "doorbell-missed", doorGuestExpired = "door-guest-expired"
+        case doorbellMissed = "doorbell-missed", twoFactor = "two-factor", doorGuestExpired = "door-guest-expired"
         case heatingMissing = "heating-missing", wasteSoon = "waste-soon"
 
         public var severity: Severity {
@@ -59,7 +59,7 @@ public enum Hints {
             case .alarmTriggered, .leak, .smoke, .garageOpen, .lockOpen: .critical
             case .garageFault, .lockFault, .windowOpen, .doorOpen, .alarmPending, .cameraNotRecording,
                  .doorControllerOffline, .doorFingerLockout: .warning
-            case .doorbellMissed, .doorGuestExpired, .heatingMissing, .wasteSoon: .info
+            case .doorbellMissed, .twoFactor, .doorGuestExpired, .heatingMissing, .wasteSoon: .info
             }
         }
         var order: Int { Self.allCases.firstIndex(of: self)! }
@@ -116,11 +116,12 @@ public enum Hints {
     /// without an entity update (a door reaching its minutes).
     /// `doorControllers`: their lock buzzes on every opening, which is no open lock; unavailable and the finger lockout
     /// are hints of their own. `doorGuestsExpired`: the names of guests whose time is over.
+    /// `twoFactorMissing`: the signed-in user has a password but no two-factor sign-in (`TwoFactor.State.off`).
     public static func collect(_ entities: [HAEntity], now: Date, hidden: Set<String> = [], doorOpenMinutes: Int? = nil,
                                waste: [Waste.Bin] = [], camerasNotRecording: Int = 0, heatingMissing: [MissingPlan] = [],
                                doorbellMissed: (rings: [Int64], entityIds: [String])? = nil,
                                doorControllers: [Door.Controller] = [], doorGuestsExpired: [String] = [],
-                               locale: Locale = .current) -> (hints: [Hint], recheckAt: Date?) {
+                               twoFactorMissing: Bool = false, locale: Locale = .current) -> (hints: [Hint], recheckAt: Date?) {
         let visible = entities.filter { !hidden.contains($0.entityId) }
         let nowMs = Int64((now.timeIntervalSince1970 * 1000).rounded(.down))
         let doorMs = Int64(max(0, doorOpenMinutes ?? Self.doorOpenMinutes)) * 60_000
@@ -172,6 +173,7 @@ public enum Hints {
             h.names = doorGuestsExpired
             hints.append(h)
         }
+        if twoFactorMissing { hints.append(Hint(id: Kind.twoFactor.rawValue, kind: .twoFactor, count: 1, entityIds: [])) }
         for room in heatingMissing {
             let ids = JSString.sortUTF16(room.thermostats.filter { !hidden.contains($0) })
             if ids.isEmpty { continue }

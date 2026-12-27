@@ -1,0 +1,18 @@
+# [fork] /etc/nginx/snippets/hapulse-push.conf (optional): leitet die Anfragen der App an den Dienst für Mitteilungen
+# weiter (apps/push). Ohne diese Datei gibt es keine Mitteilungen, alles andere läuft unverändert.
+# 192.0.2.16 = Adresse des Dienstes (Platzhalter). Er nimmt nur Anfragen von diesem Container an.
+location /push/api/ {
+    proxy_pass http://192.0.2.16:8788;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_read_timeout 30s;
+    client_max_body_size 16k;
+}
+# Die Adresse eines Bildes ist zugleich sein Schlüssel: nicht ins Zugriffsprotokoll
+location /push/api/picture/ {
+    proxy_pass http://192.0.2.16:8788;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_read_timeout 30s;
+    access_log off;
+}

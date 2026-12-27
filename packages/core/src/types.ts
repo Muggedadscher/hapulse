@@ -204,6 +204,8 @@ export interface HAUser {
   is_owner: boolean;
   /** True when this user has administrator rights. */
   is_admin: boolean;
+  /** [fork] Two-factor sign-in (twoFactor.ts); unset in the demo. */
+  twoFactor?: 'on' | 'off' | 'unavailable';
 }
 
 // ---------------------------------------------------------------------------

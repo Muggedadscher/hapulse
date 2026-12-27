@@ -50,6 +50,12 @@ struct SettingsNavTests {
         #expect(!SettingsNav.pages(assistant: true, admin: true, pad: false).contains(.device))
     }
 
+    @Test func onlyAHomeWithTheServiceNotifies() {
+        #expect(SettingsNav.groups(assistant: false, admin: false, pad: true, push: true)[0].pages == [.notifications, .device])
+        #expect(SettingsNav.pages(assistant: false, admin: false, pad: false, push: true) == [.notifications, .account, .about])
+        #expect(!SettingsNav.pages(assistant: true, admin: true, pad: true).contains(.notifications))
+    }
+
     @Test func titlesComeBeforeTexts() {
         let pages = SettingsNav.pages(assistant: true, admin: false, pad: false)
         let hits = SettingsNav.search("ass", pages: pages, text: text)

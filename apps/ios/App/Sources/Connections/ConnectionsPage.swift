@@ -131,7 +131,7 @@ enum ConnectionSheet: Identifiable {
         switch part {
         case .cameras: self = .cameras
         case .music: self = .music
-        case .home, .assistant: return nil
+        case .home, .assistant, .push: return nil
         }
     }
 }
@@ -171,6 +171,7 @@ private struct FollowsConnections: ViewModifier {
         let sentinel, music: [String]
         let assistant: String
         let players: Bool
+        let push: String
     }
 
     private var key: Key {
@@ -180,7 +181,8 @@ private struct FollowsConnections: ViewModifier {
                    sentinel: [session.settings.sentinelURL, session.settings.sentinelToken],
                    music: [c["maServerUrl"]?.string ?? "", c["maToken"]?.string ?? ""],
                    assistant: AssistantAddress.base(address, session, app)?.absoluteString ?? "",
-                   players: MusicAssistant.find(session.registries) != nil)
+                   players: MusicAssistant.find(session.registries) != nil,
+                   push: app.isDemo ? "demo" : PushCenter.shared.origin(session) ?? "")
     }
 
     func body(content: Content) -> some View {
@@ -198,6 +200,7 @@ private struct FollowsConnections: ViewModifier {
         let session = session, players = key.players, listed = key.registries
         let client = NvrAccess.client(session)
         let assistant = AssistantAddress.service(address, session, app, model), own = !address.isEmpty
+        let push = PushCenter.shared.service(session)
         await store.check([
             .cameras: {
                 guard let client else { return .missing }
@@ -215,6 +218,10 @@ private struct FollowsConnections: ViewModifier {
                     return Connections.assistant(error as? Assistant.Problem ?? .server, ownAddress: own)
                 }
                 return Connections.assistant(nil, ownAddress: own)
+            },
+            .push: {
+                guard let push else { return .absent }
+                do { return Connections.push(.success(try await push.overview())) } catch { return Connections.push(.failure(error)) }
             },
         ])
     }

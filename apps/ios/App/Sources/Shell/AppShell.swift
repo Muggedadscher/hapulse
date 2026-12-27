@@ -136,6 +136,7 @@ struct AppShell: View {
             }
             .hpFeedback()
         }
+        .sheet(item: $nav.twoFactor) { TwoFactorSheet(start: $0) }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet()

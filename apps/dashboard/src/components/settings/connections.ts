@@ -1,17 +1,18 @@
 /**
- * [fork] Settings → Verbindungen: what HAPulse is connected to (the home, the cameras, the music, the assistant), how
+ * [fork] Settings → Verbindungen: what HAPulse is connected to (the home, the cameras, the music, the assistant, the
+ * notifications), how
  * each is, and what the page says about all of them. Pure, as the app's `Connections.swift` (test/connections.test.ts).
  */
 
 import { formatNumber } from '@hapulse/core';
 import type { TFunction, TKey } from '../../i18n/useT';
 
-export const CONNECTION_PARTS = ['home', 'cameras', 'music', 'assistant'] as const;
+export const CONNECTION_PARTS = ['home', 'cameras', 'music', 'assistant', 'push'] as const;
 export type ConnectionPart = (typeof CONNECTION_PARTS)[number];
 
 export type ConnectionState =
   | { is: 'checking' }
-  /** `version` Home Assistant's or Music Assistant's, `count` of the cameras, `own`: a server of one's own */
+  /** `version` Home Assistant's or Music Assistant's, `count` of the cameras or of the devices with the app, `own`: a server of one's own */
   | { is: 'on'; version?: string; count?: number; own?: boolean }
   /** nobody has set it up */
   | { is: 'missing' }
@@ -27,6 +28,7 @@ export const CONNECTION_TITLES: Record<ConnectionPart, TKey> = {
   cameras: 'cameraSource.room.title',
   music: 'nav.music',
   assistant: 'nav.assistant',
+  push: 'notify.title',
 };
 
 export const shownConnections = (states: ConnectionStates): ConnectionPart[] => CONNECTION_PARTS.filter((p) => states[p].is !== 'absent');
@@ -48,6 +50,7 @@ export function connectionNote(part: ConnectionPart, state: ConnectionState, t: 
       if (part === 'home') return state.version ? `Home Assistant ${state.version}` : 'Home Assistant';
       if (part === 'cameras') return `Sentinel · ${cameraCount(state.count ?? 0, t)}`;
       if (part === 'music') return t(state.own ? 'connections.ownServer' : 'connections.throughHome');
+      if (part === 'push') return t('notify.devices.count', { count: state.count ?? 0 });
       return t('connections.found');
   }
 }

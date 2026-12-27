@@ -18,6 +18,12 @@ import Testing
         func add(_ c: SentinelCandidate) { calls.append("candidate \(c.candidate)") }
         func stats(_ done: @escaping @MainActor (SentinelVideoStats) -> Void) { done(stats) }
         func setSound(_ on: Bool, kept: Bool) { (sound, self.kept) = (on, kept) }
+        /// the microphone's answer waits until `microphoneReady`
+        var microphone = false, microphoneReady: (@MainActor (Bool) -> Void)?
+        func setMicrophone(_ on: Bool, _ done: @escaping @MainActor (Bool) -> Void) {
+            microphone = on
+            if on { microphoneReady = done } else { done(true) }
+        }
         func close() { closed = true }
     }
 
@@ -41,6 +47,9 @@ import Testing
     var position: (() -> JSONValue)?
     var player: SentinelPlayer!
 
+    /// tries to talk that came to nothing
+    var talkFails = 0
+
     init(clips: Bool = true, runs: Bool = false) {
         let parts = SentinelPlayerParts(
             peer: { [unowned self] in let p = Peer($0, $1); peers.append(p); return p },
@@ -52,6 +61,7 @@ import Testing
             time: self, userAgent: "test", screen: (402, 874, 3), log: { [unowned self] t, _ in logs.append(t) })
         player = SentinelPlayer(parts: parts, relayOnly: SentinelRelayOnly())
         player.runsToTarget = runs
+        player.talk.onFail = { [unowned self] in talkFails += 1 }
         let c = SentinelClient(origin: "https://192.0.2.7:10443", token: "t")
         player.setCamera { c.signalingURL(camera: "33", params: $0) }
         if clips {
@@ -792,5 +802,166 @@ import Testing
         l.connect()
         l.player = nil
         #expect(l.peers[0].closed && l.sockets[0].closed)
+    }
+}
+
+/// Talking at the door: what goes to the server and when, and everything that ends it.
+@MainActor struct SentinelTalkTests {
+    /// Live with a picture and the microphone recording; the server has not answered yet.
+    private func asking(_ l: Lab) {
+        l.player.goLive()
+        l.player.setTalk(true)
+        l.connect()
+        l.frame()
+        l.peers.last!.microphoneReady?(true)
+    }
+
+    private func talking(_ l: Lab) {
+        asking(l)
+        l.say(#"{"type":"talk","on":true,"ok":true}"#)
+    }
+
+    private func wishes(_ s: Lab.Socket) -> [Bool] { s.sent.filter { $0["type"]?.string == "talk" }.map { $0["on"] == .bool(true) } }
+
+    @Test func oneTapStartsPictureSoundAndMicrophoneInThisOrder() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        p.setTalk(true)
+        #expect(p.talk.state == .connecting && p.sound)
+        l.connect()
+        #expect(!l.peers[0].microphone) // connected is not enough: what is said now would be lost
+        l.frame()
+        #expect(l.peers[0].microphone && wishes(l.sockets[0]).isEmpty)
+        l.peers[0].microphoneReady?(true)
+        #expect(wishes(l.sockets[0]) == [true] && p.talk.state == .connecting)
+        l.say(#"{"type":"talk","on":true,"ok":true}"#)
+        #expect(p.talk.state == .on && l.peers[0].sound)
+        l.peers[0].onEvent?(.voice(0.4))
+        #expect(p.talk.voice == 0.4)
+        l.run(60_000, fps: 10)
+        #expect(p.talk.state == .on && l.talkFails == 0)
+
+        p.setTalk(false)
+        #expect(p.talk.state == .off && !l.peers[0].microphone && wishes(l.sockets[0]) == [true, false] && p.talk.voice == 0)
+        l.peers[0].onEvent?(.voice(0.4))
+        l.say(#"{"type":"talk","on":false,"ok":true}"#)
+        #expect(p.talk.state == .off && p.talk.voice == 0 && p.live && p.label == .live && l.talkFails == 0)
+    }
+
+    @Test func aRefusalEndsTheTalkButNotThePicture() {
+        let l = Lab(), p = l.player!
+        asking(l)
+        l.say(#"{"type":"talk","on":false,"error":"no-intercom"}"#)
+        #expect(p.talk.state == .off && l.talkFails == 1 && !l.peers[0].microphone && p.label == .live)
+        #expect(wishes(l.sockets[0]) == [true, false]) // closed for sure, a start that failed may still open it
+        l.say(#"{"type":"talk","on":false,"ok":true}"#)
+        #expect(l.talkFails == 1)
+    }
+
+    @Test func aMicrophoneThatDoesNotStartNeverOpensTheSpeaker() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        l.connect()
+        l.frame()
+        p.setTalk(true)
+        l.peers[0].microphoneReady?(false)
+        #expect(p.talk.state == .off && l.talkFails == 1 && wishes(l.sockets[0]).isEmpty && !l.peers[0].microphone)
+    }
+
+    @Test func withoutAnAnswerItGivesUp() {
+        let l = Lab(), p = l.player!
+        asking(l)
+        l.run(14_000, fps: 10)
+        #expect(p.talk.state == .connecting)
+        l.run(1500, fps: 10)
+        #expect(p.talk.state == .off && l.talkFails == 1 && wishes(l.sockets[0]) == [true, false])
+        // an answer that comes too late opens nothing any more
+        l.say(#"{"type":"talk","on":true,"ok":true}"#)
+        #expect(p.talk.state == .off)
+    }
+
+    @Test func itFailsTogetherWithLive() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        p.setTalk(true)
+        l.sockets[0].onOpen?()
+        l.run(12_000) // the server is silent
+        #expect(p.label == .failed && p.talk.state == .off && l.talkFails == 1)
+        l.run(5000)
+        #expect(p.label == .loading && p.talk.state == .off) // live tries again, nobody talks by itself
+    }
+
+    @Test func quickTapsCountInOrder() {
+        let l = Lab(), p = l.player!
+        asking(l)
+        p.setTalk(false)
+        p.setTalk(true)
+        l.peers[0].microphoneReady?(true)
+        #expect(wishes(l.sockets[0]) == [true, false, true])
+        l.say(#"{"type":"talk","on":true,"ok":true}"#)
+        l.say(#"{"type":"talk","on":false,"ok":true}"#)
+        #expect(p.talk.state == .connecting)
+        l.say(#"{"type":"talk","on":true,"ok":true}"#)
+        #expect(p.talk.state == .on)
+    }
+
+    @Test func theMicrophoneReadyAfterTheTapToStopStaysOff() {
+        let l = Lab(), p = l.player!
+        p.goLive()
+        l.connect()
+        l.frame()
+        p.setTalk(true)
+        let late = l.peers[0].microphoneReady
+        p.setTalk(false)
+        late?(true)
+        #expect(p.talk.state == .off && wishes(l.sockets[0]).isEmpty && !l.peers[0].microphone)
+    }
+
+    @Test func aBrokenStreamTakesTheTalkAlongIntoTheNextOne() {
+        let l = Lab(), p = l.player!
+        talking(l)
+        l.run(6000, fps: 10)
+        l.sockets[0].onClose?()
+        #expect(p.talk.state == .connecting && l.sockets.count == 2)
+        l.connect(id: "s2")
+        l.frame()
+        l.peers[1].microphoneReady?(true)
+        l.say(#"{"type":"talk","on":true,"ok":true}"#)
+        #expect(p.talk.state == .on && wishes(l.sockets[1]) == [true])
+    }
+
+    @Test func itEndsWithLive() {
+        for end in [{ $0.play(at: 1_790_000_000_000 - 600_000) }, { $0.suspend() }, { $0.stop() }] as [@MainActor (SentinelPlayer) -> Void] {
+            let l = Lab(), p = l.player!
+            talking(l)
+            end(p)
+            #expect(p.talk.state == .off && !l.peers[0].microphone && wishes(l.sockets[0]) == [true, false] && l.talkFails == 0)
+        }
+        let l = Lab()
+        talking(l)
+        l.player.suspend()
+        l.player.resume()
+        l.connect(id: "s2")
+        l.frame()
+        #expect(l.player.talk.state == .off && !l.peers[1].microphone) // never on again by itself
+    }
+
+    @Test func onlyWhileLiveAndNotAfterAPhoneCall() {
+        let l = Lab(), p = l.player!
+        l.playing(l.now - 600_000)
+        p.setTalk(true)
+        #expect(p.talk.state == .off && !p.sound)
+
+        let m = Lab()
+        talking(m)
+        m.peers[0].onEvent?(.microphoneLost)
+        #expect(m.player.talk.state == .off && m.talkFails == 0 && wishes(m.sockets[0]) == [true, false])
+    }
+
+    @Test func theCameraSaysWhetherItCanSpeak() throws {
+        func cam(_ more: String) throws -> SentinelCamera {
+            try JSONDecoder().decode(SentinelCamera.self, from: Data(#"{"id":"40","name":"Klingel","recording":true,"online":true,"eventsToday":0\#(more)}"#.utf8))
+        }
+        #expect(try cam(#","intercom":true"#).intercom == true && cam("").intercom == nil)
     }
 }

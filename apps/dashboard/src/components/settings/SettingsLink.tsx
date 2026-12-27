@@ -26,10 +26,10 @@ export function takeListScroll(): number | null {
   return y;
 }
 
-/** `sub`: a page below a page ("/settings/connections/music"). */
-type SettingsLinkProps = { page: SettingsPageId; sub?: string } & Omit<ComponentPropsWithRef<typeof Link>, 'to'>;
+/** `sub`: a page below a page ("/settings/connections/music"), `from` the one it hangs on when that is itself below another. */
+type SettingsLinkProps = { page: SettingsPageId; sub?: string; from?: string } & Omit<ComponentPropsWithRef<typeof Link>, 'to'>;
 
-export function SettingsLink({ page, sub, onClick, ...rest }: SettingsLinkProps) {
+export function SettingsLink({ page, sub, from, onClick, ...rest }: SettingsLinkProps) {
   const split = useContext(SettingsSplit);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -44,7 +44,7 @@ export function SettingsLink({ page, sub, onClick, ...rest }: SettingsLinkProps)
       onClick={(e) => {
         onClick?.(e);
         if (split || !takesLinkClick(e, null, pathname, to)) return;
-        leftAt.set(sub ? settingsPath(page) : SETTINGS_PATH, window.scrollY);
+        leftAt.set(from ?? (sub ? settingsPath(page) : SETTINGS_PATH), window.scrollY);
         if (glasNavigate((path) => navigate(path, { state }), to, 'page')) e.preventDefault();
       }}
     />

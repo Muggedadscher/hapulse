@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useNavigate, useNavigationType } from 'react-router';
 import {
-  Archive, Bell, Cable, ChevronRight, CircleUserRound, Cpu, House, Info, Languages, LayoutGrid, MonitorSmartphone, Palette, Search,
+  Archive, Bell, BellRing, Cable, ChevronRight, CircleUserRound, Cpu, House, Info, Languages, LayoutGrid, MonitorSmartphone, Palette, Search,
   ShieldCheck, SunMoon, User, Users, X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -14,6 +14,8 @@ import { useRooms } from '../../ha/hooks';
 import { useDevices } from '../../ha/useDevices';
 import { useLocale, useT } from '../../i18n/useT';
 import type { TKey } from '../../i18n/useT';
+import { usePushStore } from '../../push/pushStore';
+import { pushSilence } from '../../push/pushText';
 import { useDeviceStore } from '../../stores/deviceStore';
 import { useGlobalSettingsStore } from '../../stores/globalSettingsStore';
 import { effectiveMode, useSettingsStore } from '../../stores/settingsStore';
@@ -28,6 +30,7 @@ import type { SettingsAccess, SettingsGroupId, SettingsPageId } from './settings
 
 const ICONS: Record<SettingsPageId, LucideIcon> = {
   account: CircleUserRound,
+  notifications: BellRing,
   appearance: SunMoon,
   language: Languages,
   device: MonitorSmartphone,
@@ -64,7 +67,9 @@ function useRowValues(rooms: number, devices: number): Partial<Record<SettingsPa
   const doorbells = useFoundDoorbells().length;
   const managed = useGlobalSettingsStore((s) => s.meta.managed);
   const connections = useConnections();
+  const silent = usePushStore((s) => s.phase === 'ready' && pushSilence(s.devices) === 'denied');
   return {
+    ...(silent ? { notifications: t('notify.off') } : {}),
     appearance: t(MODE_KEYS[mode]),
     language: language === 'auto' ? t('settings.value.auto') : LOCALE_LABELS[language],
     device: t(wall ? 'device.settings.wallDisplay' : 'settings.device.normal'),
