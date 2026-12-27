@@ -1585,7 +1585,7 @@
   "manage.diff.rest": "Altro",
   "manage.diff.rooms": "Stanze",
   "manage.diff.symbol": "Simbolo",
-  "manage.name.foot": "Visibile nel browser e nella barra laterale su iPad. L’icona nella schermata Home resta.",
+  "manage.name.foot": "Visibile nel browser, nella barra laterale su iPad e, insieme al colore d’accento, come icona dell’app su iPhone e iPad. Il cambio viene segnalato brevemente da iOS.",
   "manage.name.preview": "Così lo vedono tutti mentre scegli.",
   "manage.name.previewMine": "Così lo vedi tu mentre scegli.",
   "manage.name.title": "Nome e colore",

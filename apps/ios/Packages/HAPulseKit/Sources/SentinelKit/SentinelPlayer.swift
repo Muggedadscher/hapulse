@@ -22,8 +22,10 @@ import Observation
     public private(set) var nothingThere = 0
     /// counts what the user chose (live, a place, pause, a gesture): something loaded for an earlier choice is then too late
     @ObservationIgnored public private(set) var choices = 0
-    /// jumps within the running recording run fast to their target (false = cut)
+    /// jumps within the running recording run fast to their target; false = cut, as for a far jump (only tests)
     @ObservationIgnored public var runsToTarget = true
+    /// the event chosen last, until another place is asked for
+    @ObservationIgnored private var chosen: SentinelEvent?
     static let runMaxMs: Double = 3_600_000
     public static let speeds: [Double] = [1, 2, 4, 8]
     /// a relay seek at most this often, a scrub target at most this often and at least this far from the last one
@@ -198,6 +200,7 @@ import Observation
 
     public func goLive() {
         choices += 1
+        chosen = nil
         showLive()
     }
 
@@ -281,7 +284,10 @@ import Observation
         guard label == .failed else { return }
         if live { return goLive() }
         recoveries = 0
-        if let t = failedTs { play(at: t) }
+        if let t = failedTs {
+            choices += 1
+            play(at: t, jump: true)
+        }
     }
 
     // MARK: sessions
@@ -340,7 +346,21 @@ import Observation
     /// Plays the recording from `ts` (event, date, ±15 s): in the running session as a jump, else in a new one.
     public func play(at ts: Double) {
         choices += 1
+        chosen = nil
         play(at: ts, jump: true)
+    }
+
+    /// Plays an event from shortly before it.
+    public func play(_ event: SentinelEvent) {
+        play(at: event.playTs)
+        chosen = event
+    }
+
+    /// Where the next and the previous event count from (keys n and p): the place on screen or on the way there. An
+    /// event chosen starts a little before it happens; until then it counts as reached, else the next one would be the same.
+    public var eventPlace: Double {
+        let at = aim ?? now
+        return chosen.map { max(at, $0.timestamp) } ?? at
     }
 
     private func play(at ts: Double, jump: Bool) {
@@ -596,7 +616,7 @@ import Observation
         if paused {
             let t = pausedTs ?? now - 1000
             paused = false
-            play(at: t)
+            play(at: t, jump: true)
             return
         }
         guard recorded?.active == true || hiddenTs != nil || failedTs != nil else { return }
@@ -647,6 +667,7 @@ import Observation
 
     public func scrubBegin() {
         choices += 1
+        chosen = nil
         steer()
     }
 

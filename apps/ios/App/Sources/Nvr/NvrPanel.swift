@@ -114,9 +114,9 @@ struct NvrPanel: View {
 
     private var line: some View {
         NvrTimeline(model: timeline, client: client, camera: camera, clips: book.merged.clips, runs: book.runs, motion: book.merged.motion,
-                    clip: clip.range, edge: clip.edge, onClip: onClip) { ev in
+                    clip: clip.range, edge: clip.edge, onClip: onClip, place: clip.range == nil ? { player.eventPlace } : nil) { ev in
             // while a clip is set, an event is its range
-            if clip.range != nil { cut(ev) } else { player.play(at: ev.playTs) }
+            if clip.range != nil { cut(ev) } else { player.play(ev) }
         }
     }
 
@@ -144,7 +144,7 @@ struct NvrPanel: View {
     private func list(_ events: [SentinelEvent]) -> some View {
         ScrollViewReader { reader in
             ScrollView {
-                NvrEventList(client: client, camera: camera, events: events, now: now, onClip: onClip) { player.play(at: $0.playTs) }
+                NvrEventList(client: client, camera: camera, events: events, now: now, onClip: onClip) { player.play($0) }
                     .padding(.horizontal, 16)
                     // the last row stays reachable above the date
                     .padding(.bottom, foot + 60)

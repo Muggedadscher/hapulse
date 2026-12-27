@@ -25,7 +25,16 @@ struct SettingsDoorbellPage: View {
                         }
                         ForEach(found, id: \.entityId) { f in
                             DoorbellFoundRow(found: f, client: doorbell.sentinel(session))
-                            if session.doorbellSetting(f.entityId).enabled { DoorbellLockRow(doorbell: f.entityId) }
+                            if session.doorbellSetting(f.entityId).enabled {
+                                DoorbellLockRow(doorbell: f.entityId)
+                            } else if let left = leftover(f.entityId) {
+                                SpeakerStatusLine(status: left, off: true) {
+                                    let setting = session.doorbellSetting(f.entityId)
+                                    session.silenceDoorbell(speakerPlan(f, setting.speakers, setting.speakerVolume, l))
+                                }
+                                .padding(.vertical, 12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
                     }
                     SettingFoot(l.t("doorbell.settings.adminHint"))
@@ -40,6 +49,15 @@ struct SettingsDoorbellPage: View {
         .hpAnimation(HPMotion.smooth, value: enabled.map(\.entityId))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.settings.page.doorbell")
+    }
+
+    /// A doorbell that is off while its automation goes on ringing in Home Assistant: switched off by an older version,
+    /// or its removal failed. This is the only place left that can say it.
+    private func leftover(_ id: String) -> DoorbellSpeakers.Status? {
+        switch session.doorbellSpeakers[id] {
+        case .missing?, .failed?: session.doorbellSpeakers[id]
+        default: nil
+        }
     }
 }
 
@@ -66,6 +84,10 @@ private struct DoorbellFoundRow: View {
             } else {
                 SettingIcon("lucide.bell-ring")
             }
+        }
+        // switched on, its speakers' section asks
+        .task(id: session.doorbellSetting(found.entityId).enabled) {
+            if !session.doorbellSetting(found.entityId).enabled { await session.checkDoorbellSpeakers(found.entityId) }
         }
     }
 }
@@ -245,7 +267,10 @@ private struct DoorbellSpeakerSection: View {
                         }
                     }
                 }
-                SpeakerStatusLine(status: session.doorbellSpeakers[id] ?? .idle) { apply(setting.speakers, setting.speakerVolume, l) }
+                // no speaker is chosen, yet the automation is still there: the button removes it
+                SpeakerStatusLine(status: session.doorbellSpeakers[id] ?? .idle, off: setting.speakers.isEmpty) {
+                    apply(setting.speakers, setting.speakerVolume, l)
+                }
             }
             .hpAnimation(HPMotion.smooth, value: setting.speakers.isEmpty)
             .accessibilityElement(children: .contain)
@@ -267,9 +292,10 @@ private struct DoorbellSpeakerSection: View {
 }
 
 /// Below the speakers: what they do, or whether Home Assistant has the automation of what is chosen. Missing or failed
-/// it can be set up again.
+/// it can be set up again. `off` = below a doorbell that is off while its automation goes on ringing.
 private struct SpeakerStatusLine: View {
     let status: DoorbellSpeakers.Status
+    var off = false
     let retry: () -> Void
     @Environment(AppModel.self) private var model
 
@@ -282,15 +308,16 @@ private struct SpeakerStatusLine: View {
                 Text(text).hpText(.footnote).foregroundStyle(.glas(.label2))
                     .accessibilityIdentifier("hp.settings.doorbell.speakerStatus")
                 if again {
-                    Button(l.t("doorbell.settings.speakersSetup"), action: retry)
+                    Button(l.t(off ? "glas.context.turnOff" : "doorbell.settings.speakersSetup"), action: retry)
                         .hpText(.footnote, weight: .semibold)
                         .foregroundStyle(.accentPart(.accentInk))
-                        .frame(minHeight: 44, alignment: .top)
-                        .padding(.top, 4)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                         .buttonStyle(.plain)
                         .hpPointer(.text)
                         .accessibilityIdentifier("hp.settings.doorbell.setup")
+                        // as high as a line of text, the touch area reaches beyond it
+                        .padding(.vertical, -9)
                 }
             }
         }
@@ -317,13 +344,15 @@ private struct SpeakerStatusLine: View {
     }
 
     private func words(_ l: Localizer) -> (text: String, again: Bool) {
-        switch status {
+        let rings = l.t("doorbell.settings.soundOf", ["name": .text(l.t("doorbell.settings.speakers"))])
+        return switch status {
         case .idle: (l.t("doorbell.settings.speakersHint"), false)
         case .checking: (l.t("doorbell.settings.speakersChecking"), false)
         case .saving: (l.t("doorbell.settings.speakersSaving"), false)
         case .saved: (l.t("doorbell.settings.speakersSaved"), false)
-        case .missing: (l.t("doorbell.settings.speakersMissing"), true)
-        case .failed(let f): (l.t("doorbell.settings.speakersProblem.\(f.problem.rawValue)") + (f.detail.isEmpty ? "" : " (\(f.detail))"), true)
+        case .missing: (off ? rings : l.t("doorbell.settings.speakersMissing"), true)
+        // off, the reason alone would not say that the speakers go on ringing
+        case .failed(let f): ((off ? rings + "\n" : "") + l.t("doorbell.settings.speakersProblem.\(f.problem.rawValue)") + (f.detail.isEmpty ? "" : " (\(f.detail))"), true)
         }
     }
 }
