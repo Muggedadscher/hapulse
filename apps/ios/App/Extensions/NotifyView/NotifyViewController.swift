@@ -32,13 +32,18 @@ final class NotifyViewController: UIViewController, UNNotificationContentExtensi
         let content = notification.request.content
         guard let note = PushNote.read(content.userInfo) else { return }
         model.show(note, picture: content.attachments.first.flatMap(Self.image))
-        if let l = model.localizer { extensionContext?.notificationActions = NoteButtons.make(note, l) }
+        guard let l = model.localizer, let context = extensionContext else { return }
+        // mostly the app has registered these very buttons; setting them again makes iOS fade the list
+        let buttons = NoteButtons.make(note, l)
+        if context.notificationActions.map(Self.look) != buttons.map(Self.look) { context.notificationActions = buttons }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         model.stop()
     }
+
+    private static func look(_ a: UNNotificationAction) -> [String] { [a.identifier, a.title] }
 
     private static func image(_ a: UNNotificationAttachment) -> UIImage? {
         guard a.url.startAccessingSecurityScopedResource() else { return nil }
