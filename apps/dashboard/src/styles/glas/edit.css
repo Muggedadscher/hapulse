@@ -234,7 +234,7 @@
   :root[data-style='glas']
     .system-page
     .overview-grid__cell--editing
-    :is(.sys-monitor-card__header, .batteries-card__header, .activity-card__header) {
+    .sys-monitor-card__header {
     padding-right: 88px;
   }
 

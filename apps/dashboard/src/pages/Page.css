@@ -52,17 +52,9 @@
    Applied only outside edit mode so the section stays togglable while editing.
    ========================================================= */
 @media (max-width: 899px) {
-  .section-mobile-hidden,
-  .section-mobile-hidden-contents {
+  .section-mobile-hidden {
     display: none !important;
   }
-}
-
-/* Wrapper variant for flex/flow layouts (e.g. Music columns): generates no box
-   on desktop so the wrapped section behaves as a direct child, then collapses
-   to display:none at the mobile breakpoint above. */
-.section-mobile-hidden-contents {
-  display: contents;
 }
 
 /* =========================================================

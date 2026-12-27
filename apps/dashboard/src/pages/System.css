@@ -12,21 +12,17 @@
   flex-direction: column;
 }
 
-.sys-monitor-card__header,
-.batteries-card__header,
-.batteries-card__title-row {
+.sys-monitor-card__header {
   display: flex;
   align-items: center;
 }
 
-.sys-monitor-card__icon-chip,
-.batteries-card__icon-chip {
+.sys-monitor-card__icon-chip {
   display: flex;
   flex-shrink: 0;
 }
 
-.sys-monitor-card__title,
-.batteries-card__title {
+.sys-monitor-card__title {
   color: var(--text);
   font-weight: 600;
 }

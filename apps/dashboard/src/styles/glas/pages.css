@@ -78,7 +78,7 @@
     .energy-page
       :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water:where(:has(> .energy-kv-list)))
       > .energy-card__header,
-    .system-page :is(.sys-monitor-card__header, .batteries-card__header, .activity-card__header),
+    .system-page .sys-monitor-card__header,
     .automations-page :is(.auto-feed-card__header, .auto-cat-card__header),
     .scenes-page :is(.scene-feed-card__header, .scene-room-card__header)
   ) {
@@ -105,7 +105,7 @@
       .energy-page
         :is(.energy-sources, .energy-devices, .energy-solar, .energy-now, .energy-battery, .energy-water:where(:has(> .energy-kv-list)))
         > .energy-card__header,
-      .system-page :is(.sys-monitor-card__header, .batteries-card__header, .activity-card__header),
+      .system-page .sys-monitor-card__header,
       .automations-page :is(.auto-feed-card__header, .auto-cat-card__header),
       .scenes-page :is(.scene-feed-card__header, .scene-room-card__header)
     ) {
@@ -141,7 +141,6 @@
         .sensor-section-card__title-row
       ),
     .energy-page .energy-card__header > .energy-card__title-row,
-    .system-page :is(.batteries-card__title-row, .activity-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
   ) {
   gap: 8px;
@@ -153,7 +152,6 @@
   :is(
     .security-page :is(.people-list-card__title-row, .alarm-panel-card__title-row, .locks-section-card__title-row, .sensor-section-card__title-row),
     .energy-page .energy-card__header > .energy-card__title-row,
-    .system-page :is(.batteries-card__title-row, .activity-card__title-row),
     .scenes-page :is(.scene-feed-card__title-row, .scene-room-card__title-row)
   ) {
   flex: 1;
@@ -171,7 +169,7 @@
         .sensor-section-card__icon-chip
       ),
     .energy-page .energy-card__header .energy-card__icon-chip,
-    .system-page :is(.sys-monitor-card__icon-chip, .batteries-card__icon-chip, .activity-card__icon-chip),
+    .system-page .sys-monitor-card__icon-chip,
     .scenes-page :is(.scene-feed-card__icon-chip, .scene-room-card__icon-chip)
   ) {
   flex: none;
@@ -193,7 +191,7 @@
         .sensor-section-card__icon-chip
       ),
     .energy-page .energy-card__header .energy-card__icon-chip,
-    .system-page :is(.sys-monitor-card__icon-chip, .batteries-card__icon-chip, .activity-card__icon-chip),
+    .system-page .sys-monitor-card__icon-chip,
     .scenes-page :is(.scene-feed-card__icon-chip, .scene-room-card__icon-chip)
   )
   > svg {
@@ -213,7 +211,7 @@
         .sensor-section-card__title
       ),
     .energy-page .energy-card__header .energy-card__title,
-    .system-page :is(.sys-monitor-card__title, .batteries-card__title, .activity-card__title),
+    .system-page .sys-monitor-card__title,
     .automations-page :is(.auto-feed-card__title, .auto-cat-card__title),
     .scenes-page :is(.scene-feed-card__title, .scene-room-card__title)
   ) {
@@ -292,12 +290,6 @@
 :root[data-style='glas'] .scenes-page .scene-feed-card__header > .scene-feed-card__title-row {
   flex: none;
   max-width: 100%;
-}
-
-/* the sources' legend above the chart: Footnote in label2 */
-:root[data-style='glas'] .energy-page .energy-card__header .energy-legend__item {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
 }
 
 /* ---- Capped card without its own scroll body (Page.css "Fallback", grid pages): the whole card scrolls under a
@@ -554,4 +546,3 @@
 :root[data-style='glas'] .page > .empty-state > .empty-state__action {
   margin-top: 16px;
 }
-

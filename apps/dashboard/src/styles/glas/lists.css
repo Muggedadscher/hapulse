@@ -1,7 +1,6 @@
 /* [fork] Glas — lists on the pages (docs/GLAS-DESIGN.md §7.30, plan docs/glas/PLAN-ETAPPE-5.md K94): inset-grouped
    lists and fields. Only presentation of the existing markup. */
 
-
 /* ---- Fields (K94, GLAS-DESIGN §7.30; also the switch points of the pool's schedule editor, the Music Assistant
    connection below the queue and Sentinel's connection, plan PLAN-ETAPPE-6.md K105): `fill`, radius 10, 36 visible in
    a hit area of 44, text 17 (below 16 px iOS zooms into the field), placeholder `label2`, the focus ring inside the
@@ -9,7 +8,6 @@
    leaves 10 at the visible edge). In a search the bar is 36 and its input reaches 4 above and below it; the magnifier
    is `label2`. ---- */
 :root[data-style='glas'] :is(
-    .settings-text-input,
     .onboarding__input
   ) {
   height: 44px;
@@ -28,7 +26,6 @@
 }
 
 :root[data-style='glas'] :is(
-    .settings-text-input,
     .onboarding__input
   ) {
   padding-left: 12px;
@@ -58,7 +55,6 @@
 }
 
 :root[data-style='glas'] :is(
-    .settings-text-input,
     .onboarding__input,
     .g-search__input
   )::placeholder {
@@ -66,7 +62,6 @@
 }
 
 :root[data-style='glas'] :is(
-    .settings-text-input,
     .onboarding__input
   ):focus,
 :root[data-style='glas'] .g-search:focus-within {
@@ -185,7 +180,6 @@
 
 @media (forced-colors: active) {
   :root[data-style='glas'] :is(
-    .settings-text-input,
     .onboarding__input
   ) {
     height: 36px;
@@ -201,7 +195,6 @@
 
   /* forced colours drop the inset ring */
   :root[data-style='glas'] :is(
-    .settings-text-input,
     .onboarding__input
   ):focus,
   :root[data-style='glas'] .g-search:focus-within {
