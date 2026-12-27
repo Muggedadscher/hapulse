@@ -537,7 +537,7 @@ function DoorBody({ c }: { c: DoorController }) {
             <DoorActivityGroup c={c} stem={stem} activity={activity} doorbell={doorbell} cameraId={cameraId} />
           </div>
         )}
-        <div className="g-door-col g-door-col--people"><DoorPeople c={c} /></div>
+        <div className="g-door-col g-door-col--people"><DoorPeople c={c} log={activity.fingers} /></div>
         <div className="g-door-col g-door-col--more">
           {rights.light && c.brightness && <DoorLight id={c.brightness} />}
           {rights.admin && <DoorAdmin c={c} stem={stem} hasBell={doorbells.length > 0} />}

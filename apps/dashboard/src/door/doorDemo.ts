@@ -137,6 +137,8 @@ export function doorDemoActivity(now = Date.now()): { lockRows: RawLogbookRow[];
     { when: ago(60 * 30), message: line('angelernt', 'Grandma Ruth', index) },
     { when: ago(60 * 44), message: line('erkannt', 'Bob', thumb) },
     { when: ago(60 * 50), message: line('geoeffnet', 'Home Assistant') },
+    // as far back as Home Assistant keeps them: only then a finger can be "Seit 10 Tagen nicht"
+    { when: ago(60 * 24 * 9.5), message: line('geoeffnet', 'Home Assistant') },
   ];
   const rings = [now - 54 * 60_000, now - 140 * 60_000, now - 60 * 50 * 60_000 - 60_000];
   const contactRows: RawLogbookRow[] = [{ when: ago(1506), state: 'on' }, { when: ago(1500), state: 'off' }];

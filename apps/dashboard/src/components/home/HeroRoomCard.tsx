@@ -99,11 +99,19 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
               }}
             >
               <Lightbulb size={19} strokeWidth={2} aria-hidden="true" />
-              {/* on a narrow phone the count alone stays: the word, last here and first on the line, wraps out of sight */}
-              <span className="g-hero-pill__words">
-                <span>{on > 0 ? t('home.hero.onCount', { count: on }) : t('home.hero.off')}</span>
-                <span>{t('home.hero.lightsLabel')}</span>
-              </span>
+              {on > 0 ? (
+                // on a narrow phone the count alone stays: the word, last here and first on the line, wraps out of sight
+                <span className="g-hero-pill__words">
+                  <span>{t('home.hero.onCount', { count: on })}</span>
+                  <span>{t('home.hero.lightsLabel')}</span>
+                </span>
+              ) : (
+                // one phrase ("Licht aus"), "Aus" alone on a narrow phone
+                <span className="g-hero-pill__off">
+                  <span>{t('glas.hero.lightsOff')}</span>
+                  <span>{t('home.hero.off')}</span>
+                </span>
+              )}
             </button>
           )}
           {climate && <HeroTarget key={climate.entity_id} entity={climate} onAct={hold} />}

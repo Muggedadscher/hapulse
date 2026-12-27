@@ -52,6 +52,38 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 140,
+    date: '2026-12-27',
+    title: { de: 'Letzte Angleichungen an die App', en: 'Last steps towards the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Haustür: Das Fenster eines Fingers sagt, wann er zuletzt geöffnet hat',
+            en: 'Front door: a finger’s window says when it opened last',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Die Karte der Kameras auf der Übersicht geht am Tablet und am Computer über die ganze Breite, solange du keine eigene Breite eingestellt hast',
+            en: 'The camera card on the overview takes the full width on tablets and computers unless you have set a width of your own',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          { de: 'Im Hauptraum steht „Licht aus“ statt „Licht Aus“', en: 'The main room says “Lights off” instead of “Lights Off”' },
+        ],
+      },
+    ],
+  },
+  {
     version: 139,
     date: '2026-12-27',
     title: { de: 'Leiste oben am Wandtablet', en: 'Top bar on the wall tablet' },

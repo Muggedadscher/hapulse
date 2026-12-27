@@ -9,11 +9,11 @@ import type { ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Check, ChevronRight, CircleAlert, Clock, Fingerprint, LoaderCircle, Plus, Trash2, Users } from 'lucide-react';
 import {
-  DOOR_FINGERS, DOOR_GUEST_TERMS, DOOR_HANDS, doorEnrollLeft, doorFingerKey, doorFingerStored, doorGuests, doorGuestUntil, doorLockState,
+  DOOR_FINGERS, DOOR_GUEST_TERMS, DOOR_HANDS, doorEnrollLeft, doorFingerKey, doorFingerStored, doorFingerUse, doorGuests, doorGuestUntil, doorLockState,
   doorNameProblem, doorPersonName, doorResidents, tidyDoorName,
 } from '@hapulse/core';
 import type {
-  DoorController, DoorFinger, DoorFingerName, DoorGuest, DoorGuestTerm, DoorHand, DoorNameProblem, DoorResident,
+  DoorController, DoorFinger, DoorFingerLog, DoorFingerName, DoorGuest, DoorGuestTerm, DoorHand, DoorNameProblem, DoorResident,
 } from '@hapulse/core';
 import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
@@ -31,7 +31,7 @@ import {
   closeDoorEnroll, deleteDoorFinger, deleteDoorGuest, loadDoorFingers, renameDoorFinger, renameDoorGuest, setDoorGuestEnd, startDoorEnroll, useDoorFingers,
 } from './doorFingersStore';
 import type { DoorEnrolling } from './doorFingersStore';
-import { doorDate, doorEnrolledText, doorEnrollText, doorFingerCount, doorFingerName, doorFingerToStore, doorUntilText } from './doorText';
+import { doorDate, doorEnrolledText, doorEnrollText, doorFingerCount, doorFingerName, doorFingerToStore, doorUntilText, doorUseText } from './doorText';
 import { usePersonNames } from './useDoor';
 import { useNow } from '../lib/useNow';
 
@@ -121,7 +121,7 @@ function refreshList(): void {
   if ((demo || status === 'connected') && !useDoorFingers.getState().enrolling) void loadDoorFingers();
 }
 
-export function DoorPeople({ c }: { c: DoorController }) {
+export function DoorPeople({ c, log }: { c: DoorController; log: DoorFingerLog }) {
   const t = useT();
   const locale = useLocale();
   const { list, listFailed } = useDoorFingers(useShallow((s) => ({ list: s.list, listFailed: s.listFailed })));
@@ -213,6 +213,7 @@ export function DoorPeople({ c }: { c: DoorController }) {
           residents={residents}
           guests={guests}
           full={full}
+          log={log}
           onClose={() => {
             void closeDoorEnroll();
             setSubject(null);
@@ -236,12 +237,13 @@ interface GuestEdit {
   extending?: boolean;
 }
 
-function PeopleWindow({ subject, onSubject, residents, guests, full, onClose }: {
+function PeopleWindow({ subject, onSubject, residents, guests, full, log, onClose }: {
   subject: Subject;
   onSubject: (s: Subject) => void;
   residents: DoorResident[];
   guests: DoorGuest[];
   full: boolean;
+  log: DoorFingerLog;
   onClose: () => void;
 }) {
   const t = useT();
@@ -454,6 +456,7 @@ function PeopleWindow({ subject, onSubject, residents, guests, full, onClose }: 
           finger={finger}
           person={doorPersonName(owner.id, names)}
           others={fingers.filter((f) => f.slot !== finger.slot).map((f) => f.name)}
+          log={log}
           saving={saving}
           onClose={() => setStep(null)}
           onRename={(to) => run(() => renameDoorFinger(owner.id, finger.name, to), () => setStep(null))}
@@ -647,12 +650,13 @@ function Terms({ term, day, onChange }: { term: DoorGuestTerm; day: number; onCh
   );
 }
 
-/** One finger: its name, when it was enrolled, "Finger löschen". */
-function FingerPage({ finger, person, others, saving, onClose, onRename, onDelete }: {
+/** One finger: its name, when it was enrolled and opened last, "Finger löschen". */
+function FingerPage({ finger, person, others, log, saving, onClose, onRename, onDelete }: {
   finger: DoorFinger;
   person: string;
   /** as stored */
   others: string[];
+  log: DoorFingerLog;
   saving: boolean;
   onClose: () => void;
   onRename: (to: string) => void;
@@ -668,6 +672,8 @@ function FingerPage({ finger, person, others, saving, onClose, onRename, onDelet
   const name = doorFingerToStore(typed ?? shown, t);
   const problem = doorNameProblem(name, others, false);
   const changed = typed !== null && name !== finger.name;
+  const now = Date.now();
+  const use = doorFingerUse(finger, person, [...others, finger.name], log, now);
   return (
     <Modal
       open
@@ -680,16 +686,22 @@ function FingerPage({ finger, person, others, saving, onClose, onRename, onDelet
     >
       <div className="g-door-w" data-door-window="finger">
         <NameField value={typed ?? shown} onChange={setTyped} foot={t('door.fp.nameFoot')} problem={problem} />
-        {(finger.enrolledAt !== null || !finger.print) && (
-          <Card className="settings-card">
+        {(finger.enrolledAt !== null || !finger.print || use !== null) && (
+          <Group>
             {finger.enrolledAt !== null && (
               <div className="g-set-row">
                 <span className="g-set-row__label">{t('door.fp.enrolled')}</span>
-                <span className="g-set-row__value">{doorDate(finger.enrolledAt, Date.now(), locale)}</span>
+                <span className="g-set-row__value">{doorDate(finger.enrolledAt, now, locale)}</span>
+              </div>
+            )}
+            {use !== null && (
+              <div className="g-set-row" data-door-used>
+                <span className="g-set-row__label">{t('door.fp.used')}</span>
+                <span className="g-set-row__value">{doorUseText(use, now, t, locale)}</span>
               </div>
             )}
             {!finger.print && <div className="g-set-row"><span className="g-set-row__label g-door-warn">{t('door.fp.noPrint')}</span></div>}
-          </Card>
+          </Group>
         )}
         <DeleteRow title={t('door.fp.delete')} foot={t('door.fp.deleteFoot')} busy={saving} onClick={() => setAsks(true)} />
       </div>

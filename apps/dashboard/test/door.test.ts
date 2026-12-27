@@ -7,6 +7,8 @@ import {
   DOOR_LOG_TEXT,
   DOOR_SOURCE_MAX_BYTES,
   buildDoorActivity,
+  doorFingerLog,
+  doorFingerUse,
   collectHints,
   doorBuzzLeft,
   doorHealth,
@@ -211,6 +213,40 @@ describe('activity', () => {
     const { lockRows, rings } = doorDemoActivity();
     const rows = groupDoorActivity(buildDoorActivity({ lockRows, rings }).items);
     expect(rows.length).toBeGreaterThan(4);
+  });
+});
+
+describe('when a finger opened last (the app: `whenAFingerOpenedLast`)', () => {
+  const now = Date.parse('2026-12-22T10:00:00Z');
+  const day = 86_400_000;
+  const use = (name: string, enrolled: number | null, lines: [days: number, text: string][], fingers = ['Daumen rechts', 'Zeigefinger rechts']) =>
+    doorFingerUse(
+      { name, slot: 1, enrolledAt: enrolled === null ? null : now - enrolled * day, print: true }, 'Alice', fingers,
+      doorFingerLog(lines.map(([d, message]) => ({ when: (now - d * day) / 1000, message }))), now,
+    );
+  const old: [number, string] = [9.5, 'Sperre aufgehoben'];
+  const thumb: [number, string] = [2, 'mit Finger geöffnet: Alice · Daumen rechts'];
+
+  it('tells the newest opening, "not yet" and "not lately"', () => {
+    expect(use('Daumen rechts', 30, [old, [3, thumb[1]], thumb])).toEqual({ at: now - 2 * day });
+    expect(use('Zeigefinger rechts', 30, [old, thumb])).toBe('not-lately');
+    expect(use('Zeigefinger rechts', null, [old, thumb])).toBe('not-lately');
+    expect(use('Zeigefinger rechts', 3, [old, thumb])).toBe('not-yet');
+    // the line of its own enrolment is far enough
+    expect(use('Zeigefinger rechts', 3, [[3, 'Finger angelernt: Alice · Zeigefinger rechts'], thumb])).toBe('not-yet');
+  });
+
+  it('leaves out openings of others, before it was enrolled again, and during the lockout', () => {
+    expect(use('Daumen rechts', 1, [old, thumb])).toBe('not-yet');
+    expect(use('Daumen rechts', 30, [old, [2, 'mit Finger geöffnet: Bob · Daumen rechts']])).toBe('not-lately');
+    expect(use('Daumen rechts', 30, [old, [2, 'Finger während der Sperre: Alice']])).toBe('not-lately');
+  });
+
+  it('says nothing when the lines cannot tell', () => {
+    expect(use('Zeigefinger rechts', 30, [thumb])).toBeNull();
+    expect(use('Zeigefinger rechts', 30, [])).toBeNull();
+    // one of the fingers was renamed since: which one cannot be told
+    expect(use('Zeigefinger rechts', 30, [old, thumb], ['Rechter Daumen', 'Zeigefinger rechts'])).toBeNull();
   });
 });
 

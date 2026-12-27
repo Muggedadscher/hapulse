@@ -6,6 +6,25 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F140 — 2026-12-27
+
+**Letzte Angleichungen an die App** · _Last steps towards the app_
+
+### Neu / Added
+
+- Haustür: Das Fenster eines Fingers sagt, wann er zuletzt geöffnet hat  
+  _Front door: a finger’s window says when it opened last_
+
+### Geändert / Changed
+
+- Die Karte der Kameras auf der Übersicht geht am Tablet und am Computer über die ganze Breite, solange du keine eigene Breite eingestellt hast  
+  _The camera card on the overview takes the full width on tablets and computers unless you have set a width of your own_
+
+### Behoben / Fixed
+
+- Im Hauptraum steht „Licht aus“ statt „Licht Aus“  
+  _The main room says “Lights off” instead of “Lights Off”_
+
 ## F139 — 2026-12-27
 
 **Leiste oben am Wandtablet** · _Top bar on the wall tablet_
