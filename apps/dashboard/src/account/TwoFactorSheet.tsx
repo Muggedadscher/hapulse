@@ -84,13 +84,15 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
   const t = useT();
   const { window: shown, setup, busy, problem, open, close, begin, confirm } = useTwoFactorStore();
   const url = useConnectionStore((s) => s.url);
+  const demo = useConnectionStore((s) => s.demo);
   const [code, setCode] = useState('');
   const [other, setOther] = useState(false);
   const [turningOff, setTurningOff] = useState<'idle' | 'busy' | 'failed'>('idle');
   const codeTitle = useId();
   const codeFoot = useId();
   const device = codeDevice();
-  const host = signInHost(url);
+  // the demo has no address of its own
+  const host = demo && !url ? 'ha.example.org' : signInHost(url);
 
   useEffect(() => {
     if (shown === 'setup') void begin(user.id);

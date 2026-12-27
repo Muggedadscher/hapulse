@@ -43,6 +43,16 @@ export type TwoFactorAnswer =
   | { kind: 'done' }
   | { kind: 'failed' };
 
+/** Home Assistant's SVG is meant to stand inside a page: an `<img>` draws none without the namespace, and only the view box
+ *  lets every browser scale it. */
+function standaloneSvg(svg: string): string {
+  const size = (side: string) => new RegExp(`\\b${side}="(\\d+)"`).exec(svg)?.[1];
+  const w = size('width'), h = size('height');
+  const box = w && h && !svg.includes('viewBox=') ? ` viewBox="0 0 ${w} ${h}"` : '';
+  const space = svg.includes('xmlns=') ? '' : ' xmlns="http://www.w3.org/2000/svg"';
+  return svg.replace('<svg', `<svg${space}${box}`);
+}
+
 /** Reads an answer of `auth/setup_mfa`. */
 export function readTwoFactorAnswer(raw: unknown): TwoFactorAnswer {
   const r = (raw ?? {}) as {
@@ -57,7 +67,7 @@ export function readTwoFactorAnswer(raw: unknown): TwoFactorAnswer {
   const qr = r.description_placeholders?.['qr_code'];
   return {
     kind: 'form',
-    setup: { flowId: r.flow_id, secret, qr: typeof qr === 'string' ? qr : '' },
+    setup: { flowId: r.flow_id, secret, qr: typeof qr === 'string' ? standaloneSvg(qr) : '' },
     wrongCode: r.errors?.['base'] === 'invalid_code',
   };
 }

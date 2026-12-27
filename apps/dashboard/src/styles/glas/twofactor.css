@@ -187,6 +187,7 @@
 
 :root[data-style='glas'] .mfa-qr > p {
   margin: 0;
+  text-wrap: balance;
 }
 
 /* black on white in the dark, too: cameras read nothing else reliably */
