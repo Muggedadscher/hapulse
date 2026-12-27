@@ -4665,6 +4665,43 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The icon on the Home Screen follows colour and symbol, once the choice has rested; iOS says so in its own message.
+    /// At the end the standard icon is back, so that no other test meets the message.
+    @MainActor
+    func testHomeIcon() throws {
+        let app = XCUIApplication(), home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        /// iOS's message, whichever process shows it
+        func confirm(_ what: String) {
+            let here = app.alerts.firstMatch, there = home.alerts.firstMatch
+            XCTAssertTrue(waitFor(timeout: 20) { here.exists || there.exists }, "iOS does not say that \(what)")
+            (here.exists ? here : there).buttons.firstMatch.tap()
+        }
+        openSettings("look", app, ["-hp-icon", "follow"])
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        // each tap rests on its own here: a second one right behind it would meet the message of the first
+        reveal(blue, app)
+        blue.tap()
+        confirm("the icon is blue")
+        reveal(house, app)
+        house.tap()
+        confirm("the icon is a house")
+        XCTAssertTrue(blue.isSelected && house.isSelected, "the choice was not taken")
+        try save(app, "home-icon-page-de-light")
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(home.icons["HAPulse"].firstMatch.waitForExistence(timeout: 10), "no icon on the Home Screen")
+        settle()
+        try save(app, "home-icon-de-light")
+        app.activate()
+        let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
+        XCTAssertTrue(orange.waitForExistence(timeout: 10))
+        orange.tap()
+        confirm("the icon is orange")
+        reveal(pulse, app)
+        pulse.tap()
+        confirm("the standard icon is back")
+        app.terminate()
+    }
+
     /// Setting up a room's heating plan, for admins: the notice on the overview, the card under the thermostat, "Nicht
     /// nötig" and back, the window with its steps, then the times. Then with a step that fails, and with a part of Home
     /// Assistant missing. (German, light and dark)

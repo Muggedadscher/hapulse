@@ -2497,7 +2497,7 @@
   "manage.name.title": "Nome e colore",
   "manage.name.preview": "Così lo vedono tutti mentre scegli.",
   "manage.name.previewMine": "Così lo vedi tu mentre scegli.",
-  "manage.name.foot": "Visibile nel browser e nella barra laterale su iPad. L’icona nella schermata Home resta.",
+  "manage.name.foot": "Visibile nel browser, nella barra laterale su iPad e, insieme al colore d’accento, come icona dell’app su iPhone e iPad. Il cambio viene segnalato brevemente da iOS.",
   "heatingSetup.thermostat": "Termostato",
   "heatingSetup.notNeeded": "Non serve",
   "heatingSetup.offWhenOpen": "Riscaldamento spento se aperto",

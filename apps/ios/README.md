@@ -16,6 +16,7 @@ Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, 
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
 | `tools/export/` | Generator (vitest): kopiert Texte, Demo-Haus, Farben, Symbole aus dem Web und schreibt die Prüffälle. |
+| `tools/app-icons.mjs` | Zeichnet die App-Icons `Icon-<Farbe>-<Symbol>` für „Name und Farbe“ (Chromium, Aufruf oben in der Datei). Nach einer neuen Farbe oder einem neuen Symbol laufen lassen, `HomeManagementTests.homeIcons` meldet fehlende. Umgeschaltet wird in `Shell/HomeIcon.swift`, im Demo-Haus nur mit `-hp-icon follow`. |
 | `icons.json` | Liste der Web-Symbole, die die App braucht (Lucide = Strich, MDI = Fläche). Leisten und Menüs nehmen SF Symbols. |
 
 ## Die Web-Logik ist die Quelle
