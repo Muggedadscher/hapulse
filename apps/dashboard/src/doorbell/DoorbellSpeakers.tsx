@@ -100,12 +100,13 @@ export function SpeakerRows({ found, many, setting, save }: {
           />
         )}
       </Card>
-      <StatusLine status={status} onRetry={() => apply(on, setting.speakerVolume)} />
+      {/* no speaker is chosen, yet the automation is still there: the button removes it */}
+      <StatusLine status={status} off={on.length === 0} onRetry={() => apply(on, setting.speakerVolume)} />
     </>
   );
 }
 
-/** Below the speakers, or (`off`) below a doorbell that is off while its automation goes on ringing in Home Assistant. */
+/** Below the speakers. `off`: the doorbell is off or has no speaker, while its automation goes on ringing in Home Assistant. */
 export function StatusLine({ status, off, picture, onRetry }: {
   status: SpeakerStatus;
   off?: boolean;
@@ -114,13 +115,14 @@ export function StatusLine({ status, off, picture, onRetry }: {
   onRetry: () => void;
 }) {
   const t = useT();
+  const rings = t('doorbell.settings.soundOf', { name: t('doorbell.settings.speakers') });
   const text = (() => {
     switch (status.kind) {
       case 'checking': return t('doorbell.settings.speakersChecking');
       case 'saving': return t('doorbell.settings.speakersSaving');
       case 'ok': return t('doorbell.settings.speakersSaved');
       case 'missing':
-        return off ? t('doorbell.settings.soundOf', { name: t('doorbell.settings.speakers') }) : t('doorbell.settings.speakersMissing');
+        return off ? rings : t('doorbell.settings.speakersMissing');
       case 'error': return `${t(`doorbell.settings.speakersProblem.${status.problem}`)}${status.detail ? ` (${status.detail})` : ''}`;
       default: return t('doorbell.settings.speakersHint');
     }
@@ -131,6 +133,8 @@ export function StatusLine({ status, off, picture, onRetry }: {
     <div className="doorbell-settings__foot doorbell-speakers__status" role="status" data-speakers-status={status.kind} data-picture={picture || undefined}>
       {Sign && <Sign size={18} strokeWidth={2} aria-hidden="true" />}
       <div>
+        {/* the reason alone would not say that the speakers go on ringing */}
+        {off && status.kind === 'error' && <div>{rings}</div>}
         {text}
         {retry && (
           <button type="button" className="doorbell-speakers__retry" onClick={onRetry}>

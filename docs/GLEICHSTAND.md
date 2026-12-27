@@ -11,15 +11,19 @@ Zeile (`teils`, `fehlt`) nur die, von denen der App noch etwas fehlt.
 **Verglichen:** Web-Stand (F-Nummer), gegen den die App zuletzt verglichen wurde; `–` = noch nie, die App hat es nicht
 oder es ist dort nicht gemeint.
 
+**Reihenfolge (Jannick, 27.12.2026):** Neues und Umbauten werden immer für beide gebaut, zuerst in der App, danach zieht das
+Web nach. Nur im Web beginnen Fehlerkorrekturen dort und Dinge, die nur den Browser betreffen.
+
 Pflege, immer im selben PR:
 
-1. **Neue oder geänderte Funktion im Web:** Eintrag in `forkChangelog.ts` mit `app: 'same' | 'later' | 'web'` und die
+1. **Funktion im Web nachgezogen oder geändert:** Eintrag in `forkChangelog.ts` mit `app: 'same' | 'later' | 'web'` und die
    Zeile hier anpassen (Status, Grund, F-Nummer).
 2. **Neue Einstellung:** Eintrag in `packages/core/src/settingsApp.ts` (was die App damit macht). Fehlt er, schlägt
    schon `npm run typecheck` fehl.
 3. **Funktion in der App nachgezogen:** Status und „Verglichen“ hier setzen, die betroffenen Fork-Einträge von `later`
    auf `same`, gelesene Einstellungen in `settingsApp.ts` auf `read`.
-4. **Neues zuerst in der App:** Zeile mit `nur App` und dem Satz, ob das Web es bekommen soll.
+4. **Neues in der App:** Zeile mit `nur App` und „folgt im Web“, bis das Web nachgezogen ist. Bleibt es mit Absicht nur in
+   der App, steht der Grund dabei.
 
 `apps/dashboard/test/appParity.test.ts` prüft, dass Changelog, Einstellungen, Swift-Code und diese Liste zueinander passen.
 Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bleibt der Vergleich von Hand.
@@ -51,7 +55,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 | Sicherheit: Haustür (Türcontroller mit ESPHome) mit Öffnen, Aktivität, Licht und Technik | gleich | „Öffnen“ fragt im Blatt und danach mit Face ID; das Livebild läuft in der App an derselben Stelle, im Web auf der Kameraseite. Nur im Demo-Haus geprüft, der Controller ist noch nicht in Betrieb | F107 | F107 |
 | Sicherheit: Haustür mit Türkontakt („Tür offen“, Summer bis zum Aufgehen), Fingerabdrücken und Gästen | gleich | zuerst in der App gebaut (Jannick, 23.12.2026); „Fertig“ nach dem Anlernen zeigt im Web einen grünen Ring, in der App einen gefüllten Kreis; der Türkontakt wird in „Technik“ gewählt (`doorContacts`). „Zuletzt benutzt“ je Finger seit F140 auch im Web (Jannick, 26.12.2026). Das Öffnen fragt im Web ohne Face ID; die Verwaltung steht im Web auf dem iPad links unter „Licht“, in der App rechts. Nur im Demo-Haus geprüft | F122 | F122 |
 | Sicherheit: Kameras und Ereignisse | gleich | Kameras auf dem iPhone zu zweit nebeneinander statt untereinander (sonst liegen Schlösser und Türen weit unten); auf der Karte „Sicherheit“ der Übersicht „2 von 4 aktiv“ statt „2 aktiv“ | – | – |
-| Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | gleich | Übersicht, Livebild, Aufnahme ab einem Ereignis, Pause, ±15 s, Tempo, Ton, Zeitleiste mit Spulen, Datum, Filter, Ereignisliste, Clip, Schnappschuss, Bild-in-Bild, Vollbild, Einrichtung und Raumzuordnung sind da. Bewusst anders: Bei einem Sprung läuft das Video schnell bis zum Ziel (über eine Stunde Abstand springt es), auch das Bild lässt sich mit zwei Fingern zoomen, ein gehaltener Finger auf der Aufnahme spielt schneller, Clip und Schnappschuss gehen über das Teilen-Blatt von iOS, das iPhone zeigt quer nur das Bild, die Einrichtung ist ein eigenes Fenster mit dem Testergebnis in der Zeile, die Raumzuordnung zeigt Kamerabilder, Zurück führt dorthin, wo man herkam, Zertifikate müssen gültig sein, Abmelden löscht das Sentinel-Token vom Gerät | F82, F83, F95, F97, F137 | – |
+| Kameras (Sentinel): Übersicht, Kameraseite, Zeitleiste, Ereignisse | gleich | Übersicht, Livebild, Aufnahme ab einem Ereignis, Pause, ±15 s, Tempo, Ton, Zeitleiste mit Spulen, Datum, Filter, Ereignisliste, Clip, Schnappschuss, Bild-in-Bild, Vollbild, Einrichtung und Raumzuordnung sind da. Bei einem Sprung läuft das Video in beiden schnell bis zum Ziel, über eine Stunde Abstand springt es. Bewusst anders: Auch das Bild lässt sich mit zwei Fingern zoomen, ein gehaltener Finger auf der Aufnahme spielt schneller, Clip und Schnappschuss gehen über das Teilen-Blatt von iOS, das iPhone zeigt quer nur das Bild, die Einrichtung ist ein eigenes Fenster mit dem Testergebnis in der Zeile, die Raumzuordnung zeigt Kamerabilder, Zurück führt dorthin, wo man herkam, Zertifikate müssen gültig sein, Abmelden löscht das Sentinel-Token vom Gerät | F82, F83, F95, F97, F137, F141 | – |
 | Pool: Seite, Zeitplan, manueller Lauf, Verwaltung, Fenster des Chips | gleich | seit F117 folgt das Web der App: Aufbau, Pumpe mit bewegtem Wasser, Kapseln, Zeitplan-Zeile, ganze Laufzeit am Ring verschieben, kein Balkenbild ohne Lauf in 14 Tagen. Nur in der App: hochzählende Zahlen und Haptik; im Web große Zeitfelder unter dem Ring. An der echten Pumpe ungeprüft (im Winter vom Netz) | F78, F79, F102, F103, F117 | F117 |
 | Geräte | gleich | seit F115 folgt das Web der App: je Raum eine Liste (oder Kacheln), Geräte ohne Raum auf einer Unterseite, Symbol und Farbe nach dem Hauptteil, im Gerätefenster öffnet ein Tipp auf den Namen das Detail mit Verlauf; „Bearbeiten“ (Favorit und Ausblenden) ist im Web ein eigener Knopf im Fensterkopf, in der App steht es im Menü „⋯“; das gewählte Gerät ist im Web wie auf allen Seiten in der Akzentfarbe getönt, in der App grau | F115 | F115 |
 | Szenen: Tafel, Räume, letzte Aktivität, Auslösen | gleich | seit F110 folgt das Web der App: gleiche Kacheln („Aktiv“, Zahl der Geräte, Name ohne Raum), die Überschrift öffnet den Raum, ein Tipp auf die Aktivität die Details, nicht erreichbare Szenen lassen sich nicht auslösen, nach einer Woche steht das Datum, die Tafel geht ohne eigene Einstellung über die ganze Breite; im Web sind die Zahlen der Tafel wie auf allen Seiten 28 px groß (App 22) | F108, F110 | F110 |
