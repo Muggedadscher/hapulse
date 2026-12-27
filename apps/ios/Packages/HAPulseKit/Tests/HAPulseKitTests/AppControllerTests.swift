@@ -251,4 +251,28 @@ struct AppControllerTests {
         #expect(app.phase == .signedOut)
         #expect(app.problem == .generic)
     }
+
+    @Test func aLastCallBeforeSigningOut() async throws {
+        let ha = FakeHA()
+        let store = MemoryTokenStore(HATokens(hassURL: URL(string: "http://ha.test:8123")!, clientID: "", accessToken: "LLAT-1234", refreshToken: nil, expires: .distantFuture))
+        await ha.setToken("LLAT-1234")
+        let app = make(ha, store: store)
+        await app.launch()
+        let access = try await app.savedAccess()
+        #expect(access.home.absoluteString == "http://ha.test:8123" && access.token == "LLAT-1234")
+        var asked: String?
+        app.beforeSignOut = { asked = try? await app.savedAccess().token }
+        await app.signOut()
+        #expect(asked == "LLAT-1234" && app.phase == .signedOut)
+        await #expect(throws: (any Error).self) { try await app.savedAccess() }
+
+        // a server that never answers holds nobody
+        try await store.save(HATokens(hassURL: URL(string: "http://ha.test:8123")!, clientID: "", accessToken: "LLAT-1234", refreshToken: nil, expires: .distantFuture))
+        await app.launch()
+        app.beforeSignOutLimit = .milliseconds(100)
+        app.beforeSignOut = { try? await Task.sleep(for: .seconds(60)) }
+        let began = ContinuousClock.now
+        await app.signOut()
+        #expect(app.phase == .signedOut && ContinuousClock.now - began < .seconds(20))
+    }
 }

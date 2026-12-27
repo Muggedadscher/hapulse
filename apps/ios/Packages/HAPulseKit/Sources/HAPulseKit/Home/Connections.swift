@@ -5,7 +5,7 @@ import Observation
 /// and the assistant, each with how it is, and what the head says about all of them.
 public enum Connections {
     public enum Part: String, CaseIterable, Sendable, Identifiable {
-        case home, cameras, music, assistant
+        case home, cameras, music, assistant, push
         public var id: Self { self }
 
         public var icon: String {
@@ -14,6 +14,7 @@ public enum Connections {
             case .cameras: "lucide.cctv"
             case .music: "lucide.music"
             case .assistant: "lucide.sparkles"
+            case .push: "lucide.bell"
             }
         }
 
@@ -23,6 +24,7 @@ public enum Connections {
             case .cameras: l.t("cameraSource.room.title")
             case .music: l.t("nav.music")
             case .assistant: l.t("nav.assistant")
+            case .push: l.t("notify.title")
             }
         }
     }
@@ -43,6 +45,7 @@ public enum Connections {
         case cameras(Int)
         case music(version: String?, own: Bool)
         case assistant(ownAddress: Bool)
+        case push(devices: Int)
     }
 
     /// Music Assistant's answer as a state. `players`: Home Assistant has players of Music Assistant, so there is one
@@ -65,6 +68,14 @@ public enum Connections {
         }
     }
 
+    /// The notification service's answer; without Apple's key it cannot send anything yet.
+    public static func push(_ answer: Result<Push.Overview, any Error>) -> State {
+        switch answer {
+        case .success(let o): o.hasKey ? .on(.push(devices: o.devices.count)) : .missing
+        case .failure(let e): e as? Push.Problem == .absent ? .absent : .failed
+        }
+    }
+
     /// The row's second line.
     public static func note(_ state: State, _ l: Localizer) -> String {
         switch state {
@@ -76,6 +87,7 @@ public enum Connections {
         case .on(.cameras(let count)): "Sentinel · " + l.t("glas.nvr.setup.cameras", ["count": .number(Double(count))])
         case .on(.music(_, let own)): l.t(own ? "connections.ownServer" : "connections.throughHome")
         case .on(.assistant(let own)): l.t(own ? "connections.ownAddress" : "connections.found")
+        case .on(.push(let count)): l.t("notify.devices.count", ["count": .number(Double(count))])
         }
     }
 

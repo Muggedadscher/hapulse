@@ -231,6 +231,32 @@ public struct DemoHome: Sendable {
         return home
     }
 
+    /// Two smoke and two water sensors, all quiet, for the notifications (`-hp-sensors on`; the sign-in demo has them always,
+    /// the web's demo has none).
+    public func withSensors(locale: AppLocale) -> DemoHome {
+        var home = self
+        let l = Localizer(locale: locale)
+        let at = JSONValue.string(ISO8601.string(now))
+        let areas = Dictionary((registries["areas"]?.array ?? []).compactMap { a in a["area_id"]?.string.flatMap { id in a["name"]?.string.map { (id, $0) } } },
+                               uniquingKeysWith: { a, _ in a })
+        var entries: [JSONValue] = [], devices: [JSONValue] = []
+        for (kind, area) in [("smoke", "hallway"), ("smoke", "bedroom"), ("moisture", "bathroom"), ("moisture", "kitchen")] {
+            guard let room = areas[area] else { continue }
+            let id = "binary_sensor.demo_\(kind)_\(area)", device = "dev_demo_\(kind)_\(area)"
+            let name = l.t(kind == "smoke" ? "notify.demo.smoke" : "notify.demo.leak", ["room": .text(room)])
+            home.entities[id] = .object(["entity_id": .string(id), "state": "off", "last_changed": at, "last_updated": at,
+                                         "attributes": .object(["friendly_name": .string(name), "device_class": .string(kind)])])
+            devices.append(.object(["id": .string(device), "area_id": .string(area), "name": .string(name), "manufacturer": "Demo", "model": "Demo"]))
+            entries.append(.object(["entity_id": .string(id), "device_id": .string(device), "area_id": .null, "disabled_by": .null,
+                                    "entity_category": .null, "hidden_by": .null, "platform": "demo"]))
+        }
+        var r = registries.object ?? [:]
+        r["devices"] = .array((r["devices"]?.array ?? []) + devices)
+        r["entities"] = .array((r["entities"]?.array ?? []) + entries)
+        home.registries = .object(r)
+        return home
+    }
+
     /// The demo home's alarm in another state (`-hp-alarm triggered`, screenshots and UI tests); `two`: it has gone off
     /// and the garage has a panel of its own.
     public func withAlarm(_ state: String) -> DemoHome {

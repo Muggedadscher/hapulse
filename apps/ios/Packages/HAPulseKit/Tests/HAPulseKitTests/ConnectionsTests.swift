@@ -20,7 +20,8 @@ private actor Store: DeviceSecretStore {
 struct ConnectionsTests {
     typealias C = Connections
     private let allOn: [C.Part: C.State] = [.home: .on(.home(version: "2026.12.1")), .cameras: .on(.cameras(1)),
-                                            .music: .on(.music(version: "2.11.1", own: false)), .assistant: .on(.assistant(ownAddress: false))]
+                                            .music: .on(.music(version: "2.11.1", own: false)), .assistant: .on(.assistant(ownAddress: false)),
+                                            .push: .on(.push(devices: 2))]
 
     @Test func whatTheHeadSays() throws {
         let l = Localizer(locale: .de)
@@ -31,23 +32,23 @@ struct ConnectionsTests {
         #expect(head([:]) == ["Alles verbunden", "Für alle im Haus, auf jedem Gerät"])
         #expect(head([:], shared: false) == ["Alles verbunden", "Auf diesem Gerät"])
         #expect(head([.cameras: .missing]) == ["Kameras fehlen noch", "Der Rest läuft von selbst."])
-        #expect(head([.music: .failed]) == ["Musik nicht erreichbar", "3 von 4 verbunden"])
-        #expect(head([.cameras: .missing, .music: .failed]) == ["Noch nicht alles verbunden", "2 von 4 verbunden"])
+        #expect(head([.music: .failed]) == ["Musik nicht erreichbar", "4 von 5 verbunden"])
+        #expect(head([.cameras: .missing, .music: .failed]) == ["Noch nicht alles verbunden", "3 von 5 verbunden"])
         #expect(head([.music: .checking, .cameras: .missing])[0] == "Verbinde …")
         #expect(head([.home: .failed, .music: .checking]) == ["Home Assistant nicht erreichbar", "Wird wiederverbunden…"])
         // a home without music and assistant misses nothing
-        #expect(head([.music: .absent, .assistant: .absent])[0] == "Alles verbunden")
+        #expect(head([.music: .absent, .assistant: .absent, .push: .absent])[0] == "Alles verbunden")
     }
 
     @Test func theRows() throws {
         let l = Localizer(locale: .de)
         #expect(C.Part.allCases.map { C.note(allOn[$0]!, l) }
-            == ["Home Assistant 2026.12.1", "Sentinel · 1 Kamera", "Automatisch über Home Assistant", "Automatisch gefunden"])
+            == ["Home Assistant 2026.12.1", "Sentinel · 1 Kamera", "Automatisch über Home Assistant", "Automatisch gefunden", "2 Geräte"])
         #expect(C.note(.on(.cameras(2)), l) == "Sentinel · 2 Kameras")
         #expect(C.note(.on(.music(version: nil, own: true)), l) == "Eigener Server")
         #expect([C.State.missing, .failed].map { C.note($0, l) } == ["Nicht eingerichtet", "Nicht erreichbar"])
         #expect(C.summary(allOn, l) == "Alle aktiv")
-        #expect(C.summary(allOn.merging([.cameras: .missing]) { $1 }, l) == "3 von 4 verbunden")
+        #expect(C.summary(allOn.merging([.cameras: .missing]) { $1 }, l) == "4 von 5 verbunden")
         #expect(C.summary(allOn.merging([.cameras: .checking]) { $1 }, l) == "")
         #expect(C.summary([:], l) == "")
         #expect(C.shown([.music: .absent, .home: .failed, .assistant: .missing]) == [.home, .assistant])
@@ -70,6 +71,11 @@ struct ConnectionsTests {
         #expect(C.assistant(.unavailable, ownAddress: false) == .absent)
         #expect(C.assistant(.unavailable, ownAddress: true) == .failed)
         #expect(C.assistant(.offline, ownAddress: false) == .failed)
+        func push(key: Bool) -> Push.Overview { .init(homeConnected: true, keyProduction: false, keySandbox: key, lastAt: nil, problem: false, devices: []) }
+        #expect(C.push(.success(push(key: true))) == .on(.push(devices: 0)))
+        #expect(C.push(.success(push(key: false))) == .missing)
+        #expect(C.push(.failure(Push.Problem.absent)) == .absent)
+        #expect(C.push(.failure(Push.Problem.failed)) == .failed)
     }
 
     @Test func aSlowOneHoldsUpNobody() async throws {
