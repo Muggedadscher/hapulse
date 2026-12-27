@@ -41,6 +41,9 @@ export interface LivePayloadOptions {
   ring?: boolean;
 }
 
+/** With two cards iOS stacks them: an open door stays in front, its button within reach; closed, it goes behind the oven. */
+const rank = (card: LiveCard): number => (card.kind === 'oven' ? 60 : card.content.phase === 'closed' ? 50 : 70);
+
 export function livePayload(card: LiveCard, o: LivePayloadOptions): Record<string, unknown> {
   const words = (t: Text) => renderText(t, o.device.locale, o.timeZone);
   const text = startText(card);
@@ -60,7 +63,7 @@ export function livePayload(card: LiveCard, o: LivePayloadOptions): Record<strin
         : {}),
       ...(o.event === 'start' || o.ring ? { alert: { ...alert, ...(o.ring ? { sound: 'default' } : {}) } } : {}),
       ...(o.event === 'end' ? { 'dismissal-date': sec(card.content.phase === 'closed' ? o.now + CLOSED_SHOWN_MS : o.now) } : { 'stale-date': sec(o.now + STALE_MS) }),
-      'relevance-score': card.kind === 'oven' ? 60 : 50,
+      'relevance-score': rank(card),
     },
   };
 }

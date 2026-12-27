@@ -4718,7 +4718,7 @@ final class ScreenshotTests: XCTestCase {
             board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0)).press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
             XCTAssertTrue(labelled(words).waitForExistence(timeout: 10), "\(live): no card")
             // iOS asks once below the first card whether the app may go on with them
-            for allow in ["Erlauben", "Allow"] where board.buttons[allow].firstMatch.exists { board.buttons[allow].firstMatch.tap() }
+            for allow in ["Immer erlauben", "Always Allow", "Erlauben", "Allow"] where board.buttons[allow].firstMatch.exists { board.buttons[allow].firstMatch.tap() }
             settle()
             try save(app, "live-\(live)-de")
             if live == "open" {

@@ -119,11 +119,11 @@ final class HouseCards {
     /// the card old after a minute, and it shows the open door again (`HouseWords.shown`). false: Home Assistant refused.
     func close(_ card: String, _ call: @MainActor (String) async -> Bool) async -> Bool {
         guard let a = Activity<HouseActivity>.activities.first(where: { $0.attributes.id == card && Self.stands($0) }) else { return true }
-        let before = a.content.state, stale = a.content.staleDate, rank = a.content.relevanceScore
-        await CardCalls.update(a.id, HouseWords.closing(before), stale: .now + 60, rank: rank)
+        let before = a.content.state, stale = a.content.staleDate
+        await CardCalls.update(a.id, HouseWords.closing(before), stale: .now + 60)
         guard await call(a.attributes.entity) else {
             // unless the service has changed it meanwhile
-            if a.content.state.phase == .closing { await CardCalls.update(a.id, before, stale: stale, rank: rank) }
+            if a.content.state.phase == .closing { await CardCalls.update(a.id, before, stale: stale) }
             return false
         }
         if HouseDemo.isDemo(a.attributes) {
@@ -142,7 +142,7 @@ final class HouseCards {
             let old = Activity<HouseActivity>.activities.filter { $0.attributes.kind == card.kind && HouseDemo.isDemo($0.attributes) }.map(\.id)
             for id in old { await CardCalls.end(id) }
         }
-        guard enabled, let a = try? Activity.request(attributes: card, content: .init(state: state, staleDate: nil), pushType: nil) else { return false }
+        guard enabled, let a = try? Activity.request(attributes: card, content: .init(state: state, staleDate: nil, relevanceScore: state.phase.rank), pushType: nil) else { return false }
         let id = a.id
         if state.phase == .closed { await CardCalls.end(id, state, .usual) }
         guard !still, card.kind == .oven else { return true }
@@ -175,17 +175,17 @@ private enum CardCalls {
         case .after(let date): .after(date)
         }
         for a in Activity<HouseActivity>.activities where a.id == id {
-            await a.end(last.map { ActivityContent(state: $0, staleDate: nil) }, dismissalPolicy: policy)
+            await a.end(last.map { ActivityContent(state: $0, staleDate: nil, relevanceScore: $0.phase.rank) }, dismissalPolicy: policy)
         }
     }
 
     /// `ready`: iOS lights up the screen, sounds and says this.
     @concurrent
-    static func update(_ id: String, _ state: HouseActivity.ContentState, stale: Date? = nil, rank: Double = 0, ready: String? = nil) async {
+    static func update(_ id: String, _ state: HouseActivity.ContentState, stale: Date? = nil, ready: String? = nil) async {
         // iOS looks the words up in the app's own tables; not found, it shows them as they are
         let alert = ready.map { AlertConfiguration(title: LocalizedStringResource(stringLiteral: $0), body: "", sound: .default) }
         for a in Activity<HouseActivity>.activities where a.id == id {
-            await a.update(ActivityContent(state: state, staleDate: stale, relevanceScore: rank), alertConfiguration: alert)
+            await a.update(ActivityContent(state: state, staleDate: stale, relevanceScore: state.phase.rank), alertConfiguration: alert)
         }
     }
 }

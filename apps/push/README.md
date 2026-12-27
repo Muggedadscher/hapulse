@@ -32,6 +32,7 @@ wenn die App geschlossen ist (ab iOS 18), ändert und beendet sie. Ein Schalter 
 | Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt als an | einmal, wenn er vorgeheizt ist |
 | Garagentor (`cover` mit `garage` oder `gate`) | seit 10 Minuten offen | zu, danach noch 2 Minuten „Geschlossen“ | keiner |
 
+- Zwei Karten stapelt iOS. Vorn liegt das offene Tor mit „Schließen“, das geschlossene hinter dem Backofen (`relevance-score`).
 - „Vorgeheizt“ meldet der Ofen nur für etwa 6 Sekunden und nach jeder neuen Temperatur wieder; es zählt das erste Mal. Kommt es
   25 Minuten nicht (z. B. beim Auftauen), steht dort „Eingeschaltet“.
 - „Niemand zu Hause“ steht nur da, wenn Home Assistant von jeder Person weiß, wo sie ist, und keine zu Hause ist.

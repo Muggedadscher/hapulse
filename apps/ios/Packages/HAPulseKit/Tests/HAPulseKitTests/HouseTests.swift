@@ -63,6 +63,12 @@ import HAPulsePush
         #expect(HouseDemo.oven(step: HouseDemo.steps - 1).phase == .heating)
     }
 
+    /// iOS stacks the cards of an app: the open door with its button lies in front of the oven, the closed one behind it.
+    @Test func theDoorInFront() {
+        let oven: [HouseActivity.Phase] = [.heating, .ready, .on], open: [HouseActivity.Phase] = [.open, .closing]
+        #expect(oven.allSatisfy { o in open.allSatisfy { $0.rank > o.rank } && HouseActivity.Phase.closed.rank < o.rank })
+    }
+
     @Test func aTap() throws {
         let card = HouseActivity(id: "1", kind: .garage, entity: "cover.garage & hof", name: "Garage", since: 0, locale: "de")
         #expect(HouseActivity.entity(of: try #require(card.url)) == "cover.garage & hof")

@@ -31,6 +31,16 @@ public struct HouseActivity: Codable, Hashable, Sendable {
     public enum Phase: String, Codable, Hashable, Sendable {
         case heating, ready, on
         case open, closing, closed
+
+        /// iOS's `relevanceScore`, as the service sends it (`livepost.ts`). With two cards iOS stacks them: an open door
+        /// stays in front, its button within reach; closed, it goes behind the oven.
+        public var rank: Double {
+            switch self {
+            case .open, .closing: 70
+            case .heating, .ready, .on: 60
+            case .closed: 50
+            }
+        }
     }
 
     /// What changes while the card stands.

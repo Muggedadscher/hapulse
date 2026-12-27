@@ -299,6 +299,18 @@ describe('delivery', () => {
     expect(store.data.liveDevices).toEqual({});
   });
 
+  it('puts an open door in front of the oven, a closed one behind it', () => {
+    ovenOn();
+    const score = (kind: 'oven' | 'garage', phase: 'heating' | 'open' | 'closing' | 'closed') => {
+      const c = { ...card()!, kind, content: { ...card()!.content, phase } };
+      const { aps } = livePayload(c, { event: 'update', device: { locale: 'de-DE' }, now: clock, timeZone: 'Europe/Berlin' }) as { aps: Record<string, number> };
+      return aps['relevance-score']!;
+    };
+    expect(score('garage', 'open')).toBeGreaterThan(score('oven', 'heating'));
+    expect(score('garage', 'closing')).toBeGreaterThan(score('oven', 'heating'));
+    expect(score('garage', 'closed')).toBeLessThan(score('oven', 'heating'));
+  });
+
   it('stays below 4 KB, with every text in every language', () => {
     ovenOn();
     const c = { ...card()!, name: 'Ä'.repeat(80), content: { ...card()!.content, curve: Array.from({ length: CURVE_POINTS }, () => 1234) } };

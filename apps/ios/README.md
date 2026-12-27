@@ -139,6 +139,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   über Apple, die App gibt ihm dafür Apples Adressen weiter (`HouseCards`) und lebt dabei nicht. Name und Felder von
   `HouseActivity` sind die Schnittstelle zum Dienst: nie nur auf einer Seite ändern. „Schließen“ (`CloseGarage`) läuft in der
   App im Hintergrund und verlangt ein entsperrtes iPhone; öffnen lässt sich von einer Karte aus nichts. Höchstens 160 pt hoch.
+  Zwei Karten stapelt iOS: das offene Tor liegt vorn, das geschlossene hinter dem Backofen (`Phase.rank`, gleich in `livepost.ts`).
   Im Demo-Haus startet die App sie selbst (Verbindungen → Mitteilungen). Startwert
   `-hp-live heating|ready|open|closed|both`, UI-Test `testLiveCards`.
 - Sprache: die App erklärt die sieben Web-Sprachen in `project.yml` (`CFBundleLocalizations`); iOS bietet dann in den
