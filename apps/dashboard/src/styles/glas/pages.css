@@ -294,12 +294,6 @@
   max-width: 100%;
 }
 
-/* the sources' legend above the chart: Footnote in label2 */
-:root[data-style='glas'] .energy-page .energy-card__header .energy-legend__item {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
-
 /* ---- Capped card without its own scroll body (Page.css "Fallback", grid pages): the whole card scrolls under a
    sticky title, so the title stays in the surface as on the overview ---- */
 :root[data-style='glas']
@@ -554,4 +548,3 @@
 :root[data-style='glas'] .page > .empty-state > .empty-state__action {
   margin-top: 16px;
 }
-

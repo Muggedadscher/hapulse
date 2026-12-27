@@ -357,7 +357,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 58px;
   border-top: 0.5px solid var(--g-sep);
 }
@@ -466,7 +466,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 16px;
   border-top: 0.5px solid var(--g-sep);
 }
@@ -591,7 +591,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 16px;
   border-top: 0.5px solid var(--g-sep);
 }
@@ -615,17 +615,62 @@
   }
 }
 
-/* ---- Set up a plan (Etappe 4) ----
-   The card stands like the plan card, its two buttons at the foot right; skipped, it is one line with "Doch
-   einrichten". In the window the thermostats and contacts are rows in `group` with the selection circle 24 of iOS
-   (empty: a ring in label-3, chosen: the prominent fill with ✓), what the setup does in a `warnSoft` box, the address to
-   allow in Home Assistant in `fill` (selected with one tap). */
+/* ---- Set up a plan (Etappe 4), as in the app ----
+   The card: a grey symbol, the text and under it the two buttons 40 high. In the window the thermostats and contacts are
+   rows with a selection circle 24 at the end (empty: a ring in label-3, chosen: the accent ink with ✓), what the setup
+   does or what is missing in a box, one wide button at the foot. Then the steps with a disc 26 each, and at the end the
+   green check over what holds now. */
 :root[data-style='glas'] .heating-setup-card {
   padding-bottom: 16px;
 }
 
+:root[data-style='glas'] .heating-setup-card .heating-card__head {
+  align-items: flex-start;
+}
+
+:root[data-style='glas'] .heating-setup-card .heating-card__name {
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .heating-setup-card .heating-card__status {
+  margin-top: 2px;
+  font: 400 15px / 20px var(--g-font);
+}
+
 :root[data-style='glas'] .heating-setup-card__actions {
   gap: 8px;
+  margin-top: 12px;
+}
+
+:root[data-style='glas'] .heating-setup-card__actions .btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .heating-setup-card__actions .btn--secondary {
+  background: var(--g-fill);
+  color: var(--g-label);
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .heating-setup-card__actions .btn--secondary:hover:not(:disabled) {
+    background: var(--g-fill-2);
+  }
+}
+
+:root[data-style='glas'] .heating-setup:focus {
+  outline: none;
+}
+
+:root[data-style='glas'] .modal-backdrop[data-g-pres='dialog'] > .modal-panel.heating-setup-panel--narrow {
+  max-width: 480px;
+}
+
+:root[data-style='glas'] .heating-setup:not([data-phase='form']) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 :root[data-style='glas'] .heating-setup__check {
@@ -635,17 +680,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:root[data-style='glas'] .heating-setup__check:hover:not(:disabled) {
-  background: transparent;
-}
-
 @media (hover: hover) {
-  :root[data-style='glas'] .heating-setup__check:hover:not(:disabled) {
+  :root[data-style='glas'] .heating-setup__check:hover {
     background: var(--g-hover);
   }
 }
 
-:root[data-style='glas'] .heating-setup__check:active:not(:disabled) {
+:root[data-style='glas'] .heating-setup__check:active {
   background: var(--g-hover);
 }
 
@@ -654,29 +695,40 @@
   outline-offset: -2px;
 }
 
-/* the hairline starts at the text, after the circle (16 + 24 + 12) */
-:root[data-style='glas'] .heating-setup__check + .heating-setup__check::before {
-  left: 52px;
+/* the ring follows the corners of the list, which cuts what stands over */
+:root[data-style='glas'] .heating-setup__check:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+:root[data-style='glas'] .heating-setup__check:last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
 
 :root[data-style='glas'] .heating-setup__box {
   width: 24px;
   height: 24px;
-  border: 0;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--g-label-3);
-  color: var(--g-on-prominent);
+  color: var(--g-group);
+  transition: background-color 150ms ease;
+}
+
+:root[data-style='glas'] .heating-setup__box > svg {
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 150ms ease, scale var(--g-d-snappy) var(--g-spring-snappy);
 }
 
 :root[data-style='glas'] .heating-setup__box--on {
-  background: var(--g-prominent);
+  background: var(--g-accent-ink);
   box-shadow: none;
 }
 
-:root[data-style='glas'] .heating-setup__check-name {
-  color: var(--g-label);
-  font-size: 17px;
-  line-height: 22px;
+:root[data-style='glas'] .heating-setup__box--on > svg {
+  opacity: 1;
+  scale: 1;
 }
 
 :root[data-style='glas'] .heating-setup__check-sub {
@@ -685,26 +737,148 @@
   line-height: 18px;
 }
 
-:root[data-style='glas'] .heating-setup__effect {
-  margin: 14px 0 0;
-  padding: 12px 16px;
-  border-radius: 18px;
-  background: var(--g-warn-soft);
+:root[data-style='glas'] .heating-setup__pick {
+  color: var(--g-red-ink);
+}
+
+:root[data-style='glas'] .heating-setup .heating-sheet__temp-icon {
+  background: none;
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .heating-setup__note {
+  gap: 12px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 20px;
+  background: var(--g-accent-soft);
   color: var(--g-label);
   font: 400 15px / 20px var(--g-font);
 }
 
-:root[data-style='glas'] .heating-setup__problem {
-  gap: 8px;
-  margin-top: 0;
+:root[data-style='glas'] .heating-setup__note > svg {
+  color: var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .heating-setup__note--problem {
+  background: var(--g-red-soft);
+}
+
+:root[data-style='glas'] .heating-setup__note--problem > svg {
+  color: var(--g-red);
 }
 
 :root[data-style='glas'] .heating-setup__origin {
-  margin: 0 16px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--g-fill);
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--g-group);
   color: var(--g-label);
   font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .heating-setup__foot {
+  gap: 10px;
+}
+
+:root[data-style='glas'] .modal-footer .heating-setup__foot .btn {
+  flex: none;
+  width: 100%;
+}
+
+:root[data-style='glas'] :is(.heating-setup__steps, .heating-setup__done) {
+  margin-top: 4px;
+  border-radius: 26px;
+  background: var(--g-group);
+}
+
+:root[data-style='glas'] .heating-setup__steps {
+  padding: 12px 18px;
+}
+
+:root[data-style='glas'] .heating-setup__step {
+  gap: 14px;
+  min-height: 46px;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .heating-setup__step:is([data-look='now'], [data-look='failed']) {
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .heating-setup__step[data-look='waiting'] {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .heating-setup__dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-on-badge);
+}
+
+:root[data-style='glas'] .heating-setup__step[data-look='done'] .heating-setup__dot {
+  background: var(--g-green);
+  animation: g-setup-pop var(--g-d-bouncy) var(--g-spring-bouncy);
+}
+
+:root[data-style='glas'] .heating-setup__step[data-look='failed'] .heating-setup__dot {
+  background: var(--g-red);
+  animation: g-setup-pop var(--g-d-bouncy) var(--g-spring-bouncy);
+}
+
+/* the step under way: a ring with a turning arc; it stands still with reduced motion */
+:root[data-style='glas'] .heating-setup__step[data-look='now'] .heating-setup__dot {
+  border: 3px solid var(--g-fill);
+  border-top-color: var(--g-accent);
+  background: none;
+  animation: g-spin 900ms linear infinite;
+}
+
+:root[data-style='glas'] .heating-setup__done {
+  gap: 3px;
+  padding: 22px 18px 18px;
+}
+
+:root[data-style='glas'] .heating-setup__done-check {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 9px;
+  border-radius: 50%;
+  background: var(--g-green-soft);
+  color: var(--g-green-ink);
+  animation: g-setup-pop var(--g-d-bouncy) var(--g-spring-bouncy);
+}
+
+:root[data-style='glas'] .heating-setup__done-value {
+  color: var(--g-label);
+  font: 700 22px / 28px var(--g-font);
+}
+
+:root[data-style='glas'] .heating-setup__done-text {
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+}
+
+@keyframes g-setup-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] :is(.heating-setup__dot, .heating-setup__done-check) {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] :is(.heating-sheet__list, .heating-setup__note) {
+    border: 1px solid CanvasText;
+  }
 }

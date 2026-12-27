@@ -311,28 +311,6 @@
   background: var(--bg-raised);
 }
 
-/* Resuming / callback spinner state */
-.onboarding__card--connecting {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 3rem 2rem;
-}
-
-.onboarding__resume-spinner {
-  width: 28px;
-  height: 28px;
-  border-width: 3px;
-  color: var(--accent);
-}
-
-.onboarding__resume-text {
-  font-size: 1rem;
-  color: var(--text-dim);
-  margin: 0;
-}
-
 /* Secondary connect button (token form) */
 .onboarding__connect-btn--secondary {
   background: var(--bg-card);

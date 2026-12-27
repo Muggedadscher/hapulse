@@ -1,6 +1,5 @@
 /* [fork] Glas — the energy page (plan docs/glas/PLAN-ETAPPE-5.md K90, K92, §7.11; GLAS-DESIGN §2.4, §7.9, §7.27,
-   §7.31, §7.34): the hero (a tafel, tafel.css), the sources chart in the grid and solar
-   colours of the overview's energy card, the solar meter, the devices' bars, water and gas (one meter: its value as
+   §7.31, §7.34): the hero (a tafel, tafel.css), the devices' bars, water and gas (one meter: its value as
    the figure), the "not configured" state and the cards dimmed while another period loads. Only presentation: the
    contents N1–N9 stay. The card titles and the columns are the frame (pages.css); the segment's
    size is controls.css (`g-seg--energy`, the same as on the overview), its markup the [fork] switch in
@@ -8,108 +7,19 @@
 
 /* ---- Hero: a tafel (components/glas/tafel/EnergyTafel.tsx, styles/glas/tafel.css; GLAS-DESIGN §7.34) ---- */
 
-/* ---- Sources (§2.4, §7.9): the legend's swatches are dots 8; the bars grid grey below and solar yellow above (in the
-   light mode with its 1-px edge, yellow on white is too light), 1.5 px between both, rounded only on top, on a solid
-   base line. Width and gap by the number of bars as on the overview's card: up to 12 (week, year) at most 26 wide with
-   gaps of 4, up to 24 (day) 14 and 3, more (month) 10 and 3. They grow from the base line like there. ---- */
-:root[data-style='glas'] .energy-page .energy-legend {
-  gap: 12px;
-}
-
-:root[data-style='glas'] .energy-page .energy-legend__item {
-  gap: 6px;
-}
-
-:root[data-style='glas'] .energy-page .energy-legend__swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-:root[data-style='glas'] .energy-page :is(.energy-legend__swatch--grid, .energy-total__dot--grid) {
-  background: var(--g-chart-netz);
-}
-
-:root[data-style='glas'] .energy-page :is(.energy-legend__swatch--solar, .energy-total__dot--solar) {
-  background: var(--g-chart-solar);
-  box-shadow: inset 0 0 0 1px var(--g-chart-solar-edge);
-}
-
-:root[data-style='glas'] .energy-page .energy-chart {
-  --g-en-max: 26px;
-  --g-en-r: 6px;
-  gap: 4px;
-  border-bottom: 1px solid var(--g-sep-strong);
-}
-
-:root[data-style='glas'] .energy-page .energy-chart:has(> :nth-child(13)) {
-  --g-en-max: 14px;
-  --g-en-r: 4px;
-  gap: 3px;
-}
-
-:root[data-style='glas'] .energy-page .energy-chart:has(> :nth-child(25)) {
-  --g-en-max: 10px;
-  --g-en-r: 3px;
-}
-
-:root[data-style='glas'] .energy-page .energy-chart__col {
-  justify-content: center;
-}
-
-:root[data-style='glas'] .energy-page .energy-chart__stack {
-  max-width: var(--g-en-max);
-  gap: 1.5px;
-  transform-origin: 50% 100%;
-  animation: g-en-grow 0.6s var(--g-spring-bouncy) both;
-}
-
-:root[data-style='glas'] .energy-page .energy-chart__seg {
-  border-radius: 0;
-}
-
-:root[data-style='glas'] .energy-page .energy-chart__seg--grid {
-  background: var(--g-chart-netz);
-}
-
-:root[data-style='glas'] .energy-page .energy-chart__seg--solar {
-  border-radius: var(--g-en-r) var(--g-en-r) 0 0;
-  background: var(--g-chart-solar);
-  box-shadow: inset 0 0 0 1px var(--g-chart-solar-edge);
-}
-
-/* without solar in the bar the grid part is its top */
-:root[data-style='glas']
-  .energy-page
-  .g-no-solar
-  > .energy-chart__seg--grid {
-  border-radius: var(--g-en-r) var(--g-en-r) 0 0;
-}
-
 :root[data-style='glas'] .energy-page .energy-empty {
   padding: 4px 0;
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
 }
 
-/* the totals below the chart: dot 8, label 15/20 label2, value 15/20 600; a hairline above */
-:root[data-style='glas'] .energy-page .energy-sources__totals {
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 0.5px solid var(--g-sep);
-}
-
-:root[data-style='glas'] .energy-page .energy-total {
-  gap: 10px;
-}
-
-:root[data-style='glas'] .energy-page :is(.energy-total__label, .energy-kv__label) {
+:root[data-style='glas'] .energy-page .energy-kv__label {
   min-width: 0;
   color: var(--g-label-2);
   font: 400 15px / 20px var(--g-font);
 }
 
-:root[data-style='glas'] .energy-page :is(.energy-total__value, .energy-kv__value) {
+:root[data-style='glas'] .energy-page .energy-kv__value {
   flex: none;
   color: var(--g-label);
   font: 600 15px / 20px var(--g-font);
@@ -165,25 +75,8 @@
 
 /* ---- Solar: the figures as rows 15/20 (with the totals above), the meter 6 high on `fill` in the solar yellow with
    its edge, its line 13/18 label2 ---- */
-:root[data-style='glas'] .energy-page :is(.energy-solar__rows, .energy-kv-list) {
+:root[data-style='glas'] .energy-page .energy-kv-list {
   gap: 8px;
-}
-
-:root[data-style='glas'] .energy-page .energy-solar__meter {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .energy-page .energy-solar__meter-fill {
-  border-radius: 3px;
-  background: var(--g-chart-solar);
-  box-shadow: inset 0 0 0 1px var(--g-chart-solar-edge);
-}
-
-:root[data-style='glas'] .energy-page .energy-solar__meter-label {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
 }
 
 /* ---- Water with one meter and gas: the card is only its figure. The title above the surface like the other cards
@@ -323,16 +216,9 @@
 
 /* Reduced motion (§6.4): the bars fade in over 200 ms like the overview's, nothing grows. !important answers
    upstream's global switch-off (global.css, K38). */
-@media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] .energy-page .energy-chart__stack {
-    animation-name: g-fade-in !important;
-    animation-duration: 200ms !important;
-    animation-timing-function: ease !important;
-  }
-}
 
 @media (forced-colors: active) {
-  :root[data-style='glas'] .energy-page :is(.energy-device__bar-wrap, .energy-solar__meter) {
+  :root[data-style='glas'] .energy-page .energy-device__bar-wrap {
     border: 1px solid CanvasText;
   }
 
@@ -637,7 +523,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 58px;
   border-top: 0.5px solid var(--g-sep);
 }
@@ -732,7 +618,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 16px;
   border-top: 0.5px solid var(--g-sep);
 }
@@ -1304,7 +1190,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 58px;
   border-top: 0.5px solid var(--g-sep);
 }

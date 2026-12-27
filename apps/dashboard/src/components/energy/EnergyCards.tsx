@@ -1,16 +1,13 @@
 /**
- * Energy dashboard cards — hero, sources chart, devices, solar, water, gas.
+ * Energy dashboard cards — devices, water, gas (sources and solar: components/energy/fork [fork]).
  * All driven by the computed EnergyDashboard. The "not configured" prompt: EnergyNotConfigured.tsx [fork].
  */
 
 import React from 'react';
 import {
-  Zap,
-  Sun,
   Plug,
   Flame,
   Droplets,
-  // [fork] draft v5
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { useT, useLocale } from '../../i18n/useT'; // [fork] useLocale
@@ -79,88 +76,6 @@ export function PeriodSelector({
   );
 }
 
-export function EnergySourcesCard({ dashboard }: { dashboard: EnergyDashboard }) {
-  const t = useT();
-  const locale = useLocale(); // [fork] number formatting
-  const { series } = dashboard;
-  const max = Math.max(
-    0.001,
-    ...series.map((p) => p.gridConsumed + p.solar)
-  );
-
-  return (
-    <Card className="energy-sources">
-      <div className="energy-card__header">
-        <div className="energy-card__title-row">
-          <span className="energy-card__icon-chip" aria-hidden="true">
-            <Zap size={16} strokeWidth={1.75} />
-          </span>
-          <span className="energy-card__title">{t('energy.sources.title')}</span>
-        </div>
-        <div className="energy-legend">
-          {dashboard.hasGrid && (
-            <span className="energy-legend__item">
-              <span className="energy-legend__swatch energy-legend__swatch--grid" />
-              {t('energy.sources.legendGrid')}
-            </span>
-          )}
-          {dashboard.hasSolar && (
-            <span className="energy-legend__item">
-              <span className="energy-legend__swatch energy-legend__swatch--solar" />
-              {t('energy.sources.legendSolar')}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {series.length === 0 ? (
-        <p className="energy-empty">{t('energy.sources.empty')}</p>
-      ) : (
-        <div className="energy-chart" role="img" aria-label={t('energy.sources.chartAria')}>
-          {series.map((p) => (
-            <div key={p.start} className="energy-chart__col">
-              <div className={`energy-chart__stack${p.solar === 0 ? ' g-no-solar' : ''}`}>{/* [fork] */}
-                <div
-                  className="energy-chart__seg energy-chart__seg--solar"
-                  style={{ height: `${(p.solar / max) * 100}%` }}
-                />
-                <div
-                  className="energy-chart__seg energy-chart__seg--grid"
-                  style={{ height: `${(p.gridConsumed / max) * 100}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="energy-sources__totals">
-        {dashboard.hasGrid && (
-          <div className="energy-total">
-            <span className="energy-total__dot energy-total__dot--grid" />
-            <span className="energy-total__label">{t('energy.sources.totalFromGrid')}</span>
-            <span className="energy-total__value data-font">{fmtEnergy(dashboard.gridConsumed, locale)} kWh</span>
-          </div>
-        )}
-        {dashboard.hasSolar && (
-          <div className="energy-total">
-            <span className="energy-total__dot energy-total__dot--solar" />
-            <span className="energy-total__label">{t('energy.sources.totalSolarProduced')}</span>
-            <span className="energy-total__value data-font">{fmtEnergy(dashboard.solarProduced, locale)} kWh</span>
-          </div>
-        )}
-        {dashboard.hasGrid && (
-          <div className="energy-total">
-            <span className="energy-total__dot energy-total__dot--return" />
-            <span className="energy-total__label">{t('energy.sources.totalReturnedToGrid')}</span>
-            <span className="energy-total__value data-font">{fmtEnergy(dashboard.gridReturned, locale)} kWh</span>
-          </div>
-        )}
-      </div>
-    </Card>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Devices card
 // ---------------------------------------------------------------------------
@@ -200,47 +115,6 @@ export function EnergyDevicesCard({ dashboard }: { dashboard: EnergyDashboard })
           ))}
         </ul>
       )}
-    </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Solar card
-// ---------------------------------------------------------------------------
-
-export function EnergySolarCard({ dashboard }: { dashboard: EnergyDashboard }) {
-  const t = useT();
-  const locale = useLocale(); // [fork] number formatting
-  const produced = dashboard.solarProduced;
-  const selfPct = produced > 0 ? Math.round((dashboard.solarSelfConsumed / produced) * 100) : 0;
-
-  return (
-    <Card className="energy-solar">
-      <div className="energy-card__header">
-        <div className="energy-card__title-row">
-          <span className="energy-card__icon-chip energy-card__icon-chip--accent" aria-hidden="true">
-            <Sun size={16} strokeWidth={1.75} />
-          </span>
-          <span className="energy-card__title">{t('energy.solar.title')}</span>
-        </div>
-        <span className="energy-card__sub data-font">{fmtEnergy(produced, locale)} kWh</span>
-      </div>
-
-      <div className="energy-solar__rows">
-        <div className="energy-kv">
-          <span className="energy-kv__label">{t('energy.solar.selfConsumed')}</span>
-          <span className="energy-kv__value data-font">{fmtEnergy(dashboard.solarSelfConsumed, locale)} kWh</span>
-        </div>
-        <div className="energy-kv">
-          <span className="energy-kv__label">{t('energy.solar.returnedToGrid')}</span>
-          <span className="energy-kv__value data-font">{fmtEnergy(dashboard.gridReturned, locale)} kWh</span>
-        </div>
-      </div>
-
-      <div className="energy-solar__meter" aria-hidden="true">
-        <div className="energy-solar__meter-fill" style={{ width: `${selfPct}%` }} />
-      </div>
-      <span className="energy-solar__meter-label">{t('energy.solar.selfConsumedPercent', { percent: selfPct })}</span>
     </Card>
   );
 }

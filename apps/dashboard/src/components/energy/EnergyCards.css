@@ -42,8 +42,6 @@
   color: var(--accent);
   flex-shrink: 0;
 }
-
-.energy-card__icon-chip--accent { background: var(--accent-soft); color: var(--accent); }
 .energy-card__icon-chip--info   { background: var(--info-soft);   color: var(--info); }
 .energy-card__icon-chip--danger { background: var(--danger-soft); color: var(--danger); }
 
@@ -85,114 +83,6 @@
 .card.energy-hero:hover {
   background-color: var(--bg-card-hover);
   background-image: var(--hero-grad);
-}
-
-/* ---- Sources chart ---- */
-.energy-legend {
-  display: flex;
-  gap: 0.875rem;
-}
-
-.energy-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.75rem;
-  color: var(--text-dim);
-}
-
-.energy-legend__swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-
-.energy-legend__swatch--grid  { background: var(--info); }
-.energy-legend__swatch--solar { background: var(--accent); }
-
-.energy-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  /* Fixed (definite) height so the columns' percentage heights always resolve —
-     a flex:1 height isn't "definite" for % children when the card isn't being
-     stretched (e.g. inside the edit-mode outline), which collapsed the bars. */
-  height: 150px;
-  flex: none;
-}
-
-.energy-chart__col {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  min-width: 0;
-}
-
-.energy-chart__stack {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 1px;
-}
-
-.energy-chart__seg {
-  width: 100%;
-  border-radius: 2px;
-  min-height: 0;
-  transition: height 300ms ease-out;
-}
-
-.energy-chart__seg--grid {
-  background: var(--info);
-  border-radius: 0 0 2px 2px;
-}
-
-.energy-chart__seg--solar {
-  background: var(--accent);
-  border-radius: 2px 2px 0 0;
-}
-
-.energy-chart__col:first-child .energy-chart__seg--grid { border-bottom-left-radius: 3px; }
-
-.energy-sources__totals {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--line);
-}
-
-.energy-total {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.energy-total__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.energy-total__dot--grid   { background: var(--info); }
-.energy-total__dot--solar  { background: var(--accent); }
-.energy-total__dot--return { background: var(--positive); }
-
-.energy-total__label {
-  flex: 1;
-  font-size: 0.875rem;
-  color: var(--text-dim);
-}
-
-.energy-total__value {
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
 }
 
 /* ---- Devices ---- */
@@ -245,7 +135,6 @@
 }
 
 /* ---- Solar ---- */
-.energy-solar__rows,
 .energy-kv-list {
   display: flex;
   flex-direction: column;
@@ -272,24 +161,4 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-}
-
-.energy-solar__meter {
-  height: 8px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  margin-top: auto;
-}
-
-.energy-solar__meter-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: var(--radius-pill);
-  transition: width 300ms ease-out;
-}
-
-.energy-solar__meter-label {
-  font-size: 0.75rem;
-  color: var(--text-faint);
 }

@@ -3852,7 +3852,7 @@ module.exports = function pages(h) {
 
       if (menuPart('chips')) {
         for (const [device, mode] of [['phone', 'light'], ['desktop', 'dark']]) {
-          // every chip: its window's subtitle is the chip's value (the pool's window says it in its panel, as in the app),
+          // every chip: its window's subtitle is the chip's value (the pool's and the alarm's window say it in their panel, as in the app),
           // both starting with a capital; where the chip says it shorter (who is home, all shut), the pair stands in SHORT
           const SHORT = { people: ['Alice', say('home.summaryChips.peopleCount.one', 1)], doors: [DE['glas.chips.doorsShut'], DE['home.summaryChips.allClosed']],
             garage: [DE['glas.tafel.garageClosed'], DE['home.summaryChips.allClosed']] };
@@ -3868,7 +3868,7 @@ module.exports = function pages(h) {
                 }
                 await reachClick(page, chipSel(id));
                 const h = await head(page);
-                rows[id] = { ok: (SHORT[id] ? label === SHORT[id][0] && h.subtitle === SHORT[id][1] : h.subtitle === (id === 'pool' ? null : label)) && h.titleCap && h.subCap !== false && h.titleCss === 'none none' && (h.subCss ?? 'none none') === 'none none', label, ...h };
+                rows[id] = { ok: (SHORT[id] ? label === SHORT[id][0] && h.subtitle === SHORT[id][1] : h.subtitle === (id === 'pool' || id === 'alarm' ? null : label)) && h.titleCap && h.subCap !== false && h.titleCss === 'none none' && (h.subCss ?? 'none none') === 'none none', label, ...h };
                 await shut(page);
               }
               const counts = rows.lights.label === say('home.summaryChips.lightsCount.other', 6)

@@ -19,6 +19,7 @@ import { useConnectionStore, hasResumableConnection } from '../stores/connection
 import { AppRouter } from './Router';
 import { UserMenuContext } from './userMenuContext';
 import { setAppBasename } from './basename';
+import { startsAtHome } from './startsAtHome'; // [fork]
 import { DashboardBootLoading } from '../components/ui/DashboardBootLoading';
 import { I18nProvider } from '../i18n/I18nProvider';
 // [fork] Glas stylesheets: here, not in main.tsx, so a host that renders <DashboardApp /> gets them too. Last import,
@@ -52,6 +53,7 @@ export function DashboardApp({ basename, accountMenu, demo = false }: DashboardA
   // the demo entry never waits, and a brand-new user with no creds goes straight
   // to onboarding.
   const [waitingForBoot] = useState(() => !demo && hasResumableConnection());
+  const [atHome] = useState(() => startsAtHome(basename)); // [fork] the overview has its own start, grey shapes in the real frame
   const booted = useConnectionStore((s) => s.booted);
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function DashboardApp({ basename, accountMenu, demo = false }: DashboardA
 
   return (
     <I18nProvider>
-      {waitingForBoot && !booted ? (
+      {waitingForBoot && !booted && !atHome ? (
         <DashboardBootLoading />
       ) : (
         <UserMenuContext.Provider value={accountMenu}>

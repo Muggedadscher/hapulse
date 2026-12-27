@@ -7,6 +7,8 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 're
 import { Guard } from './Guard';
 import { AppLayout } from './AppLayout';
 import { useT } from '../i18n/useT';
+import { useConnectionStore } from '../stores/connectionStore'; // [fork]
+import { useEntityStore } from '../stores/entityStore'; // [fork]
 import { PageErrorBoundary } from './PageErrorBoundary'; // [fork]
 import { keptScrollY } from './glas/glasNavigate'; // [fork]
 
@@ -52,6 +54,16 @@ function ScrollToTop() {
   return null;
 }
 
+/** [fork] The app starts on the overview with the real frame around it; whoever goes to another page before the home has
+ *  answered, or opens one before its devices are here, waits there instead of reading that there are none. */
+function StartGate({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const link = useConnectionStore((s) => (s.demo ? 'demo' : s.status === 'connected' ? 'on' : s.booted ? 'off' : 'starting'));
+  const empty = useEntityStore((s) => s.registries === null || Object.keys(s.entities).length === 0);
+  const waiting = link === 'starting' || (link === 'on' && empty);
+  return waiting && pathname !== '/' ? <PageFallback /> : children;
+}
+
 function PageFallback() {
   const t = useT();
   return (
@@ -84,6 +96,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
             <Guard>
               <AppLayout>
                 <PageErrorBoundary>
+                <StartGate>{/* [fork] */}
                 <Suspense fallback={<PageFallback />}>
                   <Routes>
                     <Route path="/" element={<Home />} />
@@ -102,6 +115,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
                     <Route path="/system/*" element={<System />} /> {/* [fork] /*: its pages (components/system/systemNav.ts) */}
                   </Routes>
                 </Suspense>
+                </StartGate>
                 </PageErrorBoundary>
               </AppLayout>
             </Guard>

@@ -9,10 +9,12 @@
  * first, so a setup without it never leaves half an entry behind. Every step looks first whether its entry exists:
  * a setup that stopped halfway finishes on the next press without doubles (fixed automation id per area, helpers by
  * their storage id; the room keeps its button until its automation has label and area, heatingCoveredThermostats).
+ * A room or a thermostat that got a plan from someone else since the window opened is left alone (`taken`).
  * Saving an automation makes HA send `automation_reloaded`, and every room's automation sets its plan value again;
  * the window says so.
  *
- * In demo mode the setup creates the entries locally (demoHeatingSetup).
+ * In demo mode the setup creates the entries locally (demoHeatingSetup); demoHeating.ts lets the lab checks see one that
+ * cannot start or stops at a step.
  */
 
 import {
@@ -37,12 +39,14 @@ import {
 import type { EntityRegistryEntry, HAConnection, HeatingSetupIds, HeatingStoredItem, Registries } from '@hapulse/core';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
+import { demoHeatingProblem, takeDemoHeatingStop } from './demoHeating';
 
 /** Why the window cannot offer the button. */
-export type HeatingSetupProblem = 'cors' | 'blueprint' | 'saver' | 'denied' | 'offline';
+export type HeatingSetupProblem = 'cors' | 'blueprint' | 'saver' | 'denied' | 'offline' | 'taken';
 
-/** The steps of a setup, for the progress line and the error. */
-export type HeatingSetupStep = 'prepare' | 'helpers' | 'schedule' | 'automation' | 'finish';
+/** The steps of a setup in their order, for the window's list and the error. */
+export const HEATING_SETUP_STEPS = ['prepare', 'helpers', 'schedule', 'automation', 'finish'] as const;
+export type HeatingSetupStep = (typeof HEATING_SETUP_STEPS)[number];
 
 export class HeatingSetupError extends Error {
   constructor(
@@ -74,6 +78,10 @@ const REGISTRY_POLL_MS = 400;
 
 const isDemo = () => useConnectionStore.getState().demo;
 
+/** The automations this device has saved for an area while the end of the setup was still missing. */
+const unfinished = new Map<string, string>();
+let settingUp = false;
+
 function liveConnection(): HAConnection {
   const conn = getLiveConnection();
   if (!conn) throw new HeatingSetupError('prepare', 'offline');
@@ -96,16 +104,18 @@ export async function loadHeatingCoverage(registries: Registries): Promise<Set<s
   const conn = getLiveConnection();
   if (!conn) return null;
   try {
-    const blueprint = await conn.sendMessage({ type: 'search/related', item_type: 'automation_blueprint', item_id: HEATING_BLUEPRINT_PATH });
-    const automations = heatingRelatedIds(blueprint, 'automation');
-    const related = await Promise.all(
-      automations.map((id) => conn.sendMessage({ type: 'search/related', item_type: 'automation', item_id: id })),
-    );
-    return heatingCoveredThermostats(automations, related, registries);
+    return await coveredThermostats(conn, registries);
   } catch (err) {
     console.warn('[HAPulse] heating setup: search/related failed:', err);
     return null;
   }
+}
+
+async function coveredThermostats(conn: HAConnection, registries: Registries): Promise<Set<string>> {
+  const blueprint = await conn.sendMessage({ type: 'search/related', item_type: 'automation_blueprint', item_id: HEATING_BLUEPRINT_PATH });
+  const automations = heatingRelatedIds(blueprint, 'automation');
+  const related = await Promise.all(automations.map((id) => conn.sendMessage({ type: 'search/related', item_type: 'automation', item_id: id })));
+  return heatingCoveredThermostats(automations, related, registries);
 }
 
 // ---------------------------------------------------------------------------
@@ -141,15 +151,24 @@ async function probeRest(conn: HAConnection, areaId: string): Promise<{ problem:
     return { problem: err instanceof HeatingSetupError ? err.problem : 'cors', exists: false };
   }
   if (res.status === 401 || res.status === 403) return { problem: 'denied', exists: false };
-  return { problem: null, exists: res.ok };
+  if (res.ok) return { problem: null, exists: true };
+  // HA's answer for an id it does not have; anything else (a proxy, an error) says nothing about the automation
+  if (res.status === 404) return { problem: null, exists: false };
+  console.warn(`[HAPulse] heating setup: REST answered ${res.status}`);
+  return { problem: 'offline', exists: false };
 }
 
 /** HA's error for a user without admin rights (home-assistant-js-websocket rejects with `{code, message}`). */
 const isUnauthorized = (err: unknown) => (err as { code?: unknown } | null)?.code === 'unauthorized';
+/** The connection went away: the library's own errors have a number as code, a fetch without an answer is a TypeError. */
+const isConnectionLost = (err: unknown) => err instanceof TypeError || typeof (err as { code?: unknown } | null)?.code === 'number';
 
 /** What keeps the window from offering the button; empty = ready. */
 export async function checkHeatingSetup(areaId: string): Promise<HeatingSetupProblem[]> {
-  if (isDemo()) return [];
+  if (isDemo()) {
+    const problem = demoHeatingProblem();
+    return problem ? [problem] : [];
+  }
   const conn = getLiveConnection();
   if (!conn) return ['offline'];
   const problems: HeatingSetupProblem[] = [];
@@ -230,7 +249,7 @@ async function step<T>(name: HeatingSetupStep, onStep: ((s: HeatingSetupStep) =>
   } catch (err) {
     if (err instanceof HeatingSetupError) throw err;
     console.warn(`[HAPulse] heating setup: ${name} failed:`, err);
-    throw new HeatingSetupError(name, null, err);
+    throw new HeatingSetupError(name, isUnauthorized(err) ? 'denied' : isConnectionLost(err) ? 'offline' : null, err);
   }
 }
 
@@ -243,15 +262,37 @@ const displayName = (kind: 'comfort' | 'eco' | 'schedule', room: string) =>
  */
 export async function runHeatingSetup(req: HeatingSetupRequest, onStep?: (s: HeatingSetupStep) => void): Promise<void> {
   if (isDemo()) {
+    const stop = takeDemoHeatingStop();
+    if (stop) throw new HeatingSetupError(stop);
     runDemoSetup(req);
     return;
   }
-  const conn = liveConnection();
+  // one at a time: two would look for free ids at the same moment
+  if (settingUp) throw new HeatingSetupError('prepare');
+  settingUp = true;
+  try {
+    await createPlan(liveConnection(), req, onStep);
+  } finally {
+    settingUp = false;
+  }
+}
+
+async function createPlan(conn: HAConnection, req: HeatingSetupRequest, onStep?: (s: HeatingSetupStep) => void): Promise<void> {
   const slug = heatingRoomSlug(req.roomName);
 
   const prep = await step('prepare', onStep, async () => {
     const { problem, exists } = await probeRest(conn, req.areaId);
     if (problem) throw new HeatingSetupError('prepare', problem);
+    // Another admin may have given the room or one of the thermostats a plan since the window opened, and changed it
+    // since: saving over it would undo that. A setup that stopped halfway has neither label nor area on its automation.
+    const fresh = await conn.fetchRegistries();
+    const plan = findHeatingPlans(fresh)[req.areaId];
+    if (plan && plan.automation === unfinished.get(req.areaId)) return null; // made here, only the end is missing
+    const covered = plan ? null : await coveredThermostats(conn, fresh);
+    if (!covered || req.thermostats.some((id) => covered.has(id))) {
+      useEntityStore.getState().setRegistries(fresh); // the room shows the plan it has
+      throw new HeatingSetupError('prepare', 'taken');
+    }
     const label = await ensureLabel(conn, HEATING_PLAN_LABEL, HEATING_PLAN_LABEL_NAME);
     const automationCategory = await ensureCategory(conn, 'automation', HEATING_AUTOMATION_CATEGORY);
     const helperCategory = await ensureCategory(conn, 'helpers', HEATING_HELPER_CATEGORY);
@@ -271,6 +312,11 @@ export async function runHeatingSetup(req: HeatingSetupRequest, onStep?: (s: Hea
       schedules: new Map(schedules.map((s) => [s.id, s])),
     };
   });
+
+  if (!prep) {
+    await step('finish', onStep, () => finishPlan(conn, req));
+    return;
+  }
 
   // Helpers: created with the id as name (umlauts as ae/…), then named. The start value as long as the room's automation
   // is not saved yet (nothing reads the helper before; a helper created without `initial` starts at its minimum, also
@@ -334,24 +380,30 @@ export async function runHeatingSetup(req: HeatingSetupRequest, onStep?: (s: Hea
     if (res.status === 401 || res.status === 403) throw new HeatingSetupError('automation', 'denied');
     if (!res.ok) throw new Error(`automation config: HTTP ${res.status} ${await res.text().catch(() => '')}`);
     const entry = await waitForEntry(conn, 'automation', heatingSetupAutomationId(req.areaId));
+    unfinished.set(req.areaId, entry.entity_id); // before: the answer to the placing may get lost
     await placeEntry(conn, entry, req.areaId, prep.label, 'automation', prep.automationCategory);
-    // the room holds its value at once instead of at the next change
-    await conn.callService('automation', 'trigger', undefined, { entity_id: entry.entity_id });
   });
 
-  await step('finish', onStep, async () => {
-    const entries = await entityList(conn);
-    for (const id of req.thermostats) {
-      const entry = entries.find((e) => e.entity_id === id);
-      if (entry?.labels?.includes(HEATING_SKIP_LABEL)) {
-        await conn.sendMessage({ type: 'config/entity_registry/update', entity_id: id, labels: entry.labels.filter((l) => l !== HEATING_SKIP_LABEL) });
-      }
-    }
-    await refreshRegistries(conn);
-  });
+  await step('finish', onStep, () => finishPlan(conn, req));
 }
 
-/** "Nicht einrichten" (skip = true) or its undo: the label "Ohne Heizplan" on the room's thermostats. */
+/** The room holds its value at once, its thermostats lose the label "Ohne Heizplan", and HAPulse reads the new entries. */
+async function finishPlan(conn: HAConnection, req: HeatingSetupRequest): Promise<void> {
+  const automation = unfinished.get(req.areaId);
+  // at once instead of at the next change
+  if (automation) await conn.callService('automation', 'trigger', undefined, { entity_id: automation });
+  const entries = await entityList(conn);
+  for (const id of req.thermostats) {
+    const entry = entries.find((e) => e.entity_id === id);
+    if (entry?.labels?.includes(HEATING_SKIP_LABEL)) {
+      await conn.sendMessage({ type: 'config/entity_registry/update', entity_id: id, labels: entry.labels.filter((l) => l !== HEATING_SKIP_LABEL) });
+    }
+  }
+  await refreshRegistries(conn);
+  unfinished.delete(req.areaId);
+}
+
+/** "Nicht nötig" (skip = true) or its undo: the label "Ohne Heizplan" on the room's thermostats. */
 export async function setHeatingSetupSkipped(thermostats: readonly string[], skip: boolean): Promise<void> {
   if (isDemo()) {
     const { registries, setRegistries } = useEntityStore.getState();

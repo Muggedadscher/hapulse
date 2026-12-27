@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F132 — 2026-12-27
+## F136 — 2026-12-27
 
 **Kameraseite wie in der App** · _Camera page as in the app_
 
@@ -25,6 +25,73 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle  
   _After a jump the timeline stays in place when you zoom_
+
+## F135 — 2026-12-27
+
+**Kleine Korrekturen: Start, Klingel, Linien** · _Small fixes: start, doorbell, lines_
+
+### Behoben / Fixed
+
+- Eine Seite, die man direkt öffnet, wartet auf die Geräte, statt kurz „Noch nichts zu sichern“ zu zeigen  
+  _A page opened directly waits for the devices instead of saying for a moment that there is nothing_
+- Klingel: Läuten die Lautsprecher weiter, obwohl die Klingel aus ist, steht das in den Einstellungen und lässt sich dort ausschalten  
+  _Doorbell: if the speakers go on ringing although the doorbell is off, the settings say so and turn them off_
+- Kleinigkeiten: Die Linien der Müllabholung enden vor dem Kartenrand, der Stern verdeckt in „Gerät anpassen“ keinen langen Namen mehr, und Rahmen um ausgewählte Zeilen folgen den runden Ecken  
+  _Details: the lines of the waste card end before its edge, the star no longer covers a long name in “Customize device”, and the frame around a focused row follows the round corners_
+
+## F134 — 2026-12-27
+
+**Start ohne Ladekreis** · _Starting without a spinner_
+
+### Geändert / Changed
+
+- Die Übersicht steht beim Öffnen sofort da: mit Begrüßung, Leiste und grauen Formen, bis die Werte aus Home Assistant kommen  
+  _The overview is there at once when you open it: with the greeting, the bar and grey shapes until the values arrive from Home Assistant_
+
+### Behoben / Fixed
+
+- Der Hinweis „Verbindung verloren“ verdeckt auf der Übersicht nicht mehr die Begrüßung  
+  _The notice “Connection lost” no longer covers the greeting on the overview_
+
+## F133 — 2026-12-27
+
+**Menüs, Listen und Klingel wie in der App** · _Menus, lists and doorbell as in the app_
+
+### Geändert / Changed
+
+- In Menüs steht das Symbol vor dem Text, ohne Trennlinien dazwischen  
+  _In menus the symbol stands in front of the words, without lines in between_
+- Trennlinien in Listen enden überall vor dem Kartenrand  
+  _Lines in lists end before the card’s edge everywhere_
+- Einstellungen → Klingel: Die Lautstärke steht direkt unter ihrem Schalter, ein Haken zeigt, ob die Lautsprecher in Home Assistant eingerichtet sind  
+  _Settings → Doorbell: the volume stands right below its switch, a tick shows whether the speakers are set up in Home Assistant_
+
+### Behoben / Fixed
+
+- Ist eine Klingel ausgeschaltet, klingeln auch ihre Lautsprecher nicht mehr  
+  _When a doorbell is switched off, its speakers no longer ring either_
+- Der letzte Lautsprecher lässt sich abwählen, ohne dass „nicht erreichbar“ erscheint. Bleibt in Home Assistant eine alte Automation zurück, sagt HAPulse es  
+  _The last speaker can be deselected without “not reachable” appearing. If an old automation stays behind in Home Assistant, HAPulse says so_
+- Geräte: Die vier Zahlen oben stehen neben einem offenen Gerät zwei und zwei statt drei und eine  
+  _Devices: beside an open device the four numbers at the top stand two and two instead of three and one_
+
+## F132 — 2026-12-27
+
+**Heizplan einrichten wie in der App** · _Set up a heating plan as in the app_
+
+### Geändert / Changed
+
+- Das Fenster „Heizplan einrichten“ ist kürzer und klarer: Thermostate und Fenster zum Abhaken, zwei Temperaturen, ein Knopf  
+  _The window “Set up heating plan” is shorter and clearer: thermostats and windows to tick, two temperatures, one button_
+- Beim Einrichten hakt HAPulse jeden Schritt ab. Klappt einer nicht, steht dort welcher, und ein neuer Versuch macht da weiter  
+  _While setting up, HAPulse ticks off every step. If one fails it says which, and a new try continues there_
+- Am Ende geht es mit einem Tipp direkt zu den Zeiten  
+  _At the end one tap leads straight to the times_
+
+### Behoben / Fixed
+
+- Hat der Raum inzwischen von einem anderen Gerät aus einen Heizplan bekommen, wird er nicht mehr überschrieben  
+  _If the room has got a heating plan from another device meanwhile, it is no longer overwritten_
 
 ## F131 — 2026-12-27
 

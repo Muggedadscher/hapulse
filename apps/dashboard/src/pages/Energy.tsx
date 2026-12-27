@@ -2,7 +2,6 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Scaling } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  // [fork] EnergySourcesCard and EnergySolarCard: replaced by the draft-v5 cards below (components/energy/fork)
   EnergyDevicesCard,
   EnergyWaterCard,
   EnergyGasCard,

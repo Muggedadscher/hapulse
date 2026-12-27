@@ -162,7 +162,7 @@
 }
 
 :root[data-style='glas'] .modal-body .device-entity-row + .device-entity-row {
-  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 16px) 0.5px;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 16px 0 / calc(100% - 32px) 0.5px;
 }
 
 :root[data-style='glas'] .modal-body .device-entity-row__open {

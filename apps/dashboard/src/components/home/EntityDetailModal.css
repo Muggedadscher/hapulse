@@ -9,20 +9,6 @@
   display: block;
 }
 
-.entity-detail__attrs {
-  border-top: 1px solid var(--line);
-  padding-top: 1rem;
-}
-
-.entity-detail__attrs-label {
-  font-family: var(--font-body);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin-bottom: 0.6rem;
-}
-
 .entity-detail__attr-list {
   margin: 0;
   display: flex;

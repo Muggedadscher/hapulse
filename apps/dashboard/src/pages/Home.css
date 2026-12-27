@@ -53,13 +53,3 @@
    Overview widget grid — moved to Page.css (shared by every page that
    uses .overview-grid, not just Home; see the comment there).
    ========================================================= */
-
-/* =========================================================
-   Shared page section header (kept for compatibility)
-   ========================================================= */
-.page-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}

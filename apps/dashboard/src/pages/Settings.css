@@ -68,33 +68,6 @@
 }
 
 /* =============================================================
-   Text input (display name, search)
-   ============================================================= */
-
-.settings-text-input {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  min-height: 44px;
-  transition: border-color 160ms ease-out;
-}
-
-.settings-text-input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
-}
-
-.settings-text-input::placeholder {
-  color: var(--text-faint);
-}
-
-/* =============================================================
    Admin section — toggle switch + button
    ============================================================= */
 

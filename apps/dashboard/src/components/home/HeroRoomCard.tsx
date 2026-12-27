@@ -30,7 +30,7 @@ interface HeroRoomCardProps {
 const HOLD_MS = 60_000;
 
 /** Lights that are on count most, then music, then motion; the first of equal rooms wins. */
-function mostActive(rooms: readonly Room[], entities: HassEntityMap): Room | undefined {
+export function mostActive(rooms: readonly Room[], entities: HassEntityMap): Room | undefined {
   let best: { room: Room; score: number } | undefined;
   for (const room of rooms) {
     const s = roomSummary(room, entities);

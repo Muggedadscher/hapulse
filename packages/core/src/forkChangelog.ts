@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 132,
+    version: 136,
     date: '2026-12-27',
     title: { de: 'Kameraseite wie in der App', en: 'Camera page as in the app' },
     app: 'same',
@@ -84,6 +84,133 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Nach einem Sprung bleibt die Zeitleiste beim Zoomen an ihrer Stelle',
             en: 'After a jump the timeline stays in place when you zoom',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 135,
+    date: '2026-12-27',
+    app: 'later',
+    title: { de: 'Kleine Korrekturen: Start, Klingel, Linien', en: 'Small fixes: start, doorbell, lines' },
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Eine Seite, die man direkt öffnet, wartet auf die Geräte, statt kurz „Noch nichts zu sichern“ zu zeigen',
+            en: 'A page opened directly waits for the devices instead of saying for a moment that there is nothing',
+          },
+          {
+            de: 'Klingel: Läuten die Lautsprecher weiter, obwohl die Klingel aus ist, steht das in den Einstellungen und lässt sich dort ausschalten',
+            en: 'Doorbell: if the speakers go on ringing although the doorbell is off, the settings say so and turn them off',
+          },
+          {
+            de: 'Kleinigkeiten: Die Linien der Müllabholung enden vor dem Kartenrand, der Stern verdeckt in „Gerät anpassen“ keinen langen Namen mehr, und Rahmen um ausgewählte Zeilen folgen den runden Ecken',
+            en: 'Details: the lines of the waste card end before its edge, the star no longer covers a long name in “Customize device”, and the frame around a focused row follows the round corners',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 134,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Start ohne Ladekreis', en: 'Starting without a spinner' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Die Übersicht steht beim Öffnen sofort da: mit Begrüßung, Leiste und grauen Formen, bis die Werte aus Home Assistant kommen',
+            en: 'The overview is there at once when you open it: with the greeting, the bar and grey shapes until the values arrive from Home Assistant',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Hinweis „Verbindung verloren“ verdeckt auf der Übersicht nicht mehr die Begrüßung',
+            en: 'The notice “Connection lost” no longer covers the greeting on the overview',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 133,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Menüs, Listen und Klingel wie in der App', en: 'Menus, lists and doorbell as in the app' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'In Menüs steht das Symbol vor dem Text, ohne Trennlinien dazwischen',
+            en: 'In menus the symbol stands in front of the words, without lines in between',
+          },
+          {
+            de: 'Trennlinien in Listen enden überall vor dem Kartenrand',
+            en: 'Lines in lists end before the card’s edge everywhere',
+          },
+          {
+            de: 'Einstellungen → Klingel: Die Lautstärke steht direkt unter ihrem Schalter, ein Haken zeigt, ob die Lautsprecher in Home Assistant eingerichtet sind',
+            en: 'Settings → Doorbell: the volume stands right below its switch, a tick shows whether the speakers are set up in Home Assistant',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ist eine Klingel ausgeschaltet, klingeln auch ihre Lautsprecher nicht mehr',
+            en: 'When a doorbell is switched off, its speakers no longer ring either',
+          },
+          {
+            de: 'Der letzte Lautsprecher lässt sich abwählen, ohne dass „nicht erreichbar“ erscheint. Bleibt in Home Assistant eine alte Automation zurück, sagt HAPulse es',
+            en: 'The last speaker can be deselected without “not reachable” appearing. If an old automation stays behind in Home Assistant, HAPulse says so',
+          },
+          {
+            de: 'Geräte: Die vier Zahlen oben stehen neben einem offenen Gerät zwei und zwei statt drei und eine',
+            en: 'Devices: beside an open device the four numbers at the top stand two and two instead of three and one',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 132,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Heizplan einrichten wie in der App', en: 'Set up a heating plan as in the app' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Das Fenster „Heizplan einrichten“ ist kürzer und klarer: Thermostate und Fenster zum Abhaken, zwei Temperaturen, ein Knopf',
+            en: 'The window “Set up heating plan” is shorter and clearer: thermostats and windows to tick, two temperatures, one button',
+          },
+          {
+            de: 'Beim Einrichten hakt HAPulse jeden Schritt ab. Klappt einer nicht, steht dort welcher, und ein neuer Versuch macht da weiter',
+            en: 'While setting up, HAPulse ticks off every step. If one fails it says which, and a new try continues there',
+          },
+          {
+            de: 'Am Ende geht es mit einem Tipp direkt zu den Zeiten',
+            en: 'At the end one tap leads straight to the times',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Hat der Raum inzwischen von einem anderen Gerät aus einen Heizplan bekommen, wird er nicht mehr überschrieben',
+            en: 'If the room has got a heating plan from another device meanwhile, it is no longer overwritten',
           },
         ],
       },

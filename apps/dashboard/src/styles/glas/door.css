@@ -329,7 +329,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 64px;
   height: 0.5px;
   background: var(--g-sep);
@@ -463,7 +463,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 52px;
   height: 0.5px;
   background: var(--g-sep);
@@ -570,7 +570,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   height: 0.5px;
   background: var(--g-sep);
 }

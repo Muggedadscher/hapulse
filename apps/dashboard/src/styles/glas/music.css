@@ -622,7 +622,7 @@
   position: absolute;
   z-index: 1;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 68px;
   height: 0.5px;
   background: var(--g-sep);

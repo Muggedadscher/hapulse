@@ -44,7 +44,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 56px;
   height: 0.5px;
   background: var(--g-sep);
@@ -235,12 +235,19 @@
   align-self: stretch;
   gap: 8px;
   min-width: 0;
+  position: relative;
   padding: 8px 12px 8px 0;
-  border-top: 0.5px solid var(--g-sep);
 }
 
-:root[data-style='glas'] .g-waste__row[data-next] .g-waste__line {
-  border-top: 0;
+/* the separator starts at the text and ends before the edge */
+:root[data-style='glas'] .g-waste__row:not([data-next]) .g-waste__line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 0;
+  height: 0.5px;
+  background: var(--g-sep);
 }
 
 /* the countdown goes below the name where both do not fit beside each other */
@@ -437,7 +444,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 60px;
   height: 0.5px;
   background: var(--g-sep);

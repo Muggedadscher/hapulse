@@ -113,12 +113,12 @@
   background-image: linear-gradient(var(--g-sep), var(--g-sep));
   background-position: 16px 0;
   background-repeat: no-repeat;
-  background-size: calc(100% - 16px) 0.5px;
+  background-size: calc(100% - 32px) 0.5px;
 }
 
 :root[data-style='glas'] :is(.pool-card__body, .pool-modal__list) > .pool-row + .pool-row {
   background-position: 52px 0;
-  background-size: calc(100% - 52px) 0.5px;
+  background-size: calc(100% - 68px) 0.5px;
 }
 
 /* the explanation under the surface */
@@ -609,6 +609,17 @@
 :root[data-style='glas'] :is(.pool-row, .pool-schedule__edit):focus-visible {
   outline: 2px solid var(--g-focus);
   outline-offset: -2px;
+}
+
+/* the ring follows the corners of the group, which cuts what stands over */
+:root[data-style='glas'] :is(.pool-card__body, .pool-modal__list) > .pool-row:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+:root[data-style='glas'] :is(.pool-card__body, .pool-modal__list) > .pool-row:last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {

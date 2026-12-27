@@ -90,6 +90,7 @@ export function TafelGrid({ items, kind = 'number', min = 130, max = 4 }: TafelG
       className="g-tafel__grid"
       data-kind={kind}
       data-min={min}
+      data-count={items.length}
       style={{ '--g-tafel-min': `${min}px`, '--g-tafel-max': max } as React.CSSProperties}
     >
       {items.map((f) => (

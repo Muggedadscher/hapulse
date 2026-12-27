@@ -711,13 +711,19 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
   Chips, Hinweise, Rest.
 - **Avatar:** Knopf 44 (`top 8`, `right 14`), Glas-Kreis 40 (Tönung .6), Initiale 17/22 600; **roter Punkt** 11 × 11
   `#D70015` mit 2-px-Ring in `bg` (`top 4`, `right 4`) bei Mitteilungen.
-- **Avatar-Menü:** Glas-Menü 250 breit, `top 58`, `right 16`, Radius 22, `sheetFill`, Einträge min. 48, Body 17, Symbol
-  rechts, Trennlinien ab 16: „Mitteilungen (3)“ → Mitteilungs-Sheet · „Bearbeiten“ (nur wer darf; im Modus „Bearbeiten
+- **Avatar-Menü:** Glas-Menü 250 breit, `top 58`, `right 16`, Radius 22, `sheetFill`, Einträge min. 48, Body 17, Symbol 20
+  davor, keine Trennlinien (iOS 27): „Mitteilungen“ mit „3 ungelesen“ darunter → Mitteilungs-Sheet · „Bearbeiten“ (nur wer darf; im Modus „Bearbeiten
   beenden“ + Haken) · „Einstellungen“ (bzw. SaaS-Kontomenü). Hintergrund `avDim` (.10 / .36) + `blur(10px) saturate(120%)`.
 - **Bearbeiten an:** zusätzlich Kapsel „Fertig“ 40 hoch (Innenabstand 0 16, 17/22 600, prominent) links neben dem Avatar
   (`right 66`), erscheint per Materialisieren.
 - **Zurück** (nur geschobene Seiten): Glas-Kreis 44 `top 8`, `left 16`, Tönung .5.
 - **A11y:** Avatar `aria-haspopup="menu"`, `aria-expanded`, Label „Konto Anna, 3 neue Mitteilungen. Menü öffnen“.
+
+**Start der Übersicht** (Jannick, 26.12.2026, wie in der App; Web seit F134): Solange Home Assistant noch nicht
+geantwortet hat, stehen Datum und Begrüßung schon echt da (Name und Hauptraum vom letzten Mal, nur auf diesem Gerät
+gemerkt, beim Abmelden gelöscht). Wetter, Chips und Karten sind graue Formen (`fill` auf `card`) an derselben Stelle
+und atmen leicht, bei reduzierter Bewegung stehen sie still. Nie alte Werte zeigen. Leiste und Seitenleiste sind echt.
+`components/home/HomeStart.tsx`, `styles/glas/home-start.css`.
 
 ### 7.5 Chips (nur auf der Übersicht)
 
@@ -998,7 +1004,7 @@ Seit F119 wie in der App: je Raum ein Abschnitt mit seinen Geräten als Kacheln 
 
 - **Handy:** Hintergrund `ctxDim` (.18 / .40) + `blur(14px) saturate(140%)`; **Vorschau** = Kachel an ihrem Platz, `cardSolid`,
   Radius 22, `scale(1.04)` + `liftContext`; **Menü** 250 breit, Radius 22, `sheetFill`, unter der Kachel (+14) oder darüber,
-  seitlich 16 Rand; Einträge min. 46, Innenabstand 0 16, Body 17 + Symbol rechts, Trennlinie ab 16, **Ausblenden** in
+  seitlich 16 Rand; Einträge min. 46, Innenabstand 0 16, Body 17, Symbol 20 davor, keine Trennlinien (iOS 27), **Ausblenden** in
   `redInk` (letzter Eintrag).
 - **Desktop:** Scrim `ctxScrimDesktop` (`rgba(242,242,247,.35)` / `rgba(0,0,0,.35)`) + `blur(10px) saturate(120%)`; Zeile
   angehoben (`card`, `scale(1.04)`, `0 18px 50px rgba(0,0,0,.28)`); Menü 256 breit, Innenabstand 6, Radius 22, Tönung .88,
@@ -1186,7 +1192,7 @@ Innenabstand 16, Abstand der Teile 16.
   (`components/glas/HourBars.tsx`).
 - **System** (seit F112 wie in der App): über dem Zustand die Version von Home Assistant; CPU, RAM und Speicher als Ringe
   72 (Spur `fill`, Bogen 7 in der Vollfarbe der Schwelle: grün, gelb, rot; Wert 17/22 600 in der Mitte, Name 13/18 600
-  `label2` darunter), jeder ein Knopf zum Verlauf; darunter Hinweiszeilen min. 52 mit Haarlinie bis an den Kartenrand
+  `label2` darunter), jeder ein Knopf zum Verlauf; darunter Hinweiszeilen min. 52 mit Haarlinie, die 16 vor dem Kartenrand endet
   (Symbol 20, bei schwachen Batterien `orangeInk`, sonst `label2`; Text 17/22, zweite Zeile 13/18 `label2`, Chevron), die zu
   ihrer Seite führen. Der gelbe Bogen hat wenig Kontrast; er ist nicht die einzige Angabe (die Zahl steht im Ring). Ab zwei
   Spalten beginnt die Fläche der Tafel auf der Linie der Karte daneben.
