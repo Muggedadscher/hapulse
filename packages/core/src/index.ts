@@ -780,7 +780,7 @@ export {
 } from './roomSections.js';
 export type { RoomSectionKey, RoomSection, RoomSectionsInput, RoomSections } from './roomSections.js';
 // [fork] the settings' accent colours
-export { ACCENT_PRESETS, accentPresetOf } from './accentPresets.js';
+export { ACCENT_PRESETS, accentPresetOf, nearestAccentPreset } from './accentPresets.js';
 export type { AccentPreset, AccentPresetId } from './accentPresets.js';
 // [fork] weather forecasts (weather/subscribe_forecast)
 export { supportsForecast, preferredForecastType, parseForecast, upcomingForecast } from './weatherForecast.js';

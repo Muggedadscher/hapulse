@@ -2497,7 +2497,7 @@
   "manage.name.title": "Name und Farbe",
   "manage.name.preview": "So sieht es bei allen aus, während du wählst.",
   "manage.name.previewMine": "So sieht es bei dir aus, während du wählst.",
-  "manage.name.foot": "Zu sehen im Browser und in der Seitenleiste auf dem iPad. Das Symbol auf dem Startbildschirm bleibt.",
+  "manage.name.foot": "Zu sehen im Browser, in der Seitenleiste auf dem iPad und, zusammen mit der Akzentfarbe, als App-Icon auf iPhone und iPad. Den Wechsel meldet iOS kurz.",
   "heatingSetup.thermostat": "Thermostat",
   "heatingSetup.notNeeded": "Nicht nötig",
   "heatingSetup.offWhenOpen": "Heizung aus, wenn offen",

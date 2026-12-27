@@ -143,6 +143,8 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   **Seit 0.25.0** folgt die Seite der nativen App (GLAS-DESIGN §7.33): `useDatePicker` liefert `{ content, submit }`, das ✓
   im Fensterkopf gehört HAPulse (`DatePickerModal.tsx`); für ein Tablet hochkant setzt `styles/glas/nvr.css`
   `--nvr-host-rows` (Höhe der Kopfzeile, des Seitenkopfs und des unteren Rands).
+  **Seit 0.26.0** läuft das Video bei einem Sprung in der laufenden Aufnahme schnell bis zum Ziel (`relay-target` wie beim
+  Spulen, stumm, ohne Standbild), über eine Stunde Abstand springt es (`relay-seek`).
 - **Übrige Ansichten:** Sicherheits-Sektion, Raum-Kameras, Einrichtung, der Rahmen der Übersicht und der Hinweis im
   Detail einer HA-Kamera bekommen den Glas-Look per CSS an den Klassen des Pakets und des NVR-Moduls
   (`styles/glas/nvr.css`); die Paket-Teile selbst (Übersicht, Home-Körper, Kopf, Karten, Fenster Datum/Uhrzeit,

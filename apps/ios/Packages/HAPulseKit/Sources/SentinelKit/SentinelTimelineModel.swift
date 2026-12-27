@@ -32,9 +32,6 @@ public struct SentinelTimelineScale: Sendable {
     public static let line = 0.35
     /// A thumbnail's height with the space below it.
     public static let thumbStep = 82.0
-    /// closer events form a group: its capsule is 16 high with a line around it (the web's marker is 14)
-    public static let markGap = 19.0
-
     /// The time on the line.
     public private(set) var center: Double { didSet { place() } }
     /// The day on the line, and the days on screen from the first to the last midnight (to load). Change with the day
@@ -121,7 +118,7 @@ public struct SentinelTimelineScale: Sendable {
     private func regroup() {
         guard px > 0 else { return }
         place()
-        groups = SentinelEventGroup.groups(events, px: px, gap: Self.markGap)
+        groups = SentinelEventGroup.groups(events, px: px, gap: SentinelEventGroup.capsule)
         // which ones get a picture depends on the scale only: none comes or goes while the timeline moves
         var out = Set<String>(), last: Double?
         if px > height / (8 * 3_600_000) {
@@ -180,16 +177,20 @@ public struct SentinelTimelineScale: Sendable {
         }
     }
 
+    /// The bars of the groups on screen, by their place there.
+    public var bars: [SentinelEventBar] {
+        let line = height * Self.line
+        return SentinelEventGroup.bars(shown, px: px, now: now(), ref: center).map {
+            SentinelEventBar(group: $0.group, top: line + $0.top, bottom: line + $0.bottom)
+        }
+    }
+
     /// The group a tap at `y` means: the nearest bar within a finger's width, on the pictures the one under the finger.
     public func group(at y: Double, onPicture: Bool) -> SentinelEventGroup? {
-        let now = now()
-        return shown.filter { !onPicture || pictured.contains($0.newest.id) }
-            .map { g in
-                if onPicture { return (g, abs(self.y(g.newest.timestamp) - y)) }
-                let s = g.span(now: now)
-                return (g, max(0, self.y(s.to) - y, y - self.y(s.from)))
-            }
-            .filter { $0.1 <= (onPicture ? (Self.thumbStep - 6) / 2 : 22) }
+        let near = onPicture
+            ? shown.filter { pictured.contains($0.newest.id) }.map { ($0, abs(self.y($0.newest.timestamp) - y)) }
+            : bars.map { ($0.group, max(0, $0.top - y, y - $0.bottom)) }
+        return near.filter { $0.1 <= (onPicture ? (Self.thumbStep - 6) / 2 : 22) }
             .min { $0.1 < $1.1 }?.0
     }
 

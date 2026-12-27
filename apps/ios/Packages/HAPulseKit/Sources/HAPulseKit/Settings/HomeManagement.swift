@@ -17,6 +17,17 @@ public enum HomeManagement {
     /// The colour a stored hue is; nil = one of the user's own from the web's former slider.
     public static func accent(of hue: Double?) -> String? { accents.first { $0.hue == hue }?.id }
 
+    /// The colour closest to a hue, for what comes in these colours only (the icon on the Home Screen).
+    public static func nearestAccent(to hue: Double?) -> String {
+        guard let hue, hue.isFinite else { return accents[0].id }
+        func way(_ to: Double) -> Double {
+            let d = abs(hue - to).truncatingRemainder(dividingBy: 360)
+            return min(d, 360 - d)
+        }
+        // orange has no hue of its own there: #FF9500
+        return accents.min { way($0.hue ?? 35) < way($1.hue ?? 35) }!.id
+    }
+
     /// The full order after the shown rooms were sorted: hidden rooms keep their places between them (web
     /// `withShownOrder`). `all` = every room in the stored order.
     public static func order(_ all: [String], shown: [String]) -> [String] {

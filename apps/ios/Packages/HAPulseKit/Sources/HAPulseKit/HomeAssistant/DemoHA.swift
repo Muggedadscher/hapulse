@@ -146,6 +146,9 @@ public actor DemoHA: HATransport, HAConfigHTTP {
 
     /// Every REST call `method` gets `status` (tests); nil = answered as usual.
     public func setRestStatus(_ method: String, _ status: Int?) { restStatus[method] = status }
+    /// The next removal of an automation is refused, the one after it goes through (UI tests).
+    public func refuseNextRemoval() { refusesRemoval = true }
+    private var refusesRemoval = false
 
     /// The next `times` questions of this type get no answer (tests).
     public func loseAnswers(_ type: String, times: Int = 1) { losing[type, default: 0] += times }
@@ -1247,6 +1250,10 @@ extension DemoHA: HARest {
             automationConfigs[id] = config
             return say(200, "ok")
         case "DELETE":
+            if refusesRemoval {
+                refusesRemoval = false
+                return say(500, "Refused in the demo.")
+            }
             return automationConfigs.removeValue(forKey: id) == nil ? say(400, "Resource not found") : say(200, "ok")
         default:
             guard let config = automationConfigs[id] else { return say(404, "Resource not found") }

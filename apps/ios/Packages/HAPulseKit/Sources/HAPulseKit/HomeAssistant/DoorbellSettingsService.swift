@@ -59,12 +59,12 @@ extension HomeSession {
 
     // MARK: the speakers
 
-    /// Whether Home Assistant has the automation that is stored here: asked when the page opens. Without a speaker it
-    /// must have none: one left behind (its removal failed) would go on ringing.
+    /// Whether Home Assistant has the automation that is stored here: asked when the page opens. Without a speaker,
+    /// and for a doorbell that is off, it must have none: one left behind (its removal failed) would go on ringing.
     public func checkDoorbellSpeakers(_ id: String) async {
         let want = doorbellSetting(id)
         guard isAdmin, speakerWrites[id] == nil else { return }
-        let none = want.speakers.isEmpty
+        let none = want.speakers.isEmpty || !want.enabled
         doorbellSpeakers[id] = none ? .idle : .checking
         let result: DoorbellSpeakers.Status
         do throws(DoorbellSpeakers.Failure) {
@@ -75,7 +75,7 @@ extension HomeSession {
         } catch { result = none ? .idle : .failed(error) }
         // a change meanwhile tells its own state
         let now = doorbellSetting(id)
-        if speakerWrites[id] == nil, now.speakers == want.speakers, now.speakerVolume == want.speakerVolume { doorbellSpeakers[id] = result }
+        if speakerWrites[id] == nil, now.speakers == want.speakers, now.speakerVolume == want.speakerVolume, now.enabled == want.enabled { doorbellSpeakers[id] = result }
     }
 
     /// Switches a doorbell on or off for everybody. Off, its speakers fall silent too: their automation goes and comes
@@ -87,6 +87,13 @@ extension HomeSession {
         }
         var p = plan
         p.enabled = on
+        setDoorbellSpeakers(p)
+    }
+
+    /// Removes the automation left behind for a doorbell that is off, also when no speaker is chosen any more.
+    public func silenceDoorbell(_ plan: DoorbellSpeakers.Plan) {
+        var p = plan
+        p.enabled = false
         setDoorbellSpeakers(p)
     }
 
@@ -117,7 +124,7 @@ extension HomeSession {
                             result = next.silent ? .idle : .saved
                         } catch {
                             result = .failed(error)
-                            // a doorbell that is off has no line that could say it
+                            // the page may be closed by then, and nobody expects a doorbell that is off to ring
                             if next.enabled == false { notify("energy.battery.notSaved") }
                         }
                     } else { result = .failed(.init(.offline)) }

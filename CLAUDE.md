@@ -37,6 +37,10 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   up to date“ bleibt bei einem PR ohne `apps/ios` grün und warnt nur, die Kit-Tests laufen gegen die alten Prüffälle, und
   ändert ein PR weder `packages/core` noch `apps/ios`, startet `ios.yml` gar nicht. Rot wird es dann erst im nächsten
   App-PR (so bei PR 258, `pool.json`).
+- **Neues immer für App und Web, zuerst die App (Jannick, 2026-12-27):** „immer beides bauen. Und immer erst nativ und dann
+  web nachziehen“. Das gilt für jede neue Funktion und jeden Umbau, sobald Web und App auf einem Stand sind: Entwurf und Bau
+  beginnen in `apps/ios`, das Web folgt mit demselben Aufbau, und fertig ist etwas erst, wenn beide es haben. Nur im Web
+  geändert wird, was dort ein Fehler ist oder nur das Web betrifft (z. B. Wandtablet, Neuladen im Browser).
 - **Web und App gleich halten (Jannick, 2026-12-22):** `docs/GLEICHSTAND.md` ist die eine Liste, was Web und App können
   und warum etwas anders ist. Wer im Web oder in der App etwas ändert, zieht die Zeile im selben PR nach. Jede Einstellung
   steht zusätzlich in `packages/core/src/settingsApp.ts` (was die App damit macht); fehlt sie, schlägt
@@ -118,7 +122,8 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   iOS-Grün. Es gilt nur die Systemschrift.
 - **Riskante Aktionen** (Öffnen, Entriegeln, Alarm) fragen im Sheet nach und gehen nie per Wischen.
 - **Nicht wieder vorschlagen:** gleich hohes Raster, Zoom-„+“ über der Vorschaubild-Zeit, Pool-Kamerakachel,
-  Animation bei Sprung oder Suchlauf.
+  Animation bei Sprung oder Suchlauf (Überblenden, Gleiten). Der schnelle Vorlauf des Videos bis zum Ziel ist dagegen
+  gewollt (27.12.2026).
 
 ### Prüfliste vor dem Zeigen (Apple, iOS 27 und iPadOS 27; Quellen GLAS-DESIGN §9)
 
@@ -174,13 +179,13 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   kein Backend). **Sentinel selbst nur lesend nutzen; Änderungen dort erst mit
   dem User klären.** Architektur, CORS-Regeln und die Anleitung zum kompletten
   Rausnehmen/Neu-Integrieren: **`docs/NVR-INTEGRATION.md`**.
-- **App-Icons / PWA**: das in Settings gewählte „Symbol" steuert auch Favicon,
-  iOS-Touch-Icon und Web-App-Manifest (`app/appIcon.ts` → `syncAppIcon`, in
-  `DashboardApp` neben dem Titel-Sync). Je Symbol liegt ein Satz unter
-  `apps/dashboard/public/icons/<id>.{svg,webmanifest}` + `<id>-{180,192,512}.png`;
-  erzeugt mit `apps/dashboard/scripts/gen-app-icons.mjs` (Lucide-Glyphen wie
-  `PulseLogo`) und `render-app-icons.sh` (Chromium headless), Ergebnisse sind
-  eingecheckt. Neues Symbol in `APP_ICON_ALTERNATES` → beide Skripte erneut laufen lassen.
+- **App-Icons / PWA**: „Name und Farbe“ in den Einstellungen steuert auch Favicon, iOS-Touch-Icon und Web-App-Manifest
+  (`app/appIcon.ts` → `syncAppIcon`, in `DashboardApp` neben dem Titel-Sync): Symbol und Akzentfarbe wie beim Icon der
+  nativen App, eine freie Farbe vom früheren Regler nimmt die nächste der acht (Core `nearestAccentPreset`). Je Symbol und
+  Farbe liegt ein Satz unter `apps/dashboard/public/icons/` (`<symbol>.…` in Orange, sonst `<farbe>-<symbol>.…`: svg,
+  webmanifest, PNG in 180/192/512), erzeugt mit `apps/dashboard/scripts/gen-app-icons.mjs`, eingecheckt. Neues Symbol in
+  `APP_ICON_ALTERNATES` → auch in `SYMBOLS` des Skripts eintragen und es laufen lassen (`test/appIcon.test.ts` prüft, dass
+  alle Dateien da sind).
 - **Pool-Seite**: native Poolpumpen-Steuerung im HAPulse-Stil (ersetzt das
   Lovelace-`dashboard-pool`). Route `/pool`, `apps/dashboard/src/pages/Pool.tsx`,
   Karten und Grund-CSS unter `apps/dashboard/src/components/pool/*` (seit F117 wie in der App), Entity-Wiring in

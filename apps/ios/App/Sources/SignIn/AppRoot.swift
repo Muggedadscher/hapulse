@@ -70,6 +70,7 @@ struct ShellRoot: View {
             .modifier(DoorHost())
             // once a day the way to a second factor, for whoever signs in with the password alone
             .modifier(TwoFactorHost())
+            .modifier(HomeIconSync())
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)

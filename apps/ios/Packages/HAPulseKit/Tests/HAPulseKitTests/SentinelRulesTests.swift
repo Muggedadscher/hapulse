@@ -169,6 +169,16 @@ struct SentinelRulesTests {
                                   "zoom": x.zoom(px: px, height: vh, maxPx: vh / 120_000).map(JSONValue.number) ?? .null])
             }
             #expect(JSONValue.array(out) == c["out"])
+            guard px > 0 else { continue }
+            let now = c["now"]!.number!
+            let drawn = SentinelEventGroup.groups(try decode(c["events"]), px: px, gap: SentinelEventGroup.capsule)
+            let bars = SentinelEventGroup.bars(drawn, px: px, now: now, ref: now - 600_000), want = try #require(c["bars"]?.array)
+            #expect(bars.count == want.count)
+            for (b, w) in zip(bars, want) {
+                #expect(abs(b.top - w.array![0].number!) < 1e-6 && abs(b.bottom - w.array![1].number!) < 1e-6)
+            }
+            // with the line around them two never touch
+            for (a, b) in zip(bars, bars.dropFirst()) { #expect(b.top - a.bottom >= 3 - 1e-6) }
         }
         #expect(SentinelEventGroup(events: Array(repeating: SentinelEvent(id: "1", timestamp: 1, classes: []), count: 100)).countLabel == "99+")
         for c in try cases("refresh") {

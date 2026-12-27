@@ -16,6 +16,7 @@ Nur iOS 27 (Mindestversion 27.0, Entscheidung Jannick 03.12.2026; Liquid Glass, 
 | `UITests/` | Bildschirmfotos je Szene × Sprache × Hell/Dunkel. |
 | `project.yml` | XcodeGen-Projekt; die `.xcodeproj` wird erzeugt, nie eingecheckt. |
 | `tools/export/` | Generator (vitest): kopiert Texte, Demo-Haus, Farben, Symbole aus dem Web und schreibt die Prüffälle. |
+| `tools/app-icons.mjs` | Zeichnet die App-Icons `Icon-<Farbe>-<Symbol>` für „Name und Farbe“ (Chromium, Aufruf oben in der Datei). Nach einer neuen Farbe oder einem neuen Symbol laufen lassen, `HomeManagementTests.homeIcons` meldet fehlende. Umgeschaltet wird in `Shell/HomeIcon.swift`, im Demo-Haus nur mit `-hp-icon follow`. |
 | `icons.json` | Liste der Web-Symbole, die die App braucht (Lucide = Strich, MDI = Fläche). Leisten und Menüs nehmen SF Symbols. |
 
 ## Die Web-Logik ist die Quelle
@@ -212,7 +213,8 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
     Oberfläche `NvrClip`; gesichert wird über das Teilen-Blatt von iOS. Die App ist auf dem iPhone hochkant, nur diese Seite
     darf sich drehen (`Shell/Orientation.swift`); solange sie vorn ist, stellt `AppShell` die Leiste des iPads nicht um,
     sonst würde die Seite neu gebaut und die Stelle in der Aufnahme ginge verloren. Bild-in-Bild (`CameraPiP`) gibt es im Simulator nicht, nur auf Geräten. `-hp-nvr busy|calm|offline|setup` setzt ein gezeichnetes Sentinel ein (`DemoSentinel`), das Video kommt dann
-    aus der App selbst (`CameraPlayer.loopback`). Im Debug-Build schaltet „⋯“ zwischen „läuft zum Ziel“ und Springen um.
+    aus der App selbst (`CameraPlayer.loopback`). Ein Sprung läuft schnell zum Ziel (Jannick,
+    27.12.2026), nur ein weiter wird hart geschnitten.
   - Kameras auf anderen Seiten (`Nvr/NvrCards.swift`, `Nvr/NvrParts.swift`): Übersicht, Raum, Sicherheit und NVR teilen sich
     je Fenster einen `SentinelOverviewStore`; die Seite, die vorn liegt, holt die Daten (`followsSentinel`). Eine Kamera
     öffnet sich auf der Seite, auf der man ist (`WindowNav.openCamera`), Zurück führt dorthin zurück.

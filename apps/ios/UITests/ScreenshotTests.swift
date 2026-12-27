@@ -2361,9 +2361,13 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let chart = any["hp.energy.chart"].firstMatch
         XCTAssertTrue(chart.waitForExistence(timeout: 20), "the overview shows no energy chart")
+        // the range first: the swipe that brings up the whole chart can push the buttons above it under the title
+        let week = app.buttons["Woche"].firstMatch
+        reveal(week, app)
+        week.tap()
+        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") }, "after the tap on the week the chart says \(chart.label)")
         reveal(chart, app)
-        app.buttons["Woche"].firstMatch.tap()
-        XCTAssertTrue(waitFor { chart.label.contains("letzte 7 Tage") })
+        pullClear(chart, app)
         settle()
         drag(chart)
         XCTAssertTrue(any["hp.energy.bubble"].firstMatch.waitForExistence(timeout: 5), "no value under the finger on the bars")
@@ -3760,6 +3764,18 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
     }
 
+    /// Pulls the page down until `element` stands whole below the title: `reveal` swipes until its lower edge shows, and
+    /// how far a swipe rolls differs from run to run. Held at the end, so that nothing rolls on.
+    private func pullClear(_ element: XCUIElement, _ app: XCUIApplication, top: CGFloat = 140) {
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<4 where element.frame.minY < top {
+            let far = min(top - element.frame.minY + 30, 200)
+            origin.withOffset(CGVector(dx: 6, dy: app.frame.midY - 100))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 6, dy: app.frame.midY - 100 + far)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        XCTAssertGreaterThanOrEqual(element.frame.minY, top, "\(element) stands under the title")
+    }
+
     /// Slides a card's strip until `chip` stands whole in it.
     private func slide(to chip: XCUIElement, in card: XCUIElement, _ app: XCUIApplication) {
         let origin = app.coordinate(withNormalizedOffset: .zero)
@@ -4662,6 +4678,113 @@ final class ScreenshotTests: XCTestCase {
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
         XCTAssertTrue(waitFor { any["hp.settings.row.look"].firstMatch.label.contains("Zuhause") }, "the list does not say the new name")
+        app.terminate()
+    }
+
+    /// A doorbell that is off while its speakers go on ringing says so, also when the page is opened again, and "Ausschalten"
+    /// there ends it.
+    @MainActor
+    func testDoorbellKeepsRinging() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        func isOn(_ id: String) -> Bool { app.switches[id].firstMatch.value as? String == "1" }
+        /// only the track switches, not the words beside it
+        func flip(_ id: String) {
+            app.switches[id].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -42, dy: 0)).tap()
+        }
+        openSettings("doorbell", app, ["-hp-doorbell", "stuck", "-hp-nvr", "busy"])
+        let speaker = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.settings.doorbell.speaker.'")).firstMatch
+        let status = any["hp.settings.doorbell.speakerStatus"].firstMatch, off = app.buttons["hp.settings.doorbell.setup"].firstMatch
+        reveal(speaker, app)
+        let id = speaker.identifier
+        flip(id)
+        XCTAssertTrue(waitFor(timeout: 20) { isOn(id) && status.exists && status.label.hasPrefix("In Home Assistant eingerichtet") }, "the speaker was not set up")
+        let bell = "hp.settings.doorbell.enabled"
+        for _ in 0..<12 where !app.switches[bell].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
+        settle()
+        flip(bell)
+        XCTAssertTrue(waitFor(timeout: 20) { !isOn(bell) && off.exists && status.label.hasPrefix("Hier klingelt es: Lautsprecher\nHome Assistant") },
+                      "nothing says that the speakers go on ringing: \(status.exists ? status.label : "no status")")
+        settle()
+        try save(app, "doorbell-keeps-ringing-failed-de")
+
+        openAgain("doorbell", app)
+        XCTAssertTrue(waitFor(timeout: 20) { off.exists }, "the page forgot it")
+        XCTAssertEqual(off.label, "Ausschalten")
+        XCTAssertEqual(status.label, "Hier klingelt es: Lautsprecher")
+        settle()
+        try save(app, "doorbell-keeps-ringing-de-light")
+        off.tap()
+        XCTAssertTrue(waitFor(timeout: 20) { !off.exists && !status.exists }, "the message stayed")
+        XCTAssertFalse(isOn(bell), "the doorbell is on again")
+        app.terminate()
+
+        // the same with the doorbell on and its last speaker switched off
+        openSettings("doorbell", app, ["-hp-doorbell", "stuck", "-hp-nvr", "busy"])
+        reveal(speaker, app)
+        flip(id)
+        XCTAssertTrue(waitFor(timeout: 20) { isOn(id) && status.exists && status.label.hasPrefix("In Home Assistant eingerichtet") }, "the speaker was not set up")
+        settle()
+        flip(id)
+        XCTAssertTrue(waitFor(timeout: 20) { !isOn(id) && off.exists && off.label == "Ausschalten" && status.label.hasPrefix("Hier klingelt es: Lautsprecher\n") },
+                      "nothing says that the speaker goes on ringing: \(status.exists ? status.label : "no status")")
+        reveal(off, app)
+        settle()
+        try save(app, "doorbell-speaker-keeps-ringing-de")
+        off.tap()
+        XCTAssertTrue(waitFor(timeout: 20) { !off.exists }, "the message stayed")
+        app.terminate()
+    }
+
+    /// Leaves a settings page and opens it again: on the iPad through another row of the column beside it.
+    @MainActor
+    private func openAgain(_ page: String, _ app: XCUIApplication) {
+        let any = app.descendants(matching: .any), row = any["hp.settings.row.\(page)"].firstMatch
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            any["hp.settings.row.device"].firstMatch.tap()
+        } else {
+            settingsBack(app)
+        }
+        XCTAssertTrue(waitFor { !any["hp.settings.page.\(page)"].firstMatch.exists && row.isHittable }, "the page \"\(page)\" stayed")
+        row.tap()
+        XCTAssertTrue(any["hp.settings.page.\(page)"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    /// The icon on the Home Screen follows colour and symbol, once the choice has rested; iOS says so in its own message.
+    /// At the end the standard icon is back, so that no other test meets the message.
+    @MainActor
+    func testHomeIcon() throws {
+        let app = XCUIApplication(), home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        /// iOS's message, whichever process shows it
+        func confirm(_ what: String) {
+            let here = app.alerts.firstMatch, there = home.alerts.firstMatch
+            XCTAssertTrue(waitFor(timeout: 20) { here.exists || there.exists }, "iOS does not say that \(what)")
+            (here.exists ? here : there).buttons.firstMatch.tap()
+        }
+        openSettings("look", app, ["-hp-icon", "follow"])
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        // each tap rests on its own here: a second one right behind it would meet the message of the first
+        reveal(blue, app)
+        blue.tap()
+        confirm("the icon is blue")
+        reveal(house, app)
+        house.tap()
+        confirm("the icon is a house")
+        XCTAssertTrue(blue.isSelected && house.isSelected, "the choice was not taken")
+        settle()
+        try save(app, "home-icon-page-de-light")
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(home.icons["HAPulse"].firstMatch.waitForExistence(timeout: 10), "no icon on the Home Screen")
+        settle()
+        try save(app, "home-icon-de-light")
+        app.activate()
+        let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
+        XCTAssertTrue(orange.waitForExistence(timeout: 10))
+        orange.tap()
+        confirm("the icon is orange")
+        reveal(pulse, app)
+        pulse.tap()
+        confirm("the standard icon is back")
         app.terminate()
     }
 

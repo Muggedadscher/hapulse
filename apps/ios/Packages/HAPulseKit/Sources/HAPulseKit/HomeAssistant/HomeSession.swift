@@ -410,11 +410,12 @@ public final class HomeSession {
     }
 
     /// A session against the built-in demo home, its names in the app's language.
-    /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `airFilter`: with the demo air
+    /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `keepsRinging`: its speakers' automation
+    /// is not removed at the first try; `airFilter`: with the demo air
     /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
     /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes.
-    public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, airFilter: Bool = false,
+    public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, keepsRinging: Bool = false, airFilter: Bool = false,
                             overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], cameraRooms: [String: String] = [:],
                             door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil,
                             twoFactor: Bool? = nil) throws -> HomeSession {
@@ -431,6 +432,7 @@ public final class HomeSession {
         session.rest = ha
         session.configHTTP = ha
         if let heating { Task { await ha.stage(heating) } }
+        if keepsRinging { Task { await ha.refuseNextRemoval() } }
         return session
     }
 

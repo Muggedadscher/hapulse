@@ -52,6 +52,82 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 143,
+    date: '2026-12-27',
+    title: { de: 'Zwei-Faktor einrichten', en: 'Set up two-factor sign-in' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Wer sich nur mit Passwort anmeldet, kann Zwei-Faktor jetzt direkt in HAPulse einrichten. Auf iPhone und iPad sichert ein Tipp den Code in „Passwörter“',
+            en: 'Anyone who signs in with a password alone can now set up two-factor sign-in right in HAPulse. On iPhone and iPad one tap saves the code in “Passwords”',
+          },
+          {
+            de: 'HAPulse erinnert höchstens einmal am Tag daran, „Später“ schließt das Fenster. Bis es eingerichtet ist, steht es auch in den Hinweisen auf der Übersicht',
+            en: 'HAPulse reminds you at most once a day, “Later” closes the window. Until it is set up, it is also listed under the notices on the overview',
+          },
+          {
+            de: 'Ein- und ausschalten lässt es sich jederzeit in den Einstellungen unter „Konto und Verbindung“',
+            en: 'You can switch it on and off at any time in the settings under “Account and connection”',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 142,
+    date: '2026-12-27',
+    title: { de: 'Webseiten-Symbol in deiner Farbe', en: 'Website icon in your colour' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Das Symbol der Webseite nimmt neben dem gewählten Symbol jetzt auch die Akzentfarbe an, wie das Icon der App. Ein schon auf dem Startbildschirm abgelegtes Symbol ändert sich erst, wenn du es neu ablegst',
+            en: 'The website’s icon now takes the accent colour as well as the chosen symbol, like the app’s icon. One that is already on the home screen only changes when you add it again',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 141,
+    date: '2026-12-27',
+    title: { de: 'Kameras: Bei einem Sprung läuft das Video zum Ziel', en: 'Cameras: a jump runs to its place' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Springst du in einer laufenden Aufnahme, läuft das Video schnell bis zum Ziel, wie in der App. Liegt es mehr als eine Stunde entfernt, springt es wie bisher',
+            en: 'When you jump inside a playing recording, the video runs fast to that place, as in the app. If it is more than an hour away, it cuts to it as before',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Am Wandtablet hat das Kamerabild links und rechts keinen schwarzen Rand mehr',
+            en: 'The camera picture has no black edges on the wall tablet any more',
+          },
+          {
+            de: 'Kameras: Die Taste n geht auch zweimal schnell hintereinander zum übernächsten Ereignis',
+            en: 'Cameras: the key n pressed twice quickly goes on to the event after next',
+          },
+          {
+            de: 'Klingel: Scheitert das Ausschalten der Lautsprecher, steht dabei, dass sie weiter läuten. Der Knopf heißt dann „Ausschalten“ statt „Einrichten“',
+            en: 'Doorbell: if switching the speakers off fails, the page says that they go on ringing. The button then reads “Turn off” instead of “Set up”',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 140,
     date: '2026-12-27',
     title: { de: 'Letzte Angleichungen an die App', en: 'Last steps towards the app' },
@@ -192,7 +268,7 @@ export const FORK_RELEASES: ForkRelease[] = [
   {
     version: 135,
     date: '2026-12-27',
-    app: 'later',
+    app: 'same',
     title: { de: 'Kleine Korrekturen: Start, Klingel, Linien', en: 'Small fixes: start, doorbell, lines' },
     sections: [
       {

@@ -6,6 +6,46 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F143 — 2026-12-27
+
+**Zwei-Faktor einrichten** · _Set up two-factor sign-in_
+
+### Neu / Added
+
+- Wer sich nur mit Passwort anmeldet, kann Zwei-Faktor jetzt direkt in HAPulse einrichten. Auf iPhone und iPad sichert ein Tipp den Code in „Passwörter“  
+  _Anyone who signs in with a password alone can now set up two-factor sign-in right in HAPulse. On iPhone and iPad one tap saves the code in “Passwords”_
+- HAPulse erinnert höchstens einmal am Tag daran, „Später“ schließt das Fenster. Bis es eingerichtet ist, steht es auch in den Hinweisen auf der Übersicht  
+  _HAPulse reminds you at most once a day, “Later” closes the window. Until it is set up, it is also listed under the notices on the overview_
+- Ein- und ausschalten lässt es sich jederzeit in den Einstellungen unter „Konto und Verbindung“  
+  _You can switch it on and off at any time in the settings under “Account and connection”_
+
+## F142 — 2026-12-27
+
+**Webseiten-Symbol in deiner Farbe** · _Website icon in your colour_
+
+### Geändert / Changed
+
+- Das Symbol der Webseite nimmt neben dem gewählten Symbol jetzt auch die Akzentfarbe an, wie das Icon der App. Ein schon auf dem Startbildschirm abgelegtes Symbol ändert sich erst, wenn du es neu ablegst  
+  _The website’s icon now takes the accent colour as well as the chosen symbol, like the app’s icon. One that is already on the home screen only changes when you add it again_
+
+## F141 — 2026-12-27
+
+**Kameras: Bei einem Sprung läuft das Video zum Ziel** · _Cameras: a jump runs to its place_
+
+### Geändert / Changed
+
+- Springst du in einer laufenden Aufnahme, läuft das Video schnell bis zum Ziel, wie in der App. Liegt es mehr als eine Stunde entfernt, springt es wie bisher  
+  _When you jump inside a playing recording, the video runs fast to that place, as in the app. If it is more than an hour away, it cuts to it as before_
+
+### Behoben / Fixed
+
+- Am Wandtablet hat das Kamerabild links und rechts keinen schwarzen Rand mehr  
+  _The camera picture has no black edges on the wall tablet any more_
+- Kameras: Die Taste n geht auch zweimal schnell hintereinander zum übernächsten Ereignis  
+  _Cameras: the key n pressed twice quickly goes on to the event after next_
+- Klingel: Scheitert das Ausschalten der Lautsprecher, steht dabei, dass sie weiter läuten. Der Knopf heißt dann „Ausschalten“ statt „Einrichten“  
+  _Doorbell: if switching the speakers off fails, the page says that they go on ringing. The button then reads “Turn off” instead of “Set up”_
+
 ## F140 — 2026-12-27
 
 **Letzte Angleichungen an die App** · _Last steps towards the app_

@@ -32,6 +32,13 @@ public enum AppBrand {
         }
     }
 
+    /// The app's icon on the Home Screen for a colour and a symbol, an icon set of the asset catalogue; nil = the standard
+    /// icon, orange with the pulse. A home without a symbol shows the pulse.
+    public static func homeIcon(hue: Double?, symbol: String?, hidden: Bool) -> String? {
+        let color = HomeManagement.nearestAccent(to: hue), icon = iconId(symbol, hidden: hidden)
+        return color == HomeManagement.accents[0].id && icon == "pulse" ? nil : "Icon-\(color)-\(icon)"
+    }
+
     /// The name next to the symbol: the user's, "HAPulse" when there is none (web `appName || 'HAPulse'`).
     public static func name(_ appName: String?) -> String {
         guard let appName, !appName.isEmpty else { return "HAPulse" }
