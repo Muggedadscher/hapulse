@@ -1,3 +1,4 @@
+import ActivityKit
 import HAPulseKit
 import HAPulsePush
 import Observation
@@ -31,6 +32,8 @@ final class PushCenter: NSObject {
     @ObservationIgnored private weak var app: AppController?
     @ObservationIgnored private var localizer = Localizer(locale: .en)
     @ObservationIgnored private let known = PushRegistration()
+    /// What stands on the Lock Screen while something goes on in the house.
+    let cards = HouseCards.shared
     /// The demo home's own service.
     @ObservationIgnored private var demo: DemoPush?
     /// The demo's last ring, so that its notification says who has opened the door.
@@ -63,6 +66,10 @@ final class PushCenter: NSObject {
         center.delegate = self
         registerButtons()
         Task { await refresh() }
+        cards.deviceID = known.deviceID
+        cards.service = { [weak self] in await self?.quietService()?.service }
+        LiveButtons.close = { [weak self] in await self?.closeGarage($0) }
+        cards.listen(pushes: Self.signed)
     }
 
     private func registerButtons() {
@@ -110,6 +117,7 @@ final class PushCenter: NSObject {
         guard let service, store.phase == .ready else { return }
         app.beforeSignOut = { [weak self] in
             guard let self else { return }
+            await cards.clear()
             try? await service.forget(device: known.deviceID)
             known.forget()
             store.reset()
@@ -137,6 +145,7 @@ final class PushCenter: NSObject {
         } else if known.isDue(mine, user: user) {
             guard (try? await service.register(mine)) != nil else { return } // the next time the app comes to the front
             known.noteTold(mine, user: user)
+            await cards.again()
         }
     }
 
@@ -208,19 +217,68 @@ final class PushCenter: NSObject {
         }
         if PushSample.isSample(note) { return await answeredSample(note, title: title, action) }
         guard await !perform(action, note) else { return }
-        let c = UNMutableNotificationContent()
-        c.title = if case .reply = action { localizer.t("notify.action.failed.reply") } else { localizer.t("notify.action.failed.any") }
-        c.body = localizer.t("notify.action.failed.note")
-        c.userInfo = note.userInfo // a tap leads to the same place
-        c.sound = .default
-        await Self.add(c, id: note.id + "-failed", after: 0)
+        let title = if case .reply = action { localizer.t("notify.action.failed.reply") } else { localizer.t("notify.action.failed.any") }
+        await tellFailed(title, id: note.id, userInfo: note.userInfo)
     }
 
     /// Without a connection: the app may just have been started for this.
     private func perform(_ action: PushAction, _ note: PushNote) async -> Bool {
-        guard let app, let access = try? await app.savedAccess() else { return false }
-        let service = known.origin.flatMap(PushHTTP.base).map { PushHTTP(base: $0, token: { access.token }) }
-        return await PushButtons().perform(action, note, home: access.home, token: access.token, service: service)
+        guard let a = await quietService() else { return false }
+        return await PushButtons().perform(action, note, home: a.home, token: a.token, service: a.service)
+    }
+
+    private func quietService() async -> (home: URL, token: String, service: (any PushService)?)? {
+        guard let app, let access = try? await app.savedAccess() else { return nil }
+        return (access.home, access.token, known.origin.flatMap(PushHTTP.base).map { PushHTTP(base: $0, token: { access.token }) })
+    }
+
+    /// Something from outside the app did not work: nobody is looking at it, so a notification says so.
+    private func tellFailed(_ title: String, id: String, userInfo: [AnyHashable: Any] = [:]) async {
+        let c = UNMutableNotificationContent()
+        c.title = title
+        c.body = localizer.t("notify.action.failed.note")
+        c.userInfo = userInfo // a tap leads to the same place
+        c.sound = .default
+        await Self.add(c, id: id + "-failed", after: 0)
+    }
+
+    // MARK: the cards on the Lock Screen
+
+    /// A tap on a card: the door, or the oven, if this home has it as a device.
+    func opened(_ url: URL) {
+        guard let entity = HouseActivity.entity(of: url) else { return }
+        way = Way(route: entity.isEmpty ? .overview : .detail(entity))
+    }
+
+    private func closeGarage(_ card: String) async {
+        let done = await cards.close(card) { door in
+            if self.app?.isDemo == true || card.hasPrefix(HouseDemo.prefix) {
+                _ = try? await self.app?.session?.call("cover", "close_cover", data: [:], target: ["entity_id": .string(door)])
+                return true
+            }
+            guard let a = await self.quietService() else { return false }
+            return await PushButtons().close(door, home: a.home, token: a.token)
+        }
+        if !done { await tellFailed(localizer.t("notify.action.failed.any"), id: card) }
+    }
+
+    /// The demo home's cards. false: iOS does not allow them, or there is no garage.
+    func show(_ kind: HouseActivity.Kind, _ session: HomeSession, still: HouseActivity.Phase? = nil) async -> Bool {
+        let l = localizer
+        switch kind {
+        case .oven:
+            let state = HouseDemo.oven(step: still == .ready ? HouseDemo.steps : 0)
+            let card = HouseDemo.oven(now: .now, l)
+            let title = l.t("push.live.oven.ready", ["name": .text(card.name)])
+            // iOS looks the words up in the app's own tables; not found, it shows them as they are
+            let ready = AlertConfiguration(title: LocalizedStringResource(stringLiteral: title), body: "", sound: .default)
+            return await cards.show(card, state, still: still != nil, ready: ready)
+        case .garage:
+            guard let door = session.inventorySorted.first(where: { Garage.isGarageDoor($0) }) else { return false }
+            let card = HouseDemo.garage(door, name: session.name(of: door), now: .now, l)
+            if still == nil { _ = try? await session.call("cover", "open_cover", data: [:], target: ["entity_id": .string(door.entityId)]) }
+            return await cards.show(card, still == .closed ? .init(phase: .closed) : HouseDemo.open, still: still != nil)
+        }
     }
 
     // MARK: the demo home's own notifications

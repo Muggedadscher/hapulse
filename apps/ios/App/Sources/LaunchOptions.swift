@@ -58,6 +58,8 @@ struct LaunchOptions {
     var push: Push.Permission?
     /// `-hp-notify ring|leak|rain|…`: the demo home notifies some seconds after the start (`PushSample`).
     var notify: String?
+    /// `-hp-live heating|ready|open|closed|both`: this card of the demo home stands on the Lock Screen (`HouseCards`).
+    var live: String?
     /// `-hp-sensors on`: the demo home gets smoke detectors and water sensors.
     var sensors = false
     /// `-hp-buttons stay`: the camera's full screen keeps its buttons. (A UI test on a busy Mac waits longer than the 4 s they show.)
@@ -91,7 +93,7 @@ struct LaunchOptions {
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
                              managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
                              heating: value("-hp-heating"), backup: value("-hp-backup"),
-                             push: value("-hp-push").flatMap(Push.Permission.init(rawValue:)), notify: value("-hp-notify"),
+                             push: value("-hp-push").flatMap(Push.Permission.init(rawValue:)), notify: value("-hp-notify"), live: value("-hp-live"),
                              sensors: value("-hp-sensors") != nil, buttonsStay: value("-hp-buttons") == "stay", iconFollows: value("-hp-icon") == "follow",
                              twoFactor: value("-hp-mfa"))
     }

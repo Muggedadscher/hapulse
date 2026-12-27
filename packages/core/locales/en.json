@@ -2605,6 +2605,8 @@
   "live.oven.heating": "Preheating",
   "live.oven.ready": "Preheated",
   "live.oven.on": "On",
+  "live.oven.time": "{time} min",
+  "live.demo.oven": "Oven",
   "live.garage.open": "Open",
   "live.garage.closing": "Closing",
   "live.garage.closed": "Closed",

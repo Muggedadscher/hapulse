@@ -1,12 +1,12 @@
 // [fork] Settings → "Mitteilungen": the service's answers, the words, and a choice that is or is not saved. As the app's
 // PushTests.swift.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HassEntity } from '@hapulse/core';
+import type { HassEntity, Registries } from '@hapulse/core';
 import de from '../../../packages/core/locales/de.json';
 import { PUSH_DEFAULTS, PushError, demoPush, pushService, readMine, readOverview, readPrefs } from '../src/push/client';
 import type { PushDeviceState, PushPrefs, PushService } from '../src/push/client';
 import { changePush, loadPush, resetPush, usePushStore } from '../src/push/pushStore';
-import { dangersText, isParcel, personText, pushDangers, pushHasRain, pushReplies, pushSilence, ringText, setPushReply } from '../src/push/pushText';
+import { dangersText, isParcel, personText, pushDangers, pushHasLive, pushHasRain, pushReplies, pushSilence, ringText, setPushReply } from '../src/push/pushText';
 import { pushDeviceOf } from '../src/push/PushConnection';
 import type { TFunction } from '../src/i18n/useT';
 
@@ -37,6 +37,10 @@ describe('what this home can report', () => {
     expect(pushHasRain([entity('weather.home'), entity('binary_sensor.w', 'window')])).toBe(true);
     expect(pushHasRain([entity('weather.home'), entity('binary_sensor.w', 'door')])).toBe(false);
     expect(pushHasRain([entity('binary_sensor.w', 'window')])).toBe(false);
+    const registry = (translation_key: string) => ({ areas: [], devices: [], entities: [{ entity_id: 'sensor.x', platform: 'home_connect', translation_key }] }) as unknown as Registries;
+    expect(pushHasLive([entity('cover.garage', 'garage')], null)).toBe(true);
+    expect(pushHasLive([entity('cover.blind', 'blind')], registry('operation_state'))).toBe(false); // a dishwasher
+    expect(pushHasLive([], registry('oven_current_cavity_temperature'))).toBe(true);
   });
 
   it('names one or two cameras, of many none', () => {

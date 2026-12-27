@@ -85,6 +85,7 @@ struct PushSettingsPage: View {
                 if !offers.cameras.isEmpty {
                     row("person", "lucide.video", l.t("notify.person"), PushText.person(offers.cameras, l), p.person) { $0.person = $1 }
                 }
+                if offers.live { live(p.live, l) }
                 row("faults", "lucide.circle-alert", l.t("notify.faults"), l.t("notify.faults.note"), p.faults) { $0.faults = $1 }
             }
             PushFoot(l.t("notify.foot"))
@@ -96,6 +97,13 @@ struct PushSettingsPage: View {
         SettingSwitchRow(title: title, subtitle: note, id: "hp.notify.\(id)", on: on) { new in
             center.store.change(center.service(session)) { set(&$0, new) }
         } lead: { SettingIcon(icon) }
+    }
+
+    /// iOS has a switch of its own for these, apart from the notifications'.
+    private func live(_ on: Bool, _ l: Localizer) -> some View {
+        let may = center.cards.enabled
+        return row("live", "lucide.smartphone", l.t("notify.live"), l.t(may ? "notify.live.note" : "notify.live.denied"), on && may) { $0.live = $1 }
+            .disabled(!may)
     }
 
     private func danger(_ kinds: [PushOffers.Danger], _ l: Localizer) -> some View {

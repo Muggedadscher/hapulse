@@ -38,7 +38,7 @@ export function PushSettings() {
   const foot = useFoot(t('notify.foot'));
   if (phase === 'failed') return <Unreachable />;
 
-  const row = (key: 'rain' | 'waste' | 'person' | 'faults', icon: LucideIcon, title: string, note: string) => (
+  const row = (key: 'rain' | 'waste' | 'person' | 'live' | 'faults', icon: LucideIcon, title: string, note: string) => (
     <SwitchRow icon={icon} title={title} note={note} id={key} checked={prefs[key]} onChange={(on) => void changePush({ [key]: on })} />
   );
   return (
@@ -56,6 +56,7 @@ export function PushSettings() {
         {offers.rain && row('rain', Grid2x2, t('notify.rain'), t('notify.rain.note'))}
         {offers.waste && row('waste', Trash2, t('notify.waste'), t('notify.waste.note'))}
         {offers.cameras.length > 0 && row('person', Video, t('notify.person'), personText(offers.cameras, locale, t))}
+        {offers.live && row('live', Smartphone, t('notify.live'), t('notify.live.note'))}
         {row('faults', CircleAlert, t('notify.faults'), t('notify.faults.note'))}
       </SettingsGroup>
       {offers.dangers.length > 0 && (

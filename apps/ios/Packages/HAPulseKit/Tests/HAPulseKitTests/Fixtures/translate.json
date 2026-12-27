@@ -66,53 +66,53 @@
   },
   {
     "locale": "en",
-    "key": "manage.on",
-    "out": "On"
+    "key": "manage.devices.noRoom",
+    "out": "No room"
   },
   {
     "locale": "en",
-    "key": "music.zones.gridView",
-    "out": "Grid view"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Hide Players on mobile"
   },
   {
     "locale": "en",
-    "key": "notify.test.failed",
-    "out": "The service does not answer."
+    "key": "notify.live",
+    "out": "Live Activities"
   },
   {
     "locale": "en",
-    "key": "nvr.player.openInSafari",
-    "out": "Open in Safari"
+    "key": "nvr.hero.recording",
+    "out": "Recording"
   },
   {
     "locale": "en",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Redirecting to Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "Microphone is off"
   },
   {
     "locale": "en",
-    "key": "pool.times.from",
-    "out": "On from"
+    "key": "pool.schedule.nextAction",
+    "out": "Next"
   },
   {
     "locale": "en",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Arm Home"
+    "key": "scenes.hero.statsAria",
+    "out": "Scene statistics"
   },
   {
     "locale": "en",
-    "key": "settings.account.signOutTitle",
-    "out": "Sign out?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Show Sentinel NVR on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.status.idle",
-    "out": "Idle"
+    "key": "settings.look.title",
+    "out": "Appearance"
   },
   {
     "locale": "en",
-    "key": "waste.today",
-    "out": "Today"
+    "key": "twoFactor.finish",
+    "out": "Done"
   },
   {
     "locale": "en",
@@ -1397,53 +1397,53 @@
   },
   {
     "locale": "de",
-    "key": "manage.on",
-    "out": "Ein"
+    "key": "manage.devices.noRoom",
+    "out": "Ohne Raum"
   },
   {
     "locale": "de",
-    "key": "music.zones.gridView",
-    "out": "Rasteransicht"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Player auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "notify.test.failed",
-    "out": "Der Dienst antwortet nicht."
+    "key": "notify.live",
+    "out": "Live-Anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.player.openInSafari",
-    "out": "In Safari öffnen"
+    "key": "nvr.hero.recording",
+    "out": "Aufnahme aktiv"
   },
   {
     "locale": "de",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Weiterleitung zu Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "Mikrofon ist aus"
   },
   {
     "locale": "de",
-    "key": "pool.times.from",
-    "out": "An ab"
+    "key": "pool.schedule.nextAction",
+    "out": "Nächste Aktion"
   },
   {
     "locale": "de",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Anwesend scharf"
+    "key": "scenes.hero.statsAria",
+    "out": "Szenenstatistik"
   },
   {
     "locale": "de",
-    "key": "settings.account.signOutTitle",
-    "out": "Abmelden?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Sentinel NVR auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.status.idle",
-    "out": "Inaktiv"
+    "key": "settings.look.title",
+    "out": "Erscheinungsbild"
   },
   {
     "locale": "de",
-    "key": "waste.today",
-    "out": "Heute"
+    "key": "twoFactor.finish",
+    "out": "Fertig"
   },
   {
     "locale": "de",
@@ -2728,53 +2728,53 @@
   },
   {
     "locale": "es",
-    "key": "manage.on",
-    "out": "Sí"
+    "key": "manage.devices.noRoom",
+    "out": "Sin habitación"
   },
   {
     "locale": "es",
-    "key": "music.zones.gridView",
-    "out": "Vista de cuadrícula"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Ocultar Reproductores en móvil"
   },
   {
     "locale": "es",
-    "key": "notify.test.failed",
-    "out": "El servicio no responde."
+    "key": "notify.live",
+    "out": "Actividades en directo"
   },
   {
     "locale": "es",
-    "key": "nvr.player.openInSafari",
-    "out": "Abrir en Safari"
+    "key": "nvr.hero.recording",
+    "out": "Grabando"
   },
   {
     "locale": "es",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Redirigiendo a Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "El micrófono está desactivado"
   },
   {
     "locale": "es",
-    "key": "pool.times.from",
-    "out": "Encendida desde"
+    "key": "pool.schedule.nextAction",
+    "out": "Siguiente"
   },
   {
     "locale": "es",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armar en casa"
+    "key": "scenes.hero.statsAria",
+    "out": "Estadísticas de escenas"
   },
   {
     "locale": "es",
-    "key": "settings.account.signOutTitle",
-    "out": "¿Cerrar sesión?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR en el móvil"
   },
   {
     "locale": "es",
-    "key": "settings.status.idle",
-    "out": "Inactivo"
+    "key": "settings.look.title",
+    "out": "Aspecto"
   },
   {
     "locale": "es",
-    "key": "waste.today",
-    "out": "Hoy"
+    "key": "twoFactor.finish",
+    "out": "Listo"
   },
   {
     "locale": "es",
@@ -4059,53 +4059,53 @@
   },
   {
     "locale": "fr",
-    "key": "manage.on",
-    "out": "Activé"
+    "key": "manage.devices.noRoom",
+    "out": "Sans pièce"
   },
   {
     "locale": "fr",
-    "key": "music.zones.gridView",
-    "out": "Affichage en grille"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Masquer Lecteurs sur mobile"
   },
   {
     "locale": "fr",
-    "key": "notify.test.failed",
-    "out": "Le service ne répond pas."
+    "key": "notify.live",
+    "out": "Activités en direct"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.openInSafari",
-    "out": "Ouvrir dans Safari"
+    "key": "nvr.hero.recording",
+    "out": "Enregistrement"
   },
   {
     "locale": "fr",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Redirection vers Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "Le micro est désactivé"
   },
   {
     "locale": "fr",
-    "key": "pool.times.from",
-    "out": "Marche à partir de"
+    "key": "pool.schedule.nextAction",
+    "out": "Prochaine"
   },
   {
     "locale": "fr",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armer à domicile"
+    "key": "scenes.hero.statsAria",
+    "out": "Statistiques des scènes"
   },
   {
     "locale": "fr",
-    "key": "settings.account.signOutTitle",
-    "out": "Se déconnecter ?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Afficher Sentinel NVR sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.status.idle",
-    "out": "Inactif"
+    "key": "settings.look.title",
+    "out": "Apparence"
   },
   {
     "locale": "fr",
-    "key": "waste.today",
-    "out": "Aujourd’hui"
+    "key": "twoFactor.finish",
+    "out": "Terminé"
   },
   {
     "locale": "fr",
@@ -5390,53 +5390,53 @@
   },
   {
     "locale": "it",
-    "key": "manage.on",
-    "out": "Attivo"
+    "key": "manage.devices.noRoom",
+    "out": "Senza stanza"
   },
   {
     "locale": "it",
-    "key": "music.zones.gridView",
-    "out": "Vista griglia"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Nascondi Lettori su mobile"
   },
   {
     "locale": "it",
-    "key": "notify.test.failed",
-    "out": "Il servizio non risponde."
+    "key": "notify.live",
+    "out": "Attività in tempo reale"
   },
   {
     "locale": "it",
-    "key": "nvr.player.openInSafari",
-    "out": "Apri in Safari"
+    "key": "nvr.hero.recording",
+    "out": "Registrazione"
   },
   {
     "locale": "it",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Reindirizzamento a Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "Il microfono è disattivato"
   },
   {
     "locale": "it",
-    "key": "pool.times.from",
-    "out": "Accesa dalle"
+    "key": "pool.schedule.nextAction",
+    "out": "Prossima"
   },
   {
     "locale": "it",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Attiva in casa"
+    "key": "scenes.hero.statsAria",
+    "out": "Statistiche delle scene"
   },
   {
     "locale": "it",
-    "key": "settings.account.signOutTitle",
-    "out": "Uscire?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Mostra Sentinel NVR su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.status.idle",
-    "out": "Inattivo"
+    "key": "settings.look.title",
+    "out": "Aspetto"
   },
   {
     "locale": "it",
-    "key": "waste.today",
-    "out": "Oggi"
+    "key": "twoFactor.finish",
+    "out": "Fine"
   },
   {
     "locale": "it",
@@ -6721,53 +6721,53 @@
   },
   {
     "locale": "pt",
-    "key": "manage.on",
-    "out": "Ligado"
+    "key": "manage.devices.noRoom",
+    "out": "Sem divisão"
   },
   {
     "locale": "pt",
-    "key": "music.zones.gridView",
-    "out": "Vista de grelha"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Ocultar Leitores em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "notify.test.failed",
-    "out": "O serviço não responde."
+    "key": "notify.live",
+    "out": "Atividades em direto"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.openInSafari",
-    "out": "Abrir no Safari"
+    "key": "nvr.hero.recording",
+    "out": "A gravar"
   },
   {
     "locale": "pt",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "A redirecionar para o Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "O microfone está desligado"
   },
   {
     "locale": "pt",
-    "key": "pool.times.from",
-    "out": "Ligada a partir das"
+    "key": "pool.schedule.nextAction",
+    "out": "Seguinte"
   },
   {
     "locale": "pt",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Armar em casa"
+    "key": "scenes.hero.statsAria",
+    "out": "Estatísticas das cenas"
   },
   {
     "locale": "pt",
-    "key": "settings.account.signOutTitle",
-    "out": "Terminar sessão?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "settings.status.idle",
-    "out": "Inativo"
+    "key": "settings.look.title",
+    "out": "Aspeto"
   },
   {
     "locale": "pt",
-    "key": "waste.today",
-    "out": "Hoje"
+    "key": "twoFactor.finish",
+    "out": "Concluído"
   },
   {
     "locale": "pt",
@@ -8052,53 +8052,53 @@
   },
   {
     "locale": "sv",
-    "key": "manage.on",
-    "out": "På"
+    "key": "manage.devices.noRoom",
+    "out": "Utan rum"
   },
   {
     "locale": "sv",
-    "key": "music.zones.gridView",
-    "out": "Rutnätsvy"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Dölj Spelare på mobil"
   },
   {
     "locale": "sv",
-    "key": "notify.test.failed",
-    "out": "Tjänsten svarar inte."
+    "key": "notify.live",
+    "out": "Liveaktiviteter"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.openInSafari",
-    "out": "Öppna i Safari"
+    "key": "nvr.hero.recording",
+    "out": "Spelar in"
   },
   {
     "locale": "sv",
-    "key": "onboarding.oauthSubmitLoading",
-    "out": "Omdirigerar till Home Assistant…"
+    "key": "nvr.talk.micOff",
+    "out": "Mikrofonen är av"
   },
   {
     "locale": "sv",
-    "key": "pool.times.from",
-    "out": "På från"
+    "key": "pool.schedule.nextAction",
+    "out": "Nästa"
   },
   {
     "locale": "sv",
-    "key": "security.alarmPanel.action.armHome",
-    "out": "Larma Hemma"
+    "key": "scenes.hero.statsAria",
+    "out": "Scenstatistik"
   },
   {
     "locale": "sv",
-    "key": "settings.account.signOutTitle",
-    "out": "Logga ut?"
+    "key": "security.section.showMobile.nvr",
+    "out": "Visa Sentinel NVR på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.status.idle",
-    "out": "Inaktiv"
+    "key": "settings.look.title",
+    "out": "Utseende"
   },
   {
     "locale": "sv",
-    "key": "waste.today",
-    "out": "Idag"
+    "key": "twoFactor.finish",
+    "out": "Klar"
   },
   {
     "locale": "sv",

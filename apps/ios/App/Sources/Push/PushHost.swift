@@ -31,6 +31,12 @@ struct PushHost: ViewModifier {
                 try? await Task.sleep(for: .seconds(2)) // rooms and doorbell
                 _ = await center.show(kind, .of(session, doorbell, model.localizer), after: 6)
             }
+            .task(id: session.loaded) {
+                guard session.loaded, let live = LaunchOptions.current.live else { return }
+                let phase = HouseActivity.Phase(rawValue: live) ?? .heating
+                _ = await center.show(phase == .heating || phase == .ready ? .oven : .garage, session, still: phase)
+                if live == "both" { _ = await center.show(.garage, session, still: .open) }
+            }
     }
 
     /// What the buttons of a ring hang on. Rooms and names, the settings and the cameras arrive one after the other, and
@@ -136,6 +142,7 @@ extension PushOffers {
         o.waste = !WasteCard.bins(session, l, now: .now).isEmpty
         o.cameras = cameras(session, doorbell).map(\.name)
         o.dangers = dangers(entities)
+        o.live = hasLive(entities, session.registries)
         return o
     }
 

@@ -2605,6 +2605,8 @@
   "live.oven.heating": "Förvärms",
   "live.oven.ready": "Förvärmd",
   "live.oven.on": "På",
+  "live.oven.time": "{time} min",
+  "live.demo.oven": "Ugn",
   "live.garage.open": "Öppen",
   "live.garage.closing": "Stängs",
   "live.garage.closed": "Stängd",

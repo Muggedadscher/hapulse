@@ -2605,6 +2605,8 @@
   "live.oven.heating": "A pré-aquecer",
   "live.oven.ready": "Pré-aquecido",
   "live.oven.on": "Ligado",
+  "live.oven.time": "{time} min",
+  "live.demo.oven": "Forno",
   "live.garage.open": "Aberto",
   "live.garage.closing": "A fechar",
   "live.garage.closed": "Fechado",

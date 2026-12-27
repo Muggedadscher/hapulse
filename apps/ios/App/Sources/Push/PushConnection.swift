@@ -119,6 +119,12 @@ struct PushConnection: View {
                             ForEach(PushSample.kinds, id: \.self) { kind in
                                 Button(name(kind, l)) { show(kind, l) }
                             }
+                            Section(l.t("notify.live")) {
+                                Button(l.t("live.demo.oven")) { show(.oven, l) }
+                                if let door = session.inventorySorted.first(where: { Garage.isGarageDoor($0) }) {
+                                    Button(session.name(of: door)) { show(.garage, l) }
+                                }
+                            }
                         } label: { send(l) }
                             .accessibilityIdentifier("hp.notify.demo.send")
                     } else {
@@ -161,6 +167,14 @@ struct PushConnection: View {
         result = nil
         Task {
             if await !center.show(kind, .of(session, doorbell, l), after: 5) { tell(l.t("notify.test.denied"), ok: false) }
+        }
+    }
+
+    private func show(_ card: HouseActivity.Kind, _ l: Localizer) {
+        session.feel(.tap)
+        result = nil
+        Task {
+            if await !center.show(card, session) { tell(l.t("notify.live.denied"), ok: false) }
         }
     }
 
