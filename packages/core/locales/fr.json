@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Plus tard",
   "twoFactor.step1": "1. Enregistrer le code",
   "twoFactor.save": "Enregistrer dans « Mots de passe »",
-  "twoFactor.other": "Autre app ou autre appareil",
+  "twoFactor.otherApp": "Autre app ou autre appareil",
   "twoFactor.pick": "iOS demande à quelle connexion appartient le code : choisissez « {host} ».",
   "twoFactor.scan": "Scannez-le avec l’appareil photo de votre iPhone et enregistrez-le dans « Mots de passe »",
   "twoFactor.scanApp": "Scannez-le avec l’app qui doit afficher le code",

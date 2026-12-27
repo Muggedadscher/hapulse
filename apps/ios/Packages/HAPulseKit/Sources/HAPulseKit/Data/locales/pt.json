@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Para iniciar sessão volta a bastar a palavra-passe.",
   "twoFactor.offTitle": "Desativar os dois fatores?",
   "twoFactor.on": "Ativo",
-  "twoFactor.other": "Outra app ou outro dispositivo",
+  "twoFactor.otherApp": "Outra app ou outro dispositivo",
   "twoFactor.pick": "O iOS pergunta a que início de sessão pertence o código: escolhe “{host}”.",
   "twoFactor.qrAlt": "Código QR com a chave",
   "twoFactor.retry": "Tentar novamente",

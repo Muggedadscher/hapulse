@@ -48,6 +48,7 @@ import { NotificationsPanel } from '../components/notifications/NotificationsPan
 import { ForkChangelogModal } from '../components/changelog/ForkChangelogModal'; // [fork] upstream + fork releases
 import { EntityDetailModal } from '../components/home/EntityDetailModal';
 import { Toaster } from '../components/ui/Toaster'; // [fork]
+import { TwoFactorWatcher } from '../account/TwoFactorWatcher'; // [fork]
 import { useConnectionStatus, useWeatherEntity, useCurrentUserAvatar } from '../ha/hooks';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useEntityStore } from '../stores/entityStore';
@@ -809,6 +810,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
       {/* [fork] failed service calls */}
       <Toaster />
+      <TwoFactorWatcher blocked={whatsNewOpen} />{/* [fork] two-factor sign-in: daily reminder and its windows (account/) */}
       <DoorWatcher />{/* [fork] front door: its fingers and guests, an enrolment under way (door/) */}
       <DoorbellWatcher />{/* [fork] doorbell: ring window, chime, missed rings (doorbell/) */}
       <WallDisplay />{/* [fork] Wand-Display: screen stays on (stores/deviceStore.ts) */}

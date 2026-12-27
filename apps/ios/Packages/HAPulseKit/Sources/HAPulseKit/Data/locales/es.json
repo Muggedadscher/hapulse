@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Entonces volverá a bastar tu contraseña para iniciar sesión.",
   "twoFactor.offTitle": "¿Desactivar el doble factor?",
   "twoFactor.on": "Activado",
-  "twoFactor.other": "Otra app u otro dispositivo",
+  "twoFactor.otherApp": "Otra app u otro dispositivo",
   "twoFactor.pick": "iOS pregunta a qué inicio de sesión pertenece el código: elige «{host}».",
   "twoFactor.qrAlt": "Código QR con la clave",
   "twoFactor.retry": "Reintentar",

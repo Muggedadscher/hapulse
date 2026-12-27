@@ -83,7 +83,7 @@ export function settingsPages(access: SettingsAccess): SettingsPageId[] {
 
 /** What the search knows: the texts that stand on a page. */
 const SEARCH: Record<SettingsPageId, readonly TKey[]> = {
-  account: ['settings.connection.row.status', 'settings.account.address', 'settings.account.signIn', 'settings.connection.signOut'],
+  account: ['settings.connection.row.status', 'settings.account.address', 'settings.account.signIn', 'twoFactor.row', 'settings.connection.signOut'],
   appearance: [
     'settings.look.title', 'settings.appearance.mode.light', 'settings.appearance.mode.dark', 'glas.strength.label',
     'glas.reduceTransparency.label',

@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Senare",
   "twoFactor.step1": "1. Spara koden",
   "twoFactor.save": "Spara i ”Lösenord”",
-  "twoFactor.other": "Annan app eller enhet",
+  "twoFactor.otherApp": "Annan app eller enhet",
   "twoFactor.pick": "iOS frågar vilken inloggning koden hör till: välj ”{host}”.",
   "twoFactor.scan": "Skanna med kameran på din iPhone och spara i ”Lösenord”",
   "twoFactor.scanApp": "Skanna med appen som ska visa koden",

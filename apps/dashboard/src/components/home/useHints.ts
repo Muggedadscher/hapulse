@@ -1,7 +1,7 @@
 /**
  * [fork] Home hints (docs/GLAS-PLAN.md §2.11, docs/glas/PLAN-ETAPPE-4.md K76): collects the inputs — the entities
  * without the hidden ones, the waste bins, the Sentinel cameras that should record but don't (only while Sentinel is
- * the camera source), for admins the rooms without a heating plan, the doorbell rings not seen on this device, the front-door controllers — and asks core's `collectHints`. A door that is not yet open long enough re-evaluates itself
+ * the camera source), for admins the rooms without a heating plan, the doorbell rings not seen on this device, the front-door controllers, a sign-in with the password alone — and asks core's `collectHints`. A door that is not yet open long enough re-evaluates itself
  * when it gets there, a bin's "today"/"tomorrow" at local midnight.
  */
 
@@ -12,6 +12,8 @@ import { sentinelRecordingState } from '@sentinel-nvr/web/api';
 import { useCustomization, useEntityMap } from '../../ha/hooks';
 import { useSentinelCameras } from '../../nvr/cameraSource';
 import { useHeatingSetupRooms } from '../heating/useHeatingSetup';
+import { useConnectionStore } from '../../stores/connectionStore';
+import { useDeviceStore } from '../../stores/deviceStore';
 import { useDoorbells, useMissedRings } from '../../doorbell/useDoorbells';
 import { useDoorControllers } from '../../door/useDoor';
 import { useDoorFingers } from '../../door/doorFingersStore';
@@ -46,6 +48,11 @@ export function useHints(): HomeHints {
   const controllers = useDoorControllers();
   const doorControllers = useMemo(() => controllers.map((c) => ({ lock: c.lock, lockout: c.lockout })), [controllers]);
 
+  // nobody signs in on a wall display
+  const passwordOnly = useConnectionStore((s) => s.currentUser?.twoFactor === 'off');
+  const wall = useDeviceStore((s) => s.wallDisplay);
+  const twoFactorMissing = passwordOnly && !wall;
+
   // guests of the front door whose time is over; again when the next one's ends (the list alone does not change then)
   const doorList = useDoorFingers((s) => s.list);
 
@@ -77,13 +84,14 @@ export function useHints(): HomeHints {
       doorbellMissed,
       doorControllers,
       doorGuestsExpired: guests.filter((g) => g.expired).map((g) => g.name),
+      twoFactorMissing,
     });
     // a bin's day moves at local midnight, also without an entity update (a sensor without its own `daysTo`)
     const midnight = waste.length > 0 ? new Date(at).setHours(24, 0, 0, 0) : null;
     const soon = [r.recheckAt, midnight, ...guests.map((g) => (g.expired ? null : g.until))].filter((x) => x !== null);
     const recheckAt = soon.length > 0 ? Math.min(...soon) : null;
     return { hints: r.hints, recheckAt };
-  }, [entities, hiddenEntities, now, camerasKey, heatingMissing, doorbellMissed, doorControllers, doorList]);
+  }, [entities, hiddenEntities, now, camerasKey, heatingMissing, doorbellMissed, doorControllers, doorList, twoFactorMissing]);
 
   useEffect(() => {
     if (result.recheckAt === null) return undefined;

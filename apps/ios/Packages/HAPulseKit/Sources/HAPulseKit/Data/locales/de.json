@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Zum Anmelden reicht dann wieder dein Passwort allein.",
   "twoFactor.offTitle": "Zwei-Faktor ausschalten?",
   "twoFactor.on": "Ein",
-  "twoFactor.other": "Andere App oder anderes Gerät",
+  "twoFactor.otherApp": "Andere App oder anderes Gerät",
   "twoFactor.pick": "iOS fragt, zu welcher Anmeldung der Code gehört: Wähle „{host}“.",
   "twoFactor.qrAlt": "QR-Code mit dem Schlüssel",
   "twoFactor.retry": "Erneut versuchen",

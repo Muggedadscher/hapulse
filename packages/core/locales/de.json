@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Später",
   "twoFactor.step1": "1. Code sichern",
   "twoFactor.save": "In „Passwörter“ sichern",
-  "twoFactor.other": "Andere App oder anderes Gerät",
+  "twoFactor.otherApp": "Andere App oder anderes Gerät",
   "twoFactor.pick": "iOS fragt, zu welcher Anmeldung der Code gehört: Wähle „{host}“.",
   "twoFactor.scan": "Mit der Kamera deines iPhones scannen und in „Passwörter“ sichern",
   "twoFactor.scanApp": "Mit der App scannen, die den Code zeigen soll",

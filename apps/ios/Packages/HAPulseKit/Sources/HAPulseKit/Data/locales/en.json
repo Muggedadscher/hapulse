@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Your password alone is then enough to sign in again.",
   "twoFactor.offTitle": "Turn off two-factor?",
   "twoFactor.on": "On",
-  "twoFactor.other": "Another app or device",
+  "twoFactor.otherApp": "Another app or device",
   "twoFactor.pick": "iOS asks which sign-in the code belongs to: choose “{host}”.",
   "twoFactor.qrAlt": "QR code with the key",
   "twoFactor.retry": "Try again",

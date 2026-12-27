@@ -1,0 +1,109 @@
+/* [fork] The windows of the two-factor sign-in: structure; the look is styles/glas/twofactor.css. */
+
+.mfa-mark,
+.mfa-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mfa-mark__disc {
+  display: grid;
+  place-items: center;
+}
+
+.mfa-mark__dots {
+  display: flex;
+}
+
+.mfa-list {
+  overflow: hidden;
+}
+
+.mfa-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.mfa-row > svg {
+  flex: none;
+}
+
+.mfa-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+:is(a, button).mfa-row {
+  cursor: pointer;
+}
+
+.mfa-qr__code {
+  display: block;
+  line-height: 0;
+}
+
+/* One real field lies over the six boxes; it shows neither text nor caret. */
+.mfa-code {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.mfa-code > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+}
+
+.mfa-code > input::selection {
+  background: transparent;
+}
+
+.mfa-problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.mfa-problem > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mfa-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mfa-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .mfa--two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

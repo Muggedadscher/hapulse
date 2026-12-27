@@ -12,8 +12,8 @@ const ANSWER_MS = 10_000;
 
 /** A made-up secret and the picture of it. */
 async function demoForm(errors?: Record<string, string>): Promise<unknown> {
-  const { default: qr } = await import('./demo-qr.svg?raw');
-  return { type: 'form', flow_id: 'demo', errors, description_placeholders: { code: 'JBSWY3DPEHPK3PXP', qr_code: qr } };
+  const { DEMO_QR } = await import('./demoQr');
+  return { type: 'form', flow_id: 'demo', errors, description_placeholders: { code: 'JBSWY3DPEHPK3PXP', qr_code: DEMO_QR } };
 }
 
 const isDemo = () => useConnectionStore.getState().demo;

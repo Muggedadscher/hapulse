@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Later",
   "twoFactor.step1": "1. Save the code",
   "twoFactor.save": "Save in “Passwords”",
-  "twoFactor.other": "Another app or device",
+  "twoFactor.otherApp": "Another app or device",
   "twoFactor.pick": "iOS asks which sign-in the code belongs to: choose “{host}”.",
   "twoFactor.scan": "Scan it with your iPhone's camera and save it in “Passwords”",
   "twoFactor.scanApp": "Scan it with the app that should show the code",

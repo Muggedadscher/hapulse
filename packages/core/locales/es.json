@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Más tarde",
   "twoFactor.step1": "1. Guardar el código",
   "twoFactor.save": "Guardar en «Contraseñas»",
-  "twoFactor.other": "Otra app u otro dispositivo",
+  "twoFactor.otherApp": "Otra app u otro dispositivo",
   "twoFactor.pick": "iOS pregunta a qué inicio de sesión pertenece el código: elige «{host}».",
   "twoFactor.scan": "Escanéalo con la cámara de tu iPhone y guárdalo en «Contraseñas»",
   "twoFactor.scanApp": "Escanéalo con la app que deba mostrar el código",

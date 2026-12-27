@@ -128,7 +128,7 @@ struct TwoFactorSheet: View {
             .hpPointer(.row)
             .accessibilityIdentifier("hp.twofactor.save")
             Button { other = true } label: {
-                HPListRow(l.t("twoFactor.other"), minHeight: 52) {
+                HPListRow(l.t("twoFactor.otherApp"), minHeight: 52) {
                     HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2).foregroundStyle(.glas(.label3))
                 }
                 .contentShape(Rectangle())
@@ -339,7 +339,7 @@ private struct TwoFactorKeyPage: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(.glas(.sheetSolid))
-        .navigationTitle(l.t("twoFactor.other"))
+        .navigationTitle(l.t("twoFactor.otherApp"))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.twofactor.key")

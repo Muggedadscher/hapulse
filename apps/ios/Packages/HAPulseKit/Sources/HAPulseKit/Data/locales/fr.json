@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Votre mot de passe seul suffira de nouveau pour vous connecter.",
   "twoFactor.offTitle": "Désactiver la double authentification ?",
   "twoFactor.on": "Activée",
-  "twoFactor.other": "Autre app ou autre appareil",
+  "twoFactor.otherApp": "Autre app ou autre appareil",
   "twoFactor.pick": "iOS demande à quelle connexion appartient le code : choisissez « {host} ».",
   "twoFactor.qrAlt": "Code QR avec la clé",
   "twoFactor.retry": "Réessayer",

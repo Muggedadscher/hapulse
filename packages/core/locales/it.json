@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Più tardi",
   "twoFactor.step1": "1. Salva il codice",
   "twoFactor.save": "Salva in “Password”",
-  "twoFactor.other": "Altra app o altro dispositivo",
+  "twoFactor.otherApp": "Altra app o altro dispositivo",
   "twoFactor.pick": "iOS chiede a quale accesso appartiene il codice: scegli “{host}”.",
   "twoFactor.scan": "Scansionalo con la fotocamera dell’iPhone e salvalo in “Password”",
   "twoFactor.scanApp": "Scansionalo con l’app che deve mostrare il codice",

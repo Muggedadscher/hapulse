@@ -11,7 +11,7 @@
 
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, Cctv, Trash2, Users } from 'lucide-react';
+import { BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, ShieldCheck, Cctv, Trash2, Users } from 'lucide-react';
 import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
@@ -28,6 +28,7 @@ import type { TFunction } from '../../i18n/useT';
 import { NVR_ROOT } from '../../nvr/paths';
 import { useDoorbellUi } from '../../doorbell/doorbellStore'; // doorbell: the list of rings
 import { HintRingThumb, useDoorbellNameOf } from '../../doorbell/RingThumb'; // doorbell: picture + name of the ring
+import { useTwoFactorStore } from '../../account/twoFactorStore';
 import './HintsCard.css';
 
 /** The window a hint opens; Home keeps it (`HintWindows`). */
@@ -77,6 +78,8 @@ function HintIcon({ kind }: { kind: Hint['kind'] }) {
       return <CalendarClock {...p} />;
     case 'doorbell-missed':
       return <BellRing {...p} />;
+    case 'two-factor':
+      return <ShieldCheck {...p} />;
     case 'door-controller-offline':
       return <DoorClosed {...p} />;
     case 'door-finger-lockout':
@@ -154,6 +157,8 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         return { title: t('hints.heatingMissing'), sub: h.room?.name ?? places };
       case 'doorbell-missed':
         return { title: t('doorbell.hintMissed', { count: h.count }), sub: [doorbellName, h.lastAt ? ringWhen(h.lastAt, locale, t) : ''].filter(Boolean).join(' · ') };
+      case 'two-factor':
+        return { title: t('twoFactor.setUp'), sub: t('twoFactor.hintSub') };
       case 'door-controller-offline':
         return { title: t('hints.doorOffline'), sub: names };
       case 'door-finger-lockout':
@@ -201,6 +206,9 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
         break;
       case 'doorbell-missed':
         useDoorbellUi.getState().setHistoryOpen(true);
+        break;
+      case 'two-factor':
+        useTwoFactorStore.getState().open('setup');
         break;
       case 'door-controller-offline':
       case 'door-finger-lockout':

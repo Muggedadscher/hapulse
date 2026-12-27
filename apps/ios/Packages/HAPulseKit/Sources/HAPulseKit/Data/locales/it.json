@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Per accedere basterà di nuovo solo la password.",
   "twoFactor.offTitle": "Disattivare la verifica a due fattori?",
   "twoFactor.on": "Attiva",
-  "twoFactor.other": "Altra app o altro dispositivo",
+  "twoFactor.otherApp": "Altra app o altro dispositivo",
   "twoFactor.pick": "iOS chiede a quale accesso appartiene il codice: scegli “{host}”.",
   "twoFactor.qrAlt": "Codice QR con la chiave",
   "twoFactor.retry": "Riprova",

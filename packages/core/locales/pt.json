@@ -2527,7 +2527,7 @@
   "twoFactor.later": "Mais tarde",
   "twoFactor.step1": "1. Guardar o código",
   "twoFactor.save": "Guardar em “Palavras-passe”",
-  "twoFactor.other": "Outra app ou outro dispositivo",
+  "twoFactor.otherApp": "Outra app ou outro dispositivo",
   "twoFactor.pick": "O iOS pergunta a que início de sessão pertence o código: escolhe “{host}”.",
   "twoFactor.scan": "Lê-o com a câmara do teu iPhone e guarda-o em “Palavras-passe”",
   "twoFactor.scanApp": "Lê-o com a app que deve mostrar o código",

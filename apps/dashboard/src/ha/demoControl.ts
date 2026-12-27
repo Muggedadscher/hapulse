@@ -18,12 +18,13 @@
  * the demo connection an HA address (the demo has none), so the energy page's empty state shows its link to the HA
  * energy settings (plan docs/glas/PLAN-ETAPPE-5.md K92, §7.31). `admin(false)` makes the demo user a non-admin, so a
  * check sees the settings as a non-admin does (the style row, plan docs/glas/PLAN-ETAPPE-7.md K111).
+ * `twoFactor('off')` makes the demo user sign in with the password alone (the demo offers no two-factor sign-in by itself).
  * `heatingFault({ problem })` keeps the heating plan's setup from starting, `heatingFault({ step })` stops the next one at
  * that step (demoHeating.ts), null takes it back.
  * Outside demo mode the object does not exist.
  */
 
-import type { AreaRegistryEntry, EntityRegistryEntry, HassEntity, HassEntityAttributes } from '@hapulse/core';
+import type { AreaRegistryEntry, EntityRegistryEntry, HassEntity, HassEntityAttributes, TwoFactorState } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useUIStore } from '../stores/uiStore';
 import { clearDemoCalls, demoCalls, failDemoCalls, type DemoCall } from './demoCalls';
@@ -54,6 +55,7 @@ interface DemoControl {
   energyLoads: () => number;
   setUrl: (url: string) => void;
   admin: (on: boolean) => void;
+  twoFactor: (state: TwoFactorState) => void;
   heatingFault: typeof setDemoHeatingFault;
 }
 
@@ -61,7 +63,7 @@ type DemoWindow = Window & { __hapulseDemo?: DemoControl };
 
 /** `conn.setUrl` writes the connection's HA address, `conn.setAdmin` the demo user's admin flag (handed in by
  *  connectionStore, which starts the control). */
-export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin: (on: boolean) => void }): void {
+export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin: (on: boolean) => void; setTwoFactor: (state: TwoFactorState) => void }): void {
   if (typeof window === 'undefined') return;
   (window as DemoWindow).__hapulseDemo = {
     patch(id, patch) {
@@ -136,6 +138,7 @@ export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin
     energyLoads: demoEnergyLoads,
     setUrl: conn.setUrl,
     admin: conn.setAdmin,
+    twoFactor: conn.setTwoFactor,
   };
 }
 

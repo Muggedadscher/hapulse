@@ -1,0 +1,250 @@
+/* [fork] The windows of the two-factor sign-in (account/TwoFactorSheet.tsx): the mark, lists like the app's, the six
+   boxes of the code, the QR code. */
+
+:root[data-style='glas'] .mfa-mark {
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+
+:root[data-style='glas'] .mfa-mark__disc {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--g-group);
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .mfa-mark[data-done='true'] > .mfa-mark__disc {
+  background: var(--g-green-soft);
+  color: var(--g-green);
+}
+
+:root[data-style='glas'] .mfa-mark__dots {
+  gap: 8px;
+}
+
+:root[data-style='glas'] .mfa-mark__dots > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--g-label-3);
+}
+
+/* the six places light up one after the other; once it is on, the check springs in (like the app) */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='glas'] .mfa-mark__dots > i {
+    animation: g-mfa-dot var(--g-d-snappy) var(--g-spring-snappy) both;
+  }
+
+  :root[data-style='glas'] .mfa-mark__dots > i:nth-child(1) {
+    animation-delay: 250ms;
+  }
+
+  :root[data-style='glas'] .mfa-mark__dots > i:nth-child(2) {
+    animation-delay: 330ms;
+  }
+
+  :root[data-style='glas'] .mfa-mark__dots > i:nth-child(3) {
+    animation-delay: 410ms;
+  }
+
+  :root[data-style='glas'] .mfa-mark__dots > i:nth-child(4) {
+    animation-delay: 490ms;
+  }
+
+  :root[data-style='glas'] .mfa-mark__dots > i:nth-child(5) {
+    animation-delay: 570ms;
+  }
+
+  :root[data-style='glas'] .mfa-mark__dots > i:nth-child(6) {
+    animation-delay: 650ms;
+  }
+
+  :root[data-style='glas'] .mfa-mark[data-done='true'] > .mfa-mark__disc > svg {
+    animation: g-mfa-check var(--g-d-bouncy) var(--g-spring-bouncy) both;
+  }
+}
+
+@keyframes g-mfa-dot {
+  from {
+    opacity: 0.25;
+    scale: 0.6;
+  }
+}
+
+@keyframes g-mfa-check {
+  from {
+    scale: 0.4;
+  }
+}
+
+:root[data-style='glas'] .mfa-head {
+  margin: 0;
+  color: var(--g-label);
+  font: 700 22px / 28px var(--g-font);
+  text-align: center;
+  text-wrap: balance;
+}
+
+:root[data-style='glas'] .mfa-text {
+  max-width: 340px;
+  margin: 8px auto 20px;
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+:root[data-style='glas'] .mfa-title {
+  margin: 4px 4px 7px 16px;
+  color: var(--text-dim);
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .mfa-list {
+  border-radius: 26px;
+  background: var(--g-group);
+}
+
+:root[data-style='glas'] .mfa-row {
+  gap: 14px;
+  min-height: 52px;
+  padding: 12px 18px;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .mfa-row > svg {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .mfa-row > .mfa-row__chevron {
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] :is(.mfa-row, .mfa-qr) + .mfa-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  border-top: 0.5px solid var(--g-sep);
+}
+
+:root[data-style='glas'] .mfa-row--accent > span {
+  color: var(--g-accent-ink);
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .mfa-row:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:root[data-style='glas'] :is(a, button).mfa-row:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -3px;
+  border-radius: 26px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] :is(a, button).mfa-row:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--g-fill);
+  }
+}
+
+:root[data-style='glas'] .mfa-foot {
+  margin: 8px 18px 0;
+  color: var(--g-label-2);
+  font: 400 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .mfa--one > .mfa-foot {
+  text-align: center;
+}
+
+:root[data-style='glas'] .mfa-step + .mfa-step {
+  margin-top: 22px;
+}
+
+@media (min-width: 900px) {
+  :root[data-style='glas'] .mfa--two {
+    gap: 24px;
+  }
+
+  :root[data-style='glas'] .mfa--two > .mfa-step + .mfa-step {
+    margin-top: 0;
+  }
+}
+
+:root[data-style='glas'] .mfa-qr {
+  gap: 12px;
+  padding: 20px 18px 16px;
+  color: var(--g-label-2);
+  font: 400 15px / 20px var(--g-font);
+  text-align: center;
+}
+
+:root[data-style='glas'] .mfa-qr > p {
+  margin: 0;
+}
+
+/* black on white in the dark, too: cameras read nothing else reliably */
+:root[data-style='glas'] .mfa-qr__code {
+  box-sizing: content-box;
+  width: 176px;
+  height: 176px;
+  padding: 12px;
+  border-radius: 14px;
+  background: white;
+}
+
+:root[data-style='glas'] .mfa-qr__code > img {
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-style='glas'] .mfa-code {
+  gap: 8px;
+  padding: 18px 14px;
+}
+
+:root[data-style='glas'] .mfa-code > b {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  max-width: 44px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 600 26px / 1 var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .mfa-code > b[data-now='true'] {
+  box-shadow: inset 0 0 0 2px var(--g-accent-ink);
+}
+
+:root[data-style='glas'] .mfa-code[data-invalid='true'] > b {
+  box-shadow: inset 0 0 0 2px var(--g-red);
+}
+
+:root[data-style='glas'] .mfa-problem {
+  margin: 10px 18px 0;
+  color: var(--g-red-ink);
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .mfa-retry {
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .mfa-actions {
+  gap: 10px;
+}
+
+:root[data-style='glas'] .modal-footer .mfa-actions .btn {
+  flex: none;
+  width: 100%;
+}

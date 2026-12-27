@@ -3,15 +3,17 @@
  * a sheet first. The demo connects instead: nothing is lost there, so it does not ask.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
-import { LogOut } from 'lucide-react';
+import { ChevronRight, LogOut } from 'lucide-react';
 import { formatNumber } from '@hapulse/core';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useEntityStore } from '../../stores/entityStore';
 import { useLocale, useT } from '../../i18n/useT';
 import { Modal } from '../ui/Modal';
+import { refreshTwoFactor } from '../../account/twoFactorApi';
+import { useTwoFactorStore } from '../../account/twoFactorStore';
 import { SettingsGroup } from './parts';
 import { statusDot, statusText } from './connectionStatus';
 
@@ -27,6 +29,9 @@ export function AccountPage() {
   const { entityCount, roomCount } = useEntityStore(
     useShallow((s) => ({ entityCount: Object.keys(s.entities).length, roomCount: s.rooms.length })),
   );
+  const twoFactor = currentUser?.twoFactor;
+  // set up or switched off elsewhere meanwhile?
+  useEffect(() => void refreshTwoFactor().catch(() => null), []);
   const isDemo = mode === 'demo' || demo;
   const leave = () => {
     disconnect();
@@ -64,6 +69,13 @@ export function AccountPage() {
             <span className="g-set-row__label">{t('settings.connection.row.token')}</span>
             <span className="g-set-row__value">{token.length > 4 ? `••••••••${token.slice(-4)}` : '••••'}</span>
           </div>
+        )}
+        {(twoFactor === 'on' || twoFactor === 'off') && (
+          <button type="button" className="g-set-row" aria-haspopup="dialog" onClick={() => useTwoFactorStore.getState().open(twoFactor === 'on' ? 'off' : 'setup')}>
+            <span className="g-set-row__label">{t('twoFactor.row')}</span>
+            <span className="g-set-row__value">{t(twoFactor === 'on' ? 'twoFactor.on' : 'twoFactor.off')}</span>
+            <ChevronRight className="g-set-row__chevron" size={17} strokeWidth={2} aria-hidden="true" />
+          </button>
         )}
         <div className="g-set-row">
           <span className="g-set-row__label">{t('settings.connection.row.data')}</span>

@@ -2528,7 +2528,7 @@
   "twoFactor.offBody": "Då räcker det med lösenordet igen för att logga in.",
   "twoFactor.offTitle": "Stänga av tvåfaktor?",
   "twoFactor.on": "På",
-  "twoFactor.other": "Annan app eller enhet",
+  "twoFactor.otherApp": "Annan app eller enhet",
   "twoFactor.pick": "iOS frågar vilken inloggning koden hör till: välj ”{host}”.",
   "twoFactor.qrAlt": "QR-kod med nyckeln",
   "twoFactor.retry": "Försök igen",

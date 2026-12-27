@@ -16,6 +16,7 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { codeDevice } from './device';
 import { turnOffTwoFactor } from './twoFactorApi';
 import { useTwoFactorStore } from './twoFactorStore';
+import './twofactor.css';
 
 const ROW_ICON = { size: 22, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -110,7 +111,7 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
     <button type="button" className={`btn ${kind}`} disabled={disabled} onClick={onClick}>{text}</button>
   );
   const note = (text: string, retry?: ReactNode) => (
-    <p className="heating-sheet__error" role="alert">
+    <p className="mfa-problem" role="alert">
       <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
       <span>{text}{retry}</span>
     </p>
@@ -133,7 +134,7 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
   const steps = (
     <div className={`mfa ${device === 'desktop' ? 'mfa--two' : 'mfa--one'}`}>
       <section className="mfa-step">
-        <h3 className="heating-sheet__title">{t('twoFactor.step1')}</h3>
+        <h3 className="mfa-title">{t('twoFactor.step1')}</h3>
         {device === 'apple' ? (
           <>
             <div className="mfa-list">
@@ -141,7 +142,7 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
                 <KeyRound {...ROW_ICON} /><span>{t('twoFactor.save')}</span>
               </a>
               <button type="button" className="mfa-row" aria-haspopup="dialog" disabled={!setup} onClick={() => setOther(true)}>
-                <span>{t('twoFactor.other')}</span><ChevronRight size={16} className="mfa-row__chevron" aria-hidden="true" />
+                <span>{t('twoFactor.otherApp')}</span><ChevronRight size={16} className="mfa-row__chevron" aria-hidden="true" />
               </button>
             </div>
             {host && <p className="mfa-foot">{t('twoFactor.pick', { host })}</p>}
@@ -150,19 +151,19 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
           <ScanList caption={caption} />
         )}
         {!setup && problem === 'unreachable' && note(t('twoFactor.unreachable'), <>
-          {' '}<button type="button" className="heating-sheet__retry" onClick={() => void begin(user.id)}>{t('twoFactor.retry')}</button>
+          {' '}<button type="button" className="mfa-retry" onClick={() => void begin(user.id)}>{t('twoFactor.retry')}</button>
         </>)}
         {problem === 'expired' && note(t('twoFactor.expired'))}
       </section>
       <section className="mfa-step">
-        <h3 className="heating-sheet__title" id={codeTitle}>{t('twoFactor.step2')}</h3>
+        <h3 className="mfa-title" id={codeTitle}>{t('twoFactor.step2')}</h3>
         <CodeField value={code} onChange={setCode} onEnter={turnOn} invalid={problem === 'wrong'} labelledBy={codeTitle} describedBy={codeFoot} />
         {problem === 'wrong' && note(t('twoFactor.wrong'))}
         {setup && problem === 'unreachable' && note(t('twoFactor.unreachable'))}
         <p className="mfa-foot" id={codeFoot}>{t(device === 'android' ? 'twoFactor.codeFootApp' : 'twoFactor.codeFoot')}</p>
       </section>
       {/* inside this window it is a page of it (docs/glas/PLAN-ETAPPE-3.md K48) */}
-      <Modal open={other} onClose={() => setOther(false)} title={t('twoFactor.other')} icon={<ShieldCheck size={18} />}>
+      <Modal open={other} onClose={() => setOther(false)} title={t('twoFactor.otherApp')} icon={<ShieldCheck size={18} />}>
         <div className="mfa mfa--one"><ScanList caption={t('twoFactor.scanApp')} /></div>
       </Modal>
     </div>
@@ -187,7 +188,7 @@ export function TwoFactorSheet({ user }: { user: HAUser }) {
         title={t(title[phase])}
         icon={<ShieldCheck size={18} />}
         contentKey={phase}
-        className={`mfa-panel${phase === 'setup' && device === 'desktop' ? ' modal-panel--wide' : ' mfa-panel--narrow'}`}
+        className={`mfa-panel${phase === 'setup' && device === 'desktop' ? ' modal-panel--wide' : ''}`}
         footer={(
           <div className="mfa-actions">
             {phase === 'ask' && <>
