@@ -6,6 +6,20 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F138 — 2026-12-27
+
+**Offene Seiten aktualisieren sich selbst** · _Open pages update themselves_
+
+### Neu / Added
+
+- Bleibt HAPulse offen, etwa am Wandtablet, holt es sich eine neue Version selbst. Es wartet, bis fünf Minuten niemand tippt und nichts offen ist, höchstens eine Stunde  
+  _When HAPulse stays open, as on a wall tablet, it picks up a new version by itself. It waits until nobody has touched it for five minutes and nothing is open, one hour at most_
+
+### Geändert / Changed
+
+- „Was ist neu“ öffnet sich auf einem Wand-Display nicht mehr von selbst. Du findest es unter „Über HAPulse“  
+  _“What’s new” no longer opens by itself on a wall display. You find it under “About HAPulse”_
+
 ## F137 — 2026-12-27
 
 **Kameraseite wie in der App** · _Camera page as in the app_

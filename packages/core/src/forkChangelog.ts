@@ -52,6 +52,32 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 138,
+    date: '2026-12-27',
+    title: { de: 'Offene Seiten aktualisieren sich selbst', en: 'Open pages update themselves' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Bleibt HAPulse offen, etwa am Wandtablet, holt es sich eine neue Version selbst. Es wartet, bis fünf Minuten niemand tippt und nichts offen ist, höchstens eine Stunde',
+            en: 'When HAPulse stays open, as on a wall tablet, it picks up a new version by itself. It waits until nobody has touched it for five minutes and nothing is open, one hour at most',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: '„Was ist neu“ öffnet sich auf einem Wand-Display nicht mehr von selbst. Du findest es unter „Über HAPulse“',
+            en: '“What’s new” no longer opens by itself on a wall display. You find it under “About HAPulse”',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 137,
     date: '2026-12-27',
     title: { de: 'Kameraseite wie in der App', en: 'Camera page as in the app' },
