@@ -70,6 +70,7 @@ struct ShellRoot: View {
             .modifier(DoorbellHost())
             // the front door's fingers and what an enrolment at the door says, on every page
             .modifier(DoorHost())
+            .modifier(HomeIconSync())
             // on the phone above the tab bar
             .hpFeedback(bottomInset: sizeClass == .compact ? 64 : 12)
             .environment(nav)

@@ -19,6 +19,29 @@ struct HomeManagementTests {
         return s
     }
 
+    /// Every colour with every symbol has its icon in the app, and nothing else is there.
+    @Test func homeIcons() throws {
+        let catalogue = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../../App/Resources/Assets.xcassets")
+        var wanted = Set<String>()
+        for color in HomeManagement.accents {
+            #expect(HomeManagement.nearestAccent(to: color.hue) == color.id)
+            for symbol in HomeManagement.symbols {
+                guard let name = AppBrand.homeIcon(hue: color.hue, symbol: symbol, hidden: false) else {
+                    #expect(color.hue == nil && symbol == "pulse")
+                    continue
+                }
+                wanted.insert(name)
+                #expect(FileManager.default.fileExists(atPath: catalogue.appending(path: "\(name).appiconset/\(name).png").path), "\(name)")
+            }
+        }
+        let there = try FileManager.default.contentsOfDirectory(atPath: catalogue.path).filter { $0.hasPrefix("Icon-") }
+        #expect(wanted.count == 63 && Set(there.map { String($0.dropLast(".appiconset".count)) }) == wanted)
+        // no symbol, an unknown one, and a colour from the web's former slider
+        #expect(AppBrand.homeIcon(hue: nil, symbol: "home", hidden: true) == nil && AppBrand.homeIcon(hue: nil, symbol: nil, hidden: false) == nil)
+        #expect(AppBrand.homeIcon(hue: 211, symbol: "nope", hidden: false) == "Icon-blue-pulse")
+        #expect(HomeManagement.nearestAccent(to: 40) == "orange" && HomeManagement.nearestAccent(to: 359) == "red" && HomeManagement.nearestAccent(to: 200) == "blue")
+    }
+
     private func managedHome(_ customization: JSONObject = [:]) async throws -> DemoHA {
         let ha = DemoHA(home: try DemoHome.load())
         var doc = SettingsWriteTests.globalDoc.object!

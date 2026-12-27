@@ -136,7 +136,7 @@ struct MainRoomCard: View {
 
     private func lightsButton(_ ids: [String], on: Int, room: Room, _ l: Localizer) -> some View {
         let lit = on > 0
-        let words = l.t("home.hero.lightsLabel") + " " + (lit ? l.t("home.hero.onCount", ["count": .number(Double(on))]) : l.t("home.hero.off"))
+        let words = lit ? l.t("home.hero.lightsLabel") + " " + l.t("home.hero.onCount", ["count": .number(Double(on))]) : l.t("glas.hero.lightsOff")
         return Button {
             keep(room)
             session.run(ids, "light", lit ? "turn_off" : "turn_on", feel: .tap)

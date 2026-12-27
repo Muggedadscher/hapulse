@@ -2497,7 +2497,7 @@
   "manage.name.title": "Nome e cor",
   "manage.name.preview": "É assim que todos veem enquanto escolhe.",
   "manage.name.previewMine": "É assim que vê enquanto escolhe.",
-  "manage.name.foot": "Visível no navegador e na barra lateral do iPad. O ícone no ecrã principal mantém-se.",
+  "manage.name.foot": "Visível no navegador, na barra lateral do iPad e, com a cor de destaque, como ícone da app no iPhone e no iPad. O iOS avisa brevemente da mudança.",
   "heatingSetup.thermostat": "Termóstato",
   "heatingSetup.notNeeded": "Não é preciso",
   "heatingSetup.offWhenOpen": "Aquecimento desligado se aberto",

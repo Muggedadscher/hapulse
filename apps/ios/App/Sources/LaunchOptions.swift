@@ -14,8 +14,8 @@ struct LaunchOptions {
     /// `room` and `sheet` open.
     var room: String?
     var detail: String?
-    /// `-hp-doorbell on|ring`: the demo home gets a doorbell (the web's demo has none); `ring` rings it 3 s after the
-    /// start.
+    /// `-hp-doorbell on|ring|stuck`: the demo home gets a doorbell (the web's demo has none); `ring` rings it 3 s after
+    /// the start, `stuck`: its speakers' automation is not removed at the first try.
     var doorbell: String?
     /// `-hp-assistant on`: the demo home gets a scripted assistant (`DemoAssistant`; the web's demo shows the assistant
     /// as not set up).
@@ -59,6 +59,8 @@ struct LaunchOptions {
     var sensors = false
     /// `-hp-buttons stay`: the camera's full screen keeps its buttons. (A UI test on a busy Mac waits longer than the 4 s they show.)
     var buttonsStay = false
+    /// `-hp-icon follow`: the icon on the Home Screen follows the demo home's choice too (else only a real home's).
+    var iconFollows = false
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -84,6 +86,6 @@ struct LaunchOptions {
                              managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
                              heating: value("-hp-heating"), backup: value("-hp-backup"),
                              push: value("-hp-push").flatMap(Push.Permission.init(rawValue:)), notify: value("-hp-notify"),
-                             sensors: value("-hp-sensors") != nil, buttonsStay: value("-hp-buttons") == "stay")
+                             sensors: value("-hp-sensors") != nil, buttonsStay: value("-hp-buttons") == "stay", iconFollows: value("-hp-icon") == "follow")
     }
 }

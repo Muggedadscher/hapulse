@@ -19,6 +19,8 @@ struct NvrTimeline: View {
     var edge: SentinelClipRules.Edge?
     /// nil = the plugin makes no clips
     var onClip: ((SentinelEvent) -> Void)?
+    /// where VoiceOver counts the next event from; nil = the line
+    var place: (() -> Double)?
     let onPick: (SentinelEvent) -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -76,7 +78,7 @@ struct NvrTimeline: View {
         let marks = model.marks(clock), nights = model.midnights(clock)
         let now = Date.now.timeIntervalSince1970 * 1000
         // the closure of a canvas is not on the main actor: it gets values, not the model
-        let scale = model.scale, shown = model.shown
+        let scale = model.scale, bars = model.bars
         let recorded = runs.filter { model.onScreen($0.from, $0.to) }, moved = motion.filter { model.onScreen($0.from, $0.to) }
         let hours = Date.FormatStyle(locale: Locale(identifier: l.locale.rawValue)).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
         return Canvas { c, size in
@@ -124,9 +126,10 @@ struct NvrTimeline: View {
                 c.draw(text, at: CGPoint(x: Self.badges, y: y - 4), anchor: .bottomLeading)
             }
             // one bar per event, as long as it lasted; several close together are one capsule with their number
-            for g in shown {
-                let s = g.span(now: now), many = g.events.count > 1
-                let top = max(-40, at(s.to)), bottom = min(size.height + 40, at(s.from)), middle = Self.band + Self.bandWidth / 2
+            for b in bars {
+                let g = b.group, many = g.events.count > 1, middle = Self.band + Self.bandWidth / 2
+                // of a long one the number stays in the middle of the part on screen
+                let top = max(-40, CGFloat(b.top)), bottom = min(size.height + 40, CGFloat(b.bottom))
                 let text = many ? c.resolve(Text(verbatim: g.countLabel).font(.system(size: 10, weight: .bold)).monospacedDigit().foregroundStyle(.black)) : nil
                 let w = text.map { max(Self.bandWidth + 6, $0.measure(in: size).width + 8) } ?? Self.bandWidth
                 let h = max(many ? 16 : 8, bottom - top), y = (top + bottom) / 2, r: CGFloat = many ? 8 : 4
@@ -205,8 +208,8 @@ struct NvrTimeline: View {
         .accessibilityLabel(l.t("nvr.tab.timeline"))
         .accessibilityValue(time)
         .accessibilityAdjustableAction { way in
-            let events = model.events
-            if let ev = way == .increment ? events.last(where: { $0.timestamp > ts + 500 }) : events.first(where: { $0.timestamp < ts - 500 }) { onPick(ev) }
+            let events = model.events, at = place?() ?? ts
+            if let ev = way == .increment ? events.last(where: { $0.timestamp > at + 500 }) : events.first(where: { $0.timestamp < at - 500 }) { onPick(ev) }
         }
         .accessibilityAction(named: l.t("nvr.timeline.zoomIn")) { model.zoomStep(true) }
         .accessibilityAction(named: l.t("nvr.timeline.zoomOut")) { model.zoomStep(false) }

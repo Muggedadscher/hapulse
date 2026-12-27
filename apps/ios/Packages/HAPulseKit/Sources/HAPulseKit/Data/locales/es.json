@@ -1587,7 +1587,7 @@
   "manage.diff.rest": "Otros",
   "manage.diff.rooms": "Habitaciones",
   "manage.diff.symbol": "Símbolo",
-  "manage.name.foot": "Se ve en el navegador y en la barra lateral del iPad. El icono de la pantalla de inicio no cambia.",
+  "manage.name.foot": "Se ve en el navegador, en la barra lateral del iPad y, junto con el color de acento, como icono de la app en el iPhone y el iPad. Del cambio avisa brevemente iOS.",
   "manage.name.preview": "Así lo ven todos mientras eliges.",
   "manage.name.previewMine": "Así lo ves tú mientras eliges.",
   "manage.name.title": "Nombre y color",

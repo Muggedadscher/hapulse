@@ -1587,7 +1587,7 @@
   "manage.diff.rest": "Weiteres",
   "manage.diff.rooms": "Räume",
   "manage.diff.symbol": "Symbol",
-  "manage.name.foot": "Zu sehen im Browser und in der Seitenleiste auf dem iPad. Das Symbol auf dem Startbildschirm bleibt.",
+  "manage.name.foot": "Zu sehen im Browser, in der Seitenleiste auf dem iPad und, zusammen mit der Akzentfarbe, als App-Icon auf iPhone und iPad. Den Wechsel meldet iOS kurz.",
   "manage.name.preview": "So sieht es bei allen aus, während du wählst.",
   "manage.name.previewMine": "So sieht es bei dir aus, während du wählst.",
   "manage.name.title": "Name und Farbe",

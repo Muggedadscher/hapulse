@@ -48,8 +48,36 @@ public struct SentinelEventGroup: Equatable, Sendable {
         return min(maxPx, max(want, px * Self.minStep))
     }
 
+    /// markers that are drawn as `bars` form a group below this: a capsule is 16 high with a line around it, so two never touch
+    public static let capsule: Double = 19
+
+    /// Where each group's bar is drawn, in points below the place of `ref` (groups newest first, formed with `capsule`):
+    /// as long as it lasted, at least a tap's worth, and never into its neighbour. Two bars meet where the newer one
+    /// begins, at the latest halfway above the older group's newest event, so a capsule always has room.
+    public static func bars(_ groups: [SentinelEventGroup], px: Double, now: Double, ref: Double) -> [SentinelEventBar] {
+        let line = 1.5
+        var end = -Double.infinity
+        return groups.enumerated().map { i, g in
+            let s = g.span(now: now), least: Double = g.events.count > 1 ? 16 : 8
+            let middle = (ref - (s.from + s.to) / 2) * px, half = max(least, (s.to - s.from) * px) / 2
+            let limit = i + 1 < groups.count && px > 0 ? (ref - groups[i + 1].newest.timestamp) * px - capsule / 2 - line : .infinity
+            var bottom = min(middle + half, limit)
+            let top = max(min(middle - half, bottom - least), px > 0 ? end + 2 * line : -.infinity)
+            bottom = max(bottom, top + least)
+            end = bottom
+            return SentinelEventBar(group: g, top: top, bottom: bottom)
+        }
+    }
+
     /// Text on the marker, two digits at most.
     public var countLabel: String { events.count > 99 ? "99+" : "\(events.count)" }
+}
+
+/// The place of a group's bar, in points from top to bottom.
+public struct SentinelEventBar: Equatable, Sendable {
+    public var group: SentinelEventGroup
+    public var top: Double
+    public var bottom: Double
 }
 
 /// Rules of the camera page around the player (`camera-logic.ts`).

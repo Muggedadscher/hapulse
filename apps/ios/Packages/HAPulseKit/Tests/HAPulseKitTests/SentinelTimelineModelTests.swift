@@ -118,6 +118,22 @@ struct SentinelTimelineModelTests {
         #expect(m.y(98_990_000) - m.y(99_000_000) > 14)
     }
 
+    /// A long event ends at the capsule above it instead of running into it, and a tap in between means the nearer one.
+    @Test func barsDoNotOverlap() {
+        let (m, _, c) = make()
+        let long = SentinelEvent(id: "long", timestamp: 98_970_000, startTs: 98_700_000, endTs: 98_995_000, classes: ["person"])
+        m.set(events: [event(99_002_000), event(99_000_000), long], range: SentinelRange(from: 0, to: c.now + 1_200_000))
+        m.zoom(to: 0.001) // a point per second
+        m.begin()
+        m.move(to: 99_000_000)
+        #expect(m.groups.map(\.events.count) == [2, 1])
+        let bars = m.bars
+        #expect(bars.map(\.group) == m.groups && bars[1].top - bars[0].bottom >= 3 - 1e-9 && bars[0].bottom - bars[0].top >= 16)
+        #expect(abs(bars[1].bottom - m.y(98_700_000)) < 1)
+        #expect(m.group(at: bars[0].bottom - 1, onPicture: false)?.events.count == 2)
+        #expect(m.group(at: bars[1].top + 1, onPicture: false)?.newest.id == "long")
+    }
+
     /// An event is a bar as long as it lasted: a tap anywhere on it means it, and it stays while a part is on screen.
     @Test func aBarIsAsLongAsTheEvent() {
         let (m, _, c) = make()

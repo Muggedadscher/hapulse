@@ -2497,7 +2497,7 @@
   "manage.name.title": "Name and color",
   "manage.name.preview": "This is how everyone sees it while you choose.",
   "manage.name.previewMine": "This is how you see it while you choose.",
-  "manage.name.foot": "Shown in the browser and in the sidebar on the iPad. The symbol on the Home Screen stays.",
+  "manage.name.foot": "Shown in the browser, in the sidebar on the iPad and, together with the accent colour, as the app icon on iPhone and iPad. The change is briefly announced by iOS.",
   "heatingSetup.thermostat": "Thermostat",
   "heatingSetup.notNeeded": "Not needed",
   "heatingSetup.offWhenOpen": "Heating off when open",

@@ -1587,7 +1587,7 @@
   "manage.diff.rest": "Övrigt",
   "manage.diff.rooms": "Rum",
   "manage.diff.symbol": "Symbol",
-  "manage.name.foot": "Syns i webbläsaren och i sidofältet på iPad. Symbolen på hemskärmen är kvar.",
+  "manage.name.foot": "Syns i webbläsaren, i sidofältet på iPad och, tillsammans med accentfärgen, som appens symbol på iPhone och iPad. Bytet meddelas kort av iOS.",
   "manage.name.preview": "Så ser det ut för alla medan du väljer.",
   "manage.name.previewMine": "Så ser det ut för dig medan du väljer.",
   "manage.name.title": "Namn och färg",

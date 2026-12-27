@@ -1587,7 +1587,7 @@
   "manage.diff.rest": "Other",
   "manage.diff.rooms": "Rooms",
   "manage.diff.symbol": "Symbol",
-  "manage.name.foot": "Shown in the browser and in the sidebar on the iPad. The symbol on the Home Screen stays.",
+  "manage.name.foot": "Shown in the browser, in the sidebar on the iPad and, together with the accent colour, as the app icon on iPhone and iPad. The change is briefly announced by iOS.",
   "manage.name.preview": "This is how everyone sees it while you choose.",
   "manage.name.previewMine": "This is how you see it while you choose.",
   "manage.name.title": "Name and color",

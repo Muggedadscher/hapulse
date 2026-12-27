@@ -30,6 +30,7 @@ struct HAPulseApp: App {
                                                   mayReach: Self.mayReach(options),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil || options.scene == nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
+                                                                                    keepsRinging: options.doorbell == "stuck",
                                                                                     airFilter: options.airFilter != nil,
                                                                                     overview: options.overview, alarm: options.alarm,
                                                                                     system: options.system, unavailable: options.unavailable,
