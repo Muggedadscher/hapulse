@@ -1935,7 +1935,15 @@ module.exports = function nvr(h) {
         btns: all('.nvr-clipbar__actions .nvr-btn').map((b) => [Math.round(r(b).height), getComputedStyle(b).borderTopLeftRadius, Math.round(r(b).top), cut(b)]),
         note: q('.nvr-clipbar__note').textContent, create: !q('.nvr-clipbar .nvr-btn--primary').disabled,
         tabs: !!q('.nvr-tabs') || !!q('.nvr-filters'), date: !!q('.nvr-datechip'),
+        // px between the end's edge and the line, and the ruler's times that stick out of the timeline
+        off: q('.vclip') ? Math.round(10 * (r(q('.vclip')).top - (r(q('.vcenter')).top + r(q('.vcenter')).height / 2))) / 10 : null,
+        axisCut: all('.vaxis').filter((a) => r(a).left < r(q('.vtl-scroll')).left - 0.5).map((a) => a.textContent),
       };
+    };
+    /** bars of neighbouring events that touch (px between them), at one scale */
+    const measureBars = () => {
+      const b = [...document.querySelectorAll('.vev')].map((e) => e.getBoundingClientRect()).sort((x, y) => x.top - y.top);
+      return { bars: b.length, touch: b.slice(1).map((x, i) => Math.round(10 * (x.top - b[i].bottom)) / 10).filter((d) => d < 2.9) };
     };
     await block('nvrClip', async () => {
       const res = {};
@@ -1963,6 +1971,8 @@ module.exports = function nvr(h) {
             if (!(m.chips[0].text === m.chips[1].text && !m.chips[0].active && m.chips[1].active && !m.create && m.note === T['nvr.clip.pullEnd'])) {
               b.push('begun ' + JSON.stringify(m));
             }
+            if (!(Math.abs(m.off) <= 1.5)) b.push(`the end is ${m.off} px beside the line`);
+            if (m.axisCut.length) b.push('ruler cut ' + JSON.stringify(m.axisCut));
             // pulled: the end moves with the line, the start stays
             await o.page.locator('.nvr-vtl').hover();
             await o.page.mouse.wheel(0, -120);
@@ -1974,7 +1984,17 @@ module.exports = function nvr(h) {
             await settleAnimations(o.page);
             const from = await ev(o.page, measureClip);
             if (!(from.chips[0].active && !from.chips[1].active && from.note.includes(T['nvr.clip.edgeHint']))) b.push('start ' + JSON.stringify(from));
-            res[key] = { bad: b, chips: m.chips.map((c) => c.text), pulled: pulled.note, bar: m.bar };
+            // from the finest scale to three days on the screen: bars never touch, no time of the ruler sticks out
+            const zoom = [];
+            for (let i = 0; i < 16; i++) {
+              const z = { ...(await ev(o.page, measureBars)), cut: (await ev(o.page, measureClip)).axisCut };
+              zoom.push(z.bars);
+              if (z.touch.length || z.cut.length) b.push(`zoom ${i} ` + JSON.stringify(z));
+              await o.page.locator('.vtl-zoom button').last().evaluate((el) => el.click());
+              await o.page.waitForTimeout(60);
+            }
+            if (!(Math.max(...zoom) >= 3)) b.push('no bars seen ' + JSON.stringify(zoom));
+            res[key] = { bad: b, chips: m.chips.map((c) => c.text), pulled: pulled.note, bar: m.bar, off: m.off, zoom };
             bad.push(...b.map((x) => `${key}: ${x}`));
           } finally {
             await o.close();
