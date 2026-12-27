@@ -1,4 +1,3 @@
-import ActivityKit
 import HAPulseKit
 import HAPulsePush
 import Observation
@@ -270,9 +269,7 @@ final class PushCenter: NSObject {
             let state = HouseDemo.oven(step: still == .ready ? HouseDemo.steps : 0)
             let card = HouseDemo.oven(now: .now, l)
             let title = l.t("push.live.oven.ready", ["name": .text(card.name)])
-            // iOS looks the words up in the app's own tables; not found, it shows them as they are
-            let ready = AlertConfiguration(title: LocalizedStringResource(stringLiteral: title), body: "", sound: .default)
-            return await cards.show(card, state, still: still != nil, ready: ready)
+            return await cards.show(card, state, still: still != nil, ready: title)
         case .garage:
             guard let door = session.inventorySorted.first(where: { Garage.isGarageDoor($0) }) else { return false }
             let card = HouseDemo.garage(door, name: session.name(of: door), now: .now, l)

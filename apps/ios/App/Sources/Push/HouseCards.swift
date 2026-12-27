@@ -37,7 +37,7 @@ final class HouseCards {
     /// At every start of the app, also in the background: iOS starts it when the service has started a card.
     func listen(pushes: Bool) {
         // the demo's cards cannot go on without the app that made them
-        for a in Activity<HouseActivity>.activities where HouseDemo.isDemo(a.attributes) { end(a) }
+        for a in Activity<HouseActivity>.activities where HouseDemo.isDemo(a.attributes) { end(a.id) }
         Task { for await on in ActivityAuthorizationInfo().activityEnablementUpdates { enabled = on } }
         for a in Activity<HouseActivity>.activities { follow(a) }
         Task { for await a in Activity<HouseActivity>.activityUpdates { follow(a) } }
@@ -55,7 +55,7 @@ final class HouseCards {
         let card = a.attributes.id
         // Apple's answer to the service got lost, and it asked again
         if Activity<HouseActivity>.activities.contains(where: { $0.id != a.id && $0.attributes.id == card && followed.contains($0.id) && Self.stands($0) }) {
-            return end(a)
+            return end(a.id)
         }
         Task {
             for await token in a.pushTokenUpdates {
@@ -76,7 +76,7 @@ final class HouseCards {
     private static func stands(_ a: Activity<HouseActivity>) -> Bool { a.activityState == .active || a.activityState == .stale }
     private static func hex(_ token: Data) -> String { token.map { String(format: "%02x", $0) }.joined() }
 
-    private func end(_ a: Activity<HouseActivity>) { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+    private func end(_ id: String) { Task { await CardCalls.end(id) } }
 
     // MARK: the service
 
@@ -110,7 +110,7 @@ final class HouseCards {
         cards = [:]
         told = [:]
         toldStart = nil
-        for a in Activity<HouseActivity>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+        for id in Activity<HouseActivity>.activities.map(\.id) { await CardCalls.end(id) }
     }
 
     // MARK: "Schließen"
@@ -119,44 +119,73 @@ final class HouseCards {
     /// the card old after a minute, and it shows the open door again (`HouseWords.shown`). false: Home Assistant refused.
     func close(_ card: String, _ call: @MainActor (String) async -> Bool) async -> Bool {
         guard let a = Activity<HouseActivity>.activities.first(where: { $0.attributes.id == card && Self.stands($0) }) else { return true }
-        let before = a.content
-        await a.update(.init(state: HouseWords.closing(before.state), staleDate: .now + 60, relevanceScore: before.relevanceScore))
+        let before = a.content.state, stale = a.content.staleDate, rank = a.content.relevanceScore
+        await CardCalls.update(a.id, HouseWords.closing(before), stale: .now + 60, rank: rank)
         guard await call(a.attributes.entity) else {
             // unless the service has changed it meanwhile
-            if a.content.state.phase == .closing { await a.update(before) }
+            if a.content.state.phase == .closing { await CardCalls.update(a.id, before, stale: stale, rank: rank) }
             return false
         }
         if HouseDemo.isDemo(a.attributes) {
             try? await Task.sleep(for: .seconds(2))
-            await a.end(.init(state: .init(phase: .closed), staleDate: nil), dismissalPolicy: .after(.now + 30))
+            await CardCalls.end(a.id, .init(phase: .closed), .after(.now + 30))
         }
         return true
     }
 
     // MARK: the demo home
 
-    /// `still`: for a picture, nothing moves and nothing sounds. false: iOS does not allow it.
-    func show(_ card: HouseActivity, _ state: HouseActivity.ContentState, still: Bool = false, ready: AlertConfiguration? = nil) async -> Bool {
+    /// `still`: for a picture, nothing moves and nothing sounds. `ready`: what iOS says when the oven is hot. false: iOS does not allow it.
+    func show(_ card: HouseActivity, _ state: HouseActivity.ContentState, still: Bool = false, ready: String? = nil) async -> Bool {
         if !still {
             demo?.cancel()
-            for a in Activity<HouseActivity>.activities where a.attributes.kind == card.kind && HouseDemo.isDemo(a.attributes) {
-                await a.end(nil, dismissalPolicy: .immediate)
-            }
+            let old = Activity<HouseActivity>.activities.filter { $0.attributes.kind == card.kind && HouseDemo.isDemo($0.attributes) }.map(\.id)
+            for id in old { await CardCalls.end(id) }
         }
         guard enabled, let a = try? Activity.request(attributes: card, content: .init(state: state, staleDate: nil), pushType: nil) else { return false }
-        if state.phase == .closed { await a.end(a.content, dismissalPolicy: .default) }
+        let id = a.id
+        if state.phase == .closed { await CardCalls.end(id, state, .usual) }
         guard !still, card.kind == .oven else { return true }
         // iOS gives the app about 30 s after it was left; the oven is hot before that
         let work = BackgroundWork("Live Activity")
         demo = Task {
             for step in 1...HouseDemo.steps {
                 try? await Task.sleep(for: .seconds(2.2))
-                guard !Task.isCancelled, Self.stands(a) else { break }
-                await a.update(.init(state: HouseDemo.oven(step: step), staleDate: nil), alertConfiguration: step == HouseDemo.steps ? ready : nil)
+                guard !Task.isCancelled, Activity<HouseActivity>.activities.contains(where: { $0.id == id && Self.stands($0) }) else { break }
+                await CardCalls.update(id, HouseDemo.oven(step: step), ready: step == HouseDemo.steps ? ready : nil)
             }
-            if !Task.isCancelled { await a.end(a.content, dismissalPolicy: .after(.now + 180)) }
+            if !Task.isCancelled { await CardCalls.end(id, nil, .after(.now + 180)) }
             work.end()
         }
         return true
+    }
+}
+
+/// iOS's own calls on a card. They leave the main actor, and an `Activity` may not be carried across (it is not
+/// `Sendable`), so the card is found again there by iOS's id. One that is gone meanwhile needs nothing.
+private enum CardCalls {
+    enum Leaves: Sendable { case now, usual, after(Date) }
+
+    /// `last`: what the card shows until it leaves; nil: what it shows now.
+    @concurrent
+    static func end(_ id: String, _ last: HouseActivity.ContentState? = nil, _ leaves: Leaves = .now) async {
+        let policy: ActivityUIDismissalPolicy = switch leaves {
+        case .now: .immediate
+        case .usual: .default
+        case .after(let date): .after(date)
+        }
+        for a in Activity<HouseActivity>.activities where a.id == id {
+            await a.end(last.map { ActivityContent(state: $0, staleDate: nil) }, dismissalPolicy: policy)
+        }
+    }
+
+    /// `ready`: iOS lights up the screen, sounds and says this.
+    @concurrent
+    static func update(_ id: String, _ state: HouseActivity.ContentState, stale: Date? = nil, rank: Double = 0, ready: String? = nil) async {
+        // iOS looks the words up in the app's own tables; not found, it shows them as they are
+        let alert = ready.map { AlertConfiguration(title: LocalizedStringResource(stringLiteral: $0), body: "", sound: .default) }
+        for a in Activity<HouseActivity>.activities where a.id == id {
+            await a.update(ActivityContent(state: state, staleDate: stale, relevanceScore: rank), alertConfiguration: alert)
+        }
     }
 }
