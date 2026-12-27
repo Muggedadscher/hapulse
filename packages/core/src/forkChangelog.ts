@@ -52,6 +52,40 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 132,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Heizplan einrichten wie in der App', en: 'Set up a heating plan as in the app' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Das Fenster „Heizplan einrichten“ ist kürzer und klarer: Thermostate und Fenster zum Abhaken, zwei Temperaturen, ein Knopf',
+            en: 'The window “Set up heating plan” is shorter and clearer: thermostats and windows to tick, two temperatures, one button',
+          },
+          {
+            de: 'Beim Einrichten hakt HAPulse jeden Schritt ab. Klappt einer nicht, steht dort welcher, und ein neuer Versuch macht da weiter',
+            en: 'While setting up, HAPulse ticks off every step. If one fails it says which, and a new try continues there',
+          },
+          {
+            de: 'Am Ende geht es mit einem Tipp direkt zu den Zeiten',
+            en: 'At the end one tap leads straight to the times',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Hat der Raum inzwischen von einem anderen Gerät aus einen Heizplan bekommen, wird er nicht mehr überschrieben',
+            en: 'If the room has got a heating plan from another device meanwhile, it is no longer overwritten',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 131,
     date: '2026-12-27',
     title: { de: 'Räume und Geräte verwalten wie in der App', en: 'Managing rooms and devices as in the app' },

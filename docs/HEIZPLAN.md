@@ -147,15 +147,23 @@ Oberfläche: `HeatingSetupCard`, `HeatingSetupSheet`, `useHeatingSetup.ts`; Hinw
   zählt nicht (es kann gleich wieder da sein). Antwortet Home Assistant nicht, zeigt HAPulse nichts.
 - **Wo:** Karte „Heizplan einrichten“ unter „Klima“ des Raums und eine Zeile „Heizplan fehlt“ in den Hinweisen der
   Übersicht (Tipp öffnet den Raum). Benutzer ohne Admin-Rechte sehen beides nicht.
-- **„Nicht einrichten“:** Label „Ohne Heizplan“ (`ohne_heizplan`) an die Thermostate des Raums; die Karte zeigt dann nur
+- **„Nicht nötig“:** Label „Ohne Heizplan“ (`ohne_heizplan`) an die Thermostate des Raums; die Karte zeigt dann nur
   „Kein Heizplan · Doch einrichten“ (nimmt das Label wieder ab), der Hinweis entfällt.
 - **Fenster:** die Thermostate des Raums (ein Gerät, das auch kühlen kann, ist nicht vorgewählt: der Plan stellt es auf
   Heizen), die Fenster- und Türkontakte (Fenster und Öffnungen vorgewählt, Türen angeboten), Komfort und Eco. Beide
   starten mit dem Sollwert des ersten Thermostats, das nicht aus ist, sonst mit dem kleinsten Wert: der Raum ändert sich
   erst, wenn Zeiten und Komfort im Heizplan stehen. Bereich der Helfer = was alle gewählten Thermostate annehmen
   (innerhalb 5–30 °C), Schritt = der gröbste.
+- **Ablauf (seit F132 wie in der App):** Der Knopf startet die fünf Schritte, das Fenster hakt sie einzeln ab (je mindestens
+  0,4 s, bei reduzierter Bewegung sofort). Am Ende steht „Heizplan läuft“ mit „Zeiten einstellen“ (öffnet die Zeiten des
+  neuen Plans) und „Später“. Solange die Schritte laufen, schließt das Fenster nicht.
 - **Vorher geprüft:** Blueprint geladen (`blueprint/list`), `automation.heizplan_speichern` vorhanden, REST aus dieser
-  Adresse erlaubt (GET auf die Automation des Raums). Fehlt etwas, sagt das Fenster was und bietet den Knopf nicht an.
+  Adresse erlaubt (GET auf die Automation des Raums; nur 404 heißt „gibt es noch nicht“, jede andere Antwort „keine Verbindung“). Fehlt
+  etwas, sagt das Fenster was und bietet den Knopf nicht an. Kommt die Verbindung zurück, prüft es neu.
+- **Nichts überschreiben:** Vor dem ersten Schreiben liest HAPulse die Register und `search/related` neu. Hat der Raum oder
+  eines der Thermostate inzwischen einen Plan, bleibt alles, wie es ist („Für diesen Raum gibt es inzwischen einen
+  Heizplan“). Ausnahme: Dieses Gerät hat den Plan gerade selbst angelegt und nur der Abschluss fehlte, dann holt ein neuer
+  Versuch nur ihn nach.
 - **Was entsteht** (Reihenfolge, jeder Schritt sieht erst nach, ob es seinen Eintrag schon gibt):
   1. Label „Heizplan“, Kategorie „Heizung Zeitplan“ (Automationen) und „Zeitplan“ (Helfer), falls sie fehlen.
   2. Helfer `input_number.heizplan_<raum>_komfort` und `_eco` (Raum ohne Umlaute: `kueche`; gehört die Kennung einem
@@ -166,8 +174,8 @@ Oberfläche: `HeatingSetupCard`, `HeatingSetupSheet`, `useHeatingSetup.ts`; Hinw
   3. Zeitplan `schedule.zeitplan_heizung_<raum>`, leer (= immer Eco), „Zeitplan Heizung <Raum>“, Bereich, Label, Kategorie.
   4. Automation „Advanced Heating <Raum>“ über REST `POST /api/config/automation/config/heizplan_<bereichs-id>` (feste
      Kennung je Bereich: ein zweiter Versuch überschreibt statt zu verdoppeln), Eingaben wie beim WC, Beschreibung mit
-     dem Zustand der Thermostate vorher. Bereich, Label, Kategorie, dann `automation.trigger`.
-  5. Label „Ohne Heizplan“ von den Thermostaten nehmen, Register neu laden: der Raum zeigt seine Heizplan-Karte.
+     dem Zustand der Thermostate vorher. Bereich, Label, Kategorie.
+  5. `automation.trigger` (der Raum hält seinen Wert sofort), Label „Ohne Heizplan“ von den Thermostaten nehmen, Register neu laden: der Raum zeigt seine Heizplan-Karte.
 - **Abbruch:** Das Fenster nennt den Schritt; ein neuer Versuch übernimmt, was schon da ist (Helfer und Zeitplan ohne
   Bereich oder in diesem Raum, ein Helfer, der noch seine Kennung als Namen trägt, wird benannt). Auch nach einem
   Neuladen der Seite: die Automation `heizplan_<bereichs-id>` zählt für die Thermostate ihres eigenen Raums nicht als
@@ -189,4 +197,6 @@ Im Demo-Wohnzimmer: Automation, Zeitplan (Mo–Fr 06:00–08:30 und 16:30–22:0
 darauf, mit derselben Prüfung wie in HA. Zustand und `next_event` des Zeitplans folgen der Uhr (`tickDemoHeating` im
 Demo-Takt). Das Thermostat folgt dem Plan in der Demo nicht, deshalb zeigt die Demo den Hinweis „folgt dem Plan nicht“ nie.
 Im Demo-Schlafzimmer fehlt der Plan: Admins sehen dort „Heizplan einrichten“ und in der Übersicht den Hinweis. „Einrichten“
-legt die Einträge in der Demo an (`demoHeatingSetup`), „Nicht einrichten“ setzt das Label; ein Neuladen fängt neu an.
+legt die Einträge in der Demo an (`demoHeatingSetup`), „Nicht nötig“ setzt das Label; ein Neuladen fängt neu an.
+`window.__hapulseDemo.heatingFault({ problem })` bzw. `({ step })` zeigt für Prüfungen eine Einrichtung, die nicht starten
+kann oder an einem Schritt stehen bleibt.

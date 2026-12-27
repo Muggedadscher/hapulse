@@ -5,7 +5,7 @@ import type { EntityRegistryEntry } from '@hapulse/core';
 // [fork] Setting up a room's heating plan with one button (ha/heatingSetup.ts, plan glas/heizung-zeitplan/
 // PLAN-ETAPPE-4.md): against a small fake Home Assistant — what is created and how it is named and placed, an entity id
 // HA had to number, a setup that stopped halfway and is pressed again, no address for REST, the checks before the button
-// and "Nicht einrichten".
+// and "Nicht nötig".
 
 /** HA's slugify for the ASCII names HAPulse creates with. */
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -244,7 +244,7 @@ describe('runHeatingSetup', () => {
       ['input_number', 'set_value', { value: 20 }, { entity_id: 'input_number.heizplan_kueche_eco' }],
       ['automation', 'trigger', undefined, { entity_id: 'automation.advanced_heating_kuche' }],
     ]);
-    // "Nicht einrichten" goes, the registries are read again
+    // "Ohne Heizplan" goes, the registries are read again
     expect(entry('climate.kueche')?.labels).toEqual([]);
     expect(setRegistries).toHaveBeenCalledTimes(1);
   });
@@ -355,6 +355,71 @@ describe('runHeatingSetup', () => {
   });
 });
 
+describe('runHeatingSetup and the plans there are', () => {
+  type SetupError = InstanceType<typeof HeatingSetupError>;
+  const failing = (req = REQUEST) => runHeatingSetup(req).then(() => null, (e: unknown) => e as SetupError);
+  const plan = (area: string, unique: string): EntityRegistryEntry => ({
+    entity_id: `automation.${unique}`, area_id: area, device_id: null, entity_category: null, hidden_by: null, disabled_by: null,
+    original_name: null, icon: null, platform: 'automation', unique_id: unique, labels: ['heizplan'],
+  });
+  const nothingWritten = () => expect(ha.log.filter((l) => /create|update|POST/.test(l))).toEqual([]);
+
+  it('a room that has got a plan meanwhile is left alone, and the page learns about it', async () => {
+    ha.entries.push(plan('k1', 'heizplan_k1'));
+    ha.automations['heizplan_k1'] = { alias: 'changed by hand' };
+    const err = await failing();
+    expect([err?.step, err?.problem]).toEqual(['prepare', 'taken']);
+    nothingWritten();
+    expect(ha.automations['heizplan_k1']).toEqual({ alias: 'changed by hand' });
+    expect(setRegistries).toHaveBeenCalledTimes(1);
+  });
+
+  it('so is a thermostat another automation of the blueprint controls', async () => {
+    ha.related = {
+      [HEATING_BLUEPRINT_PATH]: { automation: ['automation.sammel'] },
+      'automation.sammel': { entity: ['climate.kueche', 'climate.bad'] },
+    };
+    const err = await failing();
+    expect([err?.step, err?.problem]).toEqual(['prepare', 'taken']);
+    nothingWritten();
+  });
+
+  it('a setup of this device that only misses its end finishes without writing the plan again', async () => {
+    conn.callService.mockImplementationOnce(async () => {}).mockImplementationOnce(async () => {}).mockImplementationOnce(async () => {
+      throw { code: 3, message: 'Connection lost' };
+    });
+    const err = await failing();
+    expect([err?.step, err?.problem]).toEqual(['finish', 'offline']);
+    ha.automations['heizplan_k1'] = { alias: 'changed by hand' };
+    ha.log.length = 0;
+    ha.services.length = 0;
+    const steps: string[] = [];
+    await runHeatingSetup(REQUEST, (s) => steps.push(s));
+    expect(steps).toEqual(['prepare', 'finish']);
+    expect(ha.automations['heizplan_k1']).toEqual({ alias: 'changed by hand' });
+    expect(ha.services).toEqual([['automation', 'trigger', undefined, { entity_id: 'automation.advanced_heating_kuche' }]]);
+    expect(entry('climate.kueche')?.labels).toEqual([]);
+    // done: from now on the plan counts as someone's own
+    expect((await failing())?.problem).toBe('taken');
+  });
+
+  it('one at a time', async () => {
+    const first = runHeatingSetup(REQUEST);
+    expect((await failing())?.step).toBe('prepare');
+    await first;
+    expect(ha.schedules).toHaveLength(1);
+  });
+
+  it('a refusal by Home Assistant names the step only, a lost connection says so', async () => {
+    ha.failPost = 500;
+    expect((await failing())?.problem).toBeNull();
+    ha.failPost = null;
+    ha.failUpdateOf = 'schedule.zeitplan_heizung_kueche';
+    const err = await failing();
+    expect([err?.step, err?.problem]).toEqual(['schedule', 'offline']);
+  });
+});
+
 describe('checkHeatingSetup', () => {
   it('ready when blueprint, save automation and REST are there', async () => {
     expect(await checkHeatingSetup('k1')).toEqual([]);
@@ -368,9 +433,9 @@ describe('checkHeatingSetup', () => {
     ha.restStatus = 401;
     expect(await checkHeatingSetup('k1')).toEqual(['denied']);
   });
-  it('any other answer means REST works (the save names its own error)', async () => {
-    ha.restStatus = 500;
-    expect(await checkHeatingSetup('k1')).toEqual([]);
+  it('only 404 means "not there yet": an error or a proxy says nothing about the automation', async () => {
+    ha.restStatus = 502;
+    expect(await checkHeatingSetup('k1')).toEqual(['offline']);
   });
   it('a token that cannot be refreshed and a dropped connection are no connection, not CORS or rights', async () => {
     restAuthFails = true;

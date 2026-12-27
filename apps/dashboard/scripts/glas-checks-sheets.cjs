@@ -1130,10 +1130,12 @@ module.exports = function sheets(h) {
     });
 
     // 11d. Setting up a plan (Etappe 4), in the demo bedroom (thermostat off at 18 °C, can also cool, a
-    //      window contact): Home shows the hint, a tap opens the room; "Nicht einrichten" leaves one line with "Doch
+    //      window contact): Home shows the hint, a tap opens the room; "Nicht nötig" leaves one line with "Doch
     //      einrichten" and takes the hint away; the window has the thermostat not chosen (it can cool) and the window
-    //      contact chosen, the button waits for a thermostat; "Einrichten" closes the window and the plan card takes the
-    //      place, starting at the lowest value (the thermostat was off). A user without admin rights sees none of it.
+    //      contact chosen, the button waits for a thermostat; a missing blueprint is named in the window. A setup that
+    //      stops at the schedule names that step, "Noch einmal versuchen" finishes it: five checks, the plan card behind
+    //      the window, starting at the lowest value (the thermostat was off), the focus inside. "Zeiten einstellen" opens
+    //      the times of the new plan; saved, the card shows them. A user without admin rights sees none of it.
     await block('sheetsHeatingSetup', async () => {
       const res = {};
       out.sheetsHeatingSetup = res;
@@ -1165,21 +1167,39 @@ module.exports = function sheets(h) {
         await pressOn(w.page, '.heating-setup-card__unskip');
         await until(w.page, () => !!document.querySelector('.heating-setup-card:not(.heating-setup-card--skipped)'));
         r.unskip = await ev(w.page, card);
+        await ev(w.page, () => window.__hapulseDemo.heatingFault({ problem: 'blueprint' }));
+        await openWin(w.page, 'win-heating-setup');
+        r.blocked = await until(w.page, () => !!__s.panel().querySelector('.heating-setup__note--problem'));
+        await w.page.keyboard.press('Escape');
+        await until(w.page, () => !__s.panels().length);
+        await settleAnimations(w.page);
+        await ev(w.page, () => window.__hapulseDemo.heatingFault({ step: 'schedule' }));
         await openWin(w.page, 'win-heating-setup');
         const sheet = () => ({
           checks: [...__s.panel().querySelectorAll('.heating-setup__check')].map((c) => `${c.querySelector('.heating-setup__check-name')?.textContent}:${c.getAttribute('aria-checked')}`),
           go: !!__s.panel().querySelector('.heating-setup__go')?.disabled,
           temps: [...__s.panel().querySelectorAll('.heating-sheet__temp .heating-stepper__value')].map((v) => v.textContent),
-          problems: __s.panel().querySelectorAll('.heating-setup__problem').length,
+          problems: __s.panel().querySelectorAll('.heating-setup__note--problem').length,
         });
-        await until(w.page, () => !__s.panel().querySelector('.heating-setup [role="status"]'));
         r.sheet = await ev(w.page, sheet);
         await press(w.page, () => __s.panel().querySelector('.heating-setup__check'));
         r.picked = await ev(w.page, sheet);
+        const steps = () => [...__s.panel().querySelectorAll('.heating-setup__step')].map((x) => x.dataset.look).join();
         await press(w.page, () => __s.panel().querySelector('.heating-setup__go'));
+        await until(w.page, () => !!__s.panel().querySelector('.heating-setup[data-phase="failed"]'), null, 6000);
+        r.failed = await ev(w.page, steps);
+        await settleAnimations(w.page);
+        await press(w.page, () => __s.panel().querySelector('.heating-setup__go'));
+        await until(w.page, () => !!__s.panel().querySelector('.heating-setup[data-phase="done"]'), null, 8000);
+        await settleAnimations(w.page);
+        r.done = { ...(await ev(w.page, card)), focus: await ev(w.page, () => __s.panel().contains(document.activeElement)) };
+        await press(w.page, () => __s.panel().querySelector('.heating-setup__times'));
+        r.times = await until(w.page, () => __s.panels().length === 1 && !!__s.panel().querySelector('.sched-ring'), null, 6000);
+        await settleAnimations(w.page);
+        await press(w.page, () => __s.panel().querySelector('.g-sched-done'));
         await until(w.page, () => !__s.panels().length, null, 6000);
         await settleAnimations(w.page);
-        r.done = await ev(w.page, card);
+        r.today = await ev(w.page, () => document.querySelector('.heating-card__today-sum')?.textContent ?? null);
         // back to Home inside the app (a reload starts the demo afresh); at the top, where Glas shows the whole tab bar
         await ev(w.page, () => scrollTo({ top: 0, behavior: 'instant' }));
         await sleep(400);
@@ -1203,8 +1223,9 @@ module.exports = function sheets(h) {
       out.sheetsHeatingSetupOk = Object.values(res).every((r) => r.hint && /Heizplan fehlt/.test(r.hintText || '') && /Bedroom/.test(r.hintText || '')
         && r.toRoom && r.start.setup && !r.start.plan && r.skip.skipped && !r.skip.setup && r.unskip.setup
         && r.sheet.checks.join() === 'Bedroom Thermostat:false,Bedroom Window:true' && r.sheet.go && r.sheet.problems === 0
-        && r.sheet.temps.map(clean).join() === '5 °C,5 °C' && !r.picked.go && r.picked.checks[0].endsWith(':true')
-        && !r.done.setup && r.done.plan && clean(r.done.comfort) === '5°C' && r.home && !r.hintAfter
+        && r.sheet.temps.map(clean).join() === '5°,5°' && !r.picked.go && r.picked.checks[0].endsWith(':true')
+        && r.blocked && r.failed === 'done,done,failed,waiting,waiting'
+        && r.times && /06:00–22:00/.test(r.today || '') && r.done.focus && !r.done.setup && r.done.plan && clean(r.done.comfort) === '5°C' && r.home && !r.hintAfter
         && !r.nonAdmin.setup && !r.nonAdmin.skipped && r.nonAdmin.home && !r.nonAdmin.hint);
     });
 

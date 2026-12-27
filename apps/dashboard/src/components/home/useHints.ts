@@ -29,7 +29,7 @@ export function useHints(): HomeHints {
   const entities = useEntityMap();
   const { hiddenEntities } = useCustomization();
   const sentinel = useSentinelCameras();
-  // admins only (empty otherwise): rooms with a thermostat but no heating plan, without "Nicht einrichten"
+  // admins only (empty otherwise): rooms with a thermostat but no heating plan, without "Nicht nötig"
   const setupRooms = useHeatingSetupRooms();
   const heatingMissing = useMemo(() => setupRooms.filter((r) => !r.skipped), [setupRooms]);
   // the time of the last scheduled re-evaluation; the time itself is read fresh on every run

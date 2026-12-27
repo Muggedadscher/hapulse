@@ -36,11 +36,14 @@ export function TempRow({
   helper,
   value,
   onChange,
+  plain = false,
 }: {
   kind: 'comfort' | 'eco';
   helper: HeatingHelper;
   value: number | null;
   onChange: (v: number) => void;
+  /** Setting up a plan: only the name and the degrees (there is no schedule yet). */
+  plain?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -53,7 +56,7 @@ export function TempRow({
       </span>
       <span className="heating-sheet__temp-text">
         <span className="heating-sheet__temp-name">{name}</span>
-        <span className="heating-sheet__temp-hint">{t(kind === 'comfort' ? 'heatingPlan.sheet.comfortHint' : 'heatingPlan.sheet.ecoHint')}</span>
+        {!plain && <span className="heating-sheet__temp-hint">{t(kind === 'comfort' ? 'heatingPlan.sheet.comfortHint' : 'heatingPlan.sheet.ecoHint')}</span>}
       </span>
       <span className="heating-stepper">
         <button
@@ -66,7 +69,8 @@ export function TempRow({
           <Minus size={18} strokeWidth={2} aria-hidden="true" />
         </button>
         <span className="heating-stepper__value" aria-live="polite">
-          {heatingTempParts(value, locale)} {helper.unit}
+          {heatingTempParts(value, locale)}
+          {plain ? '°' : ` ${helper.unit}`}
         </span>
         <button
           type="button"

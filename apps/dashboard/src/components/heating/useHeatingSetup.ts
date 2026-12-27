@@ -28,7 +28,7 @@ function coverageOf(registries: Registries): Promise<Set<string> | null> {
 
 /**
  * The thermostats a plan controls; null for users without admin rights, before the first answer or when HA does not
- * answer. While new registries load, the last answer stays (else the card would blink after "Nicht einrichten").
+ * answer. While new registries load, the last answer stays (else the card would blink after "Nicht nötig").
  */
 function useHeatingCoverage(registries: Registries | null, admin: boolean): Set<string> | null {
   const connected = useConnectionStore((s) => s.status === 'connected' || s.demo);
