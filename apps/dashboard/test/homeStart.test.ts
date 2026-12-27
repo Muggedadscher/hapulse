@@ -1,0 +1,46 @@
+// @vitest-environment jsdom
+/** [fork] The start of the overview: what it keeps on this device, and which starts show it. */
+import { afterEach, describe, expect, it } from 'vitest';
+import { startsAtHome } from '../src/app/startsAtHome';
+import { forgetOverview, keepOverview, lastOverview } from '../src/lib/lastOverview';
+
+afterEach(() => localStorage.clear());
+
+describe('lastOverview', () => {
+  it('keeps the name and the room until the sign-out', () => {
+    expect(lastOverview()).toEqual({});
+    keepOverview({ name: 'Alice', room: 'Wohnzimmer' });
+    expect(lastOverview()).toEqual({ name: 'Alice', room: 'Wohnzimmer' });
+    keepOverview({ name: undefined, room: 'Küche' });
+    expect(lastOverview()).toEqual({ name: undefined, room: 'Küche' });
+    forgetOverview();
+    expect(lastOverview()).toEqual({});
+  });
+
+  it('takes nothing but text from the storage', () => {
+    for (const stored of ['null', '[]', '{"name":3,"room":""}', 'broken']) {
+      localStorage.setItem('hapulse:start', stored);
+      expect(lastOverview().name).toBeUndefined();
+      expect(lastOverview().room).toBeUndefined();
+    }
+  });
+});
+
+describe('startsAtHome', () => {
+  const at = (pathname: string, search = '', basename?: string) => startsAtHome(basename, { pathname, search });
+
+  it('is the overview only, also below a base path', () => {
+    expect(at('/')).toBe(true);
+    expect(at('/', '?kiosk=1')).toBe(true);
+    expect(at('/security')).toBe(false);
+    expect(at('/app', '', '/app/')).toBe(true);
+    expect(at('/app/', '', '/app')).toBe(true);
+    expect(at('/app/pool', '', '/app')).toBe(false);
+    expect(at('/', '', '/app')).toBe(false);
+  });
+
+  it('is not the way back from the sign-in', () => {
+    expect(at('/onboarding', '?auth_callback=1')).toBe(false);
+    expect(at('/', '?auth_callback=1&code=x')).toBe(false);
+  });
+});

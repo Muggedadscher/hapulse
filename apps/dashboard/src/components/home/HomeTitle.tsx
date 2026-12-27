@@ -4,6 +4,7 @@ import type { DayPart, HassEntityMap } from '@hapulse/core';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useLocale, useT, type TKey } from '../../i18n/useT';
+import { lastOverview } from '../../lib/lastOverview'; // [fork]
 import { useNow } from '../../lib/useNow';
 import { WeatherLine } from '../glas/WeatherLine'; // [fork]
 import './home.css';
@@ -38,7 +39,7 @@ export function HomeTitle({ entities }: { entities: HassEntityMap }) {
   const now = new Date(useNow(60_000, true));
   const loaded = Object.keys(entities).length > 0;
   const greeting = t(GREETING[dayPart(now.getHours())]);
-  const name = greetingName(user, entities);
+  const name = loaded ? greetingName(user, entities) : lastOverview().name; // [fork] at the start: whom it greeted last
   const full = name ? t('home.greeting.withName', { greeting, name }) : greeting;
 
   const ref = useRef<HTMLHeadingElement>(null);
@@ -67,9 +68,9 @@ export function HomeTitle({ entities }: { entities: HassEntityMap }) {
         className={`home-title__greeting${fit === 'small' ? ' home-title__greeting--small' : ''}`}
         data-g-edge-title={loaded ? homeName(entities, appName) : ''}
       >
-        {!loaded ? '\u00a0' : fit === 'short' ? greeting : full}
+        {fit === 'short' ? greeting : full}
       </h1>
-      <WeatherLine />
+      {loaded ? <WeatherLine /> : <span className="g-start-weather" aria-hidden="true"><span className="g-start__bar" style={{ width: 158, height: 15 }} /></span>}
     </div>
   );
 }

@@ -52,6 +52,32 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 134,
+    date: '2026-12-27',
+    app: 'same',
+    title: { de: 'Start ohne Ladekreis', en: 'Starting without a spinner' },
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Die Übersicht steht beim Öffnen sofort da: mit Begrüßung, Leiste und grauen Formen, bis die Werte aus Home Assistant kommen',
+            en: 'The overview is there at once when you open it: with the greeting, the bar and grey shapes until the values arrive from Home Assistant',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Der Hinweis „Verbindung verloren“ verdeckt auf der Übersicht nicht mehr die Begrüßung',
+            en: 'The notice “Connection lost” no longer covers the greeting on the overview',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 133,
     date: '2026-12-27',
     app: 'same',

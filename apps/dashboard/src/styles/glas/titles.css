@@ -230,6 +230,11 @@
     margin: -52px 0 -14px;
   }
 
+  /* the banner takes the place beside the avatar, the greeting stands below it */
+  :root[data-style='glas'] .app-content:has(> .app-banner) .home-page__header {
+    margin-top: 0;
+  }
+
   :root[data-style='glas'] .home-title :is(.home-title__date, .home-title__greeting) {
     margin-right: 56px;
   }
@@ -251,6 +256,10 @@
 @media (min-width: 900px) {
   :root[data-style='glas'] .home-page__header {
     margin: -76px 0 -14px;
+  }
+
+  :root[data-style='glas'] .app-content:has(> .app-banner) .home-page__header {
+    margin-top: 0;
   }
 
   :root[data-style='glas'] .home-title :is(.home-title__date, .home-title__greeting) {

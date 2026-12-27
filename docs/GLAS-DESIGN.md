@@ -719,6 +719,12 @@ Notation: Maße in px; „Skizze H/D“ = Handy/Desktop. Gemeinsame Zustände (g
 - **Zurück** (nur geschobene Seiten): Glas-Kreis 44 `top 8`, `left 16`, Tönung .5.
 - **A11y:** Avatar `aria-haspopup="menu"`, `aria-expanded`, Label „Konto Anna, 3 neue Mitteilungen. Menü öffnen“.
 
+**Start der Übersicht** (Jannick, 26.12.2026, wie in der App; Web seit F134): Solange Home Assistant noch nicht
+geantwortet hat, stehen Datum und Begrüßung schon echt da (Name und Hauptraum vom letzten Mal, nur auf diesem Gerät
+gemerkt, beim Abmelden gelöscht). Wetter, Chips und Karten sind graue Formen (`fill` auf `card`) an derselben Stelle
+und atmen leicht, bei reduzierter Bewegung stehen sie still. Nie alte Werte zeigen. Leiste und Seitenleiste sind echt.
+`components/home/HomeStart.tsx`, `styles/glas/home-start.css`.
+
 ### 7.5 Chips (nur auf der Übersicht)
 
 Personen · Licht · Klima · Türen & Fenster · Garage · Schlösser · Alarm · Pool · Medien – jeder öffnet sein Fenster als

@@ -1,0 +1,119 @@
+/* [fork] Glas — the overview while the home is on its way (components/home/HomeStart.tsx, as in the native app): grey
+   shapes in the places of the weather, the chips and the cards. No glass here, so opacity may breathe. */
+:root[data-style='glas'] .g-start__shapes {
+  animation: g-start-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes g-start-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-start__shapes {
+    animation: none;
+  }
+}
+
+:root[data-style='glas'] .g-start__bar {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-start__dot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-start__dot--row {
+  width: 34px;
+  height: 34px;
+}
+
+:root[data-style='glas'] .g-start__chips {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+:root[data-style='glas'] .g-start__chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 18px 0 8px;
+  border-radius: 999px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-start__words {
+  display: grid;
+  gap: 9px;
+}
+
+:root[data-style='glas'] :is(.g-start__title, .g-start__name) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+/* the page's rule for a lone last card would stretch one of the shapes */
+:root[data-style='glas'] .g-start .overview-grid > .g-start__cell:last-child {
+  grid-column: auto;
+}
+
+:root[data-style='glas'] .g-start__card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-start__line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:root[data-style='glas'] .g-start__line > .g-start__bar:last-child {
+  margin-left: auto;
+}
+
+:root[data-style='glas'] .g-start__line--about {
+  gap: 6px;
+}
+
+:root[data-style='glas'] .g-start__line--about > .g-start__bar:first-child {
+  flex: 0 1 142px;
+  margin-right: auto;
+}
+
+:root[data-style='glas'] .g-start__line--about > .g-start__bar:last-child {
+  margin-left: 0;
+}
+
+:root[data-style='glas'] .g-start__line--controls {
+  gap: 8px;
+}
+
+:root[data-style='glas'] .g-start__line--controls > .g-start__bar:not(:last-child) {
+  flex: 0 1 auto;
+}
+
+/* the weather's place under the greeting: as high as its line, so nothing below moves when it comes */
+:root[data-style='glas'] .g-start-weather {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
