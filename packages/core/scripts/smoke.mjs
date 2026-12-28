@@ -2918,10 +2918,16 @@ console.log('\n── energy origins, power, battery ──');
     {
       const m = (h, min) => (h * 60 + min) * 60_000;
       const day = [[0, 0, 85], [10, 44, 90], [10, 45, 92], [10, 48, 95], [11, 1, 94], [11, 27, 93], [15, 0, 83], [20, 8, 50], [23, 3, 31], [23, 12, 30],
-        [34, 27, 31], [35, 0, 32], [35, 19, 33], [35, 48, 35]].map(([h, mi, v]) => ({ t: m(h, mi), v }));
-      const ph = batteryPhases(day, m(35, 57));
-      assertEqual(ph.map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}`).join(' '), 'charge:85-95 discharge:95-30 rest:30-30 charge:30-35',
-        'battery phases: charged, discharged to the reserve, rested overnight, charges again');
+        [34, 27, 31], [35, 0, 32], [35, 19, 33], [35, 48, 35]].map(([h, mi, v]) => ({ t: m(h, mi), v }))
+        // the steps between the noted ones, a percent each as the sensor sent them
+        .flatMap((p, i, all) => {
+          const q = all[i + 1];
+          return q && p.v > q.v ? Array.from({ length: p.v - q.v }, (_, k) => ({ t: p.t + ((q.t - p.t) * k) / (p.v - q.v), v: p.v - k })) : [p];
+        });
+      const all = batteryPhases(day, m(35, 57));
+      const ph = all.slice(1);
+      assertEqual(all.map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}`).join(' '), 'rest:85-85 charge:85-95 discharge:95-30 rest:30-30 charge:30-35',
+        'battery phases: rested, charged, discharged to the reserve, rested overnight, charges again');
       assertEqual([ph[1].from, ph[1].to].join(), [m(11, 1), m(23, 12)].join(), 'battery phases: discharge from the first lower reading until 30 % was first seen');
       assertEqual([ph[2].from, ph[2].to].join(), [m(23, 12), m(34, 27)].join(), 'battery phases: the rest until the charge first rose');
       assertEqual(ph[3].to, null, 'battery phases: the last move still lasts');
@@ -2939,6 +2945,32 @@ console.log('\n── energy origins, power, battery ──');
       assertEqual(batteryPhases(tail, m(6, 10)).map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}:${p.to === null ? 'now' : 'end'}`).join(), 'discharge:80-50:end,rest:50-50:end,charge:50-52:now',
         'battery phases: a slow start after the turn is shown as it runs');
       assertEqual(batteryPhases([], 0).length, 0, 'battery phases: no readings, no phase');
+      // the household's 20.–28.12.2026: a little sun every day and no discharge; a row per day, not one from 72 to 88 %
+      const text = (list) => list.map((p) => `${p.kind[0]}${p.fromSoc}-${p.toSoc}@${p.from / 60_000}-${p.to === null ? 'now' : p.to / 60_000}`).join(' ');
+      const d = (n, h, mi) => m(n * 24 + h, mi);
+      const sun = [[d(0, 23, 20), 72], [d(2, 10, 59), 73], [d(2, 12, 0), 74], [d(2, 12, 37), 75], [d(2, 12, 59), 76], [d(2, 13, 25), 77], [d(2, 13, 45), 78],
+        [d(2, 14, 11), 79], [d(3, 7, 21), 78], [d(3, 10, 58), 79], [d(3, 12, 28), 80], [d(4, 14, 30), 81], [d(4, 22, 49), 80], [d(5, 11, 1), 81], [d(5, 11, 45), 82],
+        [d(5, 12, 11), 83], [d(5, 12, 42), 84], [d(5, 13, 29), 85], [d(5, 14, 41), 86], [d(6, 14, 5), 87], [d(8, 13, 12), 88]].map(([t, v]) => ({ t, v }));
+      const days = batteryPhases(sun, d(8, 23, 20));
+      assertEqual(days.filter((p) => p.kind !== 'rest').map((p) => `${p.fromSoc}-${p.toSoc}:${Math.floor(p.from / 86_400_000)}`).join(' '),
+        '72-79:2 79-80:3 80-81:4 81-86:5 86-87:6 87-88:8', 'battery phases: the charging of each day on its own, a point lost at night and regained is none');
+      assertEqual([days.length, days[0].cut, days[1].cut].join(), '13,true,false', 'battery phases: a rest between the days, the first one from before the series');
+      const today = days[days.length - 2];
+      assertEqual([today.from, today.to].join(), [d(8, 13, 12), d(8, 13, 12)].join(), 'battery phases: a single step begins and ends at its moment');
+      assertEqual(text(days.slice(-1)), `r88-88@${d(8, 13, 12) / 60_000}-now`, 'battery phases: and rests since');
+      // days later the series holds only that one step: still the charge it has now
+      assertEqual(text(batteryPhases([{ t: 0, v: 87 }, { t: d(1, 0, 0), v: 88 }], d(4, 0, 0))), 'r87-87@0-1440 c87-88@1440-1440 r88-88@1440-now', 'battery phases: one point in the whole series');
+      // a point lost overnight: seen as it happens, then the rest goes on at the charge it has now
+      const lost = [...down, { t: m(8, 0), v: 49 }];
+      assertEqual(batteryPhases(lost, m(8, 10)).map((p) => `${p.kind}:${p.toSoc}`).join(), 'discharge:50,rest:50,discharge:49', 'battery phases: a step hours later is a move of its own');
+      const lostUp = [50, 60, 70, 80].map((v, i) => ({ t: i * 600_000, v })).concat({ t: m(8, 0), v: 79 });
+      assertEqual(text(batteryPhases(lostUp, m(8, 10))), 'c50-80@10-30 r80-80@30-480 d80-79@480-now', 'battery phases: a point lost, just now');
+      assertEqual(text(batteryPhases(lostUp, m(9, 30))), 'c50-80@10-30 r79-79@30-now', 'battery phases: a point lost, an hour later');
+      // a discharge past midnight is one phase; a pause in it of three hours parts it, a shorter one does not
+      const night = (gap) => [[0, 90], [60, 80], [120, 70], [120 + gap, 60], [180 + gap, 50]].map(([x, v]) => ({ t: m(22, x), v }));
+      assertEqual(text(batteryPhases(night(60), m(26, 30))), 'r90-90@1320-1380 d90-50@1380-now', 'battery phases: a discharge past midnight stays one');
+      assertEqual(batteryPhases(night(179), m(28, 30)).filter((p) => p.kind === 'discharge').length, 1, 'battery phases: a pause under three hours stays in the move');
+      assertEqual(batteryPhases(night(180), m(28, 30)).map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}`).join(' '), 'rest:90-90 discharge:90-70 rest:70-70 discharge:70-50', 'battery phases: a pause of three hours parts it');
       // the demo: a cycle per day, deterministic, ends at now
       const now = new Date(2026, 11, 16, 11, 30).getTime();
       const demo = demoBatteryDays(now - 8 * 86_400_000, now, 35);

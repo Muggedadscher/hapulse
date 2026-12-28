@@ -626,6 +626,7 @@
   "energy.battery.history7d": "7 Tage",
   "energy.battery.historyAriaDay": "Ladezustand der letzten 24 Stunden",
   "energy.battery.historyAriaWeek": "Ladezustand der letzten 7 Tage",
+  "energy.battery.historyAt": "{day} um {time}",
   "energy.battery.historyEmpty": "Noch kein Verlauf.",
   "energy.battery.historyFailed": "Der Verlauf konnte nicht geladen werden.",
   "energy.battery.historyLoading": "Verlauf wird geladen…",

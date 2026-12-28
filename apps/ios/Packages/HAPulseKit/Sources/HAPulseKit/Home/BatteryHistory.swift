@@ -12,7 +12,7 @@ public enum BatteryHistory {
 
     public enum Kind: String, Sendable { case charge, discharge, rest }
 
-    public struct Phase: Equatable, Sendable {
+    public struct Phase: Equatable, Identifiable, Sendable {
         public var kind: Kind
         /// when the phase was first seen (ms)
         public var from: Int64
@@ -21,8 +21,10 @@ public enum BatteryHistory {
         /// the charge at its start and end (%); the same for a rest
         public var fromSoc: Double
         public var toSoc: Double
-        /// the series' first move from its first reading: it may have begun before the series
+        /// it runs from the series' first reading: it may have begun before the series
         public var cut: Bool
+        /// a row's identity: a move of one step and the rest after it begin at the same time
+        public var id: String { "\(kind.rawValue)-\(from)" }
     }
 
     public static let day: Int64 = 86_400_000
@@ -46,10 +48,14 @@ public enum BatteryHistory {
         return out
     }
 
-    /// The phases of `points` (sorted by time) up to `now`, oldest first (core `batteryPhases`).
-    public static func phases(_ points: [Point], now: Int64, minSwing: Double = 3, minRestMs: Int64 = 3_600_000) -> [Phase] {
+    /// The phases of `points` (sorted by time) up to `now`, oldest first (core `batteryPhases`). A move without a step for
+    /// `minPauseMs` stops there and goes on as a new phase after the rest: the sun's charging reads day by day, a discharge
+    /// past midnight stays one.
+    public static func phases(_ points: [Point], now: Int64, minSwing: Double = 3, minRestMs: Int64 = 3_600_000,
+                              minPauseMs: Int64 = 3 * 3_600_000) -> [Phase] {
         let pts = changes(points)
-        guard let p0 = pts.first else { return [] }
+        guard let p0 = pts.first, let end = pts.last else { return [] }
+        let lastIdx = pts.count - 1
         var turns: [Turn] = []
         var hi = Turn(v: p0.v, first: 0, last: 0), lo = Turn(v: p0.v, first: 0, last: 0)
         var dir = 0
@@ -72,33 +78,59 @@ public enum BatteryHistory {
             }
         }
         if dir == 0 {
-            return now - p0.t >= minRestMs ? [Phase(kind: .rest, from: p0.t, to: nil, fromSoc: p0.v, toSoc: p0.v, cut: true)] : []
+            // no turn in the whole series: at its first value again it is one rest, else the little it moved is the move
+            if end.v == p0.v {
+                return now - p0.t >= minRestMs ? [Phase(kind: .rest, from: p0.t, to: nil, fromSoc: p0.v, toSoc: p0.v, cut: true)] : []
+            }
+            turns.append(Turn(v: p0.v, first: 0, last: 0))
+            dir = end.v > p0.v ? 1 : -1
         }
         turns.append(dir > 0 ? hi : lo)
+
         var out: [Phase] = []
-        let lastIdx = pts.count - 1
+        func rest(_ from: Int64, _ to: Int64?, _ v: Double, cut: Bool = false) {
+            if (to ?? now) - from >= minRestMs { out.append(Phase(kind: .rest, from: from, to: to, fromSoc: v, toSoc: v, cut: cut)) }
+        }
+        // the series begins with a rest; without one the first move may have begun before it
+        rest(p0.t, pts[turns[0].last + 1].t, turns[0].v, cut: true)
+        let cutMove = out.isEmpty && turns[0].last == 0
         for k in 0..<(turns.count - 1) {
             let a = turns[k], b = turns[k + 1]
-            let cut = k == 0 && a.last == 0
-            let kind: Kind = b.v > a.v ? .charge : .discharge
-            let from = pts[a.last + 1].t, reached = pts[b.first].t
-            if k + 1 < turns.count - 1 {
-                out.append(Phase(kind: kind, from: from, to: reached, fromSoc: a.v, toSoc: b.v, cut: cut))
-                let left = pts[b.last + 1].t
-                if left - reached >= minRestMs { out.append(Phase(kind: .rest, from: reached, to: left, fromSoc: b.v, toSoc: b.v, cut: false)) }
-                continue
+            let up = b.v > a.v
+            let kind: Kind = up ? .charge : .discharge
+            // the move from a to b, a new phase after every pause
+            var phase: Phase?
+            var at: Int64 = 0
+            var v = a.v
+            func close(_ to: Int64?) {
+                if var p = phase { p.to = to; out.append(p) }
+                phase = nil
             }
-            if b.last < lastIdx {
-                out.append(Phase(kind: kind, from: from, to: reached, fromSoc: a.v, toSoc: b.v, cut: cut))
-                let left = pts[b.last + 1].t
-                if left - reached >= minRestMs { out.append(Phase(kind: .rest, from: reached, to: left, fromSoc: b.v, toSoc: b.v, cut: false)) }
-                let tail = pts[lastIdx].v
-                out.append(Phase(kind: tail > b.v ? .charge : .discharge, from: left, to: nil, fromSoc: b.v, toSoc: tail, cut: false))
-            } else if now - reached >= minRestMs {
-                out.append(Phase(kind: kind, from: from, to: reached, fromSoc: a.v, toSoc: b.v, cut: cut))
-                out.append(Phase(kind: .rest, from: reached, to: nil, fromSoc: b.v, toSoc: b.v, cut: false))
+            for p in pts[(a.last + 1)...b.first] where up ? p.v > v : p.v < v {
+                if phase != nil, p.t - at >= minPauseMs {
+                    close(at)
+                    rest(at, p.t, v)
+                }
+                if phase == nil { phase = Phase(kind: kind, from: p.t, to: nil, fromSoc: v, toSoc: p.v, cut: cutMove && out.isEmpty) }
+                phase?.toSoc = p.v
+                at = p.t
+                v = p.v
+            }
+            let left = b.last < lastIdx ? pts[b.last + 1].t : nil
+            if k + 1 < turns.count - 1 {
+                close(at)
+                rest(at, left, b.v)
+            } else if let left, now - end.t < minRestMs {
+                // it has just left the last turn by less than minSwing: a rest there, and the move that runs now
+                close(at)
+                rest(at, left, b.v)
+                out.append(Phase(kind: end.v > b.v ? .charge : .discharge, from: left, to: nil, fromSoc: b.v, toSoc: end.v, cut: false))
+            } else if now - at >= minRestMs {
+                // it rests, also when it lost or gained a point or two since: at the charge it has now
+                close(at)
+                rest(at, nil, end.v)
             } else {
-                out.append(Phase(kind: kind, from: from, to: nil, fromSoc: a.v, toSoc: b.v, cut: cut))
+                close(nil)
             }
         }
         return out
@@ -304,6 +336,10 @@ public struct BatteryText: Sendable {
         }
         if p.cut, p.from < start {
             return l.t("energy.battery.historyUntil", ["day": .text(dayName(to, now: now)), "time": .text(time(to))])
+        }
+        // a move of a single step: the moment it was seen
+        if p.from == to {
+            return l.t("energy.battery.historyAt", ["day": .text(dayName(to, now: now)), "time": .text(time(to))])
         }
         if midnight(p.from) == midnight(to) {
             return l.t("energy.battery.historyRange", ["day": .text(dayName(p.from, now: now)), "from": .text(time(p.from)), "to": .text(time(to))])
