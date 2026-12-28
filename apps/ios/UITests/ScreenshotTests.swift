@@ -1047,6 +1047,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 5), "nothing to keep the new name with")
         save.tap()
         XCTAssertTrue(doorText(app, "Daumen rechts neu").waitForExistence(timeout: 10), "the finger kept its old name")
+        settle() // the window comes back from the finger's page; a tap on its way is lost (iPad)
         any["hp.door.addFinger"].firstMatch.tap()
         XCTAssertTrue(any["hp.door.choose.middle"].firstMatch.waitForExistence(timeout: 5), "no choice of fingers")
         XCTAssertFalse(any["hp.door.choose.index"].firstMatch.isEnabled, "an enrolled finger can be chosen again")
@@ -5062,6 +5063,7 @@ final class ScreenshotTests: XCTestCase {
         app.activate()
         let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
         XCTAssertTrue(orange.waitForExistence(timeout: 10))
+        settle() // the app is still growing out of its icon; a tap on its way is lost
         orange.tap()
         confirm("the icon is orange")
         reveal(pulse, app)

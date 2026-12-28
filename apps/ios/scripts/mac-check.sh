@@ -16,9 +16,6 @@
 #                        before the run, unless a UI test is running. Deletes everything in them; off by default so
 #                        the script never deletes anything on its own (on Jannick's Mac allowed since 23.12.2026).
 #
-# HP_BUILD_ARGS in the environment: further build settings for the UI tests' build (a trial, e.g.
-# "SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule ENABLE_DEBUG_DYLIB=NO").
-#
 # Screenshots, accessibility dumps, logs and result bundles: apps/ios/screenshots/mac/<commit>/ (not checked in).
 # The Mac stays awake while the check runs (caffeinate); closing the lid still stops it.
 #
@@ -221,7 +218,7 @@ uitests() { # device type name, folder name (one after the other: build and test
   rm -rf "$OUT/$2.xcresult"
   (cd apps/ios && TEST_RUNNER_SCREENSHOT_DIR="$OUT/$2" xcodebuild test -project HAPulse.xcodeproj -scheme HAPulse \
     -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build/DerivedData \
-    -resultBundlePath "$OUT/$2.xcresult" "${ONLY_ARGS[@]}" CODE_SIGNING_ALLOWED=NO ${=HP_BUILD_ARGS:-})
+    -resultBundlePath "$OUT/$2.xcresult" "${ONLY_ARGS[@]}" CODE_SIGNING_ALLOWED=NO)
   local rc=$?
   summarize "$2"
   xcrun simctl shutdown "$udid" 2>/dev/null
@@ -232,7 +229,7 @@ uitests() { # device type name, folder name (one after the other: build and test
 # its own derived data for the logs (the products come from the one build through its .xctestrun file)
 buildfortesting() {
   (cd apps/ios && xcodebuild build-for-testing -project HAPulse.xcodeproj -scheme HAPulse \
-    -destination "generic/platform=iOS Simulator" -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO ${=HP_BUILD_ARGS:-})
+    -destination "generic/platform=iOS Simulator" -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO)
 }
 uitestsbuilt() { # device type name, folder name, udid
   rm -rf "$OUT/$2.xcresult"
