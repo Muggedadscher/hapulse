@@ -12,6 +12,8 @@ public struct PushOffers: Equatable, Sendable {
     /// the names of the cameras that recognise people; empty: no such row
     public var cameras: [String] = []
     public var dangers: [Danger] = []
+    /// something for the Lock Screen: an oven or a garage door
+    public var live = false
 
     public init() {}
 
@@ -29,6 +31,12 @@ public struct PushOffers: Equatable, Sendable {
             }
         }
         return Danger.allCases.filter(found.contains)
+    }
+
+    /// The service's rule (`apps/push/src/live.ts`): an oven of Home Connect, or a garage door.
+    public static func hasLive(_ entities: some Sequence<HAEntity>, _ registries: Registries?) -> Bool {
+        registries?.entities.contains { $0.platform == "home_connect" && $0.translationKey == "oven_current_cavity_temperature" } == true
+            || entities.contains { Garage.isGarageDoor($0) }
     }
 
     public static func hasRain(_ entities: some Sequence<HAEntity>) -> Bool {

@@ -74,13 +74,13 @@ export const emptyState = (): RulesState => ({ danger: {}, faults: {}, rainAt: 0
 const DANGER_CLASS: Readonly<Record<string, NoteKind>> = { smoke: 'smoke', gas: 'gas', carbon_monoxide: 'gas', moisture: 'leak' };
 
 const deviceClass = (e: HassEntity): string => (typeof e.attributes.device_class === 'string' ? e.attributes.device_class : '');
-const nameOf = (e: HassEntity): string => String(e.attributes.friendly_name ?? '').trim() || e.entity_id;
-const changedAt = (e: HassEntity, now: number): number => {
+export const nameOf = (e: HassEntity): string => String(e.attributes.friendly_name ?? '').trim() || e.entity_id;
+export const changedAt = (e: HassEntity, now: number): number => {
   const t = Date.parse(e.last_changed);
   return Number.isFinite(t) ? Math.min(t, now) : now;
 };
 /** Short and stable for a notification id; entity ids can be longer than Apple's 64 bytes. */
-const short = (s: string): string => createHash('sha256').update(s).digest('hex').slice(0, 12);
+export const short = (s: string): string => createHash('sha256').update(s).digest('hex').slice(0, 12);
 /** Local calendar day; the service runs in the house's time zone. */
 export const localDay = (ms: number): string => {
   const d = new Date(ms);

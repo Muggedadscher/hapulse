@@ -48,9 +48,30 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+const ovenReg = {
+  areas: [], devices: [{ id: 'd1', name: 'Ofen', area_id: null }],
+  entities: [['sensor.z', 'operation_state'], ['sensor.t', 'oven_current_cavity_temperature']].map(([entity_id, translation_key]) => ({ entity_id, translation_key, platform: 'home_connect', device_id: 'd1', area_id: null })),
+} as never;
+
 const smoke = (s: string) => entity('binary_sensor.rauch', s, { device_class: 'smoke', friendly_name: 'Melder' });
 
 describe('house', () => {
+  it('tells the Live Activities about a change at once, and on every tick for what failed', async () => {
+    let calls = 0;
+    store = new Store(mkdtempSync(join(tmpdir(), 'hp-push-')));
+    const w = new HouseWatch({ store, send: () => {}, live: () => void calls++, now: () => clock });
+    ha.reg = ovenReg;
+    await w.start(ha);
+    ha.entities(map(entity('sensor.z', 'run'), entity('sensor.t', '20')));
+    expect(calls).toBe(1);
+    expect(store.data.live.cards).toHaveLength(1);
+    ha.entities(map(entity('sensor.z', 'run'), entity('sensor.t', '20')));
+    expect(calls).toBe(1);
+    await w.tick();
+    expect(calls).toBe(2);
+    w.stop();
+  });
+
   it('names the room of a danger found right after the start', async () => {
     const w = watch();
     await w.start(ha);

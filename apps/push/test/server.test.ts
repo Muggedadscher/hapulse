@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LoginRateLimited, type HaUser } from '../../assistant/src/haAuth.js';
 import { loadConfig } from '../src/config.js';
+import { LivePost } from '../src/livepost.js';
 import { Pictures } from '../src/pictures.js';
 import { Post } from '../src/post.js';
 import { Rules } from '../src/rules.js';
@@ -33,7 +34,7 @@ async function start(over: Partial<ServerDeps> = {}) {
   pictures = new Pictures(async () => Buffer.from('JPEG'), () => clock);
   const post = new Post({ store, apns, pictures, timeZone: 'Europe/Berlin', now: () => clock });
   const watch = { rules, house: wet, state: { home: 'connected', cameras: 'off' } as const, personName: (id: string) => (id === 'u-anna' ? 'Anna S.' : null) };
-  server = createServer(createPushServer({ allowedPeers: ['127.0.0.1'], validate: async (t) => users[t] ?? null, store, post, pictures, apns, watch, now: () => clock, ...over }));
+  server = createServer(createPushServer({ allowedPeers: ['127.0.0.1'], validate: async (t) => users[t] ?? null, store, post, live: new LivePost({ store, apns, timeZone: 'Europe/Berlin', now: () => clock }), pictures, apns, watch, now: () => clock, ...over }));
   await new Promise<void>((r) => server!.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/push/api/`;
 }
@@ -48,7 +49,7 @@ async function call(who: string | null, method: string, path: string, body?: unk
 describe('who may', () => {
   it('nobody without a valid sign-in, only from the known address', async () => {
     await start();
-    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'action'], ['GET', 'admin']] as const) {
+    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['PUT', 'live'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'action'], ['GET', 'admin']] as const) {
       expect((await call(null, m, p)).status).toBe(401);
       expect((await call('stranger', m, p)).status).toBe(401);
     }
@@ -178,5 +179,21 @@ describe('settings', () => {
     const read = () => '-----BEGIN PRIVATE KEY-----';
     expect(() => loadConfig({ ...ENV, APNS_KEY_FILE: '/k' }, read)).toThrow('APNS_KEY_ID');
     expect(loadConfig({ ...ENV, APNS_SANDBOX_KEY_FILE: '/k', APNS_SANDBOX_KEY_ID: 'ABCDEFGHIJ', APNS_TEAM_ID: 'ABCDEFGHIJ' }, read).keys).toHaveProperty('sandbox');
+  });
+});
+
+describe('Live Activities', () => {
+  it('takes the addresses of the own device only', async () => {
+    await start();
+    await call('anna', 'PUT', 'device', REG);
+    const token = 'EF'.repeat(40);
+    expect((await call('anna', 'PUT', 'live', { id: REG.id, start: token })).status).toBe(204);
+    expect((await call('anna', 'PUT', 'live', { id: REG.id, card: 'oven-1a-2b', token })).status).toBe(204);
+    expect(store.data.liveDevices[REG.id]!.start).toBe(token.toLowerCase());
+    expect((await call('boss', 'PUT', 'live', { id: REG.id, start: '' })).status).toBe(404);
+    expect((await call('anna', 'PUT', 'live', { id: REG.id, start: 'nope' })).body).toEqual({ error: 'bad_token' });
+    expect((await call('anna', 'PUT', 'live', { id: REG.id, card: '../x', token })).body).toEqual({ error: 'bad_card' });
+    await call('anna', 'DELETE', 'device', { id: REG.id });
+    expect(store.data.liveDevices).toEqual({});
   });
 });

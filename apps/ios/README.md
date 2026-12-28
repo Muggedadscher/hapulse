@@ -134,6 +134,14 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   bezahlten Team, `HP_CRITICAL` erst mit Apples Freigabe für kritische Hinweise. Im Demo-Haus zeigt die App ihre Muster
   selbst (`PushSample`), auch im Simulator. Startwerte: `-hp-push allowed|denied|unasked`, `-hp-notify <Art>`,
   `-hp-sensors on`. Töne: `tools/sounds/make.py`. UI-Tests `testNotificationSettings`, `testNotifications`.
+- **Live-Anzeigen** für Backofen und Garage (`HouseActivity` in `HAPulsePush`, Worte und Kurve in `HAPulseKit/Push/HouseWords.swift`,
+  Zeichnung in der Erweiterung `HAPulseLive`): im echten Haus startet, ändert und beendet sie nur der Dienst (`apps/push/src/live.ts`)
+  über Apple, die App gibt ihm dafür Apples Adressen weiter (`HouseCards`) und lebt dabei nicht. Name und Felder von
+  `HouseActivity` sind die Schnittstelle zum Dienst: nie nur auf einer Seite ändern. „Schließen“ (`CloseGarage`) läuft in der
+  App im Hintergrund und verlangt ein entsperrtes iPhone; öffnen lässt sich von einer Karte aus nichts. Höchstens 160 pt hoch.
+  Zwei Karten stapelt iOS: das offene Tor liegt vorn, das geschlossene hinter dem Backofen (`Phase.rank`, gleich in `livepost.ts`).
+  Im Demo-Haus startet die App sie selbst (Verbindungen → Mitteilungen). Startwert
+  `-hp-live heating|ready|open|closed|both`, UI-Test `testLiveCards`.
 - Sprache: die App erklärt die sieben Web-Sprachen in `project.yml` (`CFBundleLocalizations`); iOS bietet dann in den
   iOS-Einstellungen der App die Zeile „Sprache“ an, die App folgt `Locale.preferredLanguages`. Die Web-Sprache des
   Benutzers gilt in der App nicht. Die Einstellungen der App zeigen nur die aktuelle Sprache und öffnen die iOS-Einstellungen.

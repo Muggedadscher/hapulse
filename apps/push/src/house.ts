@@ -17,6 +17,7 @@ import {
   type SentinelCamera,
   type SentinelRecentEvent,
 } from '@sentinel-nvr/web/api';
+import { LiveRules } from './live.js';
 import type { Note, NotePicture } from './note.js';
 import { Rules, nobodyHome, personOf, type House } from './rules.js';
 import type { Store } from './store.js';
@@ -44,6 +45,8 @@ export type HaLink = Pick<
 export interface HouseWatchDeps {
   store: Store;
   send: (notes: Note[]) => void;
+  /** The cards of the Live Activities have changed, or it is time to try again what failed. */
+  live?: () => void;
   /** Sentinel's address and token from the service's own settings; else the ones HAPulse shares in the house. */
   sentinel?: { url: string; token: string } | null;
   now?: () => number;
@@ -54,6 +57,7 @@ export type LinkState = 'connected' | 'connecting' | 'off';
 
 export class HouseWatch {
   readonly rules: Rules;
+  readonly live: LiveRules;
   readonly #now: () => number;
   readonly #log: (line: string) => void;
   readonly #house: { -readonly [K in keyof House]: House[K] } = { entities: {}, registries: null, doorbells: [], hidden: new Set(), weather: null };
@@ -78,6 +82,7 @@ export class HouseWatch {
 
   constructor(private readonly deps: HouseWatchDeps) {
     this.rules = new Rules(deps.store.data.rules);
+    this.live = new LiveRules(deps.store.data.live);
     this.#now = deps.now ?? Date.now;
     this.#log = deps.log ?? (() => {});
     this.#useSentinel();
@@ -139,6 +144,7 @@ export class HouseWatch {
     this.#ready = true;
     this.#weather();
     this.#emit(this.rules.entities(prev, this.#house, this.#now()));
+    if (this.live.update(this.#house, this.#now())) this.deps.live?.();
   }
 
   async #loadRegistries(): Promise<void> {
@@ -257,8 +263,10 @@ export class HouseWatch {
           this.#weather();
         }
         this.#emit(this.rules.tick(this.#house, this.#now()));
+        this.live.update(this.#house, this.#now());
       }
       this.deps.store.dropExpired(this.#now());
+      this.deps.live?.();
       await this.deps.store.save();
     } catch (e) {
       this.#log(`tick failed: ${(e as Error)?.stack ?? e}`);

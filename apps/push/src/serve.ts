@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { HAAuthError, connectToHA, type HAConnection } from '@hapulse/core';
 import { cachedValidator, fetchCurrentUser } from '../../assistant/src/haAuth.js';
 import { Apns } from './apns.js';
+import { LivePost } from './livepost.js';
 import { loadConfig, type Config } from './config.js';
 import { HouseWatch } from './house.js';
 import { Pictures } from './pictures.js';
@@ -45,7 +46,14 @@ async function main(): Promise<void> {
     return giveUp((e as Error).message);
   }
   const store = new Store(cfg.dataDir, log);
-  const watch: HouseWatch = new HouseWatch({ store, sentinel: cfg.sentinel, log, send: (notes) => void post.send(notes) });
+  const live = new LivePost({ store, apns, timeZone: cfg.timeZone, log });
+  const watch: HouseWatch = new HouseWatch({
+    store,
+    sentinel: cfg.sentinel,
+    log,
+    send: (notes) => void post.send(notes),
+    live: () => void live.sync(),
+  });
   const pictures = new Pictures((what) => watch.loadPicture(what), Date.now, log);
   const post = new Post({ store, apns, pictures, timeZone: cfg.timeZone, log });
   const server = createServer(
@@ -54,6 +62,7 @@ async function main(): Promise<void> {
       validate: cachedValidator((token) => fetchCurrentUser(cfg.haUrl, token)),
       store,
       post,
+      live,
       pictures,
       apns,
       watch,

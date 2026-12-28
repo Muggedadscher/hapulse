@@ -36,6 +36,9 @@ public actor DemoPush: PushService {
 
     public func test(device id: String) async throws -> Push.TestResult { devices.contains { $0.id == id } ? .ok : .lost }
 
+    // the demo's cards never leave the app
+    public func live(device id: String, start token: String) async throws {}
+    public func live(device id: String, card: String, token: String) async throws {}
     public func take(note id: String) async throws {}
     public func quietRainToday() async throws {}
 

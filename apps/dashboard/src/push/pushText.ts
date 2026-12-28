@@ -3,7 +3,8 @@
  * the app's `PushOffers.swift` (test/push.test.ts).
  */
 
-import type { HassEntity } from '@hapulse/core';
+import { isGarageDoor } from '@hapulse/core';
+import type { HassEntity, Registries } from '@hapulse/core';
 import type { TFunction } from '../i18n/useT';
 import type { PushDevice, PushPrefs } from './client';
 
@@ -28,6 +29,11 @@ export function pushDangers(entities: readonly HassEntity[]): PushDanger[] {
 /** Rain is told with a forecast and at least one window that says whether it is open. */
 export const pushHasRain = (entities: readonly HassEntity[]): boolean =>
   entities.some((e) => e.entity_id.startsWith('weather.')) && entities.some((e) => deviceClass(e) === 'window');
+
+/** The service's rule (`apps/push/src/live.ts`): an oven of Home Connect, or a garage door. */
+export const pushHasLive = (entities: readonly HassEntity[], registries: Registries | null): boolean =>
+  (registries?.entities.some((r) => r.platform === 'home_connect' && r.translation_key === 'oven_current_cavity_temperature') ?? false)
+  || entities.some((e) => isGarageDoor(e));
 
 const list = (parts: readonly string[], locale: string) => new Intl.ListFormat(locale, { type: 'conjunction' }).format(parts);
 

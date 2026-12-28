@@ -36,10 +36,12 @@ targets:
     sources:
       - App/Sources
       - App/Shared
+      - App/Live
       - App/Resources
     dependencies:
       - target: HAPulseNotify
       - target: HAPulseNotifyView
+      - target: HAPulseLive
       - package: HAPulseKit
       - package: HAPulseKit
         product: SentinelKit
@@ -81,6 +83,9 @@ targets:
         NSPhotoLibraryAddUsageDescription: HAPulse sichert Clips und Schnappschüsse deiner Kameras in Fotos, wenn du das auswählst.
         # a camera in picture in picture goes on when the app is left
         UIBackgroundModes: [audio]
+        # the oven and the garage on the Lock Screen (HAPulseLive); the temperature changes often
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
         NSFaceIDUsageDescription: HAPulse fragt Face ID, bevor ein Schloss, ein Garagentor oder die Haustür öffnet.
     settings:
       base:
@@ -147,6 +152,33 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse.notifyview
+        TARGETED_DEVICE_FAMILY: "1,2"
+  # Live Activities: Lock Screen, Dynamic Island, watch. Draws only; the button's work is done by the app.
+  HAPulseLive:
+    type: app-extension
+    platform: iOS
+    sources:
+      - App/Extensions/Live
+      - App/Live
+    dependencies:
+      - package: HAPulseKit
+      - package: HAPulseKit
+        product: HAPulsePush
+      - package: HAPulseUI
+      - sdk: SwiftUI.framework
+      - sdk: WidgetKit.framework
+    info:
+      path: App/Extensions/Live/Info.plist
+      properties:
+        CFBundleDisplayName: HAPulse
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, de, es, fr, it, pt, sv]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse.live
         TARGETED_DEVICE_FAMILY: "1,2"
   HAPulseUITests:
     type: bundle.ui-testing

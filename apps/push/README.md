@@ -22,6 +22,24 @@ Was danach passiert, ändert dieselbe Mitteilung ohne Ton: „Paul hat geöffnet
 „Vorbei seit 16:53 Uhr.“ Ein nicht erreichbarer Melder gilt nie als „vorbei“. Gefahren zählen auch, wenn ihr Melder in HAPulse
 ausgeblendet ist. „Kritisch“ (Ton trotz „Lautlos“) braucht Apples Erlaubnis; ohne sie ist es „dringend“.
 
+## Live-Anzeigen
+
+Karten auf dem Sperrbildschirm und in der Dynamic Island, die sich von selbst ändern. Der Dienst startet sie über Apple, auch
+wenn die App geschlossen ist (ab iOS 18), ändert und beendet sie. Ein Schalter je Person (`live`) gilt für beide.
+
+| Karte | Von | Bis | Ton |
+|---|---|---|---|
+| Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt als an | einmal, wenn er vorgeheizt ist |
+| Garagentor (`cover` mit `garage` oder `gate`) | seit 10 Minuten offen | zu, danach noch 2 Minuten „Geschlossen“ | keiner |
+
+- Zwei Karten stapelt iOS. Vorn liegt das offene Tor mit „Schließen“, das geschlossene hinter dem Backofen (`relevance-score`).
+- „Vorgeheizt“ meldet der Ofen nur für etwa 6 Sekunden und nach jeder neuen Temperatur wieder; es zählt das erste Mal. Kommt es
+  25 Minuten nicht (z. B. beim Auftauen), steht dort „Eingeschaltet“.
+- „Niemand zu Hause“ steht nur da, wenn Home Assistant von jeder Person weiß, wo sie ist, und keine zu Hause ist.
+- Zehn Minuten nicht erreichbar oder fast acht Stunden alt: Die Karte verschwindet. iOS beendet sie nach acht Stunden ohnehin.
+- Wer die Karte wegwischt, bekommt sie für dasselbe Backen oder Offenstehen nicht wieder.
+- Temperaturen gehen mit Priorität 5 (zählen nicht zu Apples Stundengrenze), höchstens alle 15 Sekunden.
+
 ## Aufbau (`src/`)
 
 | Datei | Zweck |
@@ -31,6 +49,7 @@ ausgeblendet ist. „Kritisch“ (Ton trotz „Lautlos“) braucht Apples Erlaub
 | `prefs.ts` | Was jemand abschalten darf, je Home-Assistant-Benutzer |
 | `house.ts` | Verbindung zu Home Assistant (`@hapulse/core`) und Sentinel (`@sentinel-nvr/web/api`); Klingeln, ausgeblendete Geräte und Wetter wie in HAPulse eingestellt (`hapulse:global`) |
 | `apns.ts`, `post.ts` | Apple über HTTP/2, wer es bekommt, neue Versuche, tote Adressen vergessen |
+| `live.ts`, `livepost.ts` | Live-Anzeigen: wann welche Karte (ohne Netz und Uhr) und der Abgleich mit den Geräten |
 | `pictures.ts` | Bilder: nur im Speicher, höchstens 6 Stunden, unter einer zufälligen Adresse |
 | `server.ts` | Schnittstelle für die App |
 | `store.ts` | `state.json` (600): Geräte, Einstellungen, Gemeldetes |
@@ -46,8 +65,9 @@ Anmeldung mit dem Home-Assistant-Token der HAPulse-Sitzung (`Authorization: Bear
 | Aufruf | Antwort |
 |---|---|
 | `GET me` | `prefs`, eigene `devices`, `state` (`home`, `cameras`: `connected`, `connecting`, `off`) |
-| `PUT prefs` | geänderte Felder: `ring`, `ringPicture`, `ringSound` (`gong`, `standard`, `off`), `ringRepliesOff`, `rain`, `waste`, `person`, `faults` |
+| `PUT prefs` | geänderte Felder: `ring`, `ringPicture`, `ringSound` (`gong`, `standard`, `off`), `ringRepliesOff`, `rain`, `waste`, `person`, `faults`, `live` |
 | `PUT device` | `id`, `token` (hex, leer ohne Erlaubnis), `env` (`production`, `sandbox`), `name`, `model` (`iphone`, `ipad`), `permission` (`allowed`, `quiet`, `denied`, `unasked`), `critical`, `locale`, `origin` (Adresse von HAPulse, für die Bilder) |
+| `PUT live` `{id, start}` oder `{id, card, token}` | 204; Apples Adressen für Live-Anzeigen: `start` zum Starten, `token` zum Ändern der Karte `card` (leer = weggewischt) |
 | `DELETE device` `{id}` | 204; ein Admin darf jedes Gerät entfernen |
 | `POST test` `{id}` | `ok` oder `reason`: `denied`, `unasked`, `lost`, `key`, `apple` |
 | `POST action` | `{action:"take", note}` = „Ich kümmere mich“; `{action:"rain-off-today"}` |

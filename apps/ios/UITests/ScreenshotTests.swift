@@ -4583,6 +4583,8 @@ final class ScreenshotTests: XCTestCase {
         flip("hp.notify.person")
         flip("hp.notify.person")
 
+        flip("hp.notify.live")
+        flip("hp.notify.live")
         let ring = app.buttons["hp.notify.ring"].firstMatch
         XCTAssertTrue(ring.label.contains("Mit Bild"), "the doorbell's row says \(ring.label)")
         ring.tap()
@@ -4678,6 +4680,58 @@ final class ScreenshotTests: XCTestCase {
                 settle()
                 try save(app, "notification-ring-opened-de-light")
             }
+            app.terminate()
+        }
+    }
+
+    /// The cards for the oven and the garage door: in the Dynamic Island (iPhone), held, and on the Lock Screen, which lies
+    /// behind the notifications pulled down from the top. "Schließen" there closes the door without opening the app.
+    @MainActor
+    func testLiveCards() throws {
+        let app = XCUIApplication()
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        func labelled(_ text: String) -> XCUIElement {
+            board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        }
+        for (live, words, scheme) in [("heating", "Heizt vor", "light"), ("ready", "Vorgeheizt", "light"), ("open", "Offen", "dark"), ("closed", "Geschlossen", "dark"),
+                                      ("both", "Offen", "light")] {
+            app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-live", live]
+            app.launch()
+            XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
+            Thread.sleep(forTimeInterval: 2)
+            XCUIDevice.shared.press(.home)
+            // the very first card takes iOS longer, the Dynamic Island was still empty after 2 s
+            Thread.sleep(forTimeInterval: live == "heating" ? 6 : 2)
+            let top = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 30))
+            if phone, live != "closed" {
+                try save(app, "live-\(live)-island-de")
+                if live != "both" {
+                    top.press(forDuration: 1.2)
+                    Thread.sleep(forTimeInterval: 1)
+                    try save(app, "live-\(live)-island-large-de")
+                    // beside it: it folds up again
+                    board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()
+                    Thread.sleep(forTimeInterval: 1)
+                    XCUIDevice.shared.press(.home)
+                }
+            }
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0)).press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
+            XCTAssertTrue(labelled(words).waitForExistence(timeout: 10), "\(live): no card")
+            // iOS asks once below the first card whether the app may go on with them
+            for allow in ["Immer erlauben", "Always Allow", "Erlauben", "Allow"] where board.buttons[allow].firstMatch.exists { board.buttons[allow].firstMatch.tap() }
+            settle()
+            try save(app, "live-\(live)-de")
+            if live == "open" {
+                let close = board.buttons["Schließen"].firstMatch
+                XCTAssertTrue(close.exists, "the card has no button")
+                close.tap()
+                XCTAssertTrue(labelled("Geschlossen").waitForExistence(timeout: 15), "the door did not close")
+                XCTAssertFalse(app.state == .runningForeground, "the button opened the app")
+                settle()
+                try save(app, "live-open-pressed-de")
+            }
+            XCUIDevice.shared.press(.home)
             app.terminate()
         }
     }
