@@ -52,6 +52,27 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 146,
+    date: '2026-12-28',
+    title: { de: 'Live-Anzeigen für Backofen und Garage', en: 'Live Activities for oven and garage' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'App: Heizt der Backofen vor oder steht die Garage länger als 10 Minuten offen, läuft das auf dem Sperrbildschirm und in der Dynamic Island mit. Die Garage lässt sich dort schließen',
+            en: 'App: while the oven heats up, or when the garage stands open for more than 10 minutes, the Lock Screen and the Dynamic Island show it live. The garage can be closed from there',
+          },
+          {
+            de: 'Einstellungen → Mitteilungen: Schalter „Live-Anzeigen“. Sie kommen, sobald der Dienst für Mitteilungen läuft',
+            en: 'Settings → Notifications: switch “Live Activities”. They appear once the notification service runs',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 145,
     date: '2026-12-28',
     title: { de: 'An der Klingel sprechen', en: 'Talk at the doorbell' },

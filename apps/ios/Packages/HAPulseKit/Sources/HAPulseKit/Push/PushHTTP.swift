@@ -64,6 +64,14 @@ public struct PushHTTP: PushService {
         return r["reason"]?.string.flatMap(Push.TestResult.init(rawValue:)) ?? .failed
     }
 
+    public func live(device id: String, start token: String) async throws {
+        try await call("PUT", "live", ["id": .string(id), "start": .string(token)])
+    }
+
+    public func live(device id: String, card: String, token: String) async throws {
+        try await call("PUT", "live", ["id": .string(id), "card": .string(card), "token": .string(token)])
+    }
+
     public func take(note id: String) async throws { try await call("POST", "action", ["action": "take", "note": .string(id)]) }
 
     public func quietRainToday() async throws { try await call("POST", "action", ["action": "rain-off-today"]) }

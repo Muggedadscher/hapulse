@@ -59,6 +59,14 @@ describe('Apple', () => {
     expect(verify('sha256', Buffer.from(`${h}.${c}`), { key: createPublicKey(privateKey), dsaEncoding: 'ieee-p1363' }, Buffer.from(s!, 'base64url'))).toBe(true);
   });
 
+  it('sends a Live Activity under its own topic', async () => {
+    const a = await start(() => ({ status: 200 }));
+    const { collapseId: _none, ...req } = REQ;
+    await a.send({ ...req, live: true });
+    expect(seen[0]!.headers).toMatchObject({ 'apns-topic': 'org.example.app.push-type.liveactivity', 'apns-push-type': 'liveactivity' });
+    expect(seen[0]!.headers['apns-collapse-id']).toBeUndefined();
+  });
+
   it('renews the signature after 40 minutes, not before', async () => {
     const a = await start(() => ({ status: 200 }));
     await a.send(REQ);

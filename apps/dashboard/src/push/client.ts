@@ -25,10 +25,12 @@ export interface PushPrefs {
   waste: boolean;
   person: boolean;
   faults: boolean;
+  /** cards on the Lock Screen while the oven heats up or the garage stands open */
+  live: boolean;
 }
 
 export const PUSH_DEFAULTS: PushPrefs = {
-  ring: true, ringPicture: true, ringSound: 'gong', ringRepliesOff: [], rain: true, waste: true, person: false, faults: true,
+  ring: true, ringPicture: true, ringSound: 'gong', ringRepliesOff: [], rain: true, waste: true, person: false, faults: true, live: true,
 };
 
 const DEVICE_STATES = ['active', 'denied', 'unasked', 'lost'] as const;
@@ -84,7 +86,7 @@ const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null 
 /** An answer of the service; what is missing keeps its default. */
 export function readPrefs(v: unknown): PushPrefs {
   const p = isObject(v) ? v : {};
-  const bool = (key: 'ring' | 'ringPicture' | 'rain' | 'waste' | 'person' | 'faults') => {
+  const bool = (key: 'ring' | 'ringPicture' | 'rain' | 'waste' | 'person' | 'faults' | 'live') => {
     const b = p[key];
     return typeof b === 'boolean' ? b : PUSH_DEFAULTS[key];
   };
@@ -97,6 +99,7 @@ export function readPrefs(v: unknown): PushPrefs {
     waste: bool('waste'),
     person: bool('person'),
     faults: bool('faults'),
+    live: bool('live'),
   };
 }
 

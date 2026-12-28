@@ -56,6 +56,8 @@ struct HAPulseApp: App {
                 .preferredColorScheme(model.scheme)
                 .environment(\.glasAccentHue, model.accentHue)
                 .environment(\.hpLanguage, model.localizer.locale.rawValue)
+                // a tap on a card of the Lock Screen
+                .onOpenURL { PushCenter.shared.opened($0) }
         }
         .commands { PageCommands(localizer: model.localizer) }
         // the app's phase (all windows), not one window's: a window in the background must not cut the connection
@@ -95,7 +97,7 @@ struct HAPulseApp: App {
 
     /// iOS gives a few seconds in the background for calls still under way (a save in several steps, a garage door).
     private func pause() {
-        let work = BackgroundWork()
+        let work = BackgroundWork("Home Assistant")
         Task {
             await app.pause()
             work.end()
@@ -103,12 +105,13 @@ struct HAPulseApp: App {
     }
 }
 
+/// Some more seconds after the app was left.
 @MainActor
-private final class BackgroundWork {
+final class BackgroundWork {
     private var id = UIBackgroundTaskIdentifier.invalid
 
-    init() {
-        id = UIApplication.shared.beginBackgroundTask(withName: "Home Assistant") { [weak self] in
+    init(_ name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
             MainActor.assumeIsolated { self?.end() }
         }
     }

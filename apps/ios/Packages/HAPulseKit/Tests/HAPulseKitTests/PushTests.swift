@@ -27,6 +27,8 @@ private actor FakeService: PushService {
     var problem: Push.Problem?
     func refuse(_ on: Bool) { refuses = on }
     func fail(_ p: Push.Problem?) { problem = p }
+    func live(device id: String, start token: String) async throws {}
+    func live(device id: String, card: String, token: String) async throws {}
     func mine() async throws -> Push.Mine {
         if let problem { throw problem }
         return .init(prefs: prefs, devices: [])
@@ -108,7 +110,7 @@ private actor FakeService: PushService {
     @Test func asksAndReads() async throws {
         let (service, rest) = http([
             (200, #"{"prefs":{"ring":true,"ringSound":"off","person":true},"devices":[{"id":"a","name":"iPad von Lena","model":"ipad","user":"Lena","state":"denied","seenAt":5}],"state":{"home":"connected"}}"#),
-            (200, #"{"prefs":{"rain":false}}"#), (204, ""), (200, #"{"ok":false,"reason":"lost"}"#), (200, #"{"ok":true}"#), (204, ""),
+            (200, #"{"prefs":{"rain":false}}"#), (204, ""), (200, #"{"ok":false,"reason":"lost"}"#), (200, #"{"ok":true}"#), (204, ""), (204, ""), (204, ""),
             (200, #"{"state":{"home":"off"},"key":{"production":false,"sandbox":true},"last":{"at":9,"kind":"ring"},"problem":null,"devices":[]}"#)])
         let mine = try await service.mine()
         #expect(mine.prefs.ringSound == .off && mine.prefs.person && mine.prefs.waste)
@@ -118,14 +120,17 @@ private actor FakeService: PushService {
         #expect(try await service.test(device: "a") == .lost)
         #expect(try await service.test(device: "a") == .ok)
         try await service.take(note: "leak-1")
+        try await service.live(device: "a", start: "ab12")
+        try await service.live(device: "a", card: "oven-1", token: "")
         let o = try await service.overview()
         #expect(!o.homeConnected && o.hasKey && o.lastAt == 9 && !o.problem)
         let asked = await rest.asked
-        #expect(asked.map(\.line) == ["GET", "PUT", "DELETE", "POST", "POST", "POST", "GET"].enumerated().map { i, m in
-            "\(m) https://haus.example.org/push/api/\(["me", "prefs", "device", "test", "test", "action", "admin"][i])"
+        #expect(asked.map(\.line) == ["GET", "PUT", "DELETE", "POST", "POST", "POST", "PUT", "PUT", "GET"].enumerated().map { i, m in
+            "\(m) https://haus.example.org/push/api/\(["me", "prefs", "device", "test", "test", "action", "live", "live", "admin"][i])"
         })
         #expect(asked.allSatisfy { $0.token == "token-1" })
         #expect(asked[2].body == ["id": "a"] && asked[5].body == ["action": "take", "note": "leak-1"] && asked[0].body == nil)
+        #expect(asked[6].body == ["id": "a", "start": "ab12"] && asked[7].body == ["id": "a", "card": "oven-1", "token": ""])
     }
 
     @Test func tellsApartWhatWentWrong() async {
@@ -292,6 +297,12 @@ private actor FakeService: PushService {
         #expect(await !buttons.perform(.reply(0), ring, home: home, token: "t", service: nil)) // no answer
         #expect(await !buttons.perform(.reply(2), ring, home: home, token: "t", service: nil)) // no such reply, nothing sent
         #expect(await rest.asked.count == 3)
+        let garage = FakeRest([(200, "[]"), (500, "")])
+        #expect(await PushButtons(rest: garage).close("cover.garage", home: home, token: "t"))
+        #expect(await garage.asked == [.init(line: "POST https://ha.example.org/api/services/cover/close_cover", token: "t", body: ["entity_id": "cover.garage"])])
+        #expect(await !PushButtons(rest: garage).close("cover.garage", home: home, token: "t"))
+        #expect(await !PushButtons(rest: garage).close("lock.front", home: home, token: "t")) // only covers
+        #expect(await garage.asked.count == 2)
         let service = FakeService()
         #expect(await buttons.perform(.take, note(.leak), home: home, token: "t", service: service))
         await service.fail(.over) // dry again meanwhile: nothing to do any more
@@ -433,7 +444,7 @@ private actor FakeService: PushService {
         for kind in PushSample.kinds { #expect(PushSample.make(kind, home, now: now, l) != nil, "\(kind)") }
         #expect(home.replies.count == 2 && home.dry.count == 1 && !home.windows.isEmpty)
         #expect(home.dangers[.leak]?.room != nil && home.dangers[.leak]?.room != home.dry.first)
-        #expect(Set(PushOffers.dangers(session.inventorySorted)) == [.smoke, .leak, .alarm] && PushOffers.hasRain(session.inventorySorted))
+        #expect(Set(PushOffers.dangers(session.inventorySorted)) == [.smoke, .leak, .alarm] && PushOffers.hasRain(session.inventorySorted) && PushOffers.hasLive(session.inventorySorted, session.registries))
         await session.stop()
     }
 

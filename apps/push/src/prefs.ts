@@ -17,6 +17,8 @@ export interface Prefs {
   waste: boolean;
   person: boolean;
   faults: boolean;
+  /** Live Activities: oven and garage on the Lock Screen. */
+  live: boolean;
 }
 
 export const DEFAULT_PREFS: Readonly<Prefs> = {
@@ -28,6 +30,7 @@ export const DEFAULT_PREFS: Readonly<Prefs> = {
   waste: true,
   person: false,
   faults: true,
+  live: true,
 };
 
 /** Two replies fit next to "Öffnen" and "Live ansehen". */
@@ -36,7 +39,7 @@ export const MAX_REPLIES = 2;
 /** Type-checked over the defaults (or over what is stored): an app of another version may send more or less. */
 export function sanitizePrefs(raw: unknown, base: Readonly<Prefs> = DEFAULT_PREFS): Prefs {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-  const flag = (k: 'ring' | 'ringPicture' | 'rain' | 'waste' | 'person' | 'faults') => (typeof r[k] === 'boolean' ? (r[k] as boolean) : base[k]);
+  const flag = (k: 'ring' | 'ringPicture' | 'rain' | 'waste' | 'person' | 'faults' | 'live') => (typeof r[k] === 'boolean' ? (r[k] as boolean) : base[k]);
   const off = r.ringRepliesOff;
   return {
     ring: flag('ring'),
@@ -49,6 +52,7 @@ export function sanitizePrefs(raw: unknown, base: Readonly<Prefs> = DEFAULT_PREF
     waste: flag('waste'),
     person: flag('person'),
     faults: flag('faults'),
+    live: flag('live'),
   };
 }
 

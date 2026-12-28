@@ -8,7 +8,7 @@ import { useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useEntityName } from '../lib/entityName';
-import { pushDangers, pushHasRain } from './pushText';
+import { pushDangers, pushHasLive, pushHasRain } from './pushText';
 import type { PushDanger } from './pushText';
 
 export interface PushOffers {
@@ -18,6 +18,8 @@ export interface PushOffers {
   /** the names of the cameras that recognise people; empty: no such row */
   cameras: string[];
   dangers: PushDanger[];
+  /** something for the Lock Screen: an oven or a garage door */
+  live: boolean;
 }
 
 export function usePushOffers(): PushOffers {
@@ -25,6 +27,7 @@ export function usePushOffers(): PushOffers {
   const sentinel = useNvrStore((s) => s.cameras);
   const demo = useConnectionStore((s) => s.demo);
   const count = useEntityStore((s) => Object.keys(s.entities).length);
+  const registries = useEntityStore((s) => s.registries);
   const hidden = useSettingsStore((s) => s.customization.hiddenEntities);
   const nameOf = useEntityName();
   return useMemo(() => {
@@ -38,7 +41,8 @@ export function usePushOffers(): PushOffers {
       waste: detectWasteBins(map, { hidden, nowMs: Date.now() }).length > 0,
       cameras,
       dangers: pushDangers(all),
+      live: pushHasLive(all, registries),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- when entities come or go, not with every state
-  }, [ring, sentinel, demo, count, hidden, nameOf]);
+  }, [ring, sentinel, demo, count, registries, hidden, nameOf]);
 }

@@ -19,6 +19,8 @@ public enum Push {
         public var waste = true
         public var person = false
         public var faults = true
+        /// cards on the Lock Screen while the oven heats up or the garage stands open
+        public var live = true
 
         public init() {}
 
@@ -32,12 +34,13 @@ public enum Push {
             waste = v?["waste"]?.bool ?? waste
             person = v?["person"]?.bool ?? person
             faults = v?["faults"]?.bool ?? faults
+            live = v?["live"]?.bool ?? live
         }
 
         var json: JSONObject {
             ["ring": .bool(ring), "ringPicture": .bool(ringPicture), "ringSound": .string(ringSound.rawValue),
              "ringRepliesOff": .array(ringRepliesOff.map(JSONValue.string)), "rain": .bool(rain), "waste": .bool(waste),
-             "person": .bool(person), "faults": .bool(faults)]
+             "person": .bool(person), "faults": .bool(faults), "live": .bool(live)]
         }
 
         /// Only what differs from `old`: another device may have changed something else meanwhile.
@@ -196,6 +199,10 @@ public protocol PushService: Sendable {
     func register(_ device: Push.Registration) async throws
     func forget(device id: String) async throws
     func test(device id: String) async throws -> Push.TestResult
+    /// Apple's address for new cards on the Lock Screen of this device.
+    func live(device id: String, start token: String) async throws
+    /// Apple's address of the card `card`; "": it is gone from the screen.
+    func live(device id: String, card: String, token: String) async throws
     /// "Ich kümmere mich" on the notification `note`
     func take(note id: String) async throws
     /// no more rain warnings today

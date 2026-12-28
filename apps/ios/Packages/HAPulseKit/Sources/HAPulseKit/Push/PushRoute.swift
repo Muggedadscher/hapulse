@@ -49,6 +49,14 @@ public struct PushButtons: Sendable {
 
     public init(rest: any HARest = URLSessionRest()) { self.rest = rest }
 
+    /// Closes a garage door from its card on the Lock Screen. Opening does not exist there.
+    public func close(_ door: String, home: URL, token: String) async -> Bool {
+        guard door.hasPrefix("cover."), let body = try? JSONEncoder().encode(JSONValue.object(["entity_id": .string(door)])),
+              let answer = try? await rest.send("POST", "api/services/cover/close_cover", at: home, token: token,
+                                                type: "application/json", body: body) else { return false }
+        return (200..<300).contains(answer.status)
+    }
+
     /// `home`: Home Assistant's address, `service`: the notification service. false: it did not work, the person is told.
     public func perform(_ action: PushAction, _ note: PushNote, home: URL, token: String, service: (any PushService)?) async -> Bool {
         switch action {
