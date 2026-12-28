@@ -457,7 +457,7 @@ struct OverviewPage: View {
                                 }
                             }
                         }
-                        .reorderable()
+                        .reorderable(while: editing)
                     }
                     .pageReorder(.home, shown: block, spans: spans, editing: editing, session: session)
                 }

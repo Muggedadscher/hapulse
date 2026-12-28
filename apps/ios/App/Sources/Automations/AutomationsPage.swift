@@ -118,7 +118,7 @@ struct AutomationsPage: View {
                     }
                 }
             }
-            .reorderable()
+            .reorderable(while: editing)
         }
         .pageReorder(.automations, shown: ids, spans: spans, maxColumns: maxColumns, editing: editing, session: session)
         .accessibilityElement(children: .contain)

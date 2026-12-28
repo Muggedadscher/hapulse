@@ -97,6 +97,15 @@ private struct DragReorder: ViewModifier {
     }
 }
 
+extension DynamicViewContent {
+    /// `reorderable()` only while editing. Left on, with its container switched off, it still takes part in a long press:
+    /// as long as an item's context menu is open the app never comes to rest (UI tests wait 60 s each time).
+    @ViewBuilder
+    func reorderable(while editing: Bool) -> some View {
+        if editing { reorderable() } else { self }
+    }
+}
+
 extension View {
     /// Dragging the items of a `ForEach(ids).reorderable()` inside this view: `move` gets the id and the one it now stands
     /// before (nil: at the end).

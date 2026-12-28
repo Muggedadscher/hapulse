@@ -50,7 +50,7 @@ struct ScenesPageView: View {
                                 section(id, list, usage: usage, active: active, span: span(id), columns: columns, now: now)
                             }
                         }
-                        .reorderable()
+                        .reorderable(while: editing)
                     }
                     .pageReorder(.scenes, shown: ids, spans: spans, narrowest: ScenesPage.minColumnWidth, editing: editing, session: session)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

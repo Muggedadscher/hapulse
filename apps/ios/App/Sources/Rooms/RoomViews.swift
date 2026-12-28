@@ -374,7 +374,7 @@ struct RoomPage: View {
                         CoverTile(entity: e, roomName: room.name).modifier(tileEdit(id, .cover, ids, room, edit))
                     }
                 }
-                .reorderable()
+                .reorderable(while: edit != nil)
             }
         case .scene:
             // scene tiles like the overview's, name only (web room page), in the same columns as the devices below
@@ -385,7 +385,7 @@ struct RoomPage: View {
                             .modifier(tileEdit(id, .scene, ids, room, edit))
                     }
                 }
-                .reorderable()
+                .reorderable(while: edit != nil)
             }
         default:
             HPTileGrid(columns: tileColumns) {
@@ -394,7 +394,7 @@ struct RoomPage: View {
                         EntityRoomTile(entity: e, roomName: room.name).modifier(tileEdit(id, section.key, ids, room, edit))
                     }
                 }
-                .reorderable()
+                .reorderable(while: edit != nil)
             }
         }
     }
@@ -409,7 +409,7 @@ struct RoomPage: View {
                     ClimateTile(entity: e, roomName: room.name).modifier(tileEdit(id, .climate, ids, room, edit))
                 }
             }
-            .reorderable()
+            .reorderable(while: edit != nil)
         }
     }
 

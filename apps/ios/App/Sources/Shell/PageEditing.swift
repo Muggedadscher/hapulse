@@ -10,7 +10,7 @@ import HAPulseUI
 //     @State private var editing = false
 //     OverviewGrid(spans: spans) { ForEach(ids, id: \.self) { id in   // not `layoutValue`: `reorderable` drops it
 //         PageEditCard(.system, id, shown: ids, editing: editing, scope: "hp.system") { card(id) }
-//     }.reorderable() }
+//     }.reorderable(while: editing) }
 //     .pageReorder(.system, shown: ids, spans: spans, editing: editing, session: session)
 //     …
 //     .pageEditButton($editing, scope: "hp.system")

@@ -101,7 +101,7 @@ struct SystemPageView: View {
                     }
                 }
             }
-            .reorderable()
+            .reorderable(while: editing)
         }
         .pageReorder(.system, shown: shown, spans: spans, editing: editing, session: session)
     }

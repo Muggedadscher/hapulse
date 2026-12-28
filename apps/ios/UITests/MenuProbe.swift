@@ -8,10 +8,10 @@ extension ScreenshotTests {
     func testMenuProbe() throws {
         let app = XCUIApplication()
 
-        func start(_ scene: String, _ more: [String] = []) {
+        func start(_ scene: String, _ more: [String] = [], mark: String? = nil) {
             app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"] + more
             app.launch()
-            XCTAssertTrue(app.descendants(matching: .any)["hp.scene.\(scene)"].waitForExistence(timeout: 20), "\(scene) did not appear")
+            XCTAssertTrue(app.descendants(matching: .any)[mark ?? "hp.scene.\(scene)"].firstMatch.waitForExistence(timeout: 20), "\(scene) did not appear")
         }
         func reach(_ element: XCUIElement, up: Bool = false) {
             for _ in 0..<12 where !(element.exists && element.isHittable && element.frame.maxY < app.frame.height - 120) {
@@ -34,14 +34,14 @@ extension ScreenshotTests {
         }
 
         // 1: a scene's tile on a fresh page, nothing ran before
-        start("scenes")
+        start("scenes", mark: "hp.scenesPage.last")
         let focus = app.buttons["hp.scenesPage.tile.scene.office_focus"].firstMatch
         reach(focus)
         press("scene tile, fresh page", focus, "Aktivieren")
         app.terminate()
 
         // 2: the same after a scene ran
-        start("scenes")
+        start("scenes", mark: "hp.scenesPage.last")
         let relax = app.buttons["hp.scenesPage.tile.scene.living_room_relax"].firstMatch
         reach(relax)
         relax.tap()

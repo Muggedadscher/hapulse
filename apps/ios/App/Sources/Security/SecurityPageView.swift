@@ -47,7 +47,7 @@ struct SecurityPageView: View {
                                 card(id, lists, client: client, now: now)
                             }
                         }
-                        .reorderable()
+                        .reorderable(while: editing)
                     }
                     .pageReorder(.security, shown: ids, spans: spans, editing: editing, session: session)
                 }
