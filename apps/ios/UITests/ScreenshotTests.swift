@@ -629,6 +629,7 @@ final class ScreenshotTests: XCTestCase {
             app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "ring", "-hp-nvr", "busy"] + extra
             app.launch()
             XCTAssertTrue(talk.waitForExistence(timeout: 40), "no Sprechen although the doorbell has a speaker")
+            settle() // the window comes by itself 3 s after the start; a tap while it slides in is lost (28.12.2026)
         }
         func says(_ button: XCUIElement, _ value: String, _ timeout: TimeInterval = 25) -> Bool {
             waitFor(timeout: timeout) { button.exists && button.value as? String ?? "" == value }
@@ -641,7 +642,6 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(zip(row, row.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX + 1 && abs($0.frame.minY - $1.frame.minY) < 1 },
                       "the buttons do not stand in one row: \(row.map(\.frame))")
         XCTAssertTrue(app.frame.contains(row[0].frame) && app.frame.contains(row[3].frame), "the row is wider than the screen")
-        settle()
         try save(app, "talk-ring-ready-de")
         talk.tap()
         XCTAssertTrue(says(talk, "Verbindet"), "no word while it connects: \(String(describing: talk.value))")
@@ -685,7 +685,6 @@ final class ScreenshotTests: XCTestCase {
         // the largest text: nothing cut off, and the picture still shows who rings
         ring(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(row.allSatisfy { $0.exists && app.frame.contains($0.frame) }, "a button is cut off: \(row.map(\.frame))")
-        settle()
         try save(app, "talk-ring-large-de")
         let picture = any["hp.doorbell.picture"].firstMatch.frame
         let watch = app.buttons["hp.doorbell.live"].firstMatch.frame, camera = app.buttons["hp.doorbell.camera"].firstMatch.frame

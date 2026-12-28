@@ -117,8 +117,9 @@ Minuten (28.12.2026, 79 Tests je Gerät) und wächst mit jeder Seite; jeder Merg
 Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/iphone.log` zeigt je Test und Schritt, wo sie bleibt):
 
 - Ein App-Start kostet rund 6 s (Hell und Dunkel deshalb mit `switchScheme` statt neu starten).
-- `waitForExistence` ist im Test-Ziel ersetzt (`UITests/QuickWait.swift`): es schaut sofort statt erst nach 1 s. Ein Tipp direkt
-  danach kann in eine laufende Bewegung fallen und geht verloren: dann `settle()` davor.
+- `waitForExistence` ist im Test-Ziel ersetzt (`UITests/QuickWait.swift`): es schaut sofort statt erst nach 1 s und lässt
+  einem Element, das erst beim Warten dazukommt, 0,6 s zum Hereinfahren. War es schon da, kann ein Tipp direkt
+  danach in eine laufende Bewegung fallen und geht verloren: dann `settle()` davor.
 - Steht im Protokoll „App animations complete notification not received“, hat XCTest 60 s umsonst gewartet. Bekannt: ein
   Kontextmenü auf etwas in einem `reorderable()`-`ForEach`; der Test startet dann mit `-hp-drag off` (`cardsReorderable`).
 - Verworfen: vier Simulatoren zugleich (Mac überlastet, Tests rot), optimiert gebaute App (3 % schneller, 2 Minuten längerer Bau).
