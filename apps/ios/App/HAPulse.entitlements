@@ -5,5 +5,8 @@
 	<!-- Xcode writes "production" here when it signs for TestFlight or the App Store -->
 	<key>aps-environment</key>
 	<string>development</string>
+	<!-- the doorbell and dangers come through a Focus -->
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
 </dict>
 </plist>
