@@ -87,6 +87,9 @@ targets:
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
         NSFaceIDUsageDescription: HAPulse fragt Face ID, bevor ein Schloss, ein Garagentor oder die Haustür öffnet.
+        # Only standard encryption (HTTPS/TLS of iOS, DTLS/SRTP of WebRTC), so exempt; without this key App Store Connect
+        # asks about export compliance for every build.
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse

@@ -76,6 +76,12 @@ xcodebuild build -project HAPulse.xcodeproj -scheme HAPulse -configuration Relea
   -allowProvisioningUpdates DEVELOPMENT_TEAM=<Team> CODE_SIGN_STYLE=Automatic
 ```
 
+Seit dem 28.12.2026 kommt die App über TestFlight (Jannick und sein Vater). App Store Connect nimmt einen Build nur mit
+Datenschutz-Angaben an: `App/Resources/PrivacyInfo.xcprivacy` für die App und je eine in `App/Extensions/*`. Wer eine
+Schnittstelle neu benutzt, für die Apple einen Grund verlangt (UserDefaults, Dateidatum, Systemlaufzeit, freier Platz,
+aktive Tastaturen), trägt sie dort mit Grund ein. `ITSAppUsesNonExemptEncryption` ist `false`, weil die App nur
+Standard-Verschlüsselung benutzt (TLS von iOS, DTLS/SRTP von WebRTC).
+
 ## CI
 
 `ios.yml` auf GitHub: nur noch die Linux-Prüfungen, Kit-Tests (`swift:6.3.3-noble`) und „Generator aktuell“. Das
