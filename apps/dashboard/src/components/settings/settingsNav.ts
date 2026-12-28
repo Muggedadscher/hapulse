@@ -88,7 +88,7 @@ export function settingsPages(access: SettingsAccess): SettingsPageId[] {
 const SEARCH: Record<SettingsPageId, readonly TKey[]> = {
   account: ['settings.connection.row.status', 'settings.account.address', 'settings.account.signIn', 'twoFactor.row', 'settings.connection.signOut'],
   notifications: [
-    'notify.ring', 'notify.rain', 'notify.waste', 'notify.person', 'notify.faults', 'notify.danger', 'notify.ring.sound',
+    'notify.ring', 'notify.rain', 'notify.waste', 'notify.person', 'notify.live', 'notify.faults', 'notify.danger', 'notify.ring.sound',
   ],
   appearance: [
     'settings.look.title', 'settings.appearance.mode.light', 'settings.appearance.mode.dark', 'glas.strength.label',
