@@ -188,6 +188,8 @@ export function BatteryHistorySection({
                   let when: string;
                   if (lasting) when = t('energy.battery.historySince', { day: dayName(p.from), time: time.format(p.from) });
                   else if (unknownStart) when = t('energy.battery.historyUntil', { day: dayName(p.to!), time: time.format(p.to!) });
+                  // a move of a single step: the moment it was seen
+                  else if (p.from === p.to) when = t('energy.battery.historyAt', { day: dayName(p.to), time: time.format(p.to) });
                   else if (midnight(p.from) === midnight(p.to!))
                     when = t('energy.battery.historyRange', { day: dayName(p.from), from: time.format(p.from), to: time.format(p.to!) });
                   else

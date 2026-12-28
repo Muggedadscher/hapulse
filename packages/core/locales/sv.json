@@ -1846,6 +1846,7 @@
   "energy.battery.historyEmpty": "Ingen historik ännu.",
   "energy.battery.historySince": "{day} sedan {time}",
   "energy.battery.historyUntil": "{day} till {time}",
+  "energy.battery.historyAt": "{day} kl. {time}",
   "energy.battery.historyRange": "{day} {from} – {to}",
   "energy.battery.historyRangeDays": "{fromDay} {from} – {toDay} {to}",
   "energy.battery.dayToday": "I dag",

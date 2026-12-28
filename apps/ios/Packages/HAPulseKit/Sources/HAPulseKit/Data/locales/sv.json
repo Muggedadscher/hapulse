@@ -626,6 +626,7 @@
   "energy.battery.history7d": "7 dagar",
   "energy.battery.historyAriaDay": "Laddning de senaste 24 timmarna",
   "energy.battery.historyAriaWeek": "Laddning de senaste 7 dagarna",
+  "energy.battery.historyAt": "{day} kl. {time}",
   "energy.battery.historyEmpty": "Ingen historik ännu.",
   "energy.battery.historyFailed": "Historiken kunde inte läsas in.",
   "energy.battery.historyLoading": "Läser in historik…",

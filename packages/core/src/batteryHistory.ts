@@ -7,6 +7,11 @@
  * at that value. A phase therefore starts when the first step away from the turn was seen and ends when its last value
  * was first seen. A turn counts only once the charge has moved `minSwing` points away from it, so a wobble of a point
  * or two is no new phase; a rest is the time between reaching a turn and leaving it, shown from `minRestMs` on.
+ *
+ * A move with no step for `minPauseMs` stops there and goes on as a new phase after the rest (Jannick, 28.12.2026: "Wieso
+ * steht hier heute so viel geladen?" — eight days of a little sun without a discharge were one row, "72 to 88 %, today
+ * until 13:13"). So the sun's charging reads day by day, since the nights part it, while a discharge past midnight stays
+ * one phase. Only steps past the value reached before count, so a point lost at night and regained is no charging.
  */
 
 import { demoBatterySoc } from './energyFlow.js';
@@ -22,7 +27,7 @@ export interface BatteryPhase {
   /** the charge at its start and end (%); the same for a rest */
   fromSoc: number;
   toSoc: number;
-  /** the series' first move from its first reading: it may have begun before the series (its start is not known) */
+  /** it runs from the series' first reading: it may have begun before the series (its start is not known) */
   cut: boolean;
 }
 
@@ -31,6 +36,8 @@ export interface BatteryPhaseOptions {
   minSwing?: number;
   /** the shortest rest shown (ms, default 1 h) */
   minRestMs?: number;
+  /** a move without a step for this long is two phases with a rest between them (ms, default 3 h) */
+  minPauseMs?: number;
 }
 
 interface Turn {
@@ -55,14 +62,18 @@ function changes(points: readonly { t: number; v: number }[]): { t: number; v: n
 
 /**
  * The phases of `points` (a charge series sorted by time) up to `now`, oldest first. The last phase lasts (`to` null)
- * unless the series ends in a rest of at least `minRestMs`, which then lasts itself.
+ * unless the series ends in a rest of at least `minRestMs`, which then lasts itself. A phase of a single step has the
+ * same `from` and `to`.
  */
 export function batteryPhases(points: readonly { t: number; v: number }[], now: number, opts: BatteryPhaseOptions = {}): BatteryPhase[] {
   const swing = opts.minSwing ?? 3;
   const minRest = opts.minRestMs ?? 3_600_000;
+  const minPause = opts.minPauseMs ?? 3 * 3_600_000;
   const pts = changes(points);
   if (pts.length === 0) return [];
   const p0 = pts[0]!;
+  const lastIdx = pts.length - 1;
+  const lastV = pts[lastIdx]!.v;
   const turns: Turn[] = [];
   let hi: Turn = { v: p0.v, first: 0, last: 0 };
   let lo: Turn = { v: p0.v, first: 0, last: 0 };
@@ -88,40 +99,59 @@ export function batteryPhases(points: readonly { t: number; v: number }[], now: 
     }
   }
   if (dir === 0) {
-    // no move worth a phase: one rest over the whole series
-    return now - p0.t >= minRest ? [{ kind: 'rest', from: p0.t, to: null, fromSoc: p0.v, toSoc: p0.v, cut: true }] : [];
+    // no turn in the whole series: at its first value again it is one rest, else the little it moved is the move
+    if (lastV === p0.v) return now - p0.t >= minRest ? [{ kind: 'rest', from: p0.t, to: null, fromSoc: p0.v, toSoc: p0.v, cut: true }] : [];
+    turns.push({ v: p0.v, first: 0, last: 0 });
+    dir = lastV > p0.v ? 1 : -1;
   }
-  const end = dir > 0 ? hi : lo;
-  turns.push(end);
+  turns.push(dir > 0 ? hi : lo);
 
   const out: BatteryPhase[] = [];
-  const lastIdx = pts.length - 1;
+  const rest = (from: number, to: number | null, v: number, cut = false) => {
+    if ((to ?? now) - from >= minRest) out.push({ kind: 'rest', from, to, fromSoc: v, toSoc: v, cut });
+  };
+  // the series begins with a rest; without one the first move may have begun before it
+  const first = turns[0]!;
+  rest(p0.t, pts[first.last + 1]!.t, first.v, true);
+  const cutMove = out.length === 0 && first.last === 0;
   for (let k = 0; k + 1 < turns.length; k++) {
     const a = turns[k]!;
     const b = turns[k + 1]!;
-    const cut = k === 0 && a.last === 0;
-    const kind: BatteryPhaseKind = b.v > a.v ? 'charge' : 'discharge';
-    const from = pts[a.last + 1]!.t;
-    const reached = pts[b.first]!.t;
-    if (k + 1 < turns.length - 1) {
-      out.push({ kind, from, to: reached, fromSoc: a.v, toSoc: b.v, cut });
-      const left = pts[b.last + 1]!.t;
-      if (left - reached >= minRest) out.push({ kind: 'rest', from: reached, to: left, fromSoc: b.v, toSoc: b.v, cut: false });
-      continue;
+    const up = b.v > a.v;
+    const kind: BatteryPhaseKind = up ? 'charge' : 'discharge';
+    // the move from a to b, a new phase after every pause
+    let phase: BatteryPhase | null = null;
+    let at = 0;
+    let v = a.v;
+    for (let i = a.last + 1; i <= b.first; i++) {
+      const p = pts[i]!;
+      if (up ? p.v <= v : p.v >= v) continue;
+      if (phase && p.t - at >= minPause) {
+        phase.to = at;
+        rest(at, p.t, v);
+        phase = null;
+      }
+      if (!phase) {
+        phase = { kind, from: p.t, to: null, fromSoc: v, toSoc: p.v, cut: cutMove && out.length === 0 };
+        out.push(phase);
+      }
+      phase.toSoc = p.v;
+      at = p.t;
+      v = p.v;
     }
-    // the last turn, not confirmed: the charge may still move on, or rest there
-    if (b.last < lastIdx) {
-      // it has left the turn by less than minSwing: the move up to the turn, a rest, and the move that runs now
-      out.push({ kind, from, to: reached, fromSoc: a.v, toSoc: b.v, cut });
-      const left = pts[b.last + 1]!.t;
-      if (left - reached >= minRest) out.push({ kind: 'rest', from: reached, to: left, fromSoc: b.v, toSoc: b.v, cut: false });
-      const tail = pts[lastIdx]!.v;
-      out.push({ kind: tail > b.v ? 'charge' : 'discharge', from: left, to: null, fromSoc: b.v, toSoc: tail, cut: false });
-    } else if (now - reached >= minRest) {
-      out.push({ kind, from, to: reached, fromSoc: a.v, toSoc: b.v, cut });
-      out.push({ kind: 'rest', from: reached, to: null, fromSoc: b.v, toSoc: b.v, cut: false });
-    } else {
-      out.push({ kind, from, to: null, fromSoc: a.v, toSoc: b.v, cut });
+    const left = b.last < lastIdx ? pts[b.last + 1]!.t : null;
+    if (k + 1 < turns.length - 1) {
+      phase!.to = at;
+      rest(at, left, b.v);
+    } else if (left !== null && now - pts[lastIdx]!.t < minRest) {
+      // it has just left the last turn by less than minSwing: a rest there, and the move that runs now
+      phase!.to = at;
+      rest(at, left, b.v);
+      out.push({ kind: lastV > b.v ? 'charge' : 'discharge', from: left, to: null, fromSoc: b.v, toSoc: lastV, cut: false });
+    } else if (now - at >= minRest) {
+      // it rests, also when it lost or gained a point or two since: at the charge it has now
+      phase!.to = at;
+      rest(at, null, lastV);
     }
   }
   return out;
