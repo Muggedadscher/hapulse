@@ -97,6 +97,17 @@ private struct DragReorder: ViewModifier {
     }
 }
 
+extension DynamicViewContent {
+    /// `reorderable()`, but not in a UI test started with `-hp-drag off`: while the context menu of something inside is open,
+    /// iOS never tells XCTest that the app is at rest, although dragging is switched off outside the edit mode, and the test
+    /// waits 60 s, twice per menu. Fixed for the whole run: put on and taken off with the edit mode, it would build the
+    /// cards anew each time (they lose what was chosen in them, the energy bars grow again).
+    @ViewBuilder
+    func cardsReorderable() -> some View {
+        if LaunchOptions.dragOff { self } else { reorderable() }
+    }
+}
+
 extension View {
     /// Dragging the items of a `ForEach(ids).reorderable()` inside this view: `move` gets the id and the one it now stands
     /// before (nil: at the end).

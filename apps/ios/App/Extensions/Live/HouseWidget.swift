@@ -15,6 +15,10 @@ struct HouseWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: HouseActivity.self) { context in
             HouseCard(Shown(context)).widgetURL(context.attributes.url)
+                // iOS 27 draws the cards dark in light mode too; its own black is opaque, so the house's dark glass instead
+                .environment(\.colorScheme, .dark)
+                .activityBackgroundTint(Color(red: 20 / 255, green: 21 / 255, blue: 26 / 255).opacity(0.74))
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let s = Shown(context)
             return DynamicIsland {
@@ -151,7 +155,7 @@ private struct OvenCurve: View {
                     }
                     .fill(.glas(.orange))
                     .mask {
-                        LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: UnitPoint(x: 0, y: last.y / g.size.height), endPoint: .bottom)
+                        LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: UnitPoint(x: 0.5, y: last.y / g.size.height), endPoint: .bottom)
                     }
                 }
                 Path { p in
