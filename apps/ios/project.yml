@@ -80,6 +80,9 @@ targets:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: HAPulse verbindet sich mit Home Assistant, Sentinel und Music Assistant in deinem Heimnetz.
         NSMicrophoneUsageDescription: Damit du an der Klingel sprechen kannst.
+        # HAPulse never opens the device camera, but WebRTC.framework references the capture API, and App Store Connect
+        # refuses a build without this key (ITMS-90683, 28.12.2026).
+        NSCameraUsageDescription: HAPulse benutzt die Kamera deines Geräts nicht. Die Videotechnik für Kameras und Klingel enthält eine Kamerafunktion, die HAPulse nie einschaltet.
         NSPhotoLibraryAddUsageDescription: HAPulse sichert Clips und Schnappschüsse deiner Kameras in Fotos, wenn du das auswählst.
         # a camera in picture in picture goes on when the app is left
         UIBackgroundModes: [audio]

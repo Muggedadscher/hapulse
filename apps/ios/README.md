@@ -80,7 +80,9 @@ Seit dem 28.12.2026 kommt die App über TestFlight (Jannick und sein Vater). App
 Datenschutz-Angaben an: `App/Resources/PrivacyInfo.xcprivacy` für die App und je eine in `App/Extensions/*`. Wer eine
 Schnittstelle neu benutzt, für die Apple einen Grund verlangt (UserDefaults, Dateidatum, Systemlaufzeit, freier Platz,
 aktive Tastaturen), trägt sie dort mit Grund ein. `ITSAppUsesNonExemptEncryption` ist `false`, weil die App nur
-Standard-Verschlüsselung benutzt (TLS von iOS, DTLS/SRTP von WebRTC).
+Standard-Verschlüsselung benutzt (TLS von iOS, DTLS/SRTP von WebRTC). Jeder Zweck-Text (`NS…UsageDescription`) muss in der
+`Info.plist` stehen, auch wenn nur eine Bibliothek die Schnittstelle kennt: ohne `NSCameraUsageDescription` lehnte Apple
+den ersten Build ab (ITMS-90683, WebRTC kennt die Gerätekamera).
 
 ## CI
 
