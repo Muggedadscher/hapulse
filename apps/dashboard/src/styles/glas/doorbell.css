@@ -85,8 +85,18 @@
 :root[data-style='glas'] .doorbell-call__btn:active:not(:disabled) .doorbell-call__disc {
   transform: scale(0.94);
 }
+:root[data-style='glas'] .doorbell-call__btn--talk .doorbell-call__disc {
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s,
+    color 0.2s;
+}
+:root[data-style='glas'] .doorbell-call__btn--talk[aria-pressed='true'] .doorbell-call__disc {
+  background: white;
+  color: color-mix(in srgb, black 85%, transparent);
+}
 @media (hover: hover) {
-  :root[data-style='glas'] .doorbell-call__btn:hover:not(:disabled) .doorbell-call__disc {
+  :root[data-style='glas'] .doorbell-call__btn:hover:not(:disabled, [aria-pressed='true']) .doorbell-call__disc {
     background: color-mix(in srgb, var(--text) 26%, transparent);
   }
   :root[data-style='glas'] .doorbell-call__btn--go:hover:not(:disabled) .doorbell-call__disc {
@@ -94,7 +104,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] .doorbell-call__disc {
+  :root[data-style='glas'] .doorbell-call__btn .doorbell-call__disc {
     transition: none;
   }
 }

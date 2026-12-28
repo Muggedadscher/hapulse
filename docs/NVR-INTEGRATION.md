@@ -145,6 +145,8 @@ beim Öffnen `docs/glas/PLAN-ETAPPE-7.md` (K107).
   `--nvr-host-rows` (Höhe der Kopfzeile, des Seitenkopfs und des unteren Rands).
   **Seit 0.26.0** läuft das Video bei einem Sprung in der laufenden Aufnahme schnell bis zum Ziel (`relay-target` wie beim
   Spulen, stumm, ohne Standbild), über eine Stunde Abstand springt es (`relay-seek`).
+  **Seit 0.27.0** hat das Bild einer Kamera mit `intercom` unten links ein Mikrofon (Gegensprechen, braucht https);
+  dieselbe `PlayerController.setTalk` benutzen „Sprechen“ im Klingelfenster und die Haustür-Seite (`doorbell/DoorbellLive.tsx`).
 - **Übrige Ansichten:** Sicherheits-Sektion, Raum-Kameras, Einrichtung, der Rahmen der Übersicht und der Hinweis im
   Detail einer HA-Kamera bekommen den Glas-Look per CSS an den Klassen des Pakets und des NVR-Moduls
   (`styles/glas/nvr.css`); die Paket-Teile selbst (Übersicht, Home-Körper, Kopf, Karten, Fenster Datum/Uhrzeit,

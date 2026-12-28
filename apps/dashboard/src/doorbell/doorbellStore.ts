@@ -58,6 +58,9 @@ interface DoorbellUiState {
   rings: Record<string, number[]>;
   /** The window "Es hat geklingelt" (missed rings) is open. */
   historyOpen: boolean;
+  /** The live picture (DoorbellLive) that talks to its door right now: one at a time, and no gong rings into the talk. */
+  talker: string | null;
+  setTalker: (id: string, on: boolean) => void;
   /** A ring happened (counted for "missed"). */
   recordRing: (doorbellId: string, at: number) => void;
   /** Show the ring window (or count up the open one of the same door). */
@@ -71,6 +74,11 @@ export const useDoorbellUi = create<DoorbellUiState>()((set, get) => ({
   ring: null,
   rings: {},
   historyOpen: false,
+  talker: null,
+  setTalker(id, on) {
+    if (on) set({ talker: id });
+    else if (get().talker === id) set({ talker: null });
+  },
   recordRing(doorbellId, at) {
     const list = get().rings[doorbellId] ?? [];
     set({ rings: { ...get().rings, [doorbellId]: mergeRings([...list, at].sort((x, y) => x - y)) } });

@@ -108,6 +108,13 @@ export function useNvrPolling(client: SentinelClient | null, intervalMs = 10_000
   }, [client, intervalMs, scope]);
 }
 
+/** The camera has a speaker one can talk through (`intercom`); asks for the camera list while `cameraId` is set. */
+export function useCameraTalks(cameraId: string | null): boolean {
+  const cfg = useNvrConfig();
+  useNvrPolling(cameraId ? cfg?.client ?? null : null, 30_000, 'cameras');
+  return useNvrStore((s) => !!cameraId && s.cameras.some((c) => c.id === cameraId && c.intercom === true));
+}
+
 /** Convenience: config + polling in one call. */
 export function useNvrOverview(intervalMs = 10_000) {
   const cfg = useNvrConfig();
