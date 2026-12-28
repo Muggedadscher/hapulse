@@ -122,6 +122,8 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
   danach in eine laufende Bewegung fallen und geht verloren: dann `settle()` davor.
 - Steht im Protokoll „App animations complete notification not received“, hat XCTest 60 s umsonst gewartet. Bekannt: ein
   Kontextmenü auf etwas in einem `reorderable()`-`ForEach`; der Test startet dann mit `-hp-drag off` (`cardsReorderable`).
+  Selten auch nach einer Drehung (testTalk auf dem iPhone in 2 von 8 Läufen, testNvr und testOverviewTurned auf dem iPad):
+  Ursache offen, `settle()` vor der nächsten Drehung hilft nicht. Der Test wird nicht rot, dauert aber mehrere Minuten länger.
 - Verworfen: vier Simulatoren zugleich (Mac überlastet, Tests rot), optimiert gebaute App (3 % schneller, 2 Minuten längerer Bau).
 
 ## Regeln
