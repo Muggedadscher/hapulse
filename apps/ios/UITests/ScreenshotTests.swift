@@ -466,7 +466,7 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     func testFavorites() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-drag", "off"]
         app.launch()
         let any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
@@ -1586,7 +1586,7 @@ final class ScreenshotTests: XCTestCase {
     func testScenesPage() throws {
         let app = XCUIApplication()
         for scheme in ["light", "dark"] {
-            app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", scheme]
+            app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", scheme, "-hp-drag", "off"]
             app.launch()
             let any = app.descendants(matching: .any)
             let last = any["hp.scenesPage.last"].firstMatch

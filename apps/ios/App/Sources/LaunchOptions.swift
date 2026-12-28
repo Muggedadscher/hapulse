@@ -68,6 +68,14 @@ struct LaunchOptions {
     /// with a code, too. Without it the demo offers no two-factor sign-in.
     var twoFactor: String?
 
+    /// `-hp-drag off`: no card of the overview and the scenes page can be dragged (`cardsReorderable`). For the UI tests that
+    /// open a context menu there, never for one that edits.
+    static let dragOff: Bool = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-hp-drag"), i + 1 < args.count else { return false }
+        return args[i + 1] == "off"
+    }()
+
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
     static func parse(_ args: [String]) -> LaunchOptions {

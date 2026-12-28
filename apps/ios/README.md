@@ -97,8 +97,8 @@ die Zusammenfassung in `summary.txt`. Seit PR 242 ist `--parallel` der Normalfal
 ändert, wird erst gemergt, wenn sein letzter Commit den grünen Status „Mac: iOS 27“ trägt. Eine Cloud-Sitzung kann
 iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
 
-Reihenfolge der Läufe (Jannick, 23.12.2026, „Ja, gemeinsam prüfen“). Ein voller Lauf dauert parallel 30 bis 37 Minuten,
-und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
+Reihenfolge der Läufe (Jannick, 23.12.2026, „Ja, gemeinsam prüfen“). Ein voller Lauf dauert parallel rund 75
+Minuten (28.12.2026, 79 Tests je Gerät) und wächst mit jeder Seite; jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
 
 - Ein neuer Stand wird zuerst nur gebaut. Zwischenstände und Bilder für den Vergleich mit dem Entwurf kommen aus
   `--only` mit den Tests der Seite.
@@ -113,6 +113,15 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
 - Web-PRs, die unter `apps/ios` nur erzeugte Dateien, Prüffälle oder Tests ändern, brauchen den Status auch und kommen
   in den nächsten Sammelzweig. Die F-Nummer nimmt, wer zuerst auf main kommt; die Nummern sind lückenlos
   (`forkChangelog.test.ts`), der Spätere zählt beim Einmischen hoch.
+
+Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/iphone.log` zeigt je Test und Schritt, wo sie bleibt):
+
+- Ein App-Start kostet rund 6 s (Hell und Dunkel deshalb mit `switchScheme` statt neu starten).
+- `waitForExistence` ist im Test-Ziel ersetzt (`UITests/QuickWait.swift`): es schaut sofort statt erst nach 1 s. Ein Tipp direkt
+  danach kann in eine laufende Bewegung fallen und geht verloren: dann `settle()` davor.
+- Steht im Protokoll „App animations complete notification not received“, hat XCTest 60 s umsonst gewartet. Bekannt: ein
+  Kontextmenü auf etwas in einem `reorderable()`-`ForEach`; der Test startet dann mit `-hp-drag off` (`cardsReorderable`).
+- Verworfen: vier Simulatoren zugleich (Mac überlastet, Tests rot), optimiert gebaute App (3 % schneller, 2 Minuten längerer Bau).
 
 ## Regeln
 

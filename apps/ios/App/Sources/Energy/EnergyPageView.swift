@@ -105,7 +105,7 @@ struct EnergyPageView: View {
                 .opacity(stale && id != "hero" ? 0.5 : 1)
                 .animation(.easeOut(duration: 0.2), value: stale)
             }
-            .reorderable(while: editing)
+            .reorderable()
         }
         .pageReorder(.energy, shown: ids, spans: spans, editing: editing, session: session)
     }
