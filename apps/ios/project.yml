@@ -15,9 +15,9 @@ settings:
     # The web state (fork number F…) this app was last compared with; set with every comparison (README "Regeln").
     # Shown below "More" as "Version 0.1.0 · F86" like the web's foot.
     HP_WEB_FORK: "87"
-    # Notifications from Apple: only a paid team can sign them. YES together with that team; until then the app shows the
-    # demo home's notifications and everything else works as before.
-    HP_PUSH: "NO"
+    # Notifications from Apple: only a paid team can sign them. With a free one: NO, then the app shows the demo home's
+    # notifications and everything else works as before.
+    HP_PUSH: "YES"
     # Apple's extra permission for notifications that ring in silent mode ("Critical Alerts"); its entitlement comes with it.
     HP_CRITICAL: "NO"
     HP_ENTITLEMENTS_YES: App/HAPulse.entitlements

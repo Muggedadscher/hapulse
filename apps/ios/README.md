@@ -130,8 +130,8 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   der eine Ansprechpartner von iOS (Erlaubnis, Apples Adresse, Tipp auf Mitteilung oder Knopf), `PushHost` führt im
   vorderen Fenster dorthin. Zwei Erweiterungen: `HAPulseNotify` holt das Bild aus dem Haus (nur `HAPulsePush`, wenig Speicher),
   `HAPulseNotifyView` zeichnet die große Ansicht. „Öffnen“ ist nie ein Hintergrund-Knopf: das Klingelfenster geht auf und
-  fragt Face ID. Gebaut wird ohne Apples Berechtigung (`HP_PUSH: "NO"` in `project.yml`); `YES` erst zusammen mit dem
-  bezahlten Team, `HP_CRITICAL` erst mit Apples Freigabe für kritische Hinweise. Im Demo-Haus zeigt die App ihre Muster
+  fragt Face ID. Signieren braucht das bezahlte Team (`HP_PUSH: "YES"` in `project.yml`, ohne bezahltes Team
+  `NO`), `HP_CRITICAL` erst mit Apples Freigabe für kritische Hinweise. Im Demo-Haus zeigt die App ihre Muster
   selbst (`PushSample`), auch im Simulator. Startwerte: `-hp-push allowed|denied|unasked`, `-hp-notify <Art>`,
   `-hp-sensors on`. Töne: `tools/sounds/make.py`. UI-Tests `testNotificationSettings`, `testNotifications`.
 - **Live-Anzeigen** für Backofen und Garage (`HouseActivity` in `HAPulsePush`, Worte und Kurve in `HAPulseKit/Push/HouseWords.swift`,
@@ -139,6 +139,7 @@ und jeder Merge zwingt die übrigen PRs zu einem neuen Lauf:
   über Apple, die App gibt ihm dafür Apples Adressen weiter (`HouseCards`) und lebt dabei nicht. Name und Felder von
   `HouseActivity` sind die Schnittstelle zum Dienst: nie nur auf einer Seite ändern. „Schließen“ (`CloseGarage`) läuft in der
   App im Hintergrund und verlangt ein entsperrtes iPhone; öffnen lässt sich von einer Karte aus nichts. Höchstens 160 pt hoch.
+  iOS 27 zeichnet die Karten auch im hellen Modus dunkel (`colorScheme` ist dort immer `.dark`), deshalb eine feste dunkle, durchscheinende Farbe.
   Zwei Karten stapelt iOS: das offene Tor liegt vorn, das geschlossene hinter dem Backofen (`Phase.rank`, gleich in `livepost.ts`).
   Im Demo-Haus startet die App sie selbst (Verbindungen → Mitteilungen). Startwert
   `-hp-live heating|ready|open|closed|both`, UI-Test `testLiveCards`.

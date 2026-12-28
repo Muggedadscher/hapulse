@@ -3,8 +3,8 @@
 Kleiner Dienst im eigenen Haus: Er hört Home Assistant und Sentinel zu und schickt der HAPulse-App Mitteilungen, auch wenn
 sie geschlossen ist. Zwischen dem Haus und Apple steht keine fremde Cloud.
 
-**Stand 27.12.2026:** Dienst fertig und mit Tests geprüft, aber noch nie an Apple gesendet (es fehlt der Schlüssel aus dem
-Apple-Entwicklerkonto) und noch nicht auf dem Server. Die App-Seite folgt.
+**Stand 28.12.2026:** Dienst und App fertig und mit Tests geprüft, aber noch nie an Apple gesendet (es fehlt der Schlüssel aus
+dem Apple-Entwicklerkonto) und noch nicht auf dem Server.
 
 ## Was gemeldet wird
 
