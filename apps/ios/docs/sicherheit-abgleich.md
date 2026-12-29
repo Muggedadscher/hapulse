@@ -6,7 +6,7 @@ Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboa
 
 | Im Web | In der App |
 |---|---|
-| Karten in der Reihenfolge `securitySectionOrder` (Garage nach den Schlössern, wenn nicht gespeichert), ausgeblendete und auf dem Telefon ausgeblendete weg, Breiten `securitySectionSpans` | gleich (`SecurityPage.sections`, `span`), im Raster der Übersicht |
+| Karten in der Reihenfolge `securitySectionOrder` (Garage nach den Schlössern, wenn nicht gespeichert), ausgeblendete und auf dem Telefon ausgeblendete weg, feste Breiten | gleich (`SecurityPage.sections`, `span`), im Raster der Übersicht; schmale Karten füllen die Lücke neben den breiten |
 | Leere Seite „Keine Sicherheitsgeräte“ ohne Geräte und ohne Sentinel | gleich |
 | Tafel: Alarm mit Name und Zustand, Personen als Gesichter mit „… ist zu Hause“, Schlösser, Garagentore, Türen, Fenster, Bewegung, Kameras in Worten | gleich, Prüffälle aus dem gerenderten Web (`securityTafel.json`, 300 Häuser); Fotos der Personen wie im Web |
 | Kameras von Home Assistant (nur ohne Sentinel): Standbild alle 10 s, „Bewegung“ bei Bewegung im Raum, Tipp öffnet das Detail | gleich; das letzte Bild bleibt bis zum nächsten stehen |
@@ -18,7 +18,7 @@ Stand: Sicherheit Teil 1, Web-Stand `main` c0dd78f. Quelle im Web: `apps/dashboa
 | Ohne `code_format` sofort senden, mit Code das Tastenfeld (8 Ziffern, falscher Code → wackeln, von vorn) | gleich, als Blatt, das sich nicht wegziehen lässt; kein Face ID (der Code ist die Prüfung). Anders: ohne Antwort (Zeitüberschreitung, Verbindung weg) schließt das Feld statt „falscher Code“ zu zeigen, und ein Modus, den die Anlage inzwischen nicht mehr nehmen kann, wird nicht gesendet |
 | Ausgelöster Alarm: roter Ring um die Karte | anders: „Ausgelöst“ rot in Tafel und Überschrift, „Unscharf“ ist die eine auffällige Zeile (auch beim Scharfschalten und in der Eingangsverzögerung) |
 | Sentinel-Kameras und Ereignisse (`NvrSecuritySection`) | gleich; auf dem iPhone zwei Kameras nebeneinander; beim Bearbeiten ist die Karte abgeschaltet wie die anderen |
-| Bearbeiten (Reihenfolge, S/M/L, Ausblenden) | gleich, dazu Karten ziehen; Schlösser, Tore und Alarm sind dabei abgeschaltet; das Fenster „⋯“ **fehlt** |
+| Bearbeiten (Reihenfolge, Ausblenden); Größen sind fest (F148) | gleich, dazu Karten ziehen; Schlösser, Tore und Alarm sind dabei abgeschaltet |
 | Kamera-Reihenfolge (`entityOrder['__security:cameras']`) | wird gelesen, Ändern nur im Web |
 
 Face ID (Jannick, 22.12.2026): vor dem Entriegeln oder Öffnen eines Schlosses, dem Öffnen eines Garagentors und der

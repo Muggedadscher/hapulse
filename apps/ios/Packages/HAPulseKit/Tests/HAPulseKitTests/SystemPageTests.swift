@@ -159,8 +159,6 @@ import Testing
         }
         #expect(columns(3) == ["system_hero": 0, "system_monitor": 0, "activity": 1, "batteries": 2])
         #expect(columns(2) == ["system_hero": 0, "system_monitor": 0, "activity": 0, "batteries": 1])
-        #expect(SystemPage.span("activity", stored: nil) == 1)
-        #expect(SystemPage.span("activity", stored: .object(["activity": 9])) == 4)
     }
 
     @Test func theStartInWords() {

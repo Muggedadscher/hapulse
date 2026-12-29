@@ -56,7 +56,7 @@ export function AutomationGroupCard({ group: { category, items, active }, ...lis
   const t = useT();
   const title = groupText(category, t);
   return (
-    <Card className="auto-cat-card card--scroll-body">
+    <Card className="auto-cat-card">
       <div className="auto-cat-card__header">
         <span className="auto-cat-card__title">{title}</span>
         <span className="auto-cat-card__count">
@@ -65,7 +65,7 @@ export function AutomationGroupCard({ group: { category, items, active }, ...lis
             : t('automations.category.countAria', { active, total: items.length })}
         </span>
       </div>
-      <ul className="auto-cat-card__list card-scroll-body" aria-label={t('automations.category.listAria', { category: title })}>
+      <ul className="auto-cat-card__list" aria-label={t('automations.category.listAria', { category: title })}>
         {items.map((item) => (
           <AutomationRow key={item.id} item={item} {...list} />
         ))}

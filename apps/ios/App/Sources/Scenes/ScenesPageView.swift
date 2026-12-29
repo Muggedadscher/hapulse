@@ -4,7 +4,7 @@ import HAPulseUI
 
 /// The scenes page (web `pages/Scenes.tsx` in Glas, rules in `Home/ScenesPage.swift`): the tafel with the scene used
 /// last and three counts, a section per room with its scenes, last the scenes used lately; in the user's order
-/// (`sceneSectionOrder`, hidden ones left out, widths `sceneSectionSpans`) on the overview's grid. A tap runs a scene, a
+/// (`sceneSectionOrder`, hidden ones left out, widths `ScenesPage.span`) on the overview's grid. A tap runs a scene, a
 /// long press shows its menu, a room's heading opens the room. An admin edits the page (`Shell/PageEditing.swift`).
 struct ScenesPageView: View {
     @Environment(AppModel.self) private var model
@@ -40,7 +40,7 @@ struct ScenesPageView: View {
                     let ids = ScenesPage.sections(sections, order: c.strings("sceneSectionOrder"), hidden: c.strings("hiddenSceneSections"),
                                                   mobileHidden: c.strings("mobileHiddenSceneSections"), editing: editing, compact: sizeClass == .compact)
                     let columns = HomeGrid.columns(Double(width), narrowest: ScenesPage.minColumnWidth)
-                    let span = { (id: String) in ScenesPage.span(id, stored: c.customization["sceneSectionSpans"], columns: columns) }
+                    let span = { (id: String) in ScenesPage.span(id, columns: columns) }
                     let spans = ids.map(span)
                     OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, narrowest: ScenesPage.minColumnWidth) {
                         ForEach(ids, id: \.self) { id in
@@ -52,7 +52,7 @@ struct ScenesPageView: View {
                         }
                         .cardsReorderable()
                     }
-                    .pageReorder(.scenes, shown: ids, spans: spans, narrowest: ScenesPage.minColumnWidth, editing: editing, session: session)
+                    .pageReorder(.scenes, shown: ids, editing: editing, session: session)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     // a scene that ran moves up in the list, a new one slides in
                     .hpAnimation(HPMotion.smooth, value: usage.recent.map(\.entityId))
@@ -75,8 +75,7 @@ struct ScenesPageView: View {
             ScenesTafelCard(last: last, isActive: last.map { active.contains($0.id) } ?? false, count: list.items.count, today: usage.today,
                             rooms: list.areas.filter { $0 != ScenesPage.general }.count, now: now)
         case ScenesPage.activity:
-            ScenesActivityCard(items: usage.recent(tall: PageLayout.scenes.isTall(id, in: session.settings.customization, compact: sizeClass == .compact))
-                .compactMap { list.item($0.entityId) }, now: now)
+            ScenesActivityCard(items: usage.recent.compactMap { list.item($0.entityId) }, now: now)
         default:
             if let area = ScenesPage.areaId(section: id) {
                 let items = list.items.filter { $0.area == area }
@@ -303,7 +302,6 @@ private struct ScenesRoomSection: View {
                         .accessibilityIdentifier("hp.scenesPage.tile.\(item.id)")
                 }
             }
-            .hpCapped()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scenesPage.section.\(area)")

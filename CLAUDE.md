@@ -25,7 +25,7 @@ brauche upstream nicht mehr“); Regeln, die nur Upstream-Merges erleichtern (`[
   Komponenten ist das Fundament, auf dem Glas aufsetzt).
 - **Leistung (Wandtablet, F90):** Kein `:has(…)` vor einem Ziel ohne Klasse (`:has(.x) > :first-child`) und kein `:has()`
   auf `[style]` — Chromium berechnet sonst bei jeder Kleinigkeit die ganze Seite neu (500 ms auf dem Fire HD 8); stattdessen
-  eine Klasse in der Komponente setzen (`card--scroll-body`). Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
+  eine Klasse in der Komponente setzen. Wächter: `apps/dashboard/test/hasCost.test.ts`. Variablen, die
   sich beim Scrollen ändern, direkt auf das Element setzen, das sie liest, nie auf `.app-main` oder `:root` (sie vererben).
 - Vor jedem Push: `npm run typecheck && npm run build && npm test -w @hapulse/core`.
 - **Web-PR ändert Logik, die der App-Generator liest:** den Generator mitlaufen lassen
@@ -121,7 +121,9 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   für Auswahl und eine einzige Primäraktion da. Rot gibt es nur für Löschen und Ausschalten mit Folgen. Schalter sind
   iOS-Grün. Es gilt nur die Systemschrift.
 - **Riskante Aktionen** (Öffnen, Entriegeln, Alarm) fragen im Sheet nach und gehen nie per Wischen.
-- **Nicht wieder vorschlagen:** gleich hohes Raster, Zoom-„+“ über der Vorschaubild-Zeit, Pool-Kamerakachel,
+- **Kartengrößen sind fest** (29.12.2026, F148): kein S/M/L, keine Spalten- oder Höhenwahl, auch nicht in Räumen. Eine neue
+  Karte bekommt ihre Breite im Code (eine, zwei Spalten oder ganze Zeile), ihre Höhe ist die ihres Inhalts.
+- **Nicht wieder vorschlagen:** einstellbare Kartengrößen, gleich hohes Raster, Zoom-„+“ über der Vorschaubild-Zeit, Pool-Kamerakachel,
   Animation bei Sprung oder Suchlauf (Überblenden, Gleiten). Der schnelle Vorlauf des Videos bis zum Ziel ist dagegen
   gewollt (27.12.2026).
 
@@ -328,8 +330,9 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   aktiv, bis sich ein Mitglied ändert) und Netz/Solar gestapelt in der Energie-Karte. Nur Glas: eigene Körper der Karten
   in `components/glas/home/` (Hauptraum mit Lichtkreisen, Geräte als Kachel/Zeile, Klima und Rollläden mit Raumauswahl,
   `EnergyGlas` mit Tag/Woche/Monat über `ha/useEnergyWindow.ts`), Detail mit `LightBrightnessControl` und `Segment`,
-  Bearbeiten ab 900 px mit `SizeBar` (S/M/L, Feld `tallSections`, „⋯“ = `SizeSheet`, beide in `components/glas/edit/`
-  über den Hook `useGlasSectionEdit`), Kontextmenü auch an Szenen und Geräten (`GlasMenuTarget`). CSS in
+  Bearbeiten ab 900 px mit `EditBar` (ordnen, ausblenden, auf Telefonen ausblenden; `components/glas/edit/`, Hook
+  `useGlasSectionEdit`; **keine Größen**, seit F148 fest: `DEFAULT_SPANS` je Seite im Web, `PageLayout.swift` in der App;
+  `*SectionSpans`, `*SectionHeights` und `tallSections` bleiben gespeichert, ohne Wirkung), Kontextmenü auch an Szenen und Geräten (`GlasMenuTarget`). CSS in
   `styles/glas/{home,home-cards,home-lists,controls,detail,edit,nvr}.css`. Prüfungen `checks --part home`
   (`scripts/glas-checks-home.cjs`, steuert die Demo über `window.__hapulseDemo` aus `ha/demoControl.ts`). Seit F81
   (25.11.2026, User: „zu viel Leerraum“) ist die Übersicht ab 900 px außerhalb von Bearbeiten ein Masonry: kleine

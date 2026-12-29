@@ -201,7 +201,6 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
-        .hpCapped()
         .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }

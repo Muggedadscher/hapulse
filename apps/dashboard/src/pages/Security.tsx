@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from 'react';
-import { Camera, Shield, DoorOpen, Grid2x2, Activity, Scaling } from 'lucide-react';
+import { Camera, Shield, DoorOpen, Grid2x2, Activity } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { sortAlarmPanels, isGarageDoor } from '@hapulse/core'; // [fork] isGarageDoor
 import { useEntityStore } from '../stores/entityStore';
@@ -12,7 +12,6 @@ import { EditBadge } from '../components/ui/EditBadge';
 import { useT, type TKey } from '../i18n/useT';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
-import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../components/ui/SectionResize';
 import { SecurityTafel } from '../components/glas/tafel/SecurityTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
 import { AlarmPanelCard } from '../components/security/AlarmPanelCard';
 import { PeopleList } from '../components/security/PeopleList';
@@ -124,7 +123,7 @@ const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
   },
 };
 
-// [fork] Glas edit bar (K96): the card's name for the bar's group and the size window — the cards' titles, the same
+// [fork] Glas edit bar (K96): the card's name for the bar's group — the cards' titles, the same
 // words as the hide labels above (the hero is their "Overview")
 const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   security_hero: 'nav.overview',
@@ -140,8 +139,6 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   motion: 'security.section.label.motion',
 };
 
-const MAX_COLS = 4;
-
 const DEFAULT_SPANS: Record<string, number> = {
   security_hero: 2,
   door:          2, // [fork]
@@ -156,84 +153,14 @@ const DEFAULT_SPANS: Record<string, number> = {
   motion:        1,
 };
 
-function getSpan(id: string, stored: Record<string, number>): number {
-  return stored[id] ?? DEFAULT_SPANS[id] ?? 1;
+function getSpan(id: string): number {
+  return DEFAULT_SPANS[id] ?? 1;
 }
 
 function spanClass(span: number): string {
   if (span >= 4) return 'overview-grid__cell--span-4';
-  if (span === 3) return 'overview-grid__cell--span-3';
   if (span === 2) return 'overview-grid__cell--span-2';
   return '';
-}
-
-// ---------------------------------------------------------------------------
-// SpanDots + ResizeHandle (same pattern as Scenes / Automations)
-// ---------------------------------------------------------------------------
-
-function SpanDots({ span }: { span: number }) {
-  return (
-    <div className="overview-span-dots" aria-hidden="true">
-      {Array.from({ length: MAX_COLS }, (_, i) => (
-        <span
-          key={i}
-          className={`overview-span-dot${i < span ? ' overview-span-dot--filled' : ''}`}
-        />
-      ))}
-    </div>
-  );
-}
-
-function ResizeHandle({
-  id, span, onCommit,
-}: {
-  id: string;
-  span: number;
-  onCommit: (id: string, newSpan: number) => void;
-}) {
-  const t = useT();
-
-  function handlePointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    e.preventDefault();
-    e.stopPropagation();
-    const btn = e.currentTarget;
-    btn.setPointerCapture(e.pointerId);
-    const sectionEl = btn.closest('[data-section]') as HTMLElement | null;
-    const gridEl    = btn.closest('.overview-grid') as HTMLElement | null;
-    if (!sectionEl || !gridEl) return;
-    const gridItem  = sectionEl.parentElement as HTMLElement;
-    const colWidth  = gridEl.getBoundingClientRect().width / MAX_COLS;
-    const startX    = e.clientX;
-    const startSpan = span;
-    let previewSpan = startSpan;
-    function onMove(me: PointerEvent) {
-      const delta = Math.round((me.clientX - startX) / colWidth);
-      const next  = Math.max(1, Math.min(MAX_COLS, startSpan + delta));
-      if (next !== previewSpan) {
-        previewSpan = next;
-        gridItem.style.gridColumn = next >= MAX_COLS ? '1 / -1' : next > 1 ? `span ${next}` : '';
-      }
-    }
-    function onUp() {
-      document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerup', onUp);
-      gridItem.style.gridColumn = '';
-      onCommit(id, previewSpan);
-    }
-    document.addEventListener('pointermove', onMove);
-    document.addEventListener('pointerup', onUp);
-  }
-  return (
-    <button
-      type="button"
-      className="overview-resize-handle"
-      onPointerDown={handlePointerDown}
-      aria-label={t('columnResize.ariaLabel', { span, max: MAX_COLS })}
-      title={t('columnResize.title', { span, max: MAX_COLS })}
-    >
-      <Scaling size={12} strokeWidth={2.5} />
-    </button>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -251,8 +178,6 @@ export function Security() {
   const securitySectionOrder = useSettingsStore(useShallow((s) => s.customization.securitySectionOrder));
   const hiddenSecuritySections = useSettingsStore(useShallow((s) => s.customization.hiddenSecuritySections));
   const mobileHiddenSecuritySections = useSettingsStore(useShallow((s) => s.customization.mobileHiddenSecuritySections));
-  const securitySectionSpans = useSettingsStore(useShallow((s) => s.customization.securitySectionSpans));
-  const securitySectionHeights = useSettingsStore(useShallow((s) => s.customization.securitySectionHeights));
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
   const editMode = useUIStore((s) => s.editMode);
   const hasNvr = useNvrConfigured(); // [fork] Sentinel NVR section only with a configured connection
@@ -354,32 +279,14 @@ export function Security() {
     updateCustomization({ mobileHiddenSecuritySections: next });
   }, [mobileHiddenSecuritySections, updateCustomization]);
 
-  const handleSpanChange = useCallback((id: string, newSpan: number) => {
-    updateCustomization({
-      securitySectionSpans: { ...securitySectionSpans, [id]: newSpan },
-    });
-  }, [securitySectionSpans, updateCustomization]);
-
-  const handleHeightChange = useCallback((id: string, newLevel: number) => {
-    updateCustomization({
-      securitySectionHeights: { ...securitySectionHeights, [id]: newLevel },
-    });
-  }, [securitySectionHeights, updateCustomization]);
-
   const handleReorder = useCallback((newOrder: string[]) => {
     updateCustomization({ securitySectionOrder: newOrder });
   }, [updateCustomization]);
 
-  // [fork] Glas edit bar (plan docs/glas/PLAN-ETAPPE-5.md K96): S / M / L, ‹ › and "⋯" as on the overview
+  // [fork] Glas edit bar (plan docs/glas/PLAN-ETAPPE-5.md K96): ‹ ›, the eye and the phone as on the overview
   const glasEdit = useGlasSectionEdit({
-    page: 'security',
-    spansField: 'securitySectionSpans',
-    heightsField: 'securitySectionHeights',
     visibleIds,
     onReorder: handleReorder,
-    spanOf: (id) => getSpan(id, securitySectionSpans),
-    heightOf: (id) => getHeightLevel(id, securitySectionHeights),
-    onSpan: handleSpanChange,
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
 
@@ -497,11 +404,7 @@ export function Security() {
         {visibleIds.map((id) => {
           const isHidden       = hiddenSecuritySections.includes(id);
           const isMobileHidden = mobileHiddenSecuritySections.includes(id);
-          const currentSpan = getSpan(id, securitySectionSpans);
-          const sc          = spanClass(currentSpan);
-          const currentHeight = getHeightLevel(id, securitySectionHeights);
-          const hc            = heightClass(currentHeight);
-          const tall          = glasEdit.isTall(id); // [fork] Glas L: taller from 900 px (K96); a height cap wins
+          const sc          = spanClass(getSpan(id));
           const widget      = renderWidget(id);
 
           if (!widget) return null;
@@ -510,7 +413,7 @@ export function Security() {
             return (
               <div
                 key={id}
-                className={['overview-grid__cell', sc, hc, isHidden ? 'overview-grid__cell--hidden' : '', isMobileHidden ? 'section-mobile-hidden' : '', tall ? 'g-tall' : '' /* [fork] */].filter(Boolean).join(' ')}
+                className={['overview-grid__cell', sc, isHidden ? 'overview-grid__cell--hidden' : '', isMobileHidden ? 'section-mobile-hidden' : ''].filter(Boolean).join(' ')}
                 data-section={id}
               >
                 {widget}
@@ -519,9 +422,9 @@ export function Security() {
           }
 
           return (
-            <SortableItem key={id} id={id} editMode={editMode} className={tall ? `${sc} g-tall` : sc}>{/* [fork] g-tall */}
+            <SortableItem key={id} id={id} editMode={editMode} className={sc}>
               <div
-                className={['overview-grid__cell', 'overview-grid__cell--editing', hc, isHidden ? 'overview-grid__cell--hidden' : ''].filter(Boolean).join(' ')}
+                className={['overview-grid__cell', 'overview-grid__cell--editing', isHidden ? 'overview-grid__cell--hidden' : ''].filter(Boolean).join(' ')}
                 data-section={id}
               >
                 <div className="edit-section-outline">{widget}</div>
@@ -535,11 +438,7 @@ export function Security() {
                     isMobileHidden ? t(SECTION_TOGGLE_KEYS[id].showMobile) : t(SECTION_TOGGLE_KEYS[id].hideMobile)
                   }
                 />
-                <SpanDots span={currentSpan} />
-                <ResizeHandle id={id} span={currentSpan} onCommit={handleSpanChange} />
-                <HeightDots level={currentHeight} />
-                <HeightHandle id={id} level={currentHeight} onCommit={handleHeightChange} />
-                {glasEdit.renderBar(id, { // [fork] Glas: one bar instead of the badges and handles above (K96)
+                {glasEdit.renderBar(id, { // [fork] Glas: one bar instead of the badge above (K96)
                   hidden: isHidden,
                   hideLabel: t(SECTION_TOGGLE_KEYS[id].hide),
                   onToggleHidden: () => handleToggleHidden(id),
@@ -552,7 +451,6 @@ export function Security() {
           );
         })}
       </SortableGrid>
-      {glasEdit.sheet}{/* [fork] Glas "⋯": the classic values of one card (K96) */}
     </div>
   );
 }

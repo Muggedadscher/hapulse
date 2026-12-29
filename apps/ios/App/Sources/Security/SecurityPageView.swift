@@ -5,7 +5,7 @@ import SentinelKit
 
 /// The security page (web `pages/Security.tsx` in Glas, rules in `Home/SecurityPage.swift`): the tafel with the alarm,
 /// the people and the protections, then the cards in the user's order (`securitySectionOrder`, hidden ones left out,
-/// widths `securitySectionSpans`) on the overview's grid: cameras, people, the front door, locks, garage doors, doors,
+/// widths `SecurityPage.span`) on the overview's grid: cameras, people, the front door, locks, garage doors, doors,
 /// windows, motion, and the alarm card with its modes (`AlarmPanelCard`). Locks and garage doors act like in their windows
 /// (`lockRequests`, `doorRequests`), with "all" buttons; unlocking and opening ask and then want Face ID. With Sentinel
 /// its cameras and events stand in place of Home Assistant's. An admin edits the page (`Shell/PageEditing.swift`).
@@ -39,9 +39,9 @@ struct SecurityPageView: View {
                     let ids = SecurityPage.sections(lists, editing: editing, nvr: sentinel, alarmCard: true, nvrCard: true,
                                                     order: c.strings("securitySectionOrder"), hidden: c.strings("hiddenSecuritySections"),
                                                     mobileHidden: c.strings("mobileHiddenSecuritySections"), compact: sizeClass == .compact)
-                    let spans = ids.map { SecurityPage.span($0, stored: c.customization["securitySectionSpans"]) }
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize,
-                                 spans: spans) {
+                    let spans = ids.map { SecurityPage.span($0) }
+                    // while editing in their order, so that a card moved with an arrow is seen to move
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, fills: !editing) {
                         ForEach(ids, id: \.self) { id in
                             PageEditCard(.security, id, shown: ids, editing: editing, scope: "hp.securityPage", acts: true) {
                                 card(id, lists, client: client, now: now)
@@ -49,7 +49,7 @@ struct SecurityPageView: View {
                         }
                         .reorderable()
                     }
-                    .pageReorder(.security, shown: ids, spans: spans, editing: editing, session: session)
+                    .pageReorder(.security, shown: ids, editing: editing, session: session)
                 }
             }
         }
@@ -124,9 +124,6 @@ struct SecurityHead: View {
         .padding(.leading, 4)
     }
 }
-
-/// The row "Alle …" above a list (44) and the gap below it: it does not scroll with a list whose height is limited.
-private let allButtons: CGFloat = 54
 
 /// A head and what belongs to it, 10 apart.
 private struct SecuritySection<Content: View>: View {
@@ -326,7 +323,6 @@ private struct SecurityLocksCard: View {
                 ForEach(locks, id: \.entityId) { e in LockRow(entity: e, request: $request) }
             }
             .hpRowsMove(locks.map(\.entityId))
-            .hpCapLess(allButtons)
         }
     }
 }
@@ -360,7 +356,6 @@ private struct SecurityGarageCard: View {
                 ForEach(garages, id: \.entityId) { e in GarageRow(entity: e, request: $request) }
             }
             .hpRowsMove(garages.map(\.entityId))
-            .hpCapLess(allButtons)
         }
     }
 }
@@ -463,7 +458,6 @@ private struct SecurityCamerasCard: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
                     ForEach(cameras, id: \.entityId) { cam in tile(cam, tick: tick, l) }
                 }
-                .hpCapped()
             }
         }
     }

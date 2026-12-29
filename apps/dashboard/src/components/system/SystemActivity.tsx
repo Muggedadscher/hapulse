@@ -86,7 +86,7 @@ export function SystemActivityCard({ entities, registries, hidden, limit, onOpen
   const items = recentChanges(entities, hidden, limit);
   if (items.length === 0) return null;
   return (
-    <Card className="activity-card card--scroll-body">
+    <Card className="activity-card">
       <SystemCardTitle block="activity-card" icon={<Activity size={18} strokeWidth={2} />} title={t('home.activity.title')} onOpen={onAll} />
       <ChangeList items={items} registries={registries} onOpen={onOpen} />
     </Card>

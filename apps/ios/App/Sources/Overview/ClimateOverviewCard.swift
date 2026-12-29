@@ -52,7 +52,6 @@ struct ClimateOverviewCard: View {
             }
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .hpCapped()
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }

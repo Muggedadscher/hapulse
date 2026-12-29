@@ -438,18 +438,6 @@
   white-space: nowrap;
 }
 
-/* ---- A capped section (S/M/L, Page.css "Fallback"): the whole card scrolls under its sticky first part, which then
-   carries the top padding and the card's colour, so nothing peeks above it ---- */
-:root[data-style='glas'] .overview-grid__cell[class*='section-h-'] .card.g-tafel {
-  padding-top: 0;
-}
-
-:root[data-style='glas'] .overview-grid__cell[class*='section-h-'] .card.g-tafel > :first-child {
-  margin: 0 -16px;
-  padding: 16px 16px 0;
-  background: var(--bg-card);
-}
-
 /* ---- Forced colours: the inks are gone, so a cell or note that differs keeps its mark in `Highlight` ---- */
 @media (forced-colors: active) {
   :root[data-style='glas']
