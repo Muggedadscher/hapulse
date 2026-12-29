@@ -47,8 +47,8 @@ run() { # scheme, target, folder
   local job=$!
   # stops only this run when the disk gets tight
   while kill -0 $job 2>/dev/null; do
-    if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt 10 ]; then
-      echo "less than 10 GB free, run stopped"; pkill -P $job xcodebuild || kill $job; break
+    if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt 12 ]; then
+      echo "less than 12 GB free, run stopped"; pkill -P $job xcodebuild || kill $job; break
     fi
     sleep 5
   done
