@@ -399,8 +399,8 @@ final class Witness: NSObject, XCTestObservation {
     }
     func testCaseWillStart(_ test: XCTestCase) { MainActor.assumeIsolated { Cost.start() } }
     func testCaseDidFinish(_ test: XCTestCase) {
-        let seconds = test.testRun?.testDuration ?? 0
-        MainActor.assumeIsolated { print(String(format: "COST %@ %.1f s: %@", test.name, seconds, Cost.line)) }
+        let (name, seconds) = (test.name, test.testRun?.testDuration ?? 0)
+        MainActor.assumeIsolated { print(String(format: "COST %@ %.1f s: %@", name, seconds, Cost.line)) }
     }
     func testSuiteDidFinish(_ suite: XCTestSuite) { Shot.finish() }
 
