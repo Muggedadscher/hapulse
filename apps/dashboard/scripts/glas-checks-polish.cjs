@@ -4,8 +4,9 @@
 // Blocks: polishHover (K108: after a tap every control shows its resting state — on touch screens no hover tint
 // stays; in forced colours the tiles and buttons of the windows keep an edge), polishContrast (K109: contrast on the
 // screen), polishPerf (K110: scrolling the overview at 4× CPU slowdown, reported), polishReduced
-// (GLAS-DESIGN §6.4: reduced motion everywhere), polishPreview (K111: the Glas rows read-only for non-admins) and
-// polishTransitions (K107: page changes as view transitions). The checks run in
+// (GLAS-DESIGN §6.4: reduced motion everywhere), polishPreview (K111: the Glas rows read-only for non-admins),
+// polishTransitions (K107: page changes as view transitions) and polishStates (F149: rows that glide, states that fade,
+// numbers that count, charts that wait until they are seen). The checks run in
 // real time like the page checks.
 
 module.exports = function polish(h) {
@@ -1731,6 +1732,98 @@ module.exports = function polish(h) {
       res.problems = bad;
       out.polishTransitions = res;
       out.polishTransitionsOk = bad.length === 0;
+    });
+
+    // ---- F149: a list's rows glide to their new places, a changed state fades, the energy page's numbers count and its
+    //      charts wait until they are seen; with reduced motion everything stands there at once ----
+    await block('polishStates', async () => {
+      const res = {};
+      const bad = [];
+      const want = (ok, msg) => {
+        if (!ok) bad.push(msg);
+      };
+      /** Runs `[id, patch]` on the demo and returns per frame top, opacity and text of the marked elements. */
+      const film = (page, patches) => ev(page, (list) => new Promise((done) => {
+        const frames = [];
+        const marked = [...document.querySelectorAll('[data-chk]')];
+        const shot = () => frames.push(Object.fromEntries(marked.map((el) => [el.dataset.chk,
+          { top: Math.round(el.getBoundingClientRect().top), opacity: +getComputedStyle(el).opacity, text: el.textContent.trim() }])));
+        const t0 = performance.now();
+        shot();
+        for (const [id, p] of list) window.__hapulseDemo.patch(id, p);
+        (function step() {
+          shot();
+          if (performance.now() - t0 < 1000) requestAnimationFrame(step);
+          else done(frames);
+        })();
+      }), patches);
+      const between = (frames, key) => {
+        const a = frames[0][key].top, b = frames[frames.length - 1][key].top;
+        return frames.filter((f) => f[key].top > Math.min(a, b) + 2 && f[key].top < Math.max(a, b) - 2).length;
+      };
+      for (const reduce of [false, true]) {
+        const name = reduce ? 'reduced' : 'moving';
+        let o = await open('desktop', 'glas', '/security', { reduce });
+        try {
+          const sensor = await ev(o.page, () => {
+            const list = [...document.querySelectorAll('.motion-list')].find((l) => l.children.length > 1);
+            const lock = document.querySelector('.locks-row');
+            if (!list || !lock) return null;
+            const last = list.lastElementChild;
+            last.dataset.chk = 'row';
+            list.firstElementChild.dataset.chk = 'first';
+            last.querySelector('.motion-list__pill').dataset.chk = 'pill';
+            const nameOf = (id) => window.__hapulseDemo.entity(id).attributes.friendly_name || '';
+            return window.__hapulseDemo.ids().find((id) => id.startsWith('binary_sensor.') && nameOf(id) && last.textContent.includes(nameOf(id)));
+          });
+          want(!!sensor, `${name}: no list with two sensors`);
+          if (sensor) {
+            const f = await film(o.page, [[sensor, { state: 'on' }]]);
+            const end = f[f.length - 1];
+            res[name] = { row: [f[0].row.top, end.row.top], between: between(f, 'row'), pill: Math.min(...f.map((x) => x.pill.opacity)) };
+            want(end.row.top < f[0].row.top && end.first.top > f[0].first.top, `${name}: the open one is not on top ${JSON.stringify(res[name])}`);
+            want(reduce ? res[name].between === 0 : res[name].between >= 3, `${name}: rows ${JSON.stringify(res[name])}`);
+            want(reduce ? res[name].pill === 1 : res[name].pill < 0.6 && end.pill.opacity === 1, `${name}: pill ${JSON.stringify(res[name])}`);
+          }
+        } finally {
+          await o.close();
+        }
+
+        o = await open('phone', 'glas', '/energy', { reduce });
+        try {
+          const charts = () => ev(o.page, () => [...document.querySelectorAll('.en-chart, .en-bat__chart, .energy-devices__list')].map((el) => ({
+            seen: el.hasAttribute('data-g-seen'), below: el.getBoundingClientRect().top > window.innerHeight,
+            paused: el.getAnimations({ subtree: true }).filter((a) => a.playState === 'paused').length })));
+          const before = await charts();
+          want(before.length >= 3 && before.every((c) => c.seen !== c.below), `${name}: charts at the start ${JSON.stringify(before)}`);
+          const values = await ev(o.page, (week) => new Promise((done) => {
+            const el = document.querySelector('.g-tafel__value');
+            const seen = [el.textContent];
+            [...document.querySelectorAll('.g-tafel [role="radio"], .g-tafel [role="tab"], .g-tafel button')].find((b) => b.textContent.trim() === week)?.click();
+            const t0 = performance.now();
+            (function step() {
+              if (seen[seen.length - 1] !== el.textContent) seen.push(el.textContent);
+              if (performance.now() - t0 < 1200) requestAnimationFrame(step);
+              else done(seen);
+            })();
+          }), DE['energy.period.week']);
+          res[`${name} numbers`] = values.length;
+          want(reduce ? values.length === 2 : values.length >= 5, `${name}: numbers ${JSON.stringify(values)}`);
+          for (let i = 0; i < before.length; i++) {
+            await ev(o.page, (n) => document.querySelectorAll('.en-chart, .en-bat__chart, .energy-devices__list')[n]
+              .scrollIntoView({ block: 'center', behavior: 'instant' }), i);
+            await sleep(150);
+          }
+          await sleep(900);
+          const after = await charts();
+          want(after.every((c) => c.seen && c.paused === 0), `${name}: charts once seen ${JSON.stringify(after)}`);
+        } finally {
+          await o.close();
+        }
+      }
+      res.problems = bad;
+      out.polishStates = res;
+      out.polishStatesOk = bad.length === 0;
     });
 
     out.polishPageErrors = pageErrors;

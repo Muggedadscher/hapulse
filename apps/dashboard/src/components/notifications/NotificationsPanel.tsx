@@ -5,6 +5,7 @@ import { useConnectionStore } from '../../stores/connectionStore';
 import { callService, subscribeNotifications } from '../../ha/service';
 import { useT } from '../../i18n/useT';
 import { SwipeRow } from '../glas/SwipeRow'; // [fork] Glas: swipe a row to dismiss it (docs/glas/PLAN-ETAPPE-3.md K59)
+import { RowsMotion } from '../glas/RowsMotion'; // [fork]
 import './NotificationsPanel.css';
 
 // ---------------------------------------------------------------------------
@@ -140,6 +141,7 @@ function Panel({ panelRef, style, notifications, onDismiss, onDismissAll }: Pane
           </div>
         )}
         {count > 0 && <p className="g-notes__hint">{t('glas.swipe.hint')}</p>}{/* [fork] Glas: the swipe hint */}
+        <RowsMotion of={panelRef} within=".notifications-panel__list" order={notifications.map((n) => n.notificationId).join()} />{/* [fork] */}
       </div>
     </div>,
     document.body

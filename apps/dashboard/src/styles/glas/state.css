@@ -1,0 +1,111 @@
+/* [fork] Glas — states that glide and charts that wait until they are seen, as in the native app. The words and symbols
+   fade in components/glas/StateSpan.tsx, rows move in components/glas/RowsMotion.tsx. */
+
+/* ---- Colours of a state ---- */
+:root[data-style='glas'] :is(.locks-row__icon, .garage-row__icon, .motion-list__icon, .motion-list__pill, .g-tafel__badge) {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+:root[data-style='glas'] :is(.locks-row__state, .garage-row__state, .people-list__location, .g-tafel__title) {
+  transition: color 250ms ease;
+}
+
+:root[data-style='glas'] .g-tafel__cell :is(.g-tafel__label > svg, .g-tafel__value) {
+  transition: color 250ms ease;
+}
+
+:root[data-style='glas'] .people-list__status-dot {
+  transition: background-color 250ms ease;
+}
+
+/* ---- Charts: paused at their start until `data-g-seen` (components/glas/useSeen.ts) ---- */
+@keyframes g-draw-across {
+  from {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  to {
+    clip-path: inset(-8px);
+  }
+}
+
+@keyframes g-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes g-fill-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+:root[data-style='glas'] .energy-page .en-chart:not([data-g-seen]) .en-chart__col {
+  animation-play-state: paused;
+}
+
+:root[data-style='glas'] .energy-page .energy-device__bar {
+  transform-origin: 0 50%;
+  animation: g-fill-across 600ms var(--g-spring-smooth) backwards;
+}
+
+:root[data-style='glas'] .energy-page .energy-devices__list:not([data-g-seen]) .energy-device__bar {
+  animation-play-state: paused;
+}
+
+:root[data-style='glas'] :is(.entity-detail__chart, .entity-detail__timeline, .en-bat__area, .en-bat__line, .g-bat-trend__area, .g-bat-trend__line) {
+  animation: g-draw-across 600ms ease-out backwards;
+}
+
+:root[data-style='glas'] :is(.en-bat__chart, .g-bat-trend):not([data-g-seen]) :is(.en-bat__area, .en-bat__line, .g-bat-trend__area, .g-bat-trend__line) {
+  animation-play-state: paused;
+}
+
+/* ---- The overview's grey shapes fade away over the cards that come (pages/Home.tsx) ---- */
+:root[data-style='glas'] .home-page--arriving {
+  position: relative;
+}
+
+:root[data-style='glas'] .stagger-rise > .g-start--leaving {
+  position: absolute;
+  right: 0;
+  left: 0;
+  animation: g-fade-out 200ms ease 0ms both;
+  pointer-events: none;
+}
+
+:root[data-style='glas'] .g-avatar__dot {
+  animation: g-pop-in 350ms var(--g-spring-snappy) backwards;
+}
+
+/* ---- Assistant: a new message comes up from the field ---- */
+@keyframes g-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+:root[data-style='glas'] .assistant-msg--new {
+  animation: g-msg-in 400ms var(--g-spring-smooth) backwards;
+}
+
+/* ---- Sign-in: a message fades in ---- */
+:root[data-style='glas'] .onboarding__error {
+  animation: g-fade-in 250ms ease backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] :is(.entity-detail__chart, .entity-detail__timeline, .en-bat__area, .en-bat__line, .g-bat-trend__area, .g-bat-trend__line),
+  :root[data-style='glas'] .energy-page .energy-device__bar,
+  :root[data-style='glas'] :is(.g-avatar__dot, .assistant-msg--new, .onboarding__error) {
+    animation: none;
+  }
+
+  :root[data-style='glas'] .stagger-rise > .g-start--leaving {
+    display: none;
+  }
+}

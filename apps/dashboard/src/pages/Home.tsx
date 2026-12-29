@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { HomeTitle } from '../components/home/HomeTitle';
-import { HomeStart } from '../components/home/HomeStart'; // [fork]
+import { HomeStart, useStartLeaving } from '../components/home/HomeStart'; // [fork]
 import { ScenesCard } from '../components/home/ScenesCard';
 import { HeroRoomCard, mostActive } from '../components/home/HeroRoomCard';
 import { DevicesCard } from '../components/home/DevicesCard';
@@ -18,6 +18,7 @@ import { HintsCard, HintWindows } from '../components/home/HintsCard'; // [fork]
 import type { HintWindow } from '../components/home/HintsCard'; // [fork]
 import { useHints } from '../components/home/useHints'; // [fork]
 import { EnergyGlas } from '../components/glas/home/EnergyGlas'; // [fork] Glas Etappe 4, K75
+import { RowsMotion } from '../components/glas/RowsMotion'; // [fork]
 import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork] Glas: cards keep their own height
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K78, K96)
 import { SummaryChipsBar } from '../components/home/SummaryChipsBar';
@@ -388,10 +389,11 @@ export function Home() {
 
   // [fork] Glas: masonry outside edit mode (from the page's two columns on: cards keep their own height, the next one closes up)
   const pageRef = useRef<HTMLDivElement>(null);
-  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')], 480);
+  useGlasMasonry(pageRef, !editMode, [visibleIds.join(','), started], 480);
+  const leaving = useStartLeaving(pageRef, started);
 
   return (
-    <div ref={pageRef} className="page home-page stagger-rise">
+    <div ref={pageRef} className={`page home-page stagger-rise${leaving === null ? '' : ' home-page--arriving'}`}>
       {/* Title row: the home's name + (mobile) bell/avatar + edit toggle.
           Uses the shared PageHeaderActions so the placement matches every other page. */}
       <div className="home-page__header">
@@ -475,10 +477,12 @@ export function Home() {
           );
         })}
       </SortableGrid>}
+      <RowsMotion of={pageRef} within=".overview-grid" order={visibleIds.join()} height={false} fade={false} off={editMode || !started} />{/* [fork] the hints come or go */}
 
       <ClimateAllModal open={climateModalOpen} onClose={() => setClimateModalOpen(false)} />
       <BlindsAllModal open={blindsModalOpen} onClose={() => setBlindsModalOpen(false)} />
       <HintWindows target={hintWindow} onClose={() => setHintWindow(null)} />{/* [fork] */}
+      {leaving !== null && <HomeStart heroClass={spanClass(getSpan('hero'))} leaving={leaving} />}{/* [fork] last: the page's own grid comes first */}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { Card } from '../ui/Card';
 import { useT, useLocale } from '../../i18n/useT'; // [fork] useLocale
 import { formatNumber } from '@hapulse/core'; // [fork]
 import { Segment } from '../glas/Segment'; // [fork]
+import { seen } from '../glas/seen'; // [fork]
 import type { TKey } from '../../i18n/useT';
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import './EnergyCards.css';
@@ -100,7 +101,7 @@ export function EnergyDevicesCard({ dashboard }: { dashboard: EnergyDashboard })
       {dashboard.devices.length === 0 ? (
         <p className="energy-empty">{t('energy.devices.empty')}</p>
       ) : (
-        <ul className="energy-devices__list">
+        <ul className="energy-devices__list" ref={seen /* [fork] the bars fill once the card is in view */}>
           {dashboard.devices.map((d) => (
             <li key={d.id} className="energy-device">
               <span className="energy-device__name">{d.name}</span>

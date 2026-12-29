@@ -17,6 +17,7 @@ import { relativeTime } from '../security/roomUtils';
 import { callService } from '../../ha/service';
 import { useT } from '../../i18n/useT';
 import { createdMs, newestFirst } from './notificationOrder';
+import { RowsMotion } from './RowsMotion';
 import { SwipeRow } from './SwipeRow';
 
 interface NotificationsSheetProps {
@@ -119,6 +120,7 @@ export function NotificationsSheet({ open, onClose, notifications, returnFocus }
             <p className="g-notes__hint">{t('glas.swipe.hint')}</p>
           </>
         )}
+        <RowsMotion of={rootRef} within=".g-notes__list" order={rows.map((n) => n.notificationId).join()} height="sheet" />
       </div>
     </Modal>
   );

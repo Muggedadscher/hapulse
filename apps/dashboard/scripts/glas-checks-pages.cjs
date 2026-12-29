@@ -756,7 +756,7 @@ module.exports = function pages(h) {
             const runs = { disarmed: await tafel(page) };
             for (const [st, key] of [['armed_home', 'armed'], ['triggered', 'triggered']]) {
               await ev(page, (s2) => window.__hapulseDemo.patch('alarm_control_panel.home', { state: s2 }), st);
-              await sleep(200);
+              await sleep(450); // the colour glides (state.css)
               runs[key] = await tafel(page);
             }
             await ev(page, () => window.__hapulseDemo.patch('alarm_control_panel.home', { state: 'disarmed' }));
@@ -1707,7 +1707,7 @@ module.exports = function pages(h) {
             for (const [st, want] of [['disarmed', label], ['armed_home', green], ['armed_away', green], ['armed_night', green],
               ['armed_vacation', green], ['arming', label], ['pending', red], ['triggered', red]]) {
               await patch(ALARM, { state: st });
-              await sleep(200);
+              await sleep(450); // the colour glides (state.css)
               hero[st] = (await ev(page, () => {
                 const e = document.querySelector('.security-page .security-hero-card .g-tafel__title');
                 return e && getComputedStyle(e).color;
