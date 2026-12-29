@@ -145,6 +145,8 @@ final class PushCenter: NSObject {
             guard (try? await service.register(mine)) != nil else { return } // the next time the app comes to the front
             known.noteTold(mine, user: user)
             await cards.again()
+        } else {
+            await cards.tell()
         }
     }
 
