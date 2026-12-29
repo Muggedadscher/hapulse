@@ -51,6 +51,7 @@ struct DeviceHistory: View {
                 }
             }
         }
+        .hpArrives(loaded == nil)
         .task(id: Request(id: device.id, range: range, connected: connected)) {
             // without a connection the last series stays; only a detail opened offline says that nothing came
             guard connected || store.loaded?.id != device.id else { return }
@@ -153,6 +154,7 @@ struct ActivityList: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let collapsed = 6, most = 40
 
@@ -177,7 +179,9 @@ struct ActivityList: View {
                 }
             }
             if entries.count > Self.collapsed {
-                Button(l.t(expanded ? "entityDetail.showLess" : "entityDetail.showMore")) { expanded.toggle() }
+                Button(l.t(expanded ? "entityDetail.showLess" : "entityDetail.showMore")) {
+                    withAnimation(reduceMotion ? nil : HPMotion.smooth) { expanded.toggle() }
+                }
                     .hpText(.subhead, weight: .semibold)
                     .foregroundStyle(.accentPart(.accentInk))
                     .frame(minHeight: 44)

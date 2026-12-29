@@ -9,7 +9,7 @@ import { ChevronRight } from 'lucide-react';
 
 export function SystemList({ label, children }: { label?: string | undefined; children: ReactNode }) {
   return (
-    <ul className="g-sys-list card-scroll-body" aria-label={label}>
+    <ul className="g-sys-list" aria-label={label}>
       {children}
     </ul>
   );

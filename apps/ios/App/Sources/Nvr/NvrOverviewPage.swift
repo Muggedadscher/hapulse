@@ -61,6 +61,7 @@ struct NvrOverviewPage: View {
             }
         }
         .refreshable { [store] in if let client { await Task { await store.refresh(client) }.value } }
+        .hpArrives(store.phase == .ready)
         .followsSentinel(every: 10)
         .sheet(item: $sheet) { which in
             switch which {
@@ -306,11 +307,13 @@ private struct NvrHistogramCard: View {
                                     .frame(maxWidth: 14)
                                     // an hour without events is a small stub, as in the web
                                     .frame(height: max(3, 150 * Double(values[h]) / top))
+                                    .hpGrow(delay: Double(h) * 0.014)
                             }
                             .frame(maxWidth: .infinity)
                         }
                     }
                     .frame(height: 150)
+                    .hpGrowsInView()
                     .hpAnimation(HPMotion.snappy, value: values)
                     .overlay(alignment: .bottom) { Rectangle().fill(.glas(.sepStrong)).frame(height: 1) }
                     marks(l)
@@ -406,6 +409,7 @@ private struct NvrStorageCard: View {
             }
         }
         .frame(height: 10)
+        .hpDrawsAcross()
         .background(.glas(.fill))
         .clipShape(Capsule())
         .accessibilityHidden(true)

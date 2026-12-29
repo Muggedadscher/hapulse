@@ -40,6 +40,7 @@ struct SystemPageView: View {
         .onGeometryChange(for: Int.self) { [inset = sizeClass == .compact ? 32.0 : 40.0] in
             HomeGrid.columns(Double($0.size.width) - inset)
         } action: { columns = $0 }
+        .hpArrives(session.loaded)
         .pageEditButton($editing, available: session.loaded, scope: "hp.system")
         .systemHome($home)
         .task(id: TrendRequest(ids: batteryIds, connected: connected)) {
@@ -85,25 +86,24 @@ struct SystemPageView: View {
         }
         let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"), editing: editing)
         let shown = sections(monitor: !rows.isEmpty)
-        let spans = shown.map { SystemPage.span($0, stored: c.customization["systemSectionSpans"]) }
-        let rowsOf = { (id: String) in (compact ? 5 : 10) * (PageLayout.system.isTall(id, in: c.customization, compact: compact) ? 2 : 1) }
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans) {
+        let most = compact ? 5 : 10
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
             ForEach(shown, id: \.self) { id in
                 PageEditCard(.system, id, shown: shown, editing: editing, scope: "hp.system") {
                     switch id {
                     case "system_hero":
                         SystemTafelCard(tafel: tafel, low: batteries.filter(\.isLow).count,
                                         out: session.unavailable(l, home)) { route = $0 }
-                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: rowsOf(id)), now: now, surface: .card) { route = .activity }
+                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: most), now: now, surface: .card) { route = .activity }
                     case "system_monitor": SystemMonitorCard(rows: rows)
-                    case "batteries": BatteriesCard(batteries: batteries, limit: rowsOf(id), home: home, trends: trends) { route = .batteries }
+                    case "batteries": BatteriesCard(batteries: batteries, limit: most, home: home, trends: trends) { route = .batteries }
                     default: EmptyView()
                     }
                 }
             }
             .reorderable()
         }
-        .pageReorder(.system, shown: shown, spans: spans, editing: editing, session: session)
+        .pageReorder(.system, shown: shown, editing: editing, session: session)
     }
 }
 
@@ -202,7 +202,6 @@ private struct SystemTafelCard: View {
         // each line at its full height: else the head gives way to the lines below when both wrap at the largest text sizes
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hpCapped()
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .contain)

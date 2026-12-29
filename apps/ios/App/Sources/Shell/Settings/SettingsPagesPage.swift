@@ -111,6 +111,6 @@ struct SettingsPagesPage: View {
     }
 
     private func save(_ step: LayoutEdit) {
-        withAnimation(.snappy) { _ = session.updateLayout(step) }
+        HPMotion.run(.snappy) { _ = session.updateLayout(step) }
     }
 }

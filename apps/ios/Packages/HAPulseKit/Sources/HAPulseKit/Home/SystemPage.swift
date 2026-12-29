@@ -28,11 +28,6 @@ public enum SystemPage {
         }
     }
 
-    /// Columns a card takes (`systemSectionSpans`), one unless the user sized it.
-    public static func span(_ id: String, stored: JSONValue?) -> Int {
-        HomeGrid.span(stored?[id]) ?? 1
-    }
-
     // MARK: Tafel
 
     /// One ring of the tafel.

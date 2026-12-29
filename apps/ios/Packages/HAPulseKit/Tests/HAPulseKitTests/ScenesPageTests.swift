@@ -56,13 +56,10 @@ import Testing
     }
 
     @Test func spans() {
-        func span(_ id: String, _ stored: JSONValue? = nil, columns: Int = 3) -> Int { ScenesPage.span(id, stored: stored, columns: columns) }
+        func span(_ id: String, columns: Int = 3) -> Int { ScenesPage.span(id, columns: columns) }
         #expect(span("hero") == 4)
         #expect(span("room_a") == 1)
         #expect([1, 2, 3, 4].map { span("activity", columns: $0) } == [1, 2, 1, 1])
-        #expect(span("hero", .object(["hero": .number(2)])) == 2)
-        #expect(span("room_a", .object(["room_a": .number(9)])) == 4)
-        #expect(span("activity", .object(["activity": .number(0)])) == 1)
     }
 
     @Test func tilesSideBySide() {

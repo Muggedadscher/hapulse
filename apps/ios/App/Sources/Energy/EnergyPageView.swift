@@ -40,6 +40,7 @@ struct EnergyPageView: View {
                     cards(data, stale: stale, now: now)
                 }
             }
+            .hpArrives(ready)
         }
         .sheet(item: $openBattery) { open in
             // the window steers the battery: a refused command shows its notice over the sheet
@@ -86,8 +87,9 @@ struct EnergyPageView: View {
                                       hidden: editing ? [] : c.strings("hiddenEnergySections"),
                                       mobileHidden: editing ? [] : c.strings("mobileHiddenEnergySections"),
                                       compact: sizeClass == .compact)
-        let spans = ids.map { EnergyPage.span($0, stored: c.customization["energySectionSpans"]) }
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans) {
+        let spans = ids.map { EnergyPage.span($0) }
+        // while editing in their order, so that a card moved with an arrow is seen to move
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, fills: !editing) {
             ForEach(ids, id: \.self) { id in
                 PageEditCard(.energy, id, shown: ids, editing: editing, scope: "hp.energyPage") {
                     switch id {
@@ -107,6 +109,6 @@ struct EnergyPageView: View {
             }
             .reorderable()
         }
-        .pageReorder(.energy, shown: ids, spans: spans, editing: editing, session: session)
+        .pageReorder(.energy, shown: ids, editing: editing, session: session)
     }
 }

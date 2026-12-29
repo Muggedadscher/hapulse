@@ -90,7 +90,7 @@ struct PushHost: ViewModifier {
         case .windows:
             clear {
                 nav.open(.overview, compact: nav.compact, more: session.nav.more)
-                nav.chipWindow = .doors
+                nav.show(.doors)
             }
         case .overview: clear { nav.open(.overview, compact: nav.compact, more: session.nav.more) }
         case .detail(let id):

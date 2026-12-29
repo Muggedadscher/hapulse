@@ -5,7 +5,6 @@
   "banner.disconnected": "Verbindung verloren — prüfe deine Home-Assistant-Instanz",
   "editToggle.doneAria": "Bearbeitung beenden",
   "editToggle.editAria": "Seite bearbeiten",
-  "sectionResize.noLimit": "kein Limit",
   "userAvatar.signedInSettings": "Angemeldet als {name} — Einstellungen öffnen",
   "userAvatar.signedIn": "Angemeldet als {name}",
   "editBadge.mobileToggleDefault": "Auf Mobilgeräten Ausblenden umschalten",

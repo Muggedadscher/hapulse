@@ -138,7 +138,6 @@ struct SystemListGroup<Rows: View, Last: View>: View {
                 }
             }
         }
-        .hpCapped()
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }

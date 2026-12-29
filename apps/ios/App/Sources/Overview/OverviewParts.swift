@@ -45,12 +45,14 @@ struct SummaryChipsRow: View {
                     let look = Self.look(chip, c, l, session.stateTranslations)
                     let lines = words(chip, look.text, c, l)
                     HPSummaryChip(icon: look.icon, title: lines.title, value: lines.value, state: Self.circle(chip, look.state),
-                                  action: { nav.chipWindow = chip })
+                                  action: { nav.show(chip, from: "chip.\(chip.rawValue)") })
+                        .hpWindowSource("chip.\(chip.rawValue)")
                         .modifier(LightsChipMenu(on: chip == .lights && c.lightsOn > 0))
                         .accessibilityIdentifier("hp.chip.\(chip.rawValue)")
                     if chip == climateAfter { ClimateChip() }
                 }
             }
+            .hpRowsMove(chips)
         }
         .scrollClipDisabled()
     }
@@ -118,7 +120,7 @@ struct SummaryChipsRow: View {
     }
 
     private func save(_ step: LayoutEdit) {
-        withAnimation(.snappy) { _ = session.updateLayout(step) }
+        HPMotion.run(.snappy) { _ = session.updateLayout(step) }
     }
 
     private func move(_ chip: SummaryChips.Chip, before: SummaryChips.Chip?, _ chips: [SummaryChips.Chip]) {
@@ -185,7 +187,8 @@ private struct ClimateChip: View {
         let rooms = ClimateRoom.list(RoomsOverview.rooms(session), source: { sources?[$0]?.string }) { session.entities[$0] }
         if let span = ClimateSpan(rooms) {
             HPSummaryChip(icon: "lucide.thermometer", title: l.t("home.climate.title"), value: span.text(l),
-                          state: span.heating ? .active(.orange) : span.cooling ? .active(.blue) : .normal) { nav.overviewWindow = .climate }
+                          state: span.heating ? .active(.orange) : span.cooling ? .active(.blue) : .normal) { nav.show(.climate, from: "chip.climate") }
+                .hpWindowSource("chip.climate")
                 .accessibilityIdentifier("hp.chip.climate")
         }
     }
@@ -305,7 +308,7 @@ struct HintsCard: View {
         .buttonStyle(.plain)
         .hpPointer(.row)
         .hpMenuRow()
-        .hpZoomSource("hint.\(h.id)")
+        .modifier(HintSource(hint: h))
         .modifier(HintMenu(hint: h))
         .accessibilityIdentifier("hp.hint.\(h.kind.rawValue)")
     }
@@ -415,9 +418,9 @@ struct HintsCard: View {
     /// a sensor's detail.
     private func act(_ h: Hints.Hint) {
         switch h.kind {
-        case .garageOpen, .garageFault: nav.chipWindow = .garage
-        case .lockOpen, .lockFault: nav.chipWindow = .locks
-        case .windowOpen, .doorOpen: nav.chipWindow = .doors
+        case .garageOpen, .garageFault: nav.show(.garage, from: "hint.\(h.id)")
+        case .lockOpen, .lockFault: nav.show(.locks, from: "hint.\(h.id)")
+        case .windowOpen, .doorOpen: nav.show(.doors, from: "hint.\(h.id)")
         case .wasteSoon:
             if let bin = h.bin { onOpenBin(OpenBin(bin: bin, source: "hint.\(h.id)")) }
         case .cameraNotRecording:
@@ -428,9 +431,22 @@ struct HintsCard: View {
             doorbell.state.historyOpen = true
         case .twoFactor: nav.twoFactor = .setup
         case .doorControllerOffline, .doorFingerLockout, .doorGuestExpired: nav.openDoor()
-        case .alarmTriggered, .alarmPending: nav.chipWindow = .alarm
+        case .alarmTriggered, .alarmPending: nav.show(.alarm, from: "hint.\(h.id)")
         case .leak, .smoke:
             if let id = h.entityIds.first { nav.showDetail(id, from: "hint.\(h.id)") }
+        }
+    }
+}
+
+/// Where a hint's window grows from: a chip's window belongs to the frame, a bin's and a sensor's to the page.
+private struct HintSource: ViewModifier {
+    let hint: Hints.Hint
+
+    func body(content: Content) -> some View {
+        switch hint.kind {
+        case .garageOpen, .garageFault, .lockOpen, .lockFault, .windowOpen, .doorOpen, .alarmTriggered, .alarmPending:
+            content.hpWindowSource("hint.\(hint.id)")
+        default: content.hpZoomSource("hint.\(hint.id)")
         }
     }
 }
@@ -441,7 +457,6 @@ struct HintsCard: View {
 /// Assistant's order of the entities; the app has none and sorts by entity id.
 struct ScenesCard: View {
     let scenes: [HAEntity]
-    @Environment(\.hpCardTall) private var tall
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -460,16 +475,15 @@ struct ScenesCard: View {
                 HPCardHead(l.t("home.scenes.title"), icon: "lucide.sparkles", link: l.t("home.scenes.allScenes")) {
                     nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
                 }
-                if scenes.count <= 4 || tall {
+                if scenes.count <= 4 {
                     HPTileGrid {
                         ForEach(Array(scenes.enumerated()), id: \.element.entityId) { i, scene in
                             SceneTileCell(scene: scene, index: i, isActive: active.contains(scene.entityId))
                         }
                     }
-                    .hpCapped()
                 } else {
                     // more than four: two rows that scroll sideways, filled column by column, a column half as wide
-                    // as the card (web `.scenes-card__scroll-track`); in size L all at once
+                    // as the card (web `.scenes-card__scroll-track`)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 10) {
                             ForEach(Array(stride(from: 0, to: scenes.count, by: 2)), id: \.self) { start in
@@ -553,7 +567,6 @@ struct FavoritesSection: View {
             HPTileGrid {
                 ForEach(devices) { DeviceTileCell(device: $0, name: $0.fullName, place: "favorites") }
             }
-            .hpCapped()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.favorites")

@@ -40,9 +40,10 @@ struct SecurityCard: View {
             HPListGroup(separatorInset: 56) {
                 ForEach(card.rows) { row in
                     if let chip = Self.window(row.kind) {
-                        Button { nav.chipWindow = chip } label: { line(row, opens: true) }
+                        Button { nav.show(chip, from: "security.\(row.kind.rawValue)") } label: { line(row, opens: true) }
                             .buttonStyle(.plain)
                             .hpPointer(.row)
+                            .hpWindowSource("security.\(row.kind.rawValue)")
                             .accessibilityIdentifier("hp.security.\(row.kind.rawValue)")
                     } else {
                         line(row, opens: false)
@@ -75,7 +76,7 @@ struct SecurityCard: View {
         let stacked = VStack(alignment: .leading, spacing: 0) { label; value }
             .frame(maxWidth: .infinity, alignment: .leading)
         return HStack(spacing: 0) {
-            HPIcon(row.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(ink ?? .label2))
+            HPIcon(row.icon, size: 22, strokeWidth: 1.75).hpSymbolFade(row.icon).foregroundStyle(.glas(ink ?? .label2))
                 .frame(width: 24, alignment: .leading)
                 .padding(.trailing, 16)
                 .accessibilityHidden(true)
@@ -95,6 +96,7 @@ struct SecurityCard: View {
                     .accessibilityHidden(true)
             }
         }
+        .hpStateFade(row.tone)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 52)

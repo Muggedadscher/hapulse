@@ -24,7 +24,7 @@ export function AutomationActivityCard({ recent, runsOf, now, openId, onOpen, on
   const locale = useLocale();
   const triggerOf = useTrigger();
   return (
-    <Card className="auto-feed-card card--scroll-body">
+    <Card className="auto-feed-card">
       <div className="auto-feed-card__header">
         <span className="auto-feed-card__title">{t('automations.activity.title')}</span>
         <button type="button" className="g-card-head__link" onClick={onAll}>

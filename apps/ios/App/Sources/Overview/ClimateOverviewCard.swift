@@ -29,7 +29,8 @@ struct ClimateOverviewCard: View {
         let l = model.localizer
         let room = content.rooms.first { $0.id == chosen } ?? content.rooms.first
         VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("home.climate.title"), icon: "lucide.thermometer", link: l.t("home.climate.seeAll")) { nav.overviewWindow = .climate }
+            HPCardHead(l.t("home.climate.title"), icon: "lucide.thermometer", link: l.t("home.climate.seeAll")) { nav.show(.climate, from: "card.climate") }
+                .hpWindowSource("card.climate")
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.climate.all")
             VStack(alignment: .leading, spacing: 14) {
@@ -51,7 +52,6 @@ struct ClimateOverviewCard: View {
             }
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .hpCapped()
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
