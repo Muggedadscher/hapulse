@@ -800,7 +800,7 @@ der Ereignisse von heute in der UI-Sprache („48.210“). Der Morph „Kamera �
 **Stand 2026-10-10: umgesetzt (ein PR). Glas ist damit fertig.** Plan, Festlegungen K107–K114, Nachträge beim Bau und die
 Liste für das Gerät: [`glas/PLAN-ETAPPE-7.md`](glas/PLAN-ETAPPE-7.md). Die Option heißt „Glas“, die Zeile „Stil“ sehen
 alle, ändern dürfen sie nur Admins (K111); Glas wird nicht von selbst Standard. Geprüft mit `glas-shots.cjs checks --part
-polish` (Blöcke `polishTransitions`, `polishHover`, `polishContrast`, `polishPerf`, `polishPreview`, `polishReduced`), allen
+polish` (Blöcke `polishTransitions`, `polishHover`, `polishContrast`, `polishPerf`, `polishPreview`, `polishReduced`, `polishStates`), allen
 übrigen Teilen, dem Klassisch-Vergleich, dem Klick-Fuzz beider Stile und im Labor (WebKit, echtes Sentinel).
 
 - [x] Seitenwechsel und „Kamera öffnen“ als View Transition (K107, mit K62 und K106) · Hover nur mit Zeiger (K108)

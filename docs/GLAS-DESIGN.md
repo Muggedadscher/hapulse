@@ -602,6 +602,12 @@ Skizze: Desktop nutzt leicht andere Stützpunkte (max. Abweichung smooth 0,04 / 
 | **Toggle** | Kreisfarbe 300 ms + Puls `1 → 1.12 (35 %) → 1` .6–.7 s `bouncy` |
 | **Szene aktivieren** | Ring-Sweep `stroke-dashoffset 126 → 0` 760 ms `cubic-bezier(.3,0,.2,1)`, am Ende ausblenden; Kachelfläche 350 ms |
 | **Zahlen rollen** | neu von unten (70 %) + fade 380 ms `snappy`; alt nach oben 260 ms ease-in; Richtung nach Änderung (Thermostat, Licht-%, Klima) |
+| **Zustand wechselt** (Schloss, Tür, Person, Garage, Chip, Tafel) | neues Wort und Symbol blenden 250 ms ein, die Flächenfarbe gleitet 250 ms (`StateSpan`, `state.css`); beim ersten Anzeigen nichts |
+| **Zeilen und Karten kommen, gehen, tauschen** | die anderen gleiten .5 s `smooth` an ihren Platz, Neues blendet 250 ms ein, die Listenhöhe gleitet mit; in einem Fenster im Takt des Fensters (.35 s `snappy`) (`RowsMotion`) |
+| **Zahl eines anderen Zeitraums** | zählt in .45 s zum neuen Wert (`Counting`) |
+| **Verlauf, Gerätebalken** | zeichnen sich .6 s von links; Balken und Verläufe der Energie- und Batterieseite erst, wenn ein Drittel zu sehen ist (`seen`) |
+| **Assistent** | neue Nachricht `translateY(32px)` + fade .4 s `smooth`; die Seite gleitet mit dem Ende mit, bis jemand selbst scrollt (`useFollowEnd`) |
+| Start der Übersicht | Platzhalter blenden 200 ms über den Karten aus |
 | Regler | Klick: Füllung `snappy` .35 s; Ziehen ohne Transition; Kapsel `scale(1.04)` beim Ziehen |
 | Segment | Linse `snappy` .35 s (Desktop .4 s) |
 | Schalter | Knopf `translateX(20px)` `snappy` .35 s; Spur 250 ms |

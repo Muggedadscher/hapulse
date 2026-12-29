@@ -6,6 +6,25 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F149 — 2026-12-30
+
+**Weichere Bewegungen wie in der App** · _Smoother movements, as in the app_
+
+### Geändert / Changed
+
+- Kommt oder geht ein Hinweis, eine Mitteilung oder eine offene Tür, rücken die anderen Zeilen und Karten nach, statt zu springen  
+  _When a hint, a notification or an open door comes or goes, the other rows and cards move along instead of jumping_
+- Schlösser, Türen, Personen, Garagentore und die Chips der Übersicht wechseln ihren Zustand weich  
+  _Locks, doors, people, garage doors and the overview's chips change their state softly_
+- Assistent: neue Nachrichten kommen von unten, und die Seite gleitet mit der Antwort mit; wer nach oben scrollt, liest in Ruhe weiter  
+  _Assistant: new messages come up from below and the page glides along with the answer; whoever scrolls up can go on reading_
+- Energie: die Zahlen zählen zum neuen Zeitraum, Balken und Verläufe zeichnen sich erst, wenn man sie sieht  
+  _Energy: the numbers count to the new period, bars and charts draw themselves once they are in view_
+- Beim Start gehen die grauen Platzhalter weich in die Karten über  
+  _At the start the grey placeholders fade into the cards_
+- Ist im Gerät „Bewegung reduzieren“ eingeschaltet, steht alles wie bisher sofort da  
+  _With "reduce motion" switched on in the device, everything stands there at once as before_
+
 ## F148 — 2026-12-29
 
 **Jede Karte hat ihre feste Größe** · _Every card has its fixed size_

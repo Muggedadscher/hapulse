@@ -928,6 +928,7 @@ async function frameChecks(browser, url, out) {
   await block('tabsMin', async () => {
     const { page, close } = await open('phone', 'glas', '/');
     const min = () => ev(page, () => document.documentElement.hasAttribute('data-tabs-min'));
+    await settleAnimations(page); // a hint that arrives late glides in and makes the page longer
     const maxY = await ev(page, () => document.scrollingElement.scrollHeight - innerHeight);
     const ys = [300, 270, 285, 300, maxY, maxY - 200, maxY - 100, 30];
     const seq = [];

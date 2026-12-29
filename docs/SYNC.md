@@ -234,7 +234,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/components/energy/EnergyCards.tsx` | `fmtEnergy`/`fmtCost` mit Sprache (Währung per `Intl`) |
 | `apps/dashboard/src/components/{cards,home}/ClimateCard.tsx`, `components/home/chipmodals/WeatherModal.tsx`, `app/AppLayout.tsx`, `components/home/EntityDetailModal.tsx`, `components/system/SystemMonitorCard.tsx`, `components/devices/DeviceEntityRow.tsx` | Anzeige-Zahlen über `formatNumber` (Sprache) |
 | `packages/core/src/demo.ts` | Demo-Pool-Entities (`demoPoolEntities`, IDs wie `poolConfig.ts`) — Pool-Seite in Demo/Labor |
-| `packages/core/scripts/smoke.mjs` | Testblöcke „pool schedule“, „waste collection“, „sentinel nvr“, „glas tokens“; seit Etappe 4 Hinweise, Schlösser, aktive Szenen, Glas-Energie, Hauptraum; seit Etappe 5 die Zählung der Chips; seit PLAN-TEXTE der Block „text case“ (`withCase`, Case-Dateien nennen nur Schlüssel ihrer Sprache) |
+| `packages/core/scripts/smoke.mjs` | Testblöcke „pool schedule“, „waste collection“, „sentinel nvr“, „glas tokens“; seit Etappe 4 Hinweise, Schlösser, aktive Szenen, Glas-Energie, Hauptraum; seit Etappe 5 die Zählung der Chips; seit PLAN-TEXTE der Block „text case“ (`withCase`; dass die Case-Dateien nur Schlüssel ihrer Sprache nennen, prüft `apps/dashboard/test/textCase.test.ts`) |
 | `apps/dashboard/src/components/home/SummaryChips.tsx`, `SummaryChipsBar.tsx`, `chipmodals/index.ts` | Chips Pool, Garage, Schlösser in der Home-Leiste (+ Fenster, Standardplatz) |
 | `apps/dashboard/src/components/home/SecurityCard.tsx` | Garagen-Zeile/-Chip; Schlösser nach gemeinsamer Regel (`lockSummary`: offen rot, blockiert/nicht erreichbar gelb) |
 | `apps/dashboard/src/components/security/{LockConfirm,lockLogic}.*` | Bestätigung beim Entriegeln, Code-Feld, Klick-Stopp im Portal; `lockSummary`/`lockTone`/`lockSummaryText` |
@@ -427,4 +427,4 @@ Nach jedem Upstream-Merge:
     Glas-eigene Hover-Regeln stehen unter `@media (hover: hover)`; der Selektor-Wächter (`styleRules`) meldet eine
     Tönung unter `:hover` außerhalb davon. Nach Änderungen an Farben, Flächen oder Texten
     `checks --part polish` laufen lassen (`polishContrast` misst jeden sichtbaren Text gegen seinen Grund,
-    `polishHover` den Ruhezustand nach einem Tipp, `polishTransitions` die Übergänge).
+    `polishHover` den Ruhezustand nach einem Tipp, `polishTransitions` die Übergänge, `polishStates` gleitende Zeilen, Zustände, Zahlen und Verläufe).

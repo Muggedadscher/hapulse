@@ -14,6 +14,7 @@ import { useEntityName } from '../../lib/entityName';
 import { GarageIcon, garageTone } from './GarageIcon';
 import { useGarageAction } from './GarageConfirm';
 import { SwipeRow } from '../glas/SwipeRow';
+import { StateSpan } from '../glas/StateSpan';
 import './garage.css';
 
 interface GarageRowProps {
@@ -41,16 +42,16 @@ function GarageRow({ entity, roomName, onOpen, onClose, onStop }: GarageRowProps
       onAction={() => onClose(entity)}
     >
       <div className="garage-row">
-        <span className={`garage-row__icon garage--${tone}`}>
+        <StateSpan on={tone} icon className={`garage-row__icon garage--${tone}`}>
           <GarageIcon entity={entity} size={18} />
-        </span>
+        </StateSpan>
         <div className="garage-row__name-col">
           <span className="garage-row__name">{name}</span>
           {roomName && <span className="garage-row__room">{roomName}</span>}
         </div>
-        <span className={`garage-row__state garage--${tone}`}>
+        <StateSpan on={entity.state} className={`garage-row__state garage--${tone}`}>
           {sl('cover', entity.state, { deviceClass })}
-        </span>
+        </StateSpan>
         <div className="garage-row__actions">
           {garageCanStop(entity) && (
             <button

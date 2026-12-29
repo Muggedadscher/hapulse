@@ -7,6 +7,7 @@ import { SortableGrid } from '../ui/SortableGrid';
 import { SortableItem } from '../ui/SortableItem';
 import { GarageSummaryIcon } from '../garage/GarageIcon';
 import { summaryTone } from '../garage/garageText';
+import { StateSpan } from '../glas/StateSpan';
 import { lockTone } from '../security/lockLogic';
 import { chipLines, summaryCounts, type ChipId, type ChipLines } from './chipLabels';
 import { applyStoredOrder } from '../../lib/order';
@@ -141,10 +142,10 @@ export function SummaryChips({
         const hidden = editMode && !enabledChips.includes(chip.id);
         const content = (
           <>
-            <span className="summary-chip__icon" aria-hidden="true">{chip.icon}</span>
+            <StateSpan on={chip.tone} icon className="summary-chip__icon" aria-hidden="true">{chip.icon}</StateSpan>
             <span className="summary-chip__text">
               <span className="summary-chip__title">{chip.title}</span>
-              <span className="summary-chip__value">{chip.value}</span>
+              <StateSpan on={chip.value} className="summary-chip__value">{chip.value}</StateSpan>
             </span>
           </>
         );

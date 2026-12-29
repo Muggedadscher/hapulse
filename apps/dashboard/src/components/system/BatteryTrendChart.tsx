@@ -8,6 +8,7 @@ import { batteryTrendLines, batteryTrendStart } from '@hapulse/core';
 import type { BatteryWeek } from '@hapulse/core';
 import { useLocale, useT } from '../../i18n/useT';
 import type { RingTone } from '../glas/Ring';
+import { seen } from '../glas/seen';
 import { percentText } from './systemText';
 
 const HEIGHT = 170;
@@ -41,6 +42,7 @@ export function BatteryTrendChart({ weeks, charge, tone }: { weeks: BatteryWeek[
     setWidth(el.clientWidth);
     return () => ro.disconnect();
   }, []);
+  useEffect(() => seen(box.current), []); // the line draws itself once it is in view
 
   const now = Date.now();
   const start = batteryTrendStart(now);
