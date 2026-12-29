@@ -107,7 +107,7 @@ private struct EnergyHead: View {
     }
 
     private func subText(_ sub: String) -> some View {
-        Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1)
+        Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(sub)
     }
 }
 
@@ -170,18 +170,20 @@ struct EnergyTafelCard: View {
              + Text(verbatim: " kWh").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
                 .hpText(.figure).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
+                .hpCounting(w.energy(d.homeConsumption))
             if d.hasSolar {
                 HStack(spacing: 6) {
                     HPIcon("lucide.sun", size: 15, strokeWidth: 2).foregroundStyle(.glas(.yellowInk)).accessibilityHidden(true)
                     (Text(verbatim: w.energy(d.solarProduced) + "\u{00A0}kWh ").fontWeight(.semibold).foregroundStyle(.glas(.label))
                      + Text(l.t("home.energy.solarProduced")).foregroundStyle(.glas(.label2)))
                         .monospacedDigit()
+                        .hpCounting(w.energy(d.solarProduced))
                 }
                 .hpText(.subhead)
                 .padding(.top, 2)
             }
             if let compare = w.compare(data.change, data.period) {
-                Text(verbatim: compare).hpText(.footnote).foregroundStyle(.glas(.label2))
+                Text(verbatim: compare).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(compare)
             }
         }
         .accessibilityElement(children: .combine)
@@ -237,6 +239,7 @@ struct EnergyTafelCard: View {
              + Text(verbatim: f.unit.map { " " + $0 } ?? "").font(.hp(.headline)).foregroundStyle(.glas(.label2)))
                 .hpText(.title1, weight: .semibold).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
+                .hpCounting(f.value)
         }
         .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -373,7 +376,7 @@ private struct ShareList: View {
                         .frame(width: 8, height: 8)
                         .accessibilityHidden(true)
                     Text(verbatim: r.label).frame(maxWidth: .infinity, alignment: .leading)
-                    Text(verbatim: w.percent(r.pct)).monospacedDigit()
+                    Text(verbatim: w.percent(r.pct)).monospacedDigit().hpCounting(w.percent(r.pct))
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -442,6 +445,7 @@ private struct OriginChart: View {
                     }
                 }
                 .frame(height: height, alignment: .bottom)
+                .hpGrowsInView()
                 .background(alignment: .bottom) { rules(top: top, average: avg, height: height) }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
                 .overlay(alignment: .topLeading) {
@@ -455,7 +459,7 @@ private struct OriginChart: View {
                 .contentShape(Rectangle())
                 .hpScrub { x in scrubbed = x.flatMap(index) }
                 .hpScrubFeedback(scrubbed)
-                .animation(.spring(duration: 0.35), value: scrubbed)
+                .hpAnimation(.spring(duration: 0.35), value: scrubbed)
                 // a new period grows its columns anew
                 .id(period)
                 axis(step: step, top: top, average: avg, height: height, l)
@@ -605,12 +609,15 @@ struct EnergyDevicesCard: View {
                                 .overlay(alignment: .leading) {
                                     GeometryReader { g in
                                         Capsule().fill(.accentPart(.accent)).frame(width: g.size.width * max(0, min(1, d.consumed / most)))
+                                            .hpAnimation(HPMotion.smooth, value: d.consumed / most)
                                     }
+                                    .hpDrawsAcross()
                                 }
                                 .frame(minWidth: 48, maxWidth: .infinity)
                                 .accessibilityHidden(true)
                             Text(verbatim: w.energy(d.consumed) + " kWh").hpText(.footnote, weight: .semibold)
                                 .foregroundStyle(.glas(.label2)).monospacedDigit()
+                                .hpCounting(w.energy(d.consumed))
                                 .gridColumnAlignment(.trailing)
                         }
                         .accessibilityElement(children: .combine)
@@ -657,7 +664,7 @@ struct EnergyMeterCard: View {
             EnergySection(id: id) {
                 EnergyHead(icon: icon, title: title)
             } content: {
-                Text(verbatim: total).hpText(.title2, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.label))
+                Text(verbatim: total).hpText(.title2, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(total)
             }
         }
     }

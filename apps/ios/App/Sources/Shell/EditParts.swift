@@ -151,7 +151,7 @@ struct EditTile: ViewModifier {
                 if editing {
                     // its circle lies 8 points inside the corner, a little over both edges
                     EditEye(hidden: hidden, label: l.t(hidden ? "editBadge.show" : "editBadge.hide", ["label": .text(name)]), place: .corner) {
-                        withAnimation(.snappy) { _ = session.setHidden([id], !hidden) }
+                        HPMotion.run(.snappy) { _ = session.setHidden([id], !hidden) }
                     }
                     .editSteps(name, l, back: back, forward: forward)
                     .accessibilityIdentifier("hp.room.eye.\(id)")

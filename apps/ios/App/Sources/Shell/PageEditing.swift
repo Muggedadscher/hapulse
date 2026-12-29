@@ -68,7 +68,7 @@ private extension HomeSession {
     /// nil: nothing moved.
     func saveOrder(_ layout: PageLayout, _ order: [String]?) {
         guard let order else { return }
-        withAnimation(.snappy) { _ = updateLayout([layout.order: .array(order.map(JSONValue.string))]) }
+        HPMotion.run(.snappy) { _ = updateLayout([layout.order: .array(order.map(JSONValue.string))]) }
     }
 }
 
@@ -105,7 +105,7 @@ private struct PageEditButton: ViewModifier {
                 if running != nil, sizeClass != .compact || editing {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(editing ? l.t("glas.edit.done") : l.t("glas.edit.label")) {
-                            withAnimation(.snappy) { editing.toggle() }
+                            HPMotion.run(.snappy) { editing.toggle() }
                         }
                         .accessibilityLabel(editing ? l.t("editToggle.doneTitle") : l.t("editToggle.editTitle"))
                         .accessibilityIdentifier("\(scope).edit")

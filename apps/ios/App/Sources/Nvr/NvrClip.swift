@@ -215,7 +215,7 @@ struct NvrShotCard: View {
         .buttonStyle(HPPressButtonStyle(scale: 0.95))
         .offset(x: shift)
         .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { shift = min(0, $0.translation.width) }
-            .onEnded { v in if v.translation.width < -40 { onGone() } else { withAnimation(HPMotion.snappy) { shift = 0 } } })
+            .onEnded { v in if v.translation.width < -40 { onGone() } else { HPMotion.run(HPMotion.snappy) { shift = 0 } } })
         .accessibilityLabel(model.localizer.t("nvr.player.snapshot"))
         .accessibilityHint(model.localizer.t("nvr.clip.share"))
         .accessibilityIdentifier("hp.nvr.shot")

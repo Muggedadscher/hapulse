@@ -98,7 +98,7 @@ private struct EntityMenu: ViewModifier {
         case .room: if let room { nav.leaveChipWindow { nav.openRoom(room) } }
         case .turnOn, .turnOff: if let s = action.service(id) { session.run(id, s.domain, s.service, feel: .tap) }
         case .activate, .run, .press: if let s = action.service(id) { session.run(id, s.domain, s.service, feel: .success) }
-        case .hide: withAnimation(.snappy) { _ = session.setHidden([id], true) }
+        case .hide: HPMotion.run(.snappy) { _ = session.setHidden([id], true) }
         }
     }
 }

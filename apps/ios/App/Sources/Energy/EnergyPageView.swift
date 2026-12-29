@@ -40,6 +40,7 @@ struct EnergyPageView: View {
                     cards(data, stale: stale, now: now)
                 }
             }
+            .hpArrives(ready)
         }
         .sheet(item: $openBattery) { open in
             // the window steers the battery: a refused command shows its notice over the sheet

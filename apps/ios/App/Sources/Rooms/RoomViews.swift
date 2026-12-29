@@ -226,6 +226,7 @@ struct RoomPage: View {
                 LoadingCard()
             }
         }
+        .hpArrives(room == nil)
         .followsSentinel(every: 30)
         // no pull to refresh here: pulling a zoomed page down is iOS's way back, a quick pull closed the room instead
         // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
@@ -468,7 +469,7 @@ struct RoomPage: View {
     }
 
     private func save(_ step: LayoutEdit) {
-        withAnimation(.snappy) { _ = session.updateLayout(step) }
+        HPMotion.run(.snappy) { _ = session.updateLayout(step) }
     }
 
     private func move(_ id: String, before: String?, in section: RoomSectionKey, _ edit: Edit) {

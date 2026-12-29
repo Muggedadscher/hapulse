@@ -111,12 +111,13 @@ struct SecurityHead: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            HPIcon(icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
+            HPIcon(icon, size: 18, strokeWidth: 2).hpSymbolFade(icon).foregroundStyle(.glas(.label2)).accessibilityHidden(true)
             Text(title).hpText(.title3).foregroundStyle(.glas(.label)).lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             if let count {
                 Text(verbatim: count).hpText(.subhead, weight: .semibold).foregroundStyle(countStyle).lineLimit(1).layoutPriority(1)
+                    .hpCounting(count)
             }
         }
         .frame(minHeight: 44)
@@ -188,6 +189,7 @@ private struct SecurityTafelCard: View {
     private var head: some View {
         HStack(spacing: 12) {
             HPIcon(tafel.icon, size: 28, strokeWidth: 1.75)
+                .hpSymbolFade(tafel.icon)
                 .foregroundStyle(tafel.tone.ink)
                 .frame(width: 56, height: 56)
                 .background(tafel.tone.soft, in: Circle())
@@ -199,8 +201,10 @@ private struct SecurityTafelCard: View {
                 Text(verbatim: tafel.title).hpText(.title2)
                     .foregroundStyle(tafel.tone == .none ? AnyShapeStyle(.glas(.label)) : tafel.tone.ink)
                     .lineLimit(2).minimumScaleFactor(0.8)
+                    .hpCounting(tafel.title)
             }
         }
+        .hpStateFade(tafel.tone)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.securityPage.alarm")
     }
@@ -214,8 +218,10 @@ private struct SecurityTafelCard: View {
             }
             if let text = tafel.peopleText {
                 Text(verbatim: text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2)).lineLimit(1)
+                    .hpCounting(text)
             }
         }
+        .hpRowsMove(tafel.faces.map(\.id))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.securityPage.people.faces")
     }
@@ -233,6 +239,7 @@ private struct SecurityTafelCard: View {
         }
         .frame(width: 32, height: 32)
         .overlay(Circle().stroke(.glas(.card), lineWidth: 2))
+        .hpStateFade(f.home)
         .accessibilityLabel(Text(verbatim: f.label))
     }
 
@@ -257,14 +264,16 @@ private struct SecurityTafelCard: View {
     private func cell(_ f: SecurityPage.Figure) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                HPIcon(f.icon, size: 15, strokeWidth: 2).foregroundStyle(f.tone.ink).accessibilityHidden(true)
+                HPIcon(f.icon, size: 15, strokeWidth: 2).hpSymbolFade(f.icon).foregroundStyle(f.tone.ink).accessibilityHidden(true)
                 Text(f.label).lineLimit(1).foregroundStyle(.glas(.label2))
             }
             .hpText(.footnote, weight: .semibold)
             Text(verbatim: f.value).hpText(.headline)
                 .foregroundStyle(f.tone == .none ? AnyShapeStyle(.glas(.label)) : f.tone.ink)
                 .lineLimit(2).minimumScaleFactor(0.8)
+                .hpCounting(f.value)
         }
+        .hpStateFade(f.tone)
         .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -288,6 +297,7 @@ private struct SecurityPeopleCard: View {
             HPListGroup(separatorInset: 66) {
                 ForEach(SecurityPage.homeFirst(people), id: \.entityId) { p in PersonRow(entity: p, now: now) }
             }
+            .hpRowsMove(SecurityPage.homeFirst(people).map(\.entityId))
         }
     }
 }
@@ -315,6 +325,7 @@ private struct SecurityLocksCard: View {
             HPListGroup(separatorInset: 66) {
                 ForEach(locks, id: \.entityId) { e in LockRow(entity: e, request: $request) }
             }
+            .hpRowsMove(locks.map(\.entityId))
             .hpCapLess(allButtons)
         }
     }
@@ -348,6 +359,7 @@ private struct SecurityGarageCard: View {
             HPListGroup(separatorInset: 66) {
                 ForEach(garages, id: \.entityId) { e in GarageRow(entity: e, request: $request) }
             }
+            .hpRowsMove(garages.map(\.entityId))
             .hpCapLess(allButtons)
         }
     }
@@ -381,9 +393,9 @@ private struct SecuritySensorCard: View {
             : kind == .doors ? AnyShapeStyle(.glas(.redInk)) : AnyShapeStyle(.glas(.warnInk))
         SecuritySection(id: kind.rawValue, head: SecurityHead(icon: icon, title: l.t("security.section.label.\(kind.rawValue)"),
                                                               count: SecurityPage.sensorCount(l, sensors, motion: kind == .motion), countStyle: countTone)) {
-            HPListGroup(separatorInset: 66) {
-                ForEach(kind == .motion ? SecurityPage.onFirst(sensors) : Contacts.sorted(sensors), id: \.entityId) { e in row(e, l) }
-            }
+            let sorted = kind == .motion ? SecurityPage.onFirst(sensors) : Contacts.sorted(sensors)
+            HPListGroup(separatorInset: 66) { ForEach(sorted, id: \.entityId) { e in row(e, l) } }
+                .hpRowsMove(sorted.map(\.entityId))
         }
     }
 
@@ -403,6 +415,7 @@ private struct SecuritySensorCard: View {
         let room = ChipWindows.roomName(e.entityId, rooms: session.rooms)
         return HStack(spacing: 12) {
             HPIcon(icon, size: 18, strokeWidth: 1.75)
+                .hpSymbolFade(icon)
                 .foregroundStyle(ink)
                 .frame(width: 40, height: 40)
                 .background(soft, in: Circle())
@@ -419,6 +432,7 @@ private struct SecuritySensorCard: View {
                 Text(ChipWindows.relativeTime(l, since: e.lastChanged, now: now)).hpText(.caption1).foregroundStyle(.glas(.label2))
             }
         }
+        .hpStateFade(pill)
         .padding(.vertical, 10)
         .padding(.leading, 14)
         .padding(.trailing, 12)
@@ -477,8 +491,10 @@ private struct SecurityCamerasCard: View {
                             .background(.glas(.actDel), in: Capsule())
                             .padding(10)
                             .accessibilityLabel(Text(l.t("security.cameras.motionDetectedAria")))
+                            .transition(.scale(scale: 0.8, anchor: .topTrailing).combined(with: .opacity))
                     }
                 }
+                .hpAnimation(HPMotion.snappy, value: moving)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(session.name(of: cam)).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
                     if let room { Text(room).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1) }

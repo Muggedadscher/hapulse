@@ -403,7 +403,13 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     darum ein eigenes `.sheet(item:)`; das Blatt eines `.inspector` nimmt den Zoom nicht an. Auf dem iPad bleibt es der
     Inspector, ohne Zoom. Der Namensraum gehört dem Stapel (`PageStack`, `MoreStack`): derselbe Raum kann in zwei
     Stapeln offen sein. Räume öffnen nur über `WindowNav.openRoom`, dann führt Zurück dorthin, wo man war.
+    Die Fenster des Rahmens (Chips, Klima, Rollläden, Wetter, Mitteilungen) hängen über den Stapeln und haben einen eigenen
+    Namensraum: Quelle `hpWindowSource`, geöffnet wird mit `WindowNav.show(_:from:)`; ohne `from` kommen sie von unten.
   - Zahlen zählen mit `hpCounting`, Symbole blenden mit `hpSymbolFade`; beides ruht bei „Bewegung reduzieren“.
+  - Weitere Bausteine in `Motion.swift`, alle ruhig bei „Bewegung reduzieren“: `hpStateFade` (Farbe eines Zustands wechselt
+    weich), `hpRowsMove` (Zeilen oder Karten kommen, gehen, tauschen: der Rest rückt nach), `hpArrives` (Inhalt blendet über
+    den Platzhalter), `hpGrowsInView` und `hpDrawsAcross` (Balken und Linien erst, wenn man sie sieht, je einmal).
+    Kein nacktes `withAnimation` für Bewegung: `HPMotion.run` beachtet die Einstellung.
   - Ziehen zum Aktualisieren (`hpRefreshable`) auf Übersicht und Räume. Die Raumseite hat es nicht: Ziehen nach unten
     schließt dort die herangezoomte Seite (iOS-Geste, gewinnt gegen `.refreshable`). `hpRefreshable` steht deshalb an der
     Seite selbst, nicht am Stapel, sonst erbt die Raumseite es.

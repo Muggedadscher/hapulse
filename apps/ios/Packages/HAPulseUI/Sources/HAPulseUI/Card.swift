@@ -264,6 +264,7 @@ public struct HPListRow<Trailing: View>: View {
                     .foregroundStyle((bare ? tone?.ink : tone?.glyph) ?? AnyShapeStyle(.glas(.label2)))
                 }
                 .frame(width: 32, height: 32)
+                .hpStateFade(tone)
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {

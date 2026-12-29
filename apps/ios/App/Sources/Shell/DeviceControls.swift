@@ -485,6 +485,7 @@ private struct VacuumControls: View {
                     HPActionButton(l.t("cards.vacuum.dock"), icon: "lucide.house", label: l.t("cards.vacuum.returnToDockAria")) { run("return_to_base") }
                 }
             }
+            .hpRowsMove(state)
         }
     }
 

@@ -72,6 +72,7 @@ struct EnergyCard: View {
                             (Text(verbatim: words.figure(data.produced) + " kWh ").fontWeight(.semibold).foregroundStyle(.glas(.label))
                              + Text(l.t("home.energy.solarProduced")).foregroundStyle(.glas(.label2)))
                                 .hpText(.subhead)
+                                .hpCounting(words.figure(data.produced))
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -204,6 +205,7 @@ private struct EnergyChart: View {
             }
         }
         .frame(height: height, alignment: .bottom)
+        .hpGrowsInView()
         .background(alignment: .bottom) { rules(top: top, average: average, height: height) }
         .overlay(alignment: .topLeading) { bubbleLayer(bars, top: top, height: height, lit: lit) }
         .contentShape(Rectangle())
@@ -221,7 +223,7 @@ private struct EnergyChart: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
-        .animation(.spring(duration: 0.35), value: lit)
+        .hpAnimation(.spring(duration: 0.35), value: lit)
     }
 
     @State private var plotWidth: CGFloat = 0
@@ -431,6 +433,7 @@ private struct EnergyBatteryLine: View {
                     Circle().trim(from: 0, to: max(0, min(100, now.soc ?? 0)) / 100)
                         .stroke(.glas(.chartBattery), style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                        .hpAnimation(HPMotion.smooth, value: now.soc)
                 }
                 .padding(1.5)
                 .frame(width: 20, height: 20)
@@ -445,6 +448,7 @@ private struct EnergyBatteryLine: View {
                         .fontWeight(state == .charging || state == .full || state == .reserve ? .semibold : .regular)
                         .foregroundStyle(.glas(state == .reserve ? .warnInk : state == .charging || state == .full ? .greenInk : .label2)))
                         .monospacedDigit()
+                        .hpCounting(l.number(soc, maxDecimals: 0))
                 } else {
                     Text(l.t("energy.battery.unavailable")).foregroundStyle(.glas(.label2))
                 }

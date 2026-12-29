@@ -21,6 +21,7 @@ struct AppShell: View {
     @State private var portrait = false
     /// what the window is; `portrait` follows once no camera's page is in front
     @State private var tall: Bool?
+    @Namespace private var windows
 
     var body: some View {
         @Bindable var nav = nav
@@ -124,7 +125,7 @@ struct AppShell: View {
         .tint(AccentStyle(.tabInk))
         // the chips and hints (overview) and the avatar menu open their windows once per window, not once per page
         .sheet(item: $nav.chipWindow, onDismiss: nav.chipWindowClosed) { chip in
-            ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback()
+            ChipWindowSheet(chip: chip) { nav.chipWindow = nil }.hpFeedback().hpWindowTarget(nav.windowSource)
         }
         .sheet(item: $nav.overviewWindow, onDismiss: nav.chipWindowClosed) { window in
             Group {
@@ -135,14 +136,16 @@ struct AppShell: View {
                 }
             }
             .hpFeedback()
+            .hpWindowTarget(nav.windowSource)
         }
         .sheet(item: $nav.twoFactor) { TwoFactorSheet(start: $0) }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
-            NotificationsSheet()
+            NotificationsSheet().hpWindowTarget(nav.notificationsSource)
         }
         // for every sheet above and on the pages
         .environment(\.hpWideWindow, sizeClass == .regular)
+        .environment(\.hpWindowZoom, windows)
     }
 
     /// Turning the iPad builds the bar anew and with it the pages: a camera would start again somewhere else, so it waits

@@ -261,6 +261,7 @@ struct OverviewPage: View {
                     OverviewPlaceholder()
                 }
             }
+            .hpArrives(ready)
             .onChange(of: part, initial: true) { dayPart = part }
         }
         .onChange(of: ready, initial: true) { _, ready in
@@ -463,6 +464,8 @@ struct OverviewPage: View {
                 }
             }
         }
+        // a card or a notice that comes or goes: what stands below moves along
+        .hpRowsMove([sections, hints.map(\.id)])
     }
 
     /// The cards whose tiles switch or run something on a tap.

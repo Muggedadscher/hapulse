@@ -40,6 +40,7 @@ struct SystemPageView: View {
         .onGeometryChange(for: Int.self) { [inset = sizeClass == .compact ? 32.0 : 40.0] in
             HomeGrid.columns(Double($0.size.width) - inset)
         } action: { columns = $0 }
+        .hpArrives(session.loaded)
         .pageEditButton($editing, available: session.loaded, scope: "hp.system")
         .systemHome($home)
         .task(id: TrendRequest(ids: batteryIds, connected: connected)) {

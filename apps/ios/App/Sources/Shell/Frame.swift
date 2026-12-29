@@ -71,6 +71,7 @@ struct AvatarMenuButton: View {
         Menu {
             Button {
                 nav.notificationsAnchor = regular ? anchorID : nil
+                nav.notificationsSource = "avatar.\(anchorID)"
                 nav.notificationsOpen = true
             } label: {
                 // the count as the menu item's second line (iOS menus show no badges), not "(3)" in the title,
@@ -82,7 +83,7 @@ struct AvatarMenuButton: View {
             .accessibilityIdentifier("hp.avatar.notifications")
             // the iPad has the button in the bar; while editing, "Fertig" stands there on the phone, too
             if !regular, let edit, !edit.running {
-                Button { withAnimation(.snappy) { edit.editing.wrappedValue = true } } label: {
+                Button { HPMotion.run(.snappy) { edit.editing.wrappedValue = true } } label: {
                     Label(l.t("glas.avatar.edit"), systemImage: "pencil")
                 }
                 .accessibilityHint(l.t("editToggle.editTitle"))
@@ -110,10 +111,13 @@ struct AvatarMenuButton: View {
                         .frame(width: 11, height: 11)
                         .overlay(Circle().stroke(.glas(.bg), lineWidth: 2))
                         .offset(x: 2, y: -2)
+                        .transition(.scale.combined(with: .opacity))
                 }
             }
+            .hpAnimation(HPMotion.snappy, value: count > 0)
         }
         .tint(GlasStyle.glas(.label))
+        .hpWindowSource("avatar.\(anchorID)")
         .accessibilityLabel(label)
         .accessibilityIdentifier("hp.avatar")
         // iPad: the notifications as a popover at the avatar (the iPhone's sheet is the shell's)
@@ -203,6 +207,7 @@ struct NotificationsSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .hpRowsMove(rows.map(\.id))
         }
         .swipeActionsContainer()
         .background(.glas(.sheetSolid))

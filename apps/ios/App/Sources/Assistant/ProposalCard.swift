@@ -9,6 +9,7 @@ struct ProposalCard: View {
     let problem: Assistant.Problem?
     let onDecide: (Bool) -> Void
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var details = false
 
     private var icon: (String, AnyShapeStyle) {
@@ -41,6 +42,8 @@ struct ProposalCard: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: icon.0).font(.system(.body, weight: .medium))
                     .foregroundStyle(icon.1)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: reduceMotion ? false : proposal.status == .done)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(l.t("assistant.proposal.label")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))

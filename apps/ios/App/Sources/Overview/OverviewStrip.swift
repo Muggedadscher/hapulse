@@ -40,7 +40,7 @@ struct OverviewStrip<Item: Identifiable, Face: View>: View where Item.ID == Stri
                 if old == now || reduceMotion {
                     reader.scrollTo(now, anchor: .center)
                 } else {
-                    withAnimation(HPMotion.snappy) { reader.scrollTo(now, anchor: .center) }
+                    HPMotion.run(HPMotion.snappy) { reader.scrollTo(now, anchor: .center) }
                 }
             }
         }

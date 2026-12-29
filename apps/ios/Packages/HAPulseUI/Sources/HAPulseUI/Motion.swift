@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The three springs of the style Glas (docs/glas/glas-tokens.json → motion.springs). The web draws them as `linear()`
 /// curves; SwiftUI springs with the same duration and overshoot come closest.
@@ -9,6 +10,14 @@ public enum HPMotion {
     public static let snappy = Animation.spring(duration: 0.35, bounce: 0.15)
     /// 0.6 s, livelier: confirmations.
     public static let bouncy = Animation.spring(duration: 0.6, bounce: 0.3)
+    /// 0.25 s: a state changes its colour, its symbol and its word in place (a lock, a door, a chip).
+    public static let state = Animation.easeInOut(duration: 0.25)
+
+    /// `withAnimation` that is switched off with "Reduce Motion": for what a tap changes (hide, move, an edit step).
+    @MainActor @discardableResult
+    public static func run<Result>(_ animation: Animation, _ change: () throws -> Result) rethrows -> Result {
+        try withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : animation, change)
+    }
 }
 
 extension View {
@@ -16,6 +25,16 @@ extension View {
     public func hpAnimation<V: Equatable>(_ animation: Animation, value: V) -> some View {
         modifier(HPReducedMotionAnimation(animation: animation, value: value))
     }
+
+    /// What shows a state (a circle, a symbol, a word in its colour) fades into the new one when `value` changes.
+    public func hpStateFade<V: Equatable>(_ value: V) -> some View { hpAnimation(HPMotion.state, value: value) }
+
+    /// Rows or cards that change their place, come or go: the others move along instead of jumping. Stands on what holds
+    /// them all, `order`: their ids. A change with a motion of its own (a drag, edit mode) keeps that one.
+    public func hpRowsMove<V: Equatable>(_ order: V) -> some View { modifier(HPRowsMove(order: order)) }
+
+    /// A page whose content arrives: it fades in over the place holder instead of replacing it at once.
+    public func hpArrives<V: Equatable>(_ ready: V) -> some View { modifier(HPArrives(ready: ready)) }
 
     /// Scales down a little while pressed (web: `scale(.97)` over 90–120 ms), not with "Reduce Motion".
     public func hpPressScale(_ pressed: Bool, to scale: CGFloat = 0.97) -> some View {
@@ -30,6 +49,27 @@ struct HPReducedMotionAnimation<V: Equatable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content.animation(reduceMotion ? nil : animation, value: value)
+    }
+}
+
+private struct HPRowsMove<V: Equatable>: ViewModifier {
+    let order: V
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.transaction(value: order) { t in
+            if t.animation == nil, !reduceMotion { t.animation = HPMotion.smooth }
+        }
+    }
+}
+
+private struct HPArrives<V: Equatable>: ViewModifier {
+    let ready: V
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.hpScene) private var scene
+
+    func body(content: Content) -> some View {
+        content.animation(reduceMotion || scene ? nil : .easeOut(duration: 0.2), value: ready)
     }
 }
 
@@ -74,12 +114,21 @@ extension EnvironmentValues {
     /// A screenshot scene: nothing moves on its own (a picture must look the same each time) and the value under a
     /// finger stays after it lifts (the test takes its picture then).
     @Entry public var hpScene = false
+    /// A chart that waits until it is on screen (`hpGrowsInView`): false until then.
+    @Entry fileprivate var hpInView = true
 }
 
 extension View {
     /// A chart's bar that grows from the base line when it appears, one after the other (web `g-en-grow`).
     /// - Parameter delay: seconds until it starts
     public func hpGrow(delay: Double) -> some View { modifier(HPGrow(delay: delay)) }
+
+    /// On what holds the bars of `hpGrow`, inside a scroll view: they wait until the chart is scrolled into view, a page
+    /// builds all its cards at once.
+    public func hpGrowsInView() -> some View { modifier(HPGrowsInView()) }
+
+    /// A line or a bar that draws itself once from its start to its end when it comes into view (inside a scroll view).
+    public func hpDrawsAcross() -> some View { modifier(HPDrawsAcross()) }
 
     /// A bell that swings while it rings, hung at its top.
     public func hpSwing(_ rings: Bool) -> some View {
@@ -101,13 +150,43 @@ private struct HPGrow: ViewModifier {
     let delay: Double
     @State private var grown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.hpScene) private var scene
+    @Environment(\.hpInView) private var inView
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(x: 1, y: grown || reduceMotion ? 1 : 0, anchor: .bottom)
-            .onAppear {
-                guard !grown else { return }
-                withAnimation(reduceMotion ? nil : HPMotion.bouncy.delay(delay)) { grown = true }
+            .scaleEffect(x: 1, y: grown || reduceMotion || scene ? 1 : 0, anchor: .bottom)
+            .onChange(of: inView, initial: true) { _, seen in
+                guard seen, !grown else { return }
+                withAnimation(reduceMotion || scene ? nil : HPMotion.bouncy.delay(delay)) { grown = true }
+            }
+    }
+}
+
+private struct HPGrowsInView: ViewModifier {
+    @State private var seen = false
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.hpInView, seen)
+            .onScrollVisibilityChange(threshold: 0.3) { if $0 { seen = true } }
+    }
+}
+
+private struct HPDrawsAcross: ViewModifier {
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.hpScene) private var scene
+
+    func body(content: Content) -> some View {
+        content
+            .mask {
+                // a little wider than the drawing: round ends and thick lines stand over its edge
+                Rectangle().padding(-8).scaleEffect(x: drawn || reduceMotion || scene ? 1 : 0, y: 1, anchor: .leading)
+            }
+            .onScrollVisibilityChange(threshold: 0.3) { seen in
+                guard seen, !drawn else { return }
+                withAnimation(reduceMotion || scene ? nil : .easeOut(duration: 0.6)) { drawn = true }
             }
     }
 }
@@ -148,7 +227,7 @@ extension View {
     }
 
     fileprivate func hpFadeContainer(_ name: String) -> some View {
-        ZStack { self }.hpAnimation(.easeInOut(duration: 0.25), value: name)
+        ZStack { self }.hpStateFade(name)
     }
 }
 

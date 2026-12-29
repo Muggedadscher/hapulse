@@ -84,6 +84,7 @@ struct DeviceDetail: View {
 /// The star in a detail's head (web `FavoriteToggle`): puts the entity among this user's own favourites or takes it out.
 private struct FavoriteStar: View {
     let id: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
@@ -91,6 +92,11 @@ private struct FavoriteStar: View {
         let on = session.settings.favorites.contains(id)
         Button { session.toggleFavorite(id) } label: { HPHeadSymbol("lucide.star", filled: on) }
             .buttonStyle(.plain)
+            // it jumps a little when it is given or taken
+            .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? false : on) { star, scale in star.scaleEffect(scale) } keyframes: { _ in
+                SpringKeyframe(1.18, duration: 0.14, spring: .snappy)
+                SpringKeyframe(1, duration: 0.36, spring: .bouncy)
+            }
             .hpPointer(.circle)
             .sensoryFeedback(.selection, trigger: on)
             .accessibilityLabel(model.localizer.t(on ? "globalSettings.favorite.remove" : "globalSettings.favorite.add"))

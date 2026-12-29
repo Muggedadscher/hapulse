@@ -59,6 +59,7 @@ struct ScenesPageView: View {
                 }
             }
         }
+        .hpArrives(session.loaded)
         // without the registries every scene is without a room: an order saved then would lose the rooms
         .pageEditButton($editing, available: session.loaded && session.registries != nil && !list.items.isEmpty, scope: "hp.scenesPage")
         .accessibilityElement(children: .contain)

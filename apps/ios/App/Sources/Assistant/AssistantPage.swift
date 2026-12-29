@@ -20,6 +20,7 @@ struct AssistantPage: View {
     /// The intro badge and the send button grow with the text size, like the text beside them.
     @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
     @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Answer: Equatable {
         let id: String
@@ -141,8 +142,11 @@ struct AssistantPage: View {
                         AssistantMessageView(message: m, waiting: stillWriting && m.id == chat.lostAnswer?.answer.id,
                                              service: service)
                             .id(m.id)
+                            // a question and its answer come up from the field, as in Messages
+                            .transition(.asymmetric(insertion: .offset(y: 32).combined(with: .opacity), removal: .opacity))
                     }
                 }
+                .hpAnimation(HPMotion.smooth, value: chat.messages.map(\.id))
                 .padding(.horizontal, sizeClass == .compact ? 16 : 20)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
@@ -152,8 +156,11 @@ struct AssistantPage: View {
             // the intro from the top, a conversation from its newest message
             .defaultScrollAnchor(chat.messages.isEmpty ? .top : .bottom)
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: chat.messages.last) { _, last in
-                if let last { proxy.scrollTo(last.id, anchor: .bottom) }
+            .onChange(of: chat.messages.last) { old, last in
+                guard let last else { return }
+                // to a new message in one move, along with an answer that grows in small steps
+                let motion = old?.id == last.id ? Animation.easeOut(duration: 0.2) : HPMotion.smooth
+                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(last.id, anchor: .bottom) }
             }
             .safeAreaInset(edge: .bottom) { dock(l) }
         }
@@ -167,7 +174,7 @@ struct AssistantPage: View {
                 .frame(width: min(introBadge, 84), height: min(introBadge, 84))
                 .background(.accentPart(.accentSoft), in: Circle())
                 .accessibilityHidden(true)
-            Text(page.greeting(l)).hpText(.title2).foregroundStyle(.glas(.label))
+            Text(page.greeting(l)).hpText(.title2).foregroundStyle(.glas(.label)).hpCounting(page.greeting(l))
             Text(l.t("assistant.intro")).hpText(.body).foregroundStyle(.glas(.label2))
             Text(l.t("assistant.examples")).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
                 .padding(.top, 4)
@@ -225,6 +232,7 @@ struct AssistantPage: View {
                 .hpText(.caption1).foregroundStyle(.glas(.label3))
                 .multilineTextAlignment(.center)
         }
+        .hpRowsMove(page)
         .padding(.horizontal, sizeClass == .compact ? 12 : 20)
         .padding(.bottom, 8)
         .frame(maxWidth: 700)
@@ -281,12 +289,12 @@ struct AssistantMessageView: View {
             .accessibilityIdentifier("hp.assistant.question")
         } else {
             let working = (message.status == .running && message.text.isEmpty) || waiting
+            let words = l.t("assistant.working") + (message.lookups > 0 ? " · " + l.t("assistant.lookups", ["count": .number(Double(message.lookups))]) : "")
             VStack(alignment: .leading, spacing: 10) {
                 if working {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text(l.t("assistant.working") + (message.lookups > 0 ? " · " + l.t("assistant.lookups", ["count": .number(Double(message.lookups))]) : ""))
-                            .hpText(.subhead).foregroundStyle(.glas(.label2))
+                        Text(words).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(words)
                     }
                     .accessibilityIdentifier("hp.assistant.working")
                 } else if !message.text.isEmpty {
@@ -307,6 +315,9 @@ struct AssistantMessageView: View {
                     }
                 }
             }
+            .hpStateFade(working)
+            // a proposal comes, is approved and carried out: its card and what is in it move along
+            .hpRowsMove(message.proposals.map { session.assistantChat.proposals[$0]?.status })
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 20, style: .continuous))

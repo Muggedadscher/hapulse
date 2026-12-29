@@ -98,7 +98,7 @@ struct TwoFactorSheet: View {
         WideButton(title: l.t("twoFactor.setUp")) {
             session.feel(.tap)
             begin()
-            withAnimation(HPMotion.smooth) { phase = .setup }
+            HPMotion.run(HPMotion.smooth) { phase = .setup }
         }
         .padding(.top, 20)
         .accessibilityIdentifier("hp.twofactor.setup")
@@ -185,7 +185,7 @@ struct TwoFactorSheet: View {
         Task {
             guard await flow.confirm(code) else { return }
             session.feel(.success)
-            withAnimation(HPMotion.smooth) { phase = .done }
+            HPMotion.run(HPMotion.smooth) { phase = .done }
         }
     }
 
@@ -227,14 +227,14 @@ private struct Mark: View {
                 .scaleEffect(!done || there ? 1 : 0.4)
                 .frame(width: 84, height: 84)
                 .background(.glas(done ? .greenSoft : .group), in: Circle())
-                .animation(HPMotion.bouncy, value: there)
+                .hpAnimation(HPMotion.bouncy, value: there)
             if !done {
                 HStack(spacing: 8) {
                     ForEach(0..<TwoFactor.digits, id: \.self) { i in
                         Circle().fill(.glas(.label3)).frame(width: 8, height: 8)
                             .opacity(there ? 1 : 0.25)
                             .scaleEffect(there ? 1 : 0.6)
-                            .animation(HPMotion.snappy.delay(0.25 + Double(i) * 0.08), value: there)
+                            .hpAnimation(HPMotion.snappy.delay(0.25 + Double(i) * 0.08), value: there)
                     }
                 }
             }
