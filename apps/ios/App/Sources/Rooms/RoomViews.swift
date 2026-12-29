@@ -349,11 +349,11 @@ struct RoomPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 if !split.before.isEmpty { climateTiles(split.before, room: room, edit: edit) }
                 if let plan {
-                    HeatingPlanCard(room: room, plan: plan).frame(maxWidth: 600, alignment: .leading)
+                    HeatingPlanCard(room: room, plan: plan).frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 600, alignment: .leading)
                         .environment(\.hpCardLinksOff, edit != nil)
                         .disabled(edit != nil)
                 } else if edit == nil, let missing = session.heatingSetupRooms.first(where: { $0.areaId == room.id }) {
-                    HeatingSetupCard(room: missing) { heating = .setup(missing) }.frame(maxWidth: 600, alignment: .leading)
+                    HeatingSetupCard(room: missing) { heating = .setup(missing) }.frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 600, alignment: .leading)
                 }
                 if !split.after.isEmpty { climateTiles(split.after, room: room, edit: edit) }
             }
@@ -368,7 +368,7 @@ struct RoomPage: View {
                     }
             }
         case .cover:
-            LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: wide, alignment: .leading, spacing: 10) {
                 ForEach(ids, id: \.self) { id in
                     if let e = session.entities[id] {
                         CoverTile(entity: e, roomName: room.name).modifier(tileEdit(id, .cover, ids, room, edit))
@@ -399,11 +399,11 @@ struct RoomPage: View {
         }
     }
 
-    /// The columns of the wide tiles (climate, blinds).
-    private static let wide = [GridItem(.adaptive(minimum: 320), spacing: 10)]
+    /// The columns of the wide tiles (climate, blinds); one with the accessibility text sizes, like `HPTileGrid`.
+    private var wide: [GridItem] { [typeSize.isAccessibilitySize ? GridItem(.flexible()) : GridItem(.adaptive(minimum: 320), spacing: 10)] }
 
     private func climateTiles(_ ids: [String], room: Room, edit: Edit?) -> some View {
-        LazyVGrid(columns: Self.wide, alignment: .leading, spacing: 10) {
+        LazyVGrid(columns: wide, alignment: .leading, spacing: 10) {
             ForEach(ids, id: \.self) { id in
                 if let e = session.entities[id] {
                     ClimateTile(entity: e, roomName: room.name).modifier(tileEdit(id, .climate, ids, room, edit))

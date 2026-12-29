@@ -136,8 +136,15 @@ private struct HumidifierLine: View {
             HStack(spacing: 12) {
                 HPIcon("lucide.droplets", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
                 if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 0) { name; works; number }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // whole words: smaller where one is wider than the line
+                    VStack(alignment: .leading, spacing: 0) {
+                        HPWordText(humidifier.name, style: .body, lineLimit: 4, smallest: 0.5).foregroundStyle(.glas(.label))
+                        HPWordText(look.action, style: .subhead, weight: look.tone == nil ? nil : .semibold, lineLimit: 3, smallest: 0.5)
+                            .foregroundStyle(look.tone?.ink ?? AnyShapeStyle(.glas(.label2)))
+                        number
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     // in a narrow column what it does stands below the name instead of cutting both off
                     ViewThatFits(in: .horizontal) {
