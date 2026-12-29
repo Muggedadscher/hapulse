@@ -60,10 +60,6 @@
     ],
     "reason": "a stand-in name, only put into screen-reader texts (\"Favorite entity\"); German capitalises the noun"
   },
-  "sectionResize.noLimit": {
-    "langs": "all",
-    "reason": "only put into the resize handle’s label and tooltip, after “currently” or in parentheses (SectionResize.tsx); German keeps the noun capital"
-  },
   "pool.manual.leftMinutes": {
     "langs": [
       "en",
@@ -220,25 +216,6 @@
   "music.on": {
     "langs": "all",
     "reason": "put behind the artist of a cover (\"Drake · on Kitchen\")"
-  },
-  "glas.edit.columnsOne": {
-    "langs": "all",
-    "reason": "the value beside its name in the app's window (\"Columns … one of 3\")"
-  },
-  "glas.edit.columnsFull": {
-    "langs": "all",
-    "reason": "the value beside its name in the app's window (\"Columns … one of 3\")"
-  },
-  "glas.edit.heightMost": {
-    "langs": [
-      "de",
-      "en",
-      "es",
-      "it",
-      "pt",
-      "sv"
-    ],
-    "reason": "the value beside its name in the app's window (\"Columns … one of 3\")"
   },
   "notify.denied.note": {
     "langs": [

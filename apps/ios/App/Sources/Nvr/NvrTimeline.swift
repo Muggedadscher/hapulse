@@ -148,6 +148,7 @@ struct NvrTimeline: View {
             let ev = g.newest
             HStack(spacing: 4) {
                 ForEach(ev.knownClasses, id: \.self) { NvrClassBadge(kind: $0, size: 22) }
+                    .hpSymbolsFixed() // between the band and the picture
                 Rectangle().fill(.glas(.sepStrong)).frame(height: 1).padding(.horizontal, 4)
                 NvrEventPicture(client: client, camera: camera, ts: ev.timestamp)
                     .overlay(alignment: .bottomTrailing) {

@@ -48,6 +48,30 @@ struct AppRoot: View {
     }
 }
 
+/// The haptics of the session (`HomeSession.feel`), a view of its own so that nothing else reads `session.feedback`:
+/// read in `ShellRoot`, every tap that is felt computed the whole window anew, and on the iPad a sheet that had just
+/// opened was built a second time and forgot what was set in it (battery window, "Manuell": 12 of 20 early taps lost,
+/// 29.12.2026).
+private struct SessionHaptics: View {
+    @Environment(HomeSession.self) private var session
+
+    var body: some View {
+        Color.clear
+            .sensoryFeedback(trigger: session.feedback) { _, new in
+                switch new?.kind {
+                case .tap: .impact(weight: .light)
+                case .tick: .selection
+                case .stop: .impact(flexibility: .rigid)
+                case .success: .success
+                case .failure: .error
+                case nil: nil
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The frame of one window on the session, with this window's own navigation. A screenshot scene puts it on its
 /// page once the entities are in.
 struct ShellRoot: View {
@@ -81,16 +105,7 @@ struct ShellRoot: View {
             .focusedSceneValue(nav)
             .focusedSceneValue(session)
             // here and not in the feedback layer: that one sits on the window and on every sheet, it would tap twice
-            .sensoryFeedback(trigger: session.feedback) { _, new in
-                switch new?.kind {
-                case .tap: .impact(weight: .light)
-                case .tick: .selection
-                case .stop: .impact(flexibility: .rigid)
-                case .success: .success
-                case .failure: .error
-                case nil: nil
-                }
-            }
+            .background { SessionHaptics() }
             .environment(\.hpScene, LaunchOptions.current.scene != nil)
             // the glass follows iOS only (Apple-like, Jannick 08.12.2026): clear, solid when this device asks for
             // reduced transparency or more contrast; the web's glass strength and "reduce transparency" are the web's
@@ -154,10 +169,10 @@ struct ShellRoot: View {
         case "system": nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)
         case "nvr": nav.open(.nvr, compact: sizeClass == .compact, more: session.nav.more)
         case "sheet": nav.detailID = LaunchOptions.current.detail ?? ShellDevice.list(session).first { $0.isOn }?.id
-        case "chip": nav.chipWindow = .lights
-        case "poolchip": nav.chipWindow = .pool
-        case "alarmchip": nav.chipWindow = .alarm
-        case "weather", "climate", "blinds": nav.overviewWindow = OverviewWindow(rawValue: scene ?? "")
+        case "chip": nav.show(.lights)
+        case "poolchip": nav.show(.pool)
+        case "alarmchip": nav.show(.alarm)
+        case "weather", "climate", "blinds": if let w = OverviewWindow(rawValue: scene ?? "") { nav.show(w) }
         case "notifications": nav.notificationsOpen = true
         case "more": if sizeClass == .compact, !session.nav.more.isEmpty { nav.selection = moreTabID }
         default: break

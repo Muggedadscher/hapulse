@@ -15,7 +15,7 @@ Vorlage: `apps/dashboard/src/pages/System.tsx`, `components/system/*`, Web-Stand
 | Batterien: alle, niedrigste zuerst, Farben ab 10, 25 und 50 % | gleiche Farben; 5 bzw. 10 niedrigste, alle auf der Unterseite |
 | Tipp auf einen Wert öffnet das Detail | gleich; bei Batterien das Fenster mit dem halben Jahr, das Gerät liegt dahinter |
 | Reihenfolge, Breite, ausgeblendet, am Telefon ausgeblendet | werden gelesen |
-| Bearbeiten (nur Admins): Reihenfolge, S/M/L, ausblenden, am Telefon ausblenden | gleich, dazu Karten ziehen; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt wie auf der Energieseite |
+| Bearbeiten (nur Admins): Reihenfolge, ausblenden, am Telefon ausblenden; Größen sind fest (F148) | gleich, dazu Karten ziehen |
 
 Was bewusst anders ist:
 

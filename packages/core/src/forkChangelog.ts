@@ -52,6 +52,48 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 148,
+    date: '2026-12-29',
+    title: { de: 'Jede Karte hat ihre feste Größe', en: 'Every card has its fixed size' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Bearbeiten: S, M und L, das Fenster hinter „⋯“ und „Halb“ und „Ganz“ in den Räumen gibt es nicht mehr. Jede Karte hat eine feste, passende Breite und ist so hoch wie ihr Inhalt, in der App und im Web gleich',
+            en: 'Edit mode: S, M and L, the window behind “⋯” and “Half” and “Full” in the rooms are gone. Every card has a fixed, fitting width and is as tall as its content, the same in the app and on the web',
+          },
+          {
+            de: 'Ordnen, Ausblenden und „Auf Telefonen ausblenden“ bleiben. Früher eingestellte Größen haben keine Wirkung mehr',
+            en: 'Arranging, hiding and “Hide on phones” stay. Sizes set earlier no longer have an effect',
+          },
+          {
+            de: 'App auf dem iPad: Auf den Seiten Sicherheit und Energie füllen schmale Karten die Lücke neben den breiten',
+            en: 'App on the iPad: on the Security and Energy pages narrow cards fill the gap beside the wide ones',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 147,
+    date: '2026-12-29',
+    title: { de: 'Batterie: Laden je Tag', en: 'Battery: charging day by day' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Batterie-Fenster: Lädt die Batterie über mehrere Tage nur wenig, steht jeder Tag für sich in der Liste, zum Beispiel „Geladen von 87 % auf 88 %, Heute um 13:13“. Vorher wurde daraus eine Zeile, die nach einem einzigen Tag aussah',
+            en: 'Battery window: when the battery charges only a little over several days, each day has its own row, for example “Charged from 87 % to 88 %, Today at 13:13”. Before, they were one row that read like a single day',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 146,
     date: '2026-12-28',
     title: { de: 'Live-Anzeigen für Backofen und Garage', en: 'Live Activities for oven and garage' },
@@ -720,7 +762,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 123,
     date: '2026-12-24',
     title: { de: 'Sicherheit: keine Lücke mehr am Desktop', en: 'Security: no gap on the desktop any more' },
-    app: 'web',
+    app: 'same', // since F148 the app fills the gap too
     sections: [
       {
         kind: 'fixed',

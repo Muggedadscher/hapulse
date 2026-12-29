@@ -27,7 +27,7 @@ struct BatteryModeRows: View {
                     HStack(spacing: 12) {
                         HPIcon(r.key == "manual" ? "lucide.sliders-horizontal" : "lucide.sparkles", size: 17, strokeWidth: 2)
                             .foregroundStyle(.glas(.label2))
-                            .frame(width: 24)
+                            .hpSymbolFrame(width: 24)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: Self.name(r, l)).hpText(.body).foregroundStyle(.glas(.label))

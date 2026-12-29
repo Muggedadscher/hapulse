@@ -136,8 +136,7 @@ import Testing
         #expect(run(["water", "hero", "now", "usage"]) == ["water", "hero", "battery", "usage", "solar", "devices"])
         #expect(run(nil, hidden: ["solar"], mobile: ["water"]) == ["hero", "battery", "usage", "devices", "water"])
         #expect(run(nil, hidden: ["solar"], mobile: ["water"], compact: true) == ["hero", "battery", "usage", "devices"])
-        #expect(EnergyPage.span("hero", stored: nil) == 2 && EnergyPage.span("devices", stored: nil) == 1)
-        #expect(EnergyPage.span("devices", stored: .object(["devices": 3])) == 3 && EnergyPage.span("hero", stored: .object(["hero": 9])) == 4)
+        #expect(["hero", "now", "usage", "battery", "solar", "devices", "water", "gas"].map(EnergyPage.span) == [2, 2, 2, 1, 1, 1, 1, 1])
     }
 
     @Test func demoMonthsAsTheWeb() throws {
@@ -169,10 +168,13 @@ import Testing
         await s.start()
         try await eventuallyMain("loaded") { s.loaded }
         let store = EnergyPageStore()
-        #expect(store.phase(.week) == .loading)
+        // a fixed time in the middle of a week, a month and a year: in the first half hour of a period the demo has no
+        // consumption yet (red on Monday 28.12.2026 at 00:00)
+        let now = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 15, minute: 20)))
+        #expect(store.phase(.week, now: now) == .loading)
         for period in EnergyPagePeriod.allCases {
-            let wait = await store.step(s, period)
-            guard case .ready(let data, let stale) = store.phase(period) else { Issue.record("\(period) not ready"); continue }
+            let wait = await store.step(s, period, now: { now })
+            guard case .ready(let data, let stale) = store.phase(period, now: now) else { Issue.record("\(period) not ready"); continue }
             #expect(!stale && data.period == period && wait > 0 && wait <= 3600 + 90, "\(period)")
             let d = data.dashboard
             #expect(d.hasGrid && d.hasSolar && d.hasBattery && d.hasWater && !d.hasGas, "\(period)")

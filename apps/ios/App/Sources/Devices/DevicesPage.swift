@@ -43,6 +43,7 @@ struct DevicesPage: View {
                 .hpAnimation(HPMotion.snappy, value: showsHidden)
                 .hpAnimation(HPMotion.snappy, value: filter.isEmpty)
         }
+        .hpArrives(all != nil && session.loaded)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .modifier(DevicesSourceWatch { load($0, l) })
         .onChange(of: showsHidden) { load(DevicesSource(session), l) }
@@ -52,8 +53,7 @@ struct DevicesPage: View {
         }
         // (the page below the subpage hears of a change there too: only one of the two answers)
         .sensoryFeedback(.selection, trigger: unassigned ? false : tiles)
-        // on the phone always there, under the title; on the iPad in the bar's row
-        .searchable(text: $filter.text, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .toolbar,
+        .searchable(text: $filter.text, placement: .page(sizeClass, typeSize),
                     prompt: l.t("devices.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
@@ -421,7 +421,7 @@ private struct DevicesTafelCard: View {
                     HPIcon(icon, size: 24, strokeWidth: 1.75)
                         .hpSymbolFade(icon)
                         .foregroundStyle(ink)
-                        .frame(width: 48, height: 48)
+                        .hpSymbolFrame(48)
                         .background(soft, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {

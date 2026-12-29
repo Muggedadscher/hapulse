@@ -29,7 +29,7 @@ struct MusicUpNext: View {
             if titles.isEmpty {
                 MusicNote(text: l.t("music.queue.empty"))
             } else {
-                HPListGroup(separatorInset: 68) {
+                HPListGroup(separatorInset: 68, separatorGrows: false) {
                     ForEach(titles, id: \.offset) { _, item in MusicQueueRow(item: item, base: base) }
                 }
             }
@@ -222,7 +222,7 @@ struct MusicQueueSheet: View {
         let answer = await read(now, count, skip: 0)
         guard changes == 0, !Task.isCancelled else { return }
         if let answer {
-            withAnimation(.snappy) { titles = answer }
+            HPMotion.run(.snappy) { titles = answer }
             complete = answer.count < count
         } else {
             complete = true
@@ -261,7 +261,7 @@ struct MusicQueueSheet: View {
 
     private func remove(_ index: Int) {
         guard let edit, let id = model.queue?.queueId else { return }
-        guard let item = withAnimation(.snappy, { edit.remove(&titles, at: index) }) else { return }
+        guard let item = HPMotion.run(.snappy, { edit.remove(&titles, at: index) }) else { return }
         session.feel(.tap)
         change { await session.musicRemove(id, item) }
     }

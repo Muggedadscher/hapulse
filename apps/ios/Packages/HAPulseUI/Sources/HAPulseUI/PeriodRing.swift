@@ -135,6 +135,7 @@ public struct HPPeriodRing: View {
         return HPIcon(edge == .from ? fromIcon : toIcon, size: 19 * k, strokeWidth: 2.2)
             .foregroundStyle(edge == .from ? tone(selected).ink : AnyShapeStyle(.glas(.label2)))
             .frame(width: RingSize.knob * k, height: RingSize.knob * k)
+            .hpSymbolsFixed() // part of the drawing
             .background(.glas(.knob), in: Circle())
             // the knob is white in the dark too, so its symbol keeps the dark ink
             .environment(\.colorScheme, .light)

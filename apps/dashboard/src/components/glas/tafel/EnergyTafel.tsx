@@ -44,8 +44,7 @@ export function EnergyTafel({ dashboard: d, period, onPeriodChange, currency, da
 
   return (
     <Card className="energy-hero g-tafel g-tafel--energy">
-      {/* a wrapper: a capped section keeps its first child at the top with the card's padding (tafel.css), the
-          segment's track and lens stay on its own box */}
+      {/* a wrapper: the segment's track and lens stay on its own box */}
       <div className="g-tafel__bar">
         <PeriodSelector period={period} onChange={onPeriodChange} />
       </div>

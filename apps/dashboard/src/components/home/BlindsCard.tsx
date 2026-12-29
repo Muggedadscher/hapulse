@@ -66,9 +66,9 @@ export function BlindsCard({ entities, rooms, onSeeAll }: BlindsCardProps) {
   );
 
   return (
-    <Card className="blinds-card card--scroll-body">
+    <Card className="blinds-card">
       <HomeCardHead title={t('home.blinds.title')} onOpen={onSeeAll} dialog />
-      <div className="card-scroll-body card-scroll-wrap">
+      <div className="card-scroll-wrap">
         {/* a new room is a new window, not a moving blind */}
         <BlindControl key={room.id} room={room} onOpen={onSeeAll} />
         {list.length > 1 ? (

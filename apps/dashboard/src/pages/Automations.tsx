@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, DoorOpen, ListFilter, Scaling, Tag } from 'lucide-react'; // [fork]
+import { ChevronLeft, DoorOpen, ListFilter, Tag } from 'lucide-react'; // [fork]
 import { useLocation, useNavigate } from 'react-router'; // [fork]
 import { useShallow } from 'zustand/react/shallow';
 import { AutomationsTafel } from '../components/glas/tafel/AutomationsTafel'; // [fork] Glas tafel (docs/glas/PLAN-TAFELN.md)
@@ -18,7 +18,6 @@ import { useMinute } from '../lib/useMinute';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { EditBadge } from '../components/ui/EditBadge';
-import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../components/ui/SectionResize';
 import { EditToggle } from '../components/ui/EditToggle';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { useT, useLocale, type TKey } from '../i18n/useT';
@@ -44,100 +43,18 @@ const NO_FILTER = { text: '', room: '', category: '' }; // [fork]
 
 // ── Column-span system (mirrors Home.tsx) ─────────────────────────────────────
 
-const MAX_COLS = 4;
-
 const DEFAULT_SPANS: Record<string, number> = {
   hero:     4, // [fork] as in the app: the tafel takes the row, the activity one column
 };
 
-function getSpan(id: string, stored: Record<string, number>): number {
-  return stored[id] ?? DEFAULT_SPANS[id] ?? 1;
+function getSpan(id: string): number {
+  return DEFAULT_SPANS[id] ?? 1;
 }
 
 function spanClass(span: number): string {
   if (span >= 4) return 'overview-grid__cell--span-4';
-  if (span === 3) return 'overview-grid__cell--span-3';
   if (span === 2) return 'overview-grid__cell--span-2';
   return '';
-}
-
-// ── Span dots ─────────────────────────────────────────────────────────────────
-
-function SpanDots({ span }: { span: number }) {
-  return (
-    <div className="overview-span-dots" aria-hidden="true">
-      {Array.from({ length: MAX_COLS }, (_, i) => (
-        <span
-          key={i}
-          className={`overview-span-dot${i < span ? ' overview-span-dot--filled' : ''}`}
-        />
-      ))}
-    </div>
-  );
-}
-
-// ── Resize handle ─────────────────────────────────────────────────────────────
-
-function ResizeHandle({
-  id,
-  span,
-  onCommit,
-}: {
-  id: string;
-  span: number;
-  onCommit: (id: string, newSpan: number) => void;
-}) {
-  const t = useT();
-
-  function handlePointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const btn = e.currentTarget;
-    btn.setPointerCapture(e.pointerId);
-
-    const sectionEl = btn.closest('[data-section]') as HTMLElement | null;
-    const gridEl    = btn.closest('.overview-grid') as HTMLElement | null;
-    if (!sectionEl || !gridEl) return;
-
-    const gridItem  = sectionEl.parentElement as HTMLElement;
-    const colWidth  = gridEl.getBoundingClientRect().width / MAX_COLS;
-    const startX    = e.clientX;
-    const startSpan = span;
-    let previewSpan = startSpan;
-
-    function onMove(me: PointerEvent) {
-      const delta = Math.round((me.clientX - startX) / colWidth);
-      const next  = Math.max(1, Math.min(MAX_COLS, startSpan + delta));
-      if (next !== previewSpan) {
-        previewSpan = next;
-        gridItem.style.gridColumn =
-          next >= MAX_COLS ? '1 / -1' : next > 1 ? `span ${next}` : '';
-      }
-    }
-
-    function onUp() {
-      document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerup', onUp);
-      gridItem.style.gridColumn = '';
-      onCommit(id, previewSpan);
-    }
-
-    document.addEventListener('pointermove', onMove);
-    document.addEventListener('pointerup', onUp);
-  }
-
-  return (
-    <button
-      type="button"
-      className="overview-resize-handle"
-      onPointerDown={handlePointerDown}
-      aria-label={t('columnResize.ariaLabel', { span, max: MAX_COLS })}
-      title={t('columnResize.title', { span, max: MAX_COLS })}
-    >
-      <Scaling size={12} strokeWidth={2.5} />
-    </button>
-  );
 }
 
 // ── Section labels for EditBadge ──────────────────────────────────────────────
@@ -176,12 +93,6 @@ export function Automations() {
   );
   const mobileHiddenAutomationSections = useSettingsStore(
     useShallow((s) => s.customization.mobileHiddenAutomationSections)
-  );
-  const automationSectionSpans = useSettingsStore(
-    useShallow((s) => s.customization.automationSectionSpans)
-  );
-  const automationSectionHeights = useSettingsStore(
-    useShallow((s) => s.customization.automationSectionHeights)
   );
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
 
@@ -243,24 +154,6 @@ export function Automations() {
     updateCustomization({ mobileHiddenAutomationSections: next });
   }
 
-  const handleSpanChange = useCallback(
-    (id: string, newSpan: number) => {
-      updateCustomization({
-        automationSectionSpans: { ...automationSectionSpans, [id]: newSpan },
-      });
-    },
-    [automationSectionSpans, updateCustomization]
-  );
-
-  const handleHeightChange = useCallback(
-    (id: string, newLevel: number) => {
-      updateCustomization({
-        automationSectionHeights: { ...automationSectionHeights, [id]: newLevel },
-      });
-    },
-    [automationSectionHeights, updateCustomization]
-  );
-
   const handleReorder = useCallback(
     (newOrder: string[]) => {
       updateCustomization({ automationSectionOrder: newOrder });
@@ -268,17 +161,11 @@ export function Automations() {
     [updateCustomization]
   );
 
-  // [fork] Glas edit bar (plan docs/glas/PLAN-ETAPPE-5.md K96): S / M / L, ‹ › and "⋯" as on the overview. The names:
+  // [fork] Glas edit bar (plan docs/glas/PLAN-ETAPPE-5.md K96): ‹ ›, the eye and the phone as on the overview. The names:
   // the hero is the "Overview" as on the energy page, the activity its title, a category its name.
   const glasEdit = useGlasSectionEdit({
-    page: 'automations',
-    spansField: 'automationSectionSpans',
-    heightsField: 'automationSectionHeights',
     visibleIds: orderedIds,
     onReorder: handleReorder,
-    spanOf: (id) => getSpan(id, automationSectionSpans),
-    heightOf: (id) => getHeightLevel(id, automationSectionHeights),
-    onSpan: handleSpanChange,
     nameOf: (id) =>
       id === 'hero'
         ? t('nav.overview')
@@ -400,21 +287,15 @@ export function Automations() {
           {visibleIds.map((id) => {
             const isHidden       = hiddenAutomationSections.includes(id);
             const isMobileHidden = mobileHiddenAutomationSections.includes(id);
-            const currentSpan = getSpan(id, automationSectionSpans);
-            const sc          = spanClass(currentSpan);
-            const currentHeight = getHeightLevel(id, automationSectionHeights);
-            const hc            = heightClass(currentHeight);
-            const tall          = glasEdit.isTall(id); // [fork] Glas L: taller from 900 px (K96); a height cap wins
+            const sc          = spanClass(getSpan(id));
             const widget      = renderWidget(id);
 
             if (!editMode) {
               const cellClass = [
                 'overview-grid__cell',
                 sc,
-                hc,
                 isHidden ? 'overview-grid__cell--hidden' : '',
                 isMobileHidden ? 'section-mobile-hidden' : '',
-                tall ? 'g-tall' : '', // [fork]
               ].filter(Boolean).join(' ');
 
               return (
@@ -427,12 +308,11 @@ export function Automations() {
             const cellClass = [
               'overview-grid__cell',
               'overview-grid__cell--editing',
-              hc,
               isHidden ? 'overview-grid__cell--hidden' : '',
             ].filter(Boolean).join(' ');
 
             return (
-              <SortableItem key={id} id={id} editMode={editMode} className={tall ? `${sc} g-tall` : sc}>{/* [fork] g-tall */}
+              <SortableItem key={id} id={id} editMode={editMode} className={sc}>
                 <div className={cellClass} data-section={id}>
                   <div className="edit-section-outline">{widget}</div>
                   <EditBadge
@@ -445,11 +325,7 @@ export function Automations() {
                       isMobileHidden ? getToggleLabels(id).showMobile : getToggleLabels(id).hideMobile
                     }
                   />
-                  <SpanDots span={currentSpan} />
-                  <ResizeHandle id={id} span={currentSpan} onCommit={handleSpanChange} />
-                  <HeightDots level={currentHeight} />
-                  <HeightHandle id={id} level={currentHeight} onCommit={handleHeightChange} />
-                  {glasEdit.renderBar(id, { // [fork] Glas: one bar instead of the badges and handles above (K96)
+                  {glasEdit.renderBar(id, { // [fork] Glas: one bar instead of the badge above (K96)
                     hidden: isHidden,
                     hideLabel: getToggleLabels(id).hide,
                     onToggleHidden: () => handleToggleHidden(id),
@@ -464,7 +340,6 @@ export function Automations() {
         </SortableGrid>
       )}
       {windowOf}{/* [fork] */}
-      {glasEdit.sheet}{/* [fork] Glas "⋯": the classic values of one card (K96) */}
     </div>
   );
 }

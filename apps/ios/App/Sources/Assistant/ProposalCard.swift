@@ -9,6 +9,7 @@ struct ProposalCard: View {
     let problem: Assistant.Problem?
     let onDecide: (Bool) -> Void
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var details = false
 
     private var icon: (String, AnyShapeStyle) {
@@ -41,6 +42,8 @@ struct ProposalCard: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: icon.0).font(.system(.body, weight: .medium))
                     .foregroundStyle(icon.1)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: reduceMotion ? false : proposal.status == .done)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(l.t("assistant.proposal.label")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
@@ -63,22 +66,28 @@ struct ProposalCard: View {
             .tint(GlasStyle.glas(.label2))
 
             if proposal.status == .pending {
-                Label(until(l).map { l.t("assistant.proposal.until", ["time": .text($0)]) } ?? l.t("assistant.proposal.waiting"),
-                      systemImage: "clock")
-                    .hpText(.footnote).foregroundStyle(.glas(.label2))
-                if let problem {
-                    Text(l.t("assistant.problem.\(problem.rawValue)")).hpText(.footnote).foregroundStyle(.glas(.redInk))
-                        .accessibilityIdentifier("hp.assistant.proposal.problem")
+                Group {
+                    Label(until(l).map { l.t("assistant.proposal.until", ["time": .text($0)]) } ?? l.t("assistant.proposal.waiting"),
+                          systemImage: "clock")
+                        .hpText(.footnote).foregroundStyle(.glas(.label2))
+                    if let problem {
+                        Text(l.t("assistant.problem.\(problem.rawValue)")).hpText(.footnote).foregroundStyle(.glas(.redInk))
+                            .accessibilityIdentifier("hp.assistant.proposal.problem")
+                    }
+                    HStack(spacing: 10) {
+                        Button(l.t("assistant.proposal.reject")) { onDecide(false) }
+                            .buttonStyle(.bordered)
+                            .foregroundStyle(.glas(.label)) // the tint on its own soft fill is below 4.5:1
+                            .accessibilityIdentifier("hp.assistant.proposal.reject")
+                        Button(l.t("assistant.proposal.approve")) { onDecide(true) }
+                            .buttonStyle(.borderedProminent)
+                            .tint(AccentStyle(.accentInk))
+                            .foregroundStyle(.accentPart(.onAccentInk)) // white is not readable on the light orange of the dark
+                            .accessibilityIdentifier("hp.assistant.proposal.approve")
+                    }
+                    .controlSize(.large)
                 }
-                HStack(spacing: 10) {
-                    Button(l.t("assistant.proposal.reject")) { onDecide(false) }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("hp.assistant.proposal.reject")
-                    Button(l.t("assistant.proposal.approve")) { onDecide(true) }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("hp.assistant.proposal.approve")
-                }
-                .controlSize(.large)
+                .transition(HPMotion.swap)
             } else {
                 Group {
                     if proposal.status == .running {
@@ -94,6 +103,7 @@ struct ProposalCard: View {
                 }
                 .hpText(.subhead).foregroundStyle(proposal.status == .failed ? .glas(.redInk) : .glas(.label2))
                 .accessibilityIdentifier("hp.assistant.proposal.state")
+                .transition(HPMotion.swap)
             }
         }
         .padding(14)

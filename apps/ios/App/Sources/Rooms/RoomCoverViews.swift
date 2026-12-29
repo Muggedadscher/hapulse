@@ -37,7 +37,7 @@ struct CoverTile: View {
                             HPBlindWindow(open: open)
                         } else {
                             HPIcon(d.icon, size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
-                                .frame(width: 40, height: 40)
+                                .hpSymbolFrame(40)
                                 .background(.glas(.fill), in: Circle())
                         }
                     }

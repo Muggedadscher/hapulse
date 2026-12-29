@@ -1,6 +1,6 @@
 import React, { useCallback, useRef } from 'react'; // [fork] useRef
 import { useParams, useNavigate } from 'react-router';
-import { ChevronLeft, GripVertical, Scaling } from 'lucide-react';
+import { ChevronLeft, GripVertical } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { SectionLabel } from '../components/ui/SectionLabel';
@@ -31,102 +31,10 @@ import { useAreaHasHeatingPlan } from '../components/heating/useHeatingPlan'; //
 import { HeatingSetupCard } from '../components/heating/HeatingSetupCard'; // [fork] set up a plan with one button (docs/HEIZPLAN.md)
 import { RoomTemperatureSource } from '../components/room/RoomTemperatureSource'; // [fork] where the room's temperature comes from
 
-// ── Section width (2-column grid) ─────────────────────────────────────────────
-
-const ROOM_MAX_COLS = 2;
-
-/** Stored room-section spans are keyed `${areaId}:${sectionKey}`. Default 2 (full). */
-function roomSpanKey(areaId: string, sectionKey: string): string {
-  return `${areaId}:${sectionKey}`;
-}
-
-function getRoomSpan(areaId: string, sectionKey: string, stored: Record<string, number>): number {
-  const v = stored[roomSpanKey(areaId, sectionKey)] ?? ROOM_MAX_COLS;
-  return Math.max(1, Math.min(ROOM_MAX_COLS, v));
-}
-
-function roomSpanClass(span: number): string {
-  return span >= ROOM_MAX_COLS ? 'room-page__section--span-2' : 'room-page__section--span-1';
-}
-
-/** [fork] The width outside edit mode, in the page's four columns: the one set there, else as wide as the tiles need. */
-function viewSpanClass(areaId: string, section: { key: string; ids: string[] }, stored: Record<string, number>): string {
-  const own = stored[roomSpanKey(areaId, section.key)];
-  const span = own === undefined ? roomSectionSpan(section.key, section.ids.length) : own >= ROOM_MAX_COLS ? 4 : 2;
+/** [fork] A section is as wide as its tiles need, in the page's four columns; nobody sets it (F148). */
+function sectionSpanClass(section: { key: string; ids: string[] }): string {
+  const span = roomSectionSpan(section.key, section.ids.length);
   return span > 1 ? ` overview-grid__cell--span-${span}` : '';
-}
-
-/** Two-block indicator of the section's current width (edit mode). */
-function RoomSpanDots({ span }: { span: number }) {
-  return (
-    <div className="room-section__span-dots" aria-hidden="true">
-      {Array.from({ length: ROOM_MAX_COLS }, (_, i) => (
-        <span
-          key={i}
-          className={`room-section__span-dot${i < span ? ' room-section__span-dot--filled' : ''}`}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** Drag left/right to change a room section between half and full width. */
-function RoomResizeHandle({
-  span,
-  onCommit,
-}: {
-  span: number;
-  onCommit: (newSpan: number) => void;
-}) {
-  const t = useT();
-
-  function handlePointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    e.preventDefault();
-    e.stopPropagation(); // don't start a section drag
-
-    const btn = e.currentTarget;
-    btn.setPointerCapture(e.pointerId);
-
-    const sectionEl = btn.closest('.room-page__section') as HTMLElement | null;
-    const gridEl = btn.closest('.room-page__sections') as HTMLElement | null;
-    if (!sectionEl || !gridEl) return;
-
-    const colWidth = gridEl.getBoundingClientRect().width / ROOM_MAX_COLS;
-    const startX = e.clientX;
-    const startSpan = span;
-    let previewSpan = startSpan;
-
-    function onMove(me: PointerEvent) {
-      const delta = Math.round((me.clientX - startX) / colWidth);
-      const next = Math.max(1, Math.min(ROOM_MAX_COLS, startSpan + delta));
-      if (next !== previewSpan) {
-        previewSpan = next;
-        sectionEl!.style.gridColumn = next >= ROOM_MAX_COLS ? '1 / -1' : 'span 1';
-      }
-    }
-
-    function onUp() {
-      document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerup', onUp);
-      sectionEl!.style.gridColumn = ''; // class takes over after re-render
-      onCommit(previewSpan);
-    }
-
-    document.addEventListener('pointermove', onMove);
-    document.addEventListener('pointerup', onUp);
-  }
-
-  return (
-    <button
-      type="button"
-      className="room-section__resize-handle"
-      onPointerDown={handlePointerDown}
-      aria-label={t('columnResize.ariaLabel', { span, max: ROOM_MAX_COLS })}
-      title={t('columnResize.title', { span, max: ROOM_MAX_COLS })}
-    >
-      <Scaling size={12} strokeWidth={2.5} />
-    </button>
-  );
 }
 
 // ── Sortable section wrapper ──────────────────────────────────────────────────
@@ -150,14 +58,10 @@ const DRAG_REORDER_KEYS: Record<SectionKey, TKey> = {
 function SortableSectionInner({
   id,
   label,
-  span,
-  onCommitSpan,
   children,
 }: {
   id: SectionKey;
   label: string;
-  span: number;
-  onCommitSpan: (newSpan: number) => void;
   children: React.ReactNode;
 }) {
   const t = useT();
@@ -176,7 +80,6 @@ function SortableSectionInner({
       ref={setNodeRef}
       className={[
         'room-page__section',
-        roomSpanClass(span),
         isDragging ? 'room-page__section--dragging' : '',
       ].filter(Boolean).join(' ')}
       style={{
@@ -200,8 +103,6 @@ function SortableSectionInner({
         <SectionLabel>{label}</SectionLabel>
       </div>
       {children}
-      <RoomSpanDots span={span} />
-      <RoomResizeHandle span={span} onCommit={onCommitSpan} />
     </section>
   );
 }
@@ -258,7 +159,7 @@ export function Room() {
   const customization = useCustomization();
   const editMode = useUIStore((s) => s.editMode);
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
-  const { hiddenEntities, entityOverrides, entityOrder, favorites, roomSectionOrder, roomSectionSpans } = customization;
+  const { hiddenEntities, entityOverrides, entityOrder, favorites, roomSectionOrder } = customization;
 
   // [fork] hooks before the early return (rules-of-hooks, React #310)
   const cameraSource = useCameraSource(); // [fork] Sentinel replaces HA's camera entities
@@ -275,16 +176,6 @@ export function Room() {
       });
     },
     [areaId, roomSectionOrder, updateCustomization]
-  );
-
-  const handleSectionSpanChange = useCallback(
-    (sectionKey: string, newSpan: number) => {
-      if (!areaId) return;
-      updateCustomization({
-        roomSectionSpans: { ...roomSectionSpans, [roomSpanKey(areaId, sectionKey)]: newSpan },
-      });
-    },
-    [areaId, roomSectionSpans, updateCustomization]
   );
 
   if (!areaId || !room) {
@@ -493,8 +384,6 @@ export function Room() {
               key={s.key}
               id={s.key}
               label={s.label}
-              span={getRoomSpan(areaId, s.key, roomSectionSpans)}
-              onCommitSpan={(newSpan) => handleSectionSpanChange(s.key, newSpan)}
             >
               {renderSectionContent(s)}
             </SortableSectionInner>
@@ -504,7 +393,7 @@ export function Room() {
         // [fork] the overview's columns, each section as wide as its tiles need
         <div className="overview-grid">
           {orderedSectionDefs.map((s) => (
-            <div key={s.key} className={`overview-grid__cell${viewSpanClass(areaId, s, roomSectionSpans)}`}>
+            <div key={s.key} className={`overview-grid__cell${sectionSpanClass(s)}`}>
               <section className="room-page__section" data-section={s.key}>
                 <SectionHead section={s} label={s.label} entities={entities} />
                 {renderSectionContent(s)}

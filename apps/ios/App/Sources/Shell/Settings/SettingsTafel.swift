@@ -59,7 +59,7 @@ struct SettingsTafelCard: View {
                 }
             }
             Spacer(minLength: 8)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+            Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
         }
         .padding(8)
         .background(chosen ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.clear),
@@ -150,7 +150,7 @@ struct SettingsTafelCard: View {
                     Text(l.t("settings.version.copied")).hpText(.subhead).foregroundStyle(.glas(.label2))
                         .transition(.opacity)
                 }
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
             }
             .padding(.leading, 12)
             .padding(.vertical, 10)

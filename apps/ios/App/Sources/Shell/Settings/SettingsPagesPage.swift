@@ -73,8 +73,8 @@ struct SettingsPagesPage: View {
         let hidden = edit.hidden.contains(id)
         return HStack(spacing: 4) {
             HStack(spacing: 12) {
-                Image(systemName: page.symbol).font(.system(size: 19)).foregroundStyle(.glas(.label2))
-                    .frame(width: 32, height: 32)
+                Image(systemName: page.symbol).hpSymbolFont(19).foregroundStyle(.glas(.label2))
+                    .hpSymbolFrame(32)
                     .accessibilityHidden(true)
                 HPWordText(name, style: .body, lineLimit: 3).foregroundStyle(.glas(.label))
             }
@@ -89,8 +89,8 @@ struct SettingsPagesPage: View {
                 }
                 .accessibilityIdentifier("hp.settings.pages.\(id).eye")
             }
-            Image(systemName: "line.3.horizontal").font(.system(size: 18)).foregroundStyle(.glas(.label3))
-                .frame(width: 32, height: 44)
+            Image(systemName: "line.3.horizontal").hpSymbolFont(18).foregroundStyle(.glas(.label3))
+                .hpSymbolFrame(width: 32, height: 44)
                 .accessibilityHidden(true)
         }
         .padding(.leading, 16)
@@ -111,6 +111,6 @@ struct SettingsPagesPage: View {
     }
 
     private func save(_ step: LayoutEdit) {
-        withAnimation(.snappy) { _ = session.updateLayout(step) }
+        HPMotion.run(.snappy) { _ = session.updateLayout(step) }
     }
 }

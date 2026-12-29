@@ -29,7 +29,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
   const roomNames = useMemo(() => new Map(rooms.flatMap((r) => r.entityIds.map((id) => [id, r.name] as const))), [rooms]);
 
   return (
-    <Card className={`devices-card${devices.length > 0 ? ' devices-card--tiles card--scroll-body' : ''}`}>
+    <Card className={`devices-card${devices.length > 0 ? ' devices-card--tiles' : ''}`}>
       <HomeCardHead title={t('home.favorites.title')} />
 
       {devices.length === 0 ? (
@@ -38,7 +38,7 @@ export function DevicesCard({ entities, rooms, favorites }: DevicesCardProps) {
           <p className="devices-card__empty-sub">{t('home.devices.emptyHintNoFavorites')}</p>
         </div>
       ) : (
-        <ul className="g-tiles card-scroll-body" aria-label={t('home.favorites.listAria')}>
+        <ul className="g-tiles" aria-label={t('home.favorites.listAria')}>
           {devices.map((e) => {
             const fullName = nameOf(e, e.entity_id.split('.')[1]).replace(/_/g, ' ');
             const roomName = roomNames.get(e.entity_id);

@@ -44,7 +44,7 @@ struct AlarmPanelCard: View {
                         .overlay(alignment: .top) {
                             // the row that stands out has no lines
                             if i > 0, action != marked, actions[i - 1] != marked {
-                                Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 50).padding(.trailing, 8)
+                                HPSeparator(leading: 50).padding(.trailing, -8)
                             }
                         }
                 }
@@ -103,7 +103,7 @@ struct AlarmPanelCard: View {
             .id(Alarm.stateIcon(state))
             .transition(.scale(scale: 0.6).combined(with: .opacity))
             .hpBreathe(tone == .warning || tone == .triggered)
-            .frame(width: circle, height: circle)
+            .hpSymbolFrame(circle)
             .background(tone.soft, in: Circle())
             .background {
                 if tone == .triggered { Circle().fill(tone.soft).opacity(0.55).padding(-circle * 0.11) }
@@ -127,7 +127,7 @@ struct AlarmPanelCard: View {
             }
         } label: {
             HStack(spacing: 14) {
-                HPIcon(action.icon, size: 22, strokeWidth: 1.75)
+                HPIcon(action.icon, size: 22, strokeWidth: 1.75).hpSymbolFrame(22)
                     .foregroundStyle(marked ? ink : AnyShapeStyle(.glas(.label2)))
                 Text(l.t(action.labelKey))
                     .hpText(.body, weight: marked ? .semibold : nil)

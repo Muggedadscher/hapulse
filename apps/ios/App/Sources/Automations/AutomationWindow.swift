@@ -147,7 +147,7 @@ private struct TriggerRow: View {
         HStack(spacing: 12) {
             HPIcon(words.icon(trigger), size: 18, strokeWidth: 2)
                 .foregroundStyle(.glas(.label2))
-                .frame(width: 32, height: 32)
+                .hpSymbolFrame(32)
                 .background(.glas(.fill), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {

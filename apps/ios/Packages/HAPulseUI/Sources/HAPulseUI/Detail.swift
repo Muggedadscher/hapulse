@@ -23,9 +23,11 @@ public struct HPHeadSymbol: View {
     public var body: some View {
         // with "Fetter Text" as heavy as the bar's own ×
         let symbol = HPIcon(icon, size: 20, strokeWidth: (prominent ? 2.5 : 2) + (legibility == .bold ? 0.6 : 0))
-            .background { if filled { IconShape(icon).fill(.foreground) } }
+            .background { if filled { IconShape(icon).fill(.foreground).transition(.scale(scale: 0.4).combined(with: .opacity)) } }
+            .hpAnimation(HPMotion.snappy, value: filled)
             .frame(width: 44, height: 44)
             .contentShape(Circle())
+            .hpSymbolsFixed() // like the buttons of a bar
         if prominent {
             symbol.foregroundStyle(.accentPart(.onProminent)).background(.accentPart(.prominent), in: Circle())
         } else if strength == .opaque {
@@ -117,7 +119,7 @@ public struct HPDetailHeader<Trailing: View>: View {
     private func tile(_ icon: String) -> some View {
         HPIcon(icon, size: 22, strokeWidth: 1.75)
             .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
-            .frame(width: 40, height: 40)
+            .hpSymbolFrame(40)
             .background(tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityHidden(true)
     }
@@ -269,6 +271,7 @@ public struct HPHistoryChart: View {
                 .chartYAxis(.hidden)
                 .chartXScale(domain: time)
                 .chartXAxis(.hidden)
+                .hpDrawsAcross()
                 .hpChartScrub(points, ink: tone.ink) { p in
                     (HPTimeTicks.moment(p.time, days: time.upperBound.timeIntervalSince(time.lowerBound) > 25 * 3600, locale: locale), valueText(p.value))
                 }

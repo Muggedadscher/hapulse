@@ -76,6 +76,14 @@ xcodebuild build -project HAPulse.xcodeproj -scheme HAPulse -configuration Relea
   -allowProvisioningUpdates DEVELOPMENT_TEAM=<Team> CODE_SIGN_STYLE=Automatic
 ```
 
+Seit dem 28.12.2026 kommt die App über TestFlight (Jannick und sein Vater). App Store Connect nimmt einen Build nur mit
+Datenschutz-Angaben an: `App/Resources/PrivacyInfo.xcprivacy` für die App und je eine in `App/Extensions/*`. Wer eine
+Schnittstelle neu benutzt, für die Apple einen Grund verlangt (UserDefaults, Dateidatum, Systemlaufzeit, freier Platz,
+aktive Tastaturen), trägt sie dort mit Grund ein. `ITSAppUsesNonExemptEncryption` ist `false`, weil die App nur
+Standard-Verschlüsselung benutzt (TLS von iOS, DTLS/SRTP von WebRTC). Jeder Zweck-Text (`NS…UsageDescription`) muss in der
+`Info.plist` stehen, auch wenn nur eine Bibliothek die Schnittstelle kennt: ohne `NSCameraUsageDescription` lehnte Apple
+den ersten Build ab (ITMS-90683, WebRTC kennt die Gerätekamera).
+
 ## CI
 
 `ios.yml` auf GitHub: nur noch die Linux-Prüfungen, Kit-Tests (`swift:6.3.3-noble`) und „Generator aktuell“. Das
@@ -165,6 +173,7 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     Gruppen mitten in einer Seite bleiben `HPListGroup`.
   - Wischen nur über `hpSwipeAction` (`swipeActions` von iOS); der ScrollView darum trägt `swipeActionsContainer()`.
     Ohne Aktion keinen Wisch anhängen (`enabled: false`): ein leerer ließ die Zeile verschoben stehen.
+    Damit wird die Zeile zu einer neuen Ansicht; in Fenstern deshalb `chipSwipe`, das ihren Platz in der Liste hält.
     Wie im Web löst Durchziehen nie aus (`allowsFullSwipe: false` fest in `hpSwipeAction`), die Aktion läuft auf Tipp.
   - Werte (Helligkeit) mit dem `Slider` von iOS und der Zahl daneben, ohne `step` (iOS 27 zeichnet sonst Striche).
   - `HPSegment` ist der `Picker` von iOS im Segment-Stil; Symbole darin sind Apple-Symbole (`systemImage`).
@@ -177,8 +186,8 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     (Bereich `rooms`) mit Überschrift, die den Raum öffnet, und seinen schaltbaren Geräten; Geräte ohne Raum zuletzt.
     Leere Bereiche erscheinen nicht. Reihenfolge und Ausblenden kommen weiter aus den Web-Einstellungen.
   - Karten der Übersicht (Abgleich mit dem Web: `docs/uebersicht-abgleich.md`): auf dem iPad in Spalten
-    (`OverviewGrid`, Regeln in `HomeGrid`: 290 pt Mindestbreite, höchstens 4 Spalten, Breiten aus `homeSectionSpans`, die
-    Höhen des Webs nicht), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander; die Räume immer als
+    (`OverviewGrid`, Regeln in `HomeGrid`: 290 pt Mindestbreite, höchstens 4 Spalten; feste Breite je Karte in
+    `HomeGrid.span`, die Höhe folgt dem Inhalt), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander; die Räume immer als
     eigene Zeile. Ein neuer Bereich wird in `OverviewPage.sections` herausgefiltert, solange er nichts zeigt, sonst bleibt
     im Raster ein leerer Platz. Das Tonnen-Fenster gehört der Seite: es bleibt offen, auch wenn der Hinweis verschwindet.
   - Energie-Karte (`Overview/EnergyCard.swift`): die Regeln in `Home/Energy.swift` (Zeitfenster, Balken, Vergleich, Achse,
@@ -189,7 +198,7 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     `DemoEnergy` erfindet die Statistik wie das Demo des Webs (gleiche Zahlen, geprüft). „Details“ führt zur Energie-Seite.
   - Energie-Seite (`Sources/Energy`, Vorlage `pages/Energy.tsx`): Tafel mit Zeitraum (Heute/Woche/Monat/Jahr), dann die
     Karten in der gespeicherten Reihenfolge (`energySectionOrder`, ausgeblendete und auf dem Telefon ausgeblendete weg,
-    Breiten `energySectionSpans`) im Raster der Übersicht: Batterie, Verbrauch nach Herkunft, Solar nach Ziel, Geräte,
+    feste Breiten `EnergyPage.span`) im Raster der Übersicht: Batterie, Verbrauch nach Herkunft, Solar nach Ziel, Geräte,
     Wasser, Gas. Regeln in `Home/EnergyPage.swift` (Einstellungen beider Netz-Formate, Summen, Kosten, Zeitfenster mit
     `new Date(y, m, d)` von JavaScript, Balken, Anteile, Vergleich) gegen `Fixtures/energyPage.json` (260 Fälle in sechs
     Zeitzonen mit Sommerzeit, Jahreswechsel, Schalttag); `EnergyPageStore` lädt wie `EnergyStore` je Stunde, die Texte
@@ -263,25 +272,24 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     Seite im Avatar-Menü; in der Leiste steht dort nur „Fertig“. Der Avatar sitzt überall fest in der Ecke (`topBarPinnedTrailing`),
     die Seite meldet ihren Modus über `PageBar` an `hpPageToolbar`. Oberfläche in
     `Shell/PageEditing.swift` (oben steht, wie eine Seite sie einbaut): `pageEditButton`, je Karte `PageEditCard` mit einer
-    Leiste wie `SizeBar` (S/M/L und „⋯“ nur breit, verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, dort auch „auf Telefonen ausblenden“) und
-    `pageReorder`. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
+    Leiste wie `EditBar` im Web (verschieben ‹ ›, auf dem Telefon ↑ ↓, ausblenden, „auf Telefonen ausblenden“) und `pageReorder`.
+    **Größen stellt niemand ein (F148):** wie viele Spalten eine Karte nimmt, steht fest in `span` der Seite (`HomeGrid`, `EnergyPage`,
+    `SecurityPage`, `ScenesPage`, `Automations`; System überall eine), ihre Höhe folgt dem Inhalt. Früher gespeicherte Größen
+    (`…SectionSpans`, `…SectionHeights`, `tallSections`, `roomSectionSpans`) bleiben in den Einstellungen liegen und werden nicht gelesen. Ausgeblendete Karten bleiben im Modus blass sichtbar, eine Karte wird dort bewegt und nicht bedient
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
     (`.home`, `.energy`, `.system`, `.security`, `.scenes`, `.automations`, `.music`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
-    Auf der Musikseite haben die Karten wie im Web feste Plätze (`hidesOnly`): dort nur Ausblenden, ohne Pfeile, Größe und Ziehen.
+    Auf der Musikseite haben die Karten wie im Web feste Plätze (`hidesOnly`): dort nur Ausblenden, ohne Pfeile und Ziehen.
     Die Übersicht zeigt im Modus auch Karten ohne Inhalt (mit einem Satz) und ist dann ein einziges Raster, damit eine Karte
-    an den Räumen vorbei kann; Hinweise und Räume haben keine Größe (`fullRows`).
+    an den Räumen vorbei kann.
     Eine Karte ohne festen Text (Raum, Kategorie) gibt ihren Namen mit (`PageEditCard(name:)`).
-    `HomeSession.updateLayout` schreibt nur Felder EINER Seite und `tallSections`: mit globaler
+    `HomeSession.updateLayout` schreibt nur Felder EINER Seite: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
     („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
-    das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. L schreibt wie im Web „höher“
-    (`tallSections`); in der App zeigt die Karte dann mehr (`hpCardTall`: Diagramme doppelt so hoch, Listen doppelt so
-    lang, Leisten zum Wischen als Reihen), nie leere Fläche. Auf dem iPad öffnet „⋯“ das Fenster `PageSizeWindow` (Spalten 1–4, Höhe begrenzen, auf
-    Telefonen zeigen) mit dem Raster in klein; die Höhe gilt für die Fläche unter dem Titel (`PageLayout.surfaceCap`,
-    `hpCardCap`): `HPCard` und `HPListGroup` halten sie selbst ein und scrollen, **eine Karte aus Kacheln oder mit eigener Fläche braucht
-    `hpCapped()`**. Beides gibt es nur auf dem iPad. S, M und L heben eine Höhengrenze auf. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
+    das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. Auf
+    Sicherheit und Energie füllen schmale Karten die Lücke neben den breiten (`OverviewGrid(fills:)`, wie `row dense` im Web), nur
+    nicht beim Bearbeiten: dort steht jede Karte in ihrer Reihenfolge, damit man eine verschobene auch wandern sieht. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
     VoiceOver und Tastatur.
@@ -289,8 +297,7 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     noch einmal auf dem frisch gelesenen Stand rechnet (`HomeSession.updateLayout(_ edit:)`); er ändert nur den Eintrag des einen
     Raums und behält gespeicherte Einträge, die die App gerade nicht zeigt. Raumseite: `WindowNav.roomEditing`, Leiste je Abschnitt
     in `RoomPage`, Kacheln mit `EditTile` (Auge an der Ecke, `Shell/EditParts.swift`), Ziehen je Abschnitt mit `dragReorder`.
-    Breite `roomSectionSpans` (1 = halb, 2 = ganz) rechnet `RoomWidth` in einem Raster mit doppelt so vielen Spalten
-    (`OverviewGrid(halves:)`), damit es die Hälfte von drei Spalten gibt. Chips: `SummaryChipsRow`, solange `overviewEditing` an ist.
+    Ein Abschnitt ist auf dem iPad so breit wie seine Kacheln. Chips: `SummaryChipsRow`, solange `overviewEditing` an ist.
     Leiste: Einstellungen → „Seiten“ (`SettingsPagesPage`, Regeln in `NavEdit`); rutschen die Einstellungen dabei selbst zwischen
     „Mehr“ und der Leiste, bleibt die Seite offen (`PageStep.settings`; auf dem iPad `WindowNav.settingsPage` neben der Liste).
   - Batterie einstellen (`Home/BatteryControl.swift`, Port von core `batteryDetails.ts` E5 und `batteryControl.ts` E5b):
@@ -403,7 +410,14 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     darum ein eigenes `.sheet(item:)`; das Blatt eines `.inspector` nimmt den Zoom nicht an. Auf dem iPad bleibt es der
     Inspector, ohne Zoom. Der Namensraum gehört dem Stapel (`PageStack`, `MoreStack`): derselbe Raum kann in zwei
     Stapeln offen sein. Räume öffnen nur über `WindowNav.openRoom`, dann führt Zurück dorthin, wo man war.
+    Die Fenster des Rahmens (Chips, Klima, Rollläden, Wetter, Mitteilungen) hängen über den Stapeln und haben einen eigenen
+    Namensraum: Quelle `hpWindowSource`, geöffnet wird mit `WindowNav.show(_:from:)`; ohne `from` kommen sie von unten.
   - Zahlen zählen mit `hpCounting`, Symbole blenden mit `hpSymbolFade`; beides ruht bei „Bewegung reduzieren“.
+  - Weitere Bausteine in `Motion.swift`, alle ruhig bei „Bewegung reduzieren“: `hpStateFade` (Farbe eines Zustands wechselt
+    weich), `hpRowsMove` (Zeilen oder Karten kommen, gehen, tauschen: der Rest rückt nach), `hpArrives` (Inhalt blendet über
+    den Platzhalter), `hpGrowsInView` und `hpDrawsAcross` (Balken und Linien erst, wenn man sie sieht, je einmal),
+    `HPMotion.swap` (ein Text ersetzt einen anderen: erst geht der alte, dann kommt der neue, nie beide übereinander).
+    Kein nacktes `withAnimation` für Bewegung: `HPMotion.run` beachtet die Einstellung.
   - Ziehen zum Aktualisieren (`hpRefreshable`) auf Übersicht und Räume. Die Raumseite hat es nicht: Ziehen nach unten
     schließt dort die herangezoomte Seite (iOS-Geste, gewinnt gegen `.refreshable`). `hpRefreshable` steht deshalb an der
     Seite selbst, nicht am Stapel, sonst erbt die Raumseite es.
@@ -436,7 +450,10 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     Kartenköpfe (`HPCardHead`, Energie-Seite), die bei Bedienhilfe-Schrift den Link bzw. Zeitraum unter den Titel
     stellen. Im Gerätefenster geht es bei Bedienhilfe-Schrift bis 50 % (`smallest`). `Hyphenation` im Kit ist seitdem ungenutzt.
   - Schriftgrößen nie fest (`.font(.system(size:))`): Textstile (`hpText`, in verbundenen `Text` `Font.hp(_:)`),
-    Symbole in festen Kreisen mit `@ScaledMetric` und Obergrenze, damit sie bei Bedienhilfe-Schrift nicht sprengen.
+    Symbole wachsen mit bis zu einer Obergrenze (Jannick, 29.12.2026; Zahlen in `SymbolGrowth` im Kit, bei normaler Schrift
+    ändert sich nichts). `HPIcon` macht das selbst; Kreis, Kachel oder Spalte um ein Symbol nehmen `hpSymbolFrame` statt
+    `frame`, ein SF Symbol mit eigener Größe `hpSymbolFont`, Gezeichnetes im Kreis `hpSymbolPart`. Leisten, Knöpfe über
+    einem Video, Kartenecken, Widgets und Zeichnungen behalten ihre Größe (`hpSymbolsFixed`), wie es auch iOS hält.
   - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`SheetConfirmButton`, nicht `role: .confirm`: dessen Haken ist im Dunkeln blass) in einer
     `NavigationStack`-Leiste (Heizplan, Batterie). Rot (`.destructive`) nur für Löschen, Verwerfen und Ausschalten mit
     Folgen, nicht für eine Moduswahl.

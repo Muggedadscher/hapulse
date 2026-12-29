@@ -5,7 +5,7 @@ struct SettingsNavTests {
     private let words: [String: String] = [
         "settings.page.account": "Konto und Verbindung", "nav.assistant": "Assistent", "settings.page.about": "Über HAPulse",
         "settings.connection.signOut": "Abmelden", "settings.connection.row.status": "Status",
-        "assistant.address.label": "Adresse des Assistenten", "settings.tafel.version": "Version",
+        "assistant.address.label": "Adresse des Assistenten", "notify.live": "Live-Anzeigen", "settings.tafel.version": "Version",
         "settings.page.connections": "Verbindungen", "cameraSource.room.title": "Kameras",
         "settings.page.backup": "Sicherung",
         "settings.page.pages": "Seiten", "settings.pages.bar": "Unten in der Leiste",
@@ -68,6 +68,7 @@ struct SettingsNavTests {
         let pages = SettingsNav.pages(assistant: false, admin: false, pad: false)
         #expect(SettingsNav.search(" uber ", pages: pages, text: text).map(\.page) == [.about])
         #expect(SettingsNav.search("VERSION", pages: pages, text: text) == [SettingsHit(page: .about, key: "settings.tafel.version")])
+        #expect(SettingsNav.search("live-anzeigen", pages: SettingsPageID.allCases, text: text) == [SettingsHit(page: .notifications, key: "notify.live")])
     }
 
     @Test func emptyQueryFindsNothing() {

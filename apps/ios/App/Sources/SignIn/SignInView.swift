@@ -45,6 +45,7 @@ struct SignInView: View {
                 }
                 if !pinned { actions }
             }
+            .hpRowsMove(app.problemWay == .page ? app.problem : nil)
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
             .frame(maxWidth: 440)
@@ -156,6 +157,7 @@ private struct TokenSignIn: View {
                         .multilineTextAlignment(.center)
                 }
                 .disabled(app.busy)
+                .hpRowsMove(app.problemWay == .token ? app.problem : nil)
                 .padding(24)
                 .onChange(of: token) { app.clearProblem() }
             }
@@ -232,6 +234,7 @@ private struct SignInButtonLabel: View {
             // dark on the orange, as the web and the logo have it (white had too little contrast)
             Text(text).hpText(.headline).foregroundStyle(.accentPart(.onProminent))
         }
+        .hpStateFade(running)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
     }
@@ -276,6 +279,7 @@ private struct SignInProblem: View {
         case .tokenRejected: localizer.t("onboarding.tokenRejected")
         case .connection(let message): localizer.t("onboarding.connectionError", ["message": .text(message)])
         case .localNetwork: localizer.t("onboarding.localNetworkDenied")
+        case .storedUnreadable: localizer.t("onboarding.savedSignInUnreadable")
         case .generic: localizer.t("onboarding.oauthGenericError")
         case .tokenGeneric: localizer.t("onboarding.tokenGenericError")
         }

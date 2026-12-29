@@ -16,11 +16,6 @@
   border-radius: var(--radius-card);
 }
 
-/* a capped card scrolls its list below the title */
-:root[data-style='glas'] :is(.home-page, .system-page, .automations-page) .overview-grid__cell[class*='section-h-'] .g-sys-list {
-  overflow: hidden auto;
-}
-
 :root[data-style='glas'] .g-sys-item {
   position: relative;
 }

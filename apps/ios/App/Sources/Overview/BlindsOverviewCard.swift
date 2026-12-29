@@ -27,7 +27,8 @@ struct BlindsOverviewCard: View {
         let l = model.localizer
         let room = rooms.first { $0.id == chosen } ?? rooms.first
         VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("home.blinds.title"), icon: "lucide.blinds", link: l.t("home.blinds.seeAll")) { nav.overviewWindow = .blinds }
+            HPCardHead(l.t("home.blinds.title"), icon: "lucide.blinds", link: l.t("home.blinds.seeAll")) { nav.show(.blinds, from: "card.blinds") }
+                .hpWindowSource("card.blinds")
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.blinds.all")
             if let room {
@@ -54,7 +55,6 @@ struct BlindsOverviewCard: View {
                 }
                 .padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .hpCapped()
                 .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
@@ -143,7 +143,7 @@ private struct BlindControl: View {
                            },
                            onCancel: { dragging = nil })
             VStack(alignment: .leading, spacing: 0) {
-                Button { nav.overviewWindow = .blinds } label: {
+                Button { nav.show(.blinds, from: "card.blinds.name") } label: {
                     HStack(spacing: 4) {
                         Text(verbatim: room.name).hpText(.headline).foregroundStyle(.glas(.label)).lineLimit(2).minimumScaleFactor(0.8)
                             .multilineTextAlignment(.leading)
@@ -155,6 +155,7 @@ private struct BlindControl: View {
                 }
                 .buttonStyle(HPSteadyButtonStyle())
                 .hpPointer(.text)
+                .hpWindowSource("card.blinds.name")
                 .padding(.vertical, -11)
                 .accessibilityLabel(l.t("glas.blinds.openRoomAria", ["room": .text(room.name)]))
                 .accessibilityIdentifier("hp.blinds.name")
@@ -360,7 +361,7 @@ private struct BlindRow: View, Identifiable {
                         HPBlindWindow(open: open, size: 48)
                     } else {
                         HPIcon(d.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
-                            .frame(width: 48, height: 48)
+                            .hpSymbolFrame(48)
                             .background(.glas(.fill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     VStack(alignment: .leading, spacing: 0) {

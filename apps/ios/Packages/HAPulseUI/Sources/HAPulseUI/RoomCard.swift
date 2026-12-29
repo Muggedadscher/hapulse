@@ -57,7 +57,7 @@ public struct HPRoomCard: View {
                         Circle().fill(circle.0)
                         HPIcon(icon, size: 15, strokeWidth: 2).hpSymbolFade(icon).foregroundStyle(circle.1)
                     }
-                    .frame(width: 26, height: 26)
+                    .hpSymbolFrame(26)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(line1).hpText(.footnote).foregroundStyle(.glas(.label2)).monospacedDigit().lineLimit(1).hpCounting(line1)
                         if let line2 {
@@ -81,6 +81,7 @@ public struct HPRoomCard: View {
                 default: EmptyView()
                 }
             }
+            .hpStateFade(tone)
             .hpShadow(.card)
             .contentShape(shape)
         }
@@ -125,7 +126,7 @@ public struct HPRoomHead: View {
                     HPIcon(icon, size: 15, strokeWidth: 2)
                         .hpSymbolFade(icon)
                         .foregroundStyle(colors.1)
-                        .frame(width: 26, height: 26)
+                        .hpSymbolFrame(26)
                         .background(colors.0, in: Circle())
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -135,6 +136,8 @@ public struct HPRoomHead: View {
                     }
                     if let status {
                         Text(status).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
+                            .hpCounting(status)
+                            .transition(.opacity)
                     }
                     if stacked, let climate {
                         Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
@@ -145,6 +148,8 @@ public struct HPRoomHead: View {
                     Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
                 }
             }
+            .hpStateFade(tone)
+            .hpStateFade(status == nil)
             .padding(.leading, plain ? 4 : 0)
             .frame(minHeight: 44)
             .contentShape(Rectangle())

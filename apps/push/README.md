@@ -29,7 +29,7 @@ wenn die App geschlossen ist (ab iOS 18), ändert und beendet sie. Ein Schalter 
 
 | Karte | Von | Bis | Ton |
 |---|---|---|---|
-| Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt als an | einmal, wenn er vorgeheizt ist |
+| Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt bis zu 5 Minuten als an | einmal, wenn er vorgeheizt ist |
 | Garagentor (`cover` mit `garage` oder `gate`) | seit 10 Minuten offen | zu, danach noch 2 Minuten „Geschlossen“ | keiner |
 
 - Zwei Karten stapelt iOS. Vorn liegt das offene Tor mit „Schließen“, das geschlossene hinter dem Backofen (`relevance-score`).
@@ -93,6 +93,9 @@ Im bezahlten Entwicklerkonto, als Inhaber oder Admin: Certificates, Identifiers 
 2. In Home Assistant einen Benutzer „Mitteilungen“ anlegen (kein Admin, nur lokal) und ein langlebiges Token erzeugen.
 3. `/etc/hapulse-push/env` nach `env.example`, Rechte 600, `root:root`. Der Schlüssel von Apple kommt als Datei daneben,
    Rechte 640, `root:hapulse-push`. Beides nie in einen Chat oder ins Repo kopieren.
+   Token und Schlüssel trägt `deploy/einrichten.sh` ein (als root aufrufen, nach Schritt 5): Es fragt beides ab, prüft es,
+   setzt die Rechte und startet den Dienst. Das Token lässt sich nur erzeugen, solange man in Home Assistant als
+   „Mitteilungen“ angemeldet ist (Profil → Sicherheit).
 4. `dist/serve.js` nach `/opt/hapulse-push/serve.js`, dazu eine `package.json` mit `{"type":"module"}`.
 5. ```bash
    install -m 644 deploy/hapulse-push.service /etc/systemd/system/

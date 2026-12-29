@@ -182,9 +182,9 @@ private struct DeviceEditRow: View {
                 .hpSymbolFade(icon)
                 .background { if filled { IconShape(icon).fill(.foreground) } }
                 .foregroundStyle(filled ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label2)))
-                .frame(width: 32, height: 32)
+                .hpSymbolFrame(32)
                 .background(.glas(.fill), in: Circle())
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
                 .contentShape(Circle())
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
@@ -401,7 +401,7 @@ private struct RowButton: View {
         Button(action: action) {
             HPIcon(icon, size: size, strokeWidth: 2)
                 .foregroundStyle(.glas(.label))
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))

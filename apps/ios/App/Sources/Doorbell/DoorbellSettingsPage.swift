@@ -209,7 +209,7 @@ private struct DoorbellSoundSection: View {
                     } label: {
                         HPIcon("lucide.play", size: 16, strokeWidth: 2.2)
                             .foregroundStyle(.glas(.label))
-                            .frame(width: 36, height: 36)
+                            .hpSymbolFrame(36)
                             .background(.glas(.fill), in: Circle())
                             // 44 to touch without moving the line
                             .padding(4).contentShape(Circle()).padding(-4)
@@ -398,7 +398,7 @@ private struct DoorbellTestCard: View {
         HPListGroup {
             HStack(spacing: 12) {
                 HPIcon("lucide.bell-ring", size: 22, strokeWidth: 1.75).hpSwing(swings)
-                    .foregroundStyle(.glas(.label2)).frame(width: 32, height: 32)
+                    .foregroundStyle(.glas(.label2)).hpSymbolFrame(32)
                     .accessibilityHidden(true)
                 SettingWords(title: l.t("doorbell.settings.test"), subtitle: l.t("doorbell.settings.testHint"))
                 Spacer(minLength: 8)
@@ -442,7 +442,7 @@ struct SettingIcon: View {
     init(_ name: String) { self.name = name }
 
     var body: some View {
-        HPIcon(name, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 32, height: 32)
+        HPIcon(name, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(32)
             .accessibilityHidden(true)
     }
 }

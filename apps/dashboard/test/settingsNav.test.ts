@@ -68,6 +68,7 @@ describe('settings list', () => {
     expect(find('  ')).toEqual([]);
     expect(find('xyz')).toEqual([]);
     expect(find('gong', USER)).toEqual([]); // a page somebody cannot open is not found either
+    expect(searchSettings('live-anzeigen', settingsPages({ ...USER, push: true }), text)).toEqual([{ page: 'notifications', key: 'notify.live' }]);
   });
 });
 

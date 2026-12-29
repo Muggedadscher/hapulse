@@ -584,8 +584,6 @@ export type {
   BatterySaveDraft,
   BatterySaved,
 } from './batteryControl.js';
-export { SIZE_PRESETS, sizePresetOf, sizeOfPreset, tallKey, withTall } from './sizePresets.js';
-export type { SizePreset, SectionSize } from './sizePresets.js';
 export { roomGlances, lightPercent, climateTone } from './roomGlance.js';
 export type { RoomGlance, ClimateTone } from './roomGlance.js';
 export { setpointRing, ringFraction, ringValue, blindPosition, blindsSummary, blindsStandAt, isBlind, RING_START, RING_SWEEP } from './overviewControls.js'; // [fork]

@@ -452,7 +452,7 @@ private struct BatteryHistoryGroup: View {
                 let phases = Array(BatteryHistory.phases(points, now: now).filter { $0.to == nil || $0.to! > start }.reversed())
                 if !phases.isEmpty {
                     VStack(spacing: 0) {
-                        ForEach(phases, id: \.from) { p in PhaseRow(phase: p, start: start, now: now, reserve: reserve, chargeLimit: chargeLimit) }
+                        ForEach(phases) { p in PhaseRow(phase: p, start: start, now: now, reserve: reserve, chargeLimit: chargeLimit) }
                     }
                     .padding(.horizontal, -16)
                 }
@@ -485,7 +485,7 @@ private struct PhaseRow: View {
             HPIcon(phase.kind == .charge ? "lucide.arrow-up-right" : phase.kind == .discharge ? "lucide.arrow-down-right" : "lucide.minus",
                    size: 17, strokeWidth: 2)
                 .foregroundStyle(.glas(phase.kind == .rest ? .label : .glyphDark))
-                .frame(width: 30, height: 30)
+                .hpSymbolFrame(30)
                 .background(.glas(phase.kind == .charge ? .green : phase.kind == .discharge ? .orange : .fill2),
                             in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .accessibilityHidden(true)

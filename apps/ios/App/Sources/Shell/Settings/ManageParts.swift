@@ -85,7 +85,7 @@ struct ManageRow<Trailing: View>: View {
 
     private var words: some View {
         HStack(spacing: 12) {
-            HPIcon(icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 32, height: 32)
+            HPIcon(icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(32)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 HPWordText(title, style: .body, lineLimit: 4, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8)
@@ -225,6 +225,6 @@ struct StarMark: View {
             IconShape("lucide.star").fill(.accentPart(.accentInk))
             IconShape("lucide.star").stroke(.accentPart(.accentInk), style: StrokeStyle(lineWidth: size / 12, lineJoin: .round))
         }
-        .frame(width: size, height: size)
+        .hpSymbolFrame(size)
     }
 }

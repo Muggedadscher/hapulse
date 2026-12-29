@@ -257,7 +257,7 @@ private struct HouseIcon: View {
     }
 
     var body: some View {
-        HPIcon(s.icon, size: size, strokeWidth: 2.2).foregroundStyle(s.tint)
+        HPIcon(s.icon, size: size, strokeWidth: 2.2).hpSymbolsFixed().foregroundStyle(s.tint)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(s.card.name), \(HouseWords.title(s.state.phase, s.l))")
     }
@@ -274,7 +274,7 @@ private struct HouseBadge: View {
     }
 
     var body: some View {
-        HPIcon(s.icon, size: icon, strokeWidth: 2)
+        HPIcon(s.icon, size: icon, strokeWidth: 2).hpSymbolsFixed()
             // dark on orange as on the app's own orange tiles
             .foregroundStyle(s.card.kind == .oven && !s.good ? AnyShapeStyle(Color.black.opacity(0.85)) : AnyShapeStyle(Color.white))
             .frame(width: size, height: size)

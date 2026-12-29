@@ -67,12 +67,12 @@ struct MusicPlayButton: View {
             model.send(.playPause(speaker), session)
         } label: {
             Image(systemName: speaker.isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .hpSymbolFont(16, weight: .semibold)
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(.glas(.label))
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(.glas(.fill), in: Circle())
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
                 .contentShape(Circle())
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
@@ -120,7 +120,7 @@ struct MusicVolumeLine: View {
                 }
             }
             .accessibilityIdentifier(id)
-            HPIcon("lucide.volume-2", size: 18, strokeWidth: 1.75).accessibilityHidden(true)
+            HPIcon("lucide.volume-2", size: 18, strokeWidth: 1.75).hpSymbolFrame(18).accessibilityHidden(true)
         }
         .foregroundStyle(.glas(.label2))
         .frame(height: 32)
@@ -132,7 +132,7 @@ struct MusicVolumeLine: View {
     private var sign: some View {
         HPIcon(muted ? "lucide.volume-x" : "lucide.volume-1", size: 18, strokeWidth: 1.75)
             .hpSymbolFade(muted ? "x" : "1")
-            .frame(width: 18)
+            .hpSymbolFrame(width: 18)
             // 44 to touch without moving the line
             .padding(.horizontal, 13).frame(height: 44).contentShape(Rectangle())
             .padding(.horizontal, -13)

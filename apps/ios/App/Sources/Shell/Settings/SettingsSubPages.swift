@@ -66,7 +66,7 @@ struct SettingsAboutPage: View {
                         Link(destination: link) {
                             HPListRow(l.t("settings.about.source"), subtitle: "github.com/Muggedadscher/hapulse",
                                       icon: "lucide.folder-git-2", bare: true) {
-                                Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold))
+                                Image(systemName: "arrow.up.right").hpSymbolFont(13, weight: .semibold)
                                     .foregroundStyle(.glas(.label3))
                             }
                             .contentShape(Rectangle())

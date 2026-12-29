@@ -5,10 +5,7 @@
    hints) carry their heading (HomeCardHead) as the first child. In Glas the card box turns transparent and ::before
    paints the surface below the heading, so the title stands on the page background.
    --g-card-head = height of the heading (44, the hit area of the title that leads to its page),
-   --g-card-gap = space between title row and surface. The cards' own row gap moves into the surface (waste, NVR).
-
-   A capped card that scrolls as a whole (Page.css "Fallback": no .card--scroll-body) keeps its title inside the
-   surface: a sticky title above a surface that scrolls away would not work. */
+   --g-card-gap = space between title row and surface. The cards' own row gap moves into the surface (waste, NVR). */
 
 /* ---- Columns by content width (K85): ≥ 1180 → 4, ≥ 900 → 3, < 480 → 1, else 2; below 900 px the classic rules
    apply ---- */
@@ -26,11 +23,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 20px;
   }
-
-  /* a span wider than the grid takes the row */
-  :root[data-style='glas'] .home-page .overview-grid__cell--span-3 {
-    grid-column: 1 / -1;
-  }
 }
 
 @container g-home (min-width: 900px) {
@@ -43,10 +35,6 @@
   :root[data-style='glas'] .home-page .overview-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-
-  :root[data-style='glas'] .home-page .overview-grid__cell--span-3 {
-    grid-column: span 3;
-  }
 }
 
 /* below Klassisch's own one-column limit (480, Page.css) one column, every span takes the row: an iPad in landscape
@@ -56,7 +44,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :root[data-style='glas'] .home-page :is(.overview-grid__cell--span-2, .overview-grid__cell--span-3) {
+  :root[data-style='glas'] .home-page .overview-grid__cell--span-2 {
     grid-column: 1 / -1;
   }
 }
@@ -171,67 +159,6 @@
   )
   > .g-card-head {
   margin: 0 -16px calc(var(--g-card-gap) + 16px);
-}
-
-/* ---- Capped card without its own scroll body: title inside the surface (see the top) ---- */
-
-:root[data-style='glas']
-  .home-page
-  .overview-grid__cell[class*='section-h-']
-  :is(
-    .scenes-card,
-    .devices-card,
-    .climate-card,
-    .blinds-card,
-    .security-card,
-    .waste-card,
-    .activity-card,
-    .nvr-home,
-    .hints-card,
-    .hero-room-card
-  ):not(.card--scroll-body) {
-  background: var(--bg-card);
-  box-shadow: var(--shadow-card);
-}
-
-:root[data-style='glas']
-  .home-page
-  .overview-grid__cell[class*='section-h-']
-  :is(
-    .scenes-card,
-    .devices-card,
-    .climate-card,
-    .blinds-card,
-    .security-card,
-    .waste-card,
-    .activity-card,
-    .nvr-home,
-    .hints-card,
-    .hero-room-card
-  ):not(.card--scroll-body)::before {
-  content: none;
-}
-
-/* Page.css pins this first child (sticky, card background); it spans the surface so nothing peeks beside it */
-:root[data-style='glas']
-  .home-page
-  .overview-grid__cell[class*='section-h-']
-  :is(
-    .scenes-card,
-    .devices-card,
-    .climate-card,
-    .blinds-card,
-    .security-card,
-    .waste-card,
-    .activity-card,
-    .nvr-home,
-    .hints-card,
-    .hero-room-card
-  ):not(.card--scroll-body)
-  > :first-child {
-  margin: 0 -16px 8px;
-  padding: 6px 16px 0;
-  background: var(--bg-card);
 }
 
 /* Forced colours (GLAS-DESIGN §3.7, edges visible): the overview's controls whose only edge is their fill get one in

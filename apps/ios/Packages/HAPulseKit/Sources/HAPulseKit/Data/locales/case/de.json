@@ -90,7 +90,6 @@
   "scenes.time.hoursAgo.other": "Vor {count}h",
   "scenes.time.minutesAgo.one": "Vor {count}min",
   "scenes.time.minutesAgo.other": "Vor {count}min",
-  "sectionResize.noLimit": "kein Limit",
   "security.empty.title": "Noch nichts zu sichern",
   "security.sensor.clear": "Frei",
   "security.sensor.closed": "Geschlossen",

@@ -112,7 +112,7 @@ struct SettingsPage: View {
             HPListRow(l.t("settings.language.label"), subtitle: below ? l.locale.label : nil, icon: "lucide.languages", bare: true) {
                 HStack(spacing: 6) {
                     if !below { Text(l.locale.label).hpText(.subhead).foregroundStyle(.glas(.label2)) }
-                    Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                    Image(systemName: "arrow.up.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
                 }
             }
             .contentShape(Rectangle())
@@ -131,7 +131,7 @@ struct SettingsPage: View {
                     if !below, !state.isEmpty {
                         Text(verbatim: state).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(state)
                     }
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                    Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
                 }
             }
             .background(chosen ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.clear))
@@ -200,7 +200,7 @@ struct SettingsPage: View {
                     Button { open(hit.page) } label: {
                         HPListRow(l.t(hit.page.titleKey), subtitle: hit.key == hit.page.titleKey ? nil : l.t(hit.key),
                                   icon: pageIcon(hit.page), symbol: pageSymbol(hit.page), bare: true) {
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                            Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
                         }
                         .contentShape(Rectangle())
                     }
@@ -268,7 +268,7 @@ struct SettingsDetail: View {
             .accessibilityAddTraits(.isHeader)
             .overlay(alignment: .leading) {
                 if scope != nil {
-                    Button { withAnimation(.snappy) { nav.deviceScope = nil } } label: {
+                    Button { HPMotion.run(.snappy) { nav.deviceScope = nil } } label: {
                         HPHeadSymbol("lucide.chevron-left")
                     }
                     .buttonStyle(HPPressButtonStyle(scale: 0.94, pointer: .circle))

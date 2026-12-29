@@ -48,7 +48,6 @@ struct MainRoomCard: View {
             }
             .padding(wide ? EdgeInsets(top: 18, leading: 20, bottom: 20, trailing: 20) : EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .hpCapped()
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .cardWidth($width)
@@ -222,7 +221,7 @@ private struct LightCircle: View {
             } label: {
                 HPIcon(d.icon, size: 23, strokeWidth: 2)
                     .foregroundStyle(d.isOn ? HPTone.yellow.glyph : AnyShapeStyle(.glas(.label2)))
-                    .frame(width: 52, height: 52)
+                    .hpSymbolFrame(52)
                     .background(d.isOn ? HPTone.yellow.fill : AnyShapeStyle(.glas(.fill)), in: Circle())
                     .background { if d.isOn { Circle().fill(HPTone.yellow.fill).opacity(0.35).blur(radius: 8) } }
                     .contentShape(Circle())

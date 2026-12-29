@@ -57,7 +57,7 @@ public enum SettingsPageID: String, CaseIterable, Hashable, Identifiable, Sendab
             ["settings.connection.row.status", "settings.connection.row.url", "settings.connection.row.token", "twoFactor.row",
              "settings.connection.row.data", "settings.connection.signOut", "settings.connection.disconnect"]
         case .notifications:
-            ["notify.ring", "notify.rain", "notify.waste", "notify.person", "notify.faults", "notify.danger", "notify.ring.sound"]
+            ["notify.ring", "notify.rain", "notify.waste", "notify.person", "notify.live", "notify.faults", "notify.danger", "notify.ring.sound"]
         case .device: ["device.settings.wallDisplay"]
         case .doorbell:
             ["doorbell.settings.chime", "doorbell.settings.lock", "doorbell.settings.walls", "doorbell.settings.phones",

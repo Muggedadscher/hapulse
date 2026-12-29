@@ -70,6 +70,7 @@ struct ChipWindowSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, chip == .alarm ? HPWindowFoot.padding(safeBottom: safeBottom) : 24)
             }
+            .hpRowsMove(chip == .lights && c.lightsOn == 0) // "Alle aus" goes with the last light
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .hpSafeBottom($safeBottom)
@@ -95,8 +96,31 @@ extension View {
     /// A row that swipes to the left to one action (web Glas `SwipeRow`, here the swipe actions of iOS), only while
     /// the action can run; never for opening or unlocking. The action runs on a tap on it, not by pulling through.
     func chipSwipe(_ title: String, tone: HPSwipeTone, enabled: Bool, action: @escaping () -> Void) -> some View {
-        hpSwipeAction(title, tone: tone, enabled: enabled, action: action)
+        modifier(ChipSwipe(title: title, tone: tone, enabled: enabled, action: action))
     }
+}
+
+/// With and without its action a row is a new view (`hpSwipeAction`; outside a `List` iOS 27 reads the swipe actions of a
+/// row only once). It stays one place in the list: the new row stands in the place of the old one, which fades, and both
+/// move along when the rows above come or go.
+private struct ChipSwipe: ViewModifier {
+    let title: String
+    let tone: HPSwipeTone
+    let enabled: Bool
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        ZStack {
+            if enabled {
+                content.hpSwipeAction(title, tone: tone, action: action).transition(Self.fade)
+            } else {
+                content.hpSwipeAction(title, tone: tone, enabled: false, action: action).transition(Self.fade)
+            }
+        }
+        .geometryGroup()
+    }
+
+    private static var fade: AnyTransition { .asymmetric(insertion: .identity, removal: .opacity) }
 }
 
 /// The alarm's window is as high as its modes; the others are lists that open half way.
@@ -299,6 +323,7 @@ private struct DoorsWindowBody: View {
                 Text(verbatim: Contacts.text(l, sum, openKey: "home.summaryChips.openCount", calm: calm))
                     .hpText(.subhead, weight: tone == .closed ? nil : .semibold)
                     .foregroundStyle(.glas(tone == .open ? .redInk : tone == .unavailable ? .warnInk : .label2))
+                    .hpCounting(Contacts.text(l, sum, openKey: "home.summaryChips.openCount", calm: calm))
             }
             HPListGroup {
                 ForEach(ids, id: \.self) { id in
@@ -316,6 +341,7 @@ private struct DoorsWindowBody: View {
                     }
                 }
             }
+            .hpRowsMove(ids)
         }
     }
 }
@@ -345,6 +371,7 @@ private struct LocksWindowBody: View {
                         if let e = entities[id] { LockRow(entity: e, request: $request) }
                     }
                 }
+                .hpRowsMove(ids)
             }
         }
         .lockRequests($request)
@@ -372,10 +399,12 @@ struct LockRow: View {
             : EntityDisplay.label(l, session.stateTranslations, domain: "lock", state: e.state)
         let ink: GlasColor = locked ? .greenInk : gone ? .warnInk : .redInk
         let soft: GlasColor = locked ? .greenSoft : gone ? .warnSoft : .redSoft
+        let icon = locked || gone ? "lucide.lock" : "lucide.lock-open"
         return HStack(spacing: 12) {
-            HPIcon(locked || gone ? "lucide.lock" : "lucide.lock-open", size: 18, strokeWidth: 1.75)
+            HPIcon(icon, size: 18, strokeWidth: 1.75)
+                .hpSymbolFade(icon)
                 .foregroundStyle(.glas(ink))
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(.glas(soft), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -385,6 +414,7 @@ struct LockRow: View {
                 }
                 Text(state).hpText(.footnote, weight: locked ? nil : .semibold)
                     .foregroundStyle(.glas(locked ? .label2 : ink))
+                    .hpCounting(state)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -396,12 +426,14 @@ struct LockRow: View {
                     .padding(.horizontal, 14)
                     .frame(minHeight: 40)
                     .background(.glas(.fill), in: Capsule())
+                    .hpCounting(l.t(locked ? "security.locks.unlock" : "security.locks.lock"))
             }
             .buttonStyle(HPPressButtonStyle())
             .disabled(busy)
             .opacity(busy ? 0.4 : 1)
             .accessibilityLabel(Text(verbatim: "\(l.t(locked ? "security.locks.unlock" : "security.locks.lock")), \(name)"))
         }
+        .hpStateFade(e.state)
         .padding(.vertical, 12)
         .padding(.leading, 14)
         .padding(.trailing, 12)
@@ -466,8 +498,9 @@ struct GarageRow: View {
         return VStack(spacing: 10) {
             HStack(spacing: 12) {
                 HPIcon(ChipWindows.appIcon(mdi: Garage.mdiIcon(e)), size: 18, strokeWidth: 1.75)
+                    .hpSymbolFade(ChipWindows.appIcon(mdi: Garage.mdiIcon(e)))
                     .foregroundStyle(ink)
-                    .frame(width: 40, height: 40)
+                    .hpSymbolFrame(40)
                     .background(soft, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
@@ -477,8 +510,9 @@ struct GarageRow: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(state).hpText(.subhead, weight: .semibold).foregroundStyle(ink)
+                Text(state).hpText(.subhead, weight: .semibold).foregroundStyle(ink).hpCounting(state)
             }
+            .hpStateFade(status)
             .accessibilityElement(children: .combine)
             DoorButtons(door: e, request: $request)
         }
@@ -515,6 +549,7 @@ private struct PeopleWindowBody: View {
                         if let e = entities[id] { PersonRow(entity: e, now: now) }
                     }
                 }
+                .hpRowsMove(ids)
             }
         }
     }
@@ -536,7 +571,7 @@ struct PersonRow: View {
         return HStack(spacing: 12) {
             Text(ChipWindows.initial(name)).hpText(.headline)
                 .foregroundStyle(home ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label2)))
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(home ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.glas(.fill)), in: Circle())
                 .overlay(alignment: .bottomTrailing) {
                     Circle().fill(home ? AnyShapeStyle(.glas(.green)) : AnyShapeStyle(.glas(.label3)))
@@ -555,6 +590,7 @@ struct PersonRow: View {
             Text(time).hpText(.footnote).foregroundStyle(.glas(.label2))
                 .accessibilityLabel(Text(verbatim: l.t("home.chipmodals.people.lastChangedAria", ["time": .text(time)])))
         }
+        .hpStateFade(home)
         .frame(minHeight: 62)
         .padding(.leading, 14)
         .padding(.trailing, 16)

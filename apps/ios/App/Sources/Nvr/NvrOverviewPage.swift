@@ -61,6 +61,7 @@ struct NvrOverviewPage: View {
             }
         }
         .refreshable { [store] in if let client { await Task { await store.refresh(client) }.value } }
+        .hpArrives(store.phase == .ready)
         .followsSentinel(every: 10)
         .sheet(item: $sheet) { which in
             switch which {
@@ -84,7 +85,7 @@ struct NvrOverviewPage: View {
     private func welcome(_ l: Localizer) -> some View {
         VStack(spacing: 8) {
             HPIcon("lucide.cctv", size: 32, strokeWidth: 1.5).foregroundStyle(.glas(.label2))
-                .frame(width: 72, height: 72)
+                .hpSymbolFrame(72)
                 .background(.glas(.fill), in: Circle())
                 .padding(.bottom, 4)
                 .accessibilityHidden(true)
@@ -221,7 +222,7 @@ private struct NvrTafelCard: View {
         return HStack(spacing: 12) {
             HPIcon("lucide.cctv", size: 28, strokeWidth: 1.75)
                 .foregroundStyle(ink(tafel.tone))
-                .frame(width: 56, height: 56)
+                .hpSymbolFrame(56)
                 .background(ok ? AnyShapeStyle(.glas(.greenSoft)) : AnyShapeStyle(.glas(.redSoft)), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -306,11 +307,13 @@ private struct NvrHistogramCard: View {
                                     .frame(maxWidth: 14)
                                     // an hour without events is a small stub, as in the web
                                     .frame(height: max(3, 150 * Double(values[h]) / top))
+                                    .hpGrow(delay: Double(h) * 0.014)
                             }
                             .frame(maxWidth: .infinity)
                         }
                     }
                     .frame(height: 150)
+                    .hpGrowsInView()
                     .hpAnimation(HPMotion.snappy, value: values)
                     .overlay(alignment: .bottom) { Rectangle().fill(.glas(.sepStrong)).frame(height: 1) }
                     marks(l)
@@ -406,6 +409,7 @@ private struct NvrStorageCard: View {
             }
         }
         .frame(height: 10)
+        .hpDrawsAcross()
         .background(.glas(.fill))
         .clipShape(Capsule())
         .accessibilityHidden(true)

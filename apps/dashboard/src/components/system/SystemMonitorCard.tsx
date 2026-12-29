@@ -13,7 +13,7 @@ export function SystemMonitorCard({ rows, onOpen }: { rows: SystemMetric[]; onOp
   const locale = useLocale();
   if (rows.length === 0) return null;
   return (
-    <Card className="sys-monitor-card card--scroll-body">
+    <Card className="sys-monitor-card">
       <div className="sys-monitor-card__header">
         <span className="sys-monitor-card__icon-chip" aria-hidden="true"><Monitor size={18} strokeWidth={2} /></span>
         <span className="sys-monitor-card__title">{t('system.monitor.title')}</span>

@@ -67,7 +67,7 @@ private struct WallPicture: View {
             if on {
                 awake.transition(.opacity.combined(with: .scale(scale: 1.06)))
             } else {
-                HPIcon("lucide.moon", size: 30, strokeWidth: 1.75).foregroundStyle(Color(white: 0.36)).transition(.opacity)
+                HPIcon("lucide.moon", size: 30, strokeWidth: 1.75).hpSymbolsFixed().foregroundStyle(Color(white: 0.36)).transition(.opacity)
             }
         }
     }
@@ -87,7 +87,7 @@ private struct WallPicture: View {
                         .padding(7)
                     }
             } else {
-                HPIcon("lucide.bell-ring", size: 30, strokeWidth: 1.75).foregroundStyle(.white.opacity(0.8)).offset(y: -8)
+                HPIcon("lucide.bell-ring", size: 30, strokeWidth: 1.75).hpSymbolsFixed().foregroundStyle(.white.opacity(0.8)).offset(y: -8)
             }
         }
         .overlay(alignment: .bottom) {

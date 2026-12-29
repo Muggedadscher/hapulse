@@ -212,16 +212,6 @@
   border-radius: var(--radius-card);
 }
 
-/* a capped card scrolls whole under its pinned title (Page.css, pages.css): there the list starts below the title, as
-   the automations' do */
-:root[data-style='glas']
-  .security-page
-  .overview-grid__cell[class*='section-h-']
-  :is(.people-list-card__list, .sensor-section-card__body) {
-  margin-top: 0;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-}
-
 :root[data-style='glas'] .security-page :is(.locks-section-card .locks-list, .garage-section-card .garage-list) {
   margin: 0 -16px -16px;
   border: 0;
@@ -421,19 +411,13 @@
 }
 
 /* ---- The scenes' activity (Q2, K94): the list reaches its surface's edges and scrolls there, clipped at its rounded
-   corners; an L card (edit.css) and a capped card set their own height. Rows with their own inset 16: the symbol in a
+   corners. Rows with their own inset 16: the symbol in a
    circle 32 (`fill`), separators 0.5 px from the text start (60), none after the last row; two lines like the app's: the
-   name 17/22, below it the room 13/18 `label2`, the time 15/20 `label2`. A capped card scrolls whole under its pinned
-   title (Page.css, pages.css): there the list starts below the title. ---- */
+   name 17/22, below it the room 13/18 `label2`, the time 15/20 `label2`. ---- */
 :root[data-style='glas'] .scenes-page .scene-feed-card__list {
   margin: -16px;
   padding: 0;
   border-radius: var(--radius-card);
-}
-
-:root[data-style='glas'] .scenes-page .overview-grid__cell[class*='section-h-'] .scene-feed-card__list {
-  margin-top: 0;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
 
 :root[data-style='glas'] .scenes-page .scene-feed-row {

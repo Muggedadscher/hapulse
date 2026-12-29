@@ -23,7 +23,6 @@ enum LastOverview {
 /// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
 struct OverviewPlaceholder: View {
     @Environment(AppModel.self) private var model
-    @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.hpScene) private var hpScene
@@ -48,7 +47,7 @@ struct OverviewPlaceholder: View {
         .accessibilityIdentifier("hp.home.start")
     }
 
-    private var hero: Int { HomeGrid.span("hero", stored: session.settings.customization["homeSectionSpans"]) }
+    private var hero: Int { HomeGrid.span("hero") }
 
     private var chips: some View {
         // wider than the page like the real row, which scrolls
@@ -58,7 +57,7 @@ struct OverviewPlaceholder: View {
                 ForEach(0..<9, id: \.self) { i in
                     let title: CGFloat = [53, 40, 58, 46][i % 4]
                     HStack(spacing: 10) {
-                        Circle().fill(.glas(.fill)).frame(width: 40, height: 40)
+                        Circle().fill(.glas(.fill)).hpSymbolFrame(40)
                         VStack(alignment: .leading, spacing: 9) {
                             bar(title, 9)
                             bar(title - 17, 9)
@@ -110,7 +109,7 @@ struct OverviewPlaceholder: View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(0..<3, id: \.self) { i in
                 HStack(spacing: 12) {
-                    Circle().fill(.glas(.fill)).frame(width: 34, height: 34)
+                    Circle().fill(.glas(.fill)).hpSymbolFrame(34)
                     bar([150, 118, 136][i], 12)
                     Spacer(minLength: 12)
                     bar(44, 12)

@@ -25,8 +25,7 @@ struct AutomationsPage: View {
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .automationsFeed()
-        // on the phone always there, under the title; on the iPad in the bar's row
-        .searchable(text: $filter.text, isPresented: $searching, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .toolbar,
+        .searchable(text: $filter.text, isPresented: $searching, placement: .page(sizeClass, typeSize),
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
@@ -46,6 +45,7 @@ struct AutomationsPage: View {
                 }
             }
         }
+        .hpArrives(nav.automations.items != nil)
         .pageEditButton($editing, available: canEdit, scope: "hp.automations")
         // editing shows every card, a search its results: starting the one ends the other
         .onChange(of: editing) { _, now in
@@ -97,12 +97,12 @@ struct AutomationsPage: View {
     private func page(_ items: [AutomationItem], _ today: [String: [AutomationRun]], _ words: AutomationWords) -> some View {
         let groups = Automations.groups(items, locale: words.locale)
         let c = session.settings
-        let recent = Automations.recent(items, limit: PageLayout.automations.isTall(Automations.activity, in: c.customization, compact: sizeClass == .compact) ? 10 : 5)
+        let recent = Automations.recent(items, limit: 5)
         let ids = Automations.sections(groups, order: c.strings("automationSectionOrder"), hidden: c.strings("hiddenAutomationSections"),
                                        mobileHidden: c.strings("mobileHiddenAutomationSections"), compact: sizeClass == .compact, editing: editing)
             // nothing ran yet: no empty card
             .filter { $0 != Automations.activity || !recent.isEmpty }
-        let spans = ids.map { Automations.span($0, stored: c.customization["automationSectionSpans"]) }
+        let spans = ids.map { Automations.span($0) }
         let byId = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
         return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: maxColumns, spans: spans) {
             ForEach(ids, id: \.self) { id in
@@ -110,7 +110,7 @@ struct AutomationsPage: View {
                 // not `acts`: a disabled row is as pale as a hidden card, so rows and switches stop by themselves
                 PageEditCard(.automations, id, shown: ids, editing: editing, scope: "hp.automations", name: group.map { words.group($0.category) }) {
                     if id == Automations.hero {
-                        AutomationsTafelCard(summary: Automations.summary(items), wide: fitting(Automations.span(id, stored: c.customization["automationSectionSpans"])) > 1)
+                        AutomationsTafelCard(summary: Automations.summary(items), wide: fitting(Automations.span(id)) > 1)
                     } else if id == Automations.activity {
                         activity(recent, today, words)
                     } else if let group {
@@ -120,7 +120,7 @@ struct AutomationsPage: View {
             }
             .reorderable()
         }
-        .pageReorder(.automations, shown: ids, spans: spans, maxColumns: maxColumns, editing: editing, session: session)
+        .pageReorder(.automations, shown: ids, editing: editing, session: session)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scene.page.automations")
     }
@@ -214,7 +214,7 @@ private struct AutomationsTafelCard: View {
         HStack(spacing: 12) {
             HPIcon("lucide.workflow", size: 24, strokeWidth: 1.75)
                 .foregroundStyle(.glas(.label2))
-                .frame(width: 48, height: 48)
+                .hpSymbolFrame(48)
                 .background(.glas(.fill), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {

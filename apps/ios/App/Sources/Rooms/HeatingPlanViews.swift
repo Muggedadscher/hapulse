@@ -153,7 +153,7 @@ struct HeatingPlanCard: View {
                 HStack(spacing: 10) {
                     HPIcon(s.status.phase == .window ? "lucide.grid-2x2" : "lucide.calendar-clock", size: 20, strokeWidth: 1.75)
                         .foregroundStyle(chip(s).1)
-                        .frame(width: 36, height: 36)
+                        .hpSymbolFrame(36)
                         .background(chip(s).0, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {

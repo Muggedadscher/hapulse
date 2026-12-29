@@ -10,9 +10,8 @@ struct OverviewGrid: Layout {
     /// The cards' columns in their order, for a grid whose `ForEach` is `reorderable()`: there a card's `layoutValue` does
     /// not reach the grid (iOS 27.2: every card one column wide). nil: each card brings its `Span`.
     var spans: [Int]?
-    /// Twice as many columns, each half as wide, so that a card can take half of an odd number of them (the room page's
-    /// `RoomWidth.units`).
-    var halves = false
+    /// A narrow card closes the gap beside the wide ones before it (security, energy); otherwise none stands above the one before.
+    var fills = false
     /// The narrowest column; a page whose cards need more room has fewer columns.
     var narrowest = HomeGrid.minColumnWidth
 
@@ -33,7 +32,7 @@ struct OverviewGrid: Layout {
     func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
 
     private func arrange(_ width: CGFloat, _ subviews: Subviews, _ cache: inout Cache) {
-        let columns = singleColumn ? 1 : min(maxColumns, HomeGrid.columns(width, narrowest: narrowest)) * (halves ? 2 : 1)
+        let columns = singleColumn ? 1 : min(maxColumns, HomeGrid.columns(width, narrowest: narrowest))
         let spans = subviews.enumerated().map { i, card in
             // while a card is dragged there can be more views than cards: one column then
             min(columns, max(1, self.spans.map { $0.indices.contains(i) ? $0[i] : 1 } ?? card[Span.self]))
@@ -45,7 +44,7 @@ struct OverviewGrid: Layout {
         cache.spans = spans
         cache.columnWidth = max(0, (width - gap * CGFloat(columns - 1)) / CGFloat(columns))
         cache.heights = zip(subviews, spans).map { $0.sizeThatFits(ProposedViewSize(width: cardWidth($1, cache), height: nil)).height }
-        let placed = HomeGrid.place(zip(spans, cache.heights).map { ($0, Double($1)) }, columns: columns)
+        let placed = HomeGrid.place(zip(spans, cache.heights).map { ($0, Double($1)) }, columns: columns, fills: fills)
         cache.slots = placed.slots
         cache.height = placed.height
     }

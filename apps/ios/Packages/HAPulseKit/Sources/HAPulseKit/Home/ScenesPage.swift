@@ -31,9 +31,7 @@ public enum ScenesPage {
         /// How many of them were activated today.
         public var today: Int
         public var last: HAEntity? { activated.first }
-        public var recent: [HAEntity] { recent(tall: false) }
-        /// `tall`: twice as many (the card in size L).
-        public func recent(tall: Bool) -> [HAEntity] { Array(activated.prefix(activityMax * (tall ? 2 : 1))) }
+        public var recent: [HAEntity] { Array(activated.prefix(activityMax)) }
     }
 
     public static func usage(_ scenes: [HAEntity], now: Date, timeZone: TimeZone = .current) -> Usage {
@@ -84,11 +82,9 @@ public enum ScenesPage {
         return ordered.filter { !gone.contains($0) }
     }
 
-    /// A section's columns (`sceneSectionSpans`), 1 to 4. Without an own width the head takes the whole row (the web: two
-    /// columns) and the activity one of three columns or both of two.
-    public static func span(_ id: String, stored: JSONValue?, columns: Int) -> Int {
-        if let own = HomeGrid.span(stored?[id]) { return own }
-        return switch id {
+    /// A section's columns: the head takes the whole row, the activity one of three columns or both of two.
+    public static func span(_ id: String, columns: Int) -> Int {
+        switch id {
         case hero: HomeGrid.maxColumns
         case activity: columns == 2 ? 2 : 1
         default: 1

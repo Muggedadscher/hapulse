@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Scaling } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { HomeTitle } from '../components/home/HomeTitle';
 import { HomeStart } from '../components/home/HomeStart'; // [fork]
@@ -26,7 +25,6 @@ import { ClimateAllModal, BlindsAllModal } from '../components/home/chipmodals';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
 import { EditBadge } from '../components/ui/EditBadge';
-import { HeightHandle, HeightDots, heightClass, getHeightLevel } from '../components/ui/SectionResize';
 import { EditToggle } from '../components/ui/EditToggle';
 import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { useT, type TKey } from '../i18n/useT';
@@ -47,9 +45,7 @@ import './Home.css';
 
 // ── Card column-span system ───────────────────────────────────────────────────
 
-const MAX_COLS = 4;
-
-/** Sections that default to more than 1 column when no stored span exists. */
+/** [fork] Sections of more than one column. Fixed: nobody sets a card's size (F148). */
 const DEFAULT_SPANS: Partial<Record<string, number>> = {
   hints: 4, // [fork] a full row, like the scenes and the favourites
   scenes: 4,
@@ -59,94 +55,14 @@ const DEFAULT_SPANS: Partial<Record<string, number>> = {
   nvr: 4, // [fork] the cameras too, as in the app
 };
 
-function getSpan(id: string, stored: Record<string, number>): number {
-  return stored[id] ?? DEFAULT_SPANS[id] ?? 1;
+function getSpan(id: string): number {
+  return DEFAULT_SPANS[id] ?? 1;
 }
 
 function spanClass(span: number): string {
   if (span >= 4) return 'overview-grid__cell--span-4';
-  if (span === 3) return 'overview-grid__cell--span-3';
   if (span === 2) return 'overview-grid__cell--span-2';
   return '';
-}
-
-// ── Span dots — shows current column count as filled/empty blocks ─────────────
-
-function SpanDots({ span }: { span: number }) {
-  return (
-    <div className="overview-span-dots" aria-hidden="true">
-      {Array.from({ length: MAX_COLS }, (_, i) => (
-        <span key={i} className={`overview-span-dot${i < span ? ' overview-span-dot--filled' : ''}`} />
-      ))}
-    </div>
-  );
-}
-
-// ── Resize handle — drag right/left to change column span ────────────────────
-
-function ResizeHandle({
-  id,
-  span,
-  onCommit,
-}: {
-  id: string;
-  span: number;
-  onCommit: (id: string, newSpan: number) => void;
-}) {
-  const t = useT();
-
-  function handlePointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    e.preventDefault();
-    e.stopPropagation(); // prevent DnD kit from activating
-
-    const btn = e.currentTarget;
-    btn.setPointerCapture(e.pointerId);
-
-    // In edit mode the [data-section] cell is inside the SortableItem wrapper div,
-    // which is the actual CSS grid child — that's what we update during preview.
-    const sectionEl = btn.closest('[data-section]') as HTMLElement | null;
-    const gridEl    = btn.closest('.overview-grid') as HTMLElement | null;
-    if (!sectionEl || !gridEl) return;
-
-    const gridItem = sectionEl.parentElement as HTMLElement;
-    const colWidth  = gridEl.getBoundingClientRect().width / MAX_COLS;
-    const startX    = e.clientX;
-    const startSpan = span;
-    let previewSpan = startSpan;
-
-    function onMove(me: PointerEvent) {
-      const delta = Math.round((me.clientX - startX) / colWidth);
-      const next  = Math.max(1, Math.min(MAX_COLS, startSpan + delta));
-      if (next !== previewSpan) {
-        previewSpan = next;
-        // Direct DOM update — no React re-render during drag
-        gridItem.style.gridColumn =
-          next >= MAX_COLS ? '1 / -1' : next > 1 ? `span ${next}` : '';
-      }
-    }
-
-    function onUp() {
-      document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerup', onUp);
-      gridItem.style.gridColumn = ''; // class takes over after re-render
-      onCommit(id, previewSpan);
-    }
-
-    document.addEventListener('pointermove', onMove);
-    document.addEventListener('pointerup', onUp);
-  }
-
-  return (
-    <button
-      type="button"
-      className="overview-resize-handle"
-      onPointerDown={handlePointerDown}
-      aria-label={t('columnResize.ariaLabel', { span, max: MAX_COLS })}
-      title={t('columnResize.title', { span, max: MAX_COLS })}
-    >
-      <Scaling size={12} strokeWidth={2.5} />
-    </button>
-  );
 }
 
 /** Canonical Home section ids in default display order. */
@@ -247,7 +163,7 @@ const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
   },
 };
 
-// [fork] Glas edit bar (K78): the card's name for the bar's group and the size window
+// [fork] Glas edit bar (K78): the card's name for the bar's group
 const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   hints: 'glas.edit.card.hints',
   scenes: 'glas.edit.card.scenes',
@@ -263,8 +179,6 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   rooms: 'glas.edit.card.rooms',
 };
 
-/** [fork] Cards without S / M / L in Glas: the hints and the rooms keep their width (K78). */
-const NO_SIZE_PRESETS: ReadonlySet<string> = new Set(['hints', 'rooms']);
 
 export function Home() {
   const t = useT();
@@ -287,12 +201,6 @@ export function Home() {
   );
   const cameraSource = useCameraSource(); // [fork] no HA camera favorites while Sentinel is the source
   const favorites = useMemo(() => withoutHaCameras(favoritesRaw, cameraSource), [favoritesRaw, cameraSource]); // [fork]
-  const homeSectionSpans = useSettingsStore(
-    useShallow((s) => s.customization.homeSectionSpans)
-  );
-  const homeSectionHeights = useSettingsStore(
-    useShallow((s) => s.customization.homeSectionHeights)
-  );
   const roomOrder = useSettingsStore(
     useShallow((s) => s.customization.roomOrder)
   );
@@ -367,26 +275,6 @@ export function Home() {
     updateCustomization({ mobileHiddenSections: next });
   }
 
-  /** Persist a new column span for a section. */
-  const handleSpanChange = useCallback(
-    (id: string, newSpan: number) => {
-      updateCustomization({
-        homeSectionSpans: { ...homeSectionSpans, [id]: newSpan },
-      });
-    },
-    [homeSectionSpans, updateCustomization]
-  );
-
-  /** Persist a new max-height level for a section. */
-  const handleHeightChange = useCallback(
-    (id: string, newLevel: number) => {
-      updateCustomization({
-        homeSectionHeights: { ...homeSectionHeights, [id]: newLevel },
-      });
-    },
-    [homeSectionHeights, updateCustomization]
-  );
-
   /**
    * After a DnD reorder of visibleIds, merge back into the full SECTION_IDS list
    * preserving positions of hidden sections as best as possible — mirrors the
@@ -424,16 +312,10 @@ export function Home() {
     [orderedIds, updateCustomization]
   );
 
-  // [fork] Glas edit bar (plans docs/glas/PLAN-ETAPPE-4.md K78, PLAN-ETAPPE-5.md K96): S / M / L, ‹ › and "⋯"
+  // [fork] Glas edit bar (plans docs/glas/PLAN-ETAPPE-4.md K78, PLAN-ETAPPE-5.md K96): ‹ ›, the eye and the phone
   const glasEdit = useGlasSectionEdit({
-    page: 'home',
-    spansField: 'homeSectionSpans',
-    heightsField: 'homeSectionHeights',
     visibleIds,
     onReorder: handleReorder,
-    spanOf: (id) => getSpan(id, homeSectionSpans),
-    heightOf: (id) => getHeightLevel(id, homeSectionHeights),
-    onSpan: handleSpanChange,
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
 
@@ -521,7 +403,7 @@ export function Home() {
           {started && <EditToggle className="home-page__edit-toggle" />}{/* [fork] started */}
         </PageHeaderActions>
       </div>
-      {started ? chipsBar : <HomeStart heroClass={spanClass(getSpan('hero', homeSectionSpans))} />}{/* [fork] Glas: the summary chips below the title */}
+      {started ? chipsBar : <HomeStart heroClass={spanClass(getSpan('hero'))} />}{/* [fork] Glas: the summary chips below the title */}
 
       {/* Sortable overview grid */}
       {started && <SortableGrid
@@ -533,24 +415,17 @@ export function Home() {
         {visibleIds.map((id) => {
           const isHidden = hiddenSections.includes(id);
           const isMobileHidden = mobileHiddenSections.includes(id);
-          const currentSpan = getSpan(id, homeSectionSpans);
-          const sc = spanClass(currentSpan);
-          const currentHeight = getHeightLevel(id, homeSectionHeights);
-          const hc = heightClass(currentHeight);
-          // [fork] Glas L: taller from 900 px (K78); a height cap ("⋯") wins
-          const tall = glasEdit.isTall(id);
+          const sc = spanClass(getSpan(id));
 
           const widget = renderWidget(id as SectionId);
 
           if (!editMode) {
-            // In non-edit mode the cell IS the direct grid child — span + height classes go here
+            // In non-edit mode the cell IS the direct grid child — the span class goes here
             const cellClass = [
               'overview-grid__cell',
               sc,
-              hc,
               isHidden ? 'overview-grid__cell--hidden' : '',
               isMobileHidden ? 'section-mobile-hidden' : '',
-              tall ? 'g-tall' : '', // [fork]
             ].filter(Boolean).join(' ');
 
             return (
@@ -561,17 +436,15 @@ export function Home() {
           }
 
           // Edit mode: SortableItem wrapper IS the direct grid child — span class goes there.
-          // The inner cell div holds the content + edit overlays; the height class caps
-          // the inner outline (see Page.css) so the overlays aren't clipped.
+          // The inner cell div holds the content + edit overlays.
           const cellClass = [
             'overview-grid__cell',
             'overview-grid__cell--editing',
-            hc,
             isHidden ? 'overview-grid__cell--hidden' : '',
           ].filter(Boolean).join(' ');
 
           return (
-            <SortableItem key={id} id={id} editMode={editMode} className={tall ? `${sc} g-tall` : sc}>{/* [fork] g-tall */}
+            <SortableItem key={id} id={id} editMode={editMode} className={sc}>
               <div className={cellClass} data-section={id}>
                 <div className="edit-section-outline">
                   {widget}
@@ -592,12 +465,7 @@ export function Home() {
                       : t(SECTION_TOGGLE_KEYS[id as SectionId].hideMobile)
                   }
                 />
-                <SpanDots span={currentSpan} />
-                <ResizeHandle id={id} span={currentSpan} onCommit={handleSpanChange} />
-                <HeightDots level={currentHeight} />
-                <HeightHandle id={id} level={currentHeight} onCommit={handleHeightChange} />
-                {glasEdit.renderBar(id, { // [fork] Glas: one bar instead of the badges and handles above (K78)
-                  presets: !NO_SIZE_PRESETS.has(id),
+                {glasEdit.renderBar(id, { // [fork] Glas: one bar instead of the badge above (K78)
                   hidden: isHidden,
                   hideLabel: t(SECTION_TOGGLE_KEYS[id as SectionId].hide),
                   onToggleHidden: () => handleToggleHidden(id),
@@ -614,7 +482,6 @@ export function Home() {
       <ClimateAllModal open={climateModalOpen} onClose={() => setClimateModalOpen(false)} />
       <BlindsAllModal open={blindsModalOpen} onClose={() => setBlindsModalOpen(false)} />
       <HintWindows target={hintWindow} onClose={() => setHintWindow(null)} />{/* [fork] */}
-      {glasEdit.sheet}{/* [fork] Glas "⋯": the classic values of one card (K78) */}
     </div>
   );
 }
