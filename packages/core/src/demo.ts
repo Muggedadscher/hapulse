@@ -872,6 +872,9 @@ export function createDemoTicker(
 ): () => void {
   let current: HassEntityMap = deepCloneEntities(DEMO_ENTITIES);
   let active = true;
+  // [fork] stop() clears what is still waiting: a stopped ticker kept its last timer for up to 7 s (and Node running)
+  let stepTimer: ReturnType<typeof setTimeout> | undefined;
+  let motionTimer: ReturnType<typeof setTimeout> | undefined;
 
   const step = (): void => {
     if (!active) return;
@@ -917,7 +920,7 @@ export function createDemoTicker(
       if (hm) {
         current['binary_sensor.hallway_motion'] = { ...hm, state: 'on', last_changed: now, last_updated: now };
         // Turn off after 3s
-        setTimeout(() => {
+        motionTimer = setTimeout(() => { // [fork] kept for stop()
           if (!active) return;
           current = deepCloneEntities(getCurrent?.() ?? current); // [fork] not the state of 3 s ago: it undid what changed since
           const e = current['binary_sensor.hallway_motion'];
@@ -943,14 +946,20 @@ export function createDemoTicker(
     tickDemoHeating(current, new Date(now)); // [fork] the demo schedule follows the clock (heatingPlanDemo.ts)
 
     onChange(current);
+    if (!active) return; // [fork] stopped from inside onChange
     const delay = 4000 + Math.random() * 3000;
-    setTimeout(step, delay);
+    stepTimer = setTimeout(step, delay); // [fork] kept for stop()
   };
 
   // First tick after short delay
-  setTimeout(step, 2000);
+  stepTimer = setTimeout(step, 2000); // [fork] kept for stop()
 
-  return () => { active = false; };
+  // [fork]
+  return () => {
+    active = false;
+    clearTimeout(stepTimer);
+    clearTimeout(motionTimer);
+  };
 }
 
 // ---------------------------------------------------------------------------
