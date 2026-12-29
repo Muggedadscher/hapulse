@@ -11,6 +11,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   trial:
+    name: ${{ matrix.part }}
+    # GitHub often has no Mac for a job (3 of 4 on 29.12.2026): each part builds for itself, whichever gets one runs
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: inapp-iphone, device: "iPhone 17 Pro" }
+          - { part: inapp-ipad, device: "iPad Pro 13-inch (M5)" }
+          - { part: xcui-iphone, device: "iPhone 17 Pro" }
     runs-on: xcode-27
     timeout-minutes: 60
     env:
@@ -32,13 +41,14 @@ jobs:
         run: |
           mkdir -p build out
           xcodegen generate
-          UDID=$(scripts/sim-boot.sh 'iPhone 17 Pro')
+          UDID=$(scripts/sim-boot.sh '${{ matrix.device }}')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
-          for s in HAPulseProbe HAPulseInApp HAPulse; do
+          for s in ${{ startsWith(matrix.part, 'inapp') && 'HAPulseProbe HAPulseInApp' || 'HAPulse' }}; do
             xcodebuild build-for-testing -project HAPulse.xcodeproj -scheme $s -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > out/build-$s.log 2>&1 || true
             echo "== $s"; grep -E "error:|TEST BUILD" out/build-$s.log | sort -u | head -80
           done
       - name: Probe
+        if: startsWith(matrix.part, 'inapp')
         working-directory: apps/ios
         timeout-minutes: 8
         continue-on-error: true
@@ -46,6 +56,7 @@ jobs:
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/apps/ios/out/probe
         run: xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulseProbe -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/probe.log | grep -E "PROBE|error:|Test Case|crash" | tail -80
       - name: In-app tests
+        if: startsWith(matrix.part, 'inapp')
         working-directory: apps/ios
         timeout-minutes: 12
         continue-on-error: true
@@ -55,6 +66,7 @@ jobs:
           O=""; for t in $TESTS; do O="$O -only-testing:HAPulseInAppTests/ScreenshotTests/$t"; done
           xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulseInApp $O -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/inapp.log | grep -E "error:|Test Case|crash" | tail -120
       - name: XCUITest
+        if: startsWith(matrix.part, 'xcui')
         working-directory: apps/ios
         timeout-minutes: 25
         continue-on-error: true
@@ -66,7 +78,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: trial
+          name: ${{ matrix.part }}
           path: |
             apps/ios/out
           retention-days: 7
