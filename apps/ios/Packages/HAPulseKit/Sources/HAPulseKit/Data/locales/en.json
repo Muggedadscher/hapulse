@@ -624,6 +624,7 @@
   "energy.battery.history7d": "7 days",
   "energy.battery.historyAriaDay": "Charge over the last 24 hours",
   "energy.battery.historyAriaWeek": "Charge over the last 7 days",
+  "energy.battery.historyAt": "{day} at {time}",
   "energy.battery.historyEmpty": "No history yet.",
   "energy.battery.historyFailed": "The history could not be loaded.",
   "energy.battery.historyLoading": "Loading history…",

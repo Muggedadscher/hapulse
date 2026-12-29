@@ -77,6 +77,23 @@ export const FORK_RELEASES: ForkRelease[] = [
     ],
   },
   {
+    version: 147,
+    date: '2026-12-29',
+    title: { de: 'Batterie: Laden je Tag', en: 'Battery: charging day by day' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Batterie-Fenster: Lädt die Batterie über mehrere Tage nur wenig, steht jeder Tag für sich in der Liste, zum Beispiel „Geladen von 87 % auf 88 %, Heute um 13:13“. Vorher wurde daraus eine Zeile, die nach einem einzigen Tag aussah',
+            en: 'Battery window: when the battery charges only a little over several days, each day has its own row, for example “Charged from 87 % to 88 %, Today at 13:13”. Before, they were one row that read like a single day',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 146,
     date: '2026-12-28',
     title: { de: 'Live-Anzeigen für Backofen und Garage', en: 'Live Activities for oven and garage' },
@@ -745,7 +762,7 @@ export const FORK_RELEASES: ForkRelease[] = [
     version: 123,
     date: '2026-12-24',
     title: { de: 'Sicherheit: keine Lücke mehr am Desktop', en: 'Security: no gap on the desktop any more' },
-    app: 'web',
+    app: 'same', // since F148 the app fills the gap too
     sections: [
       {
         kind: 'fixed',

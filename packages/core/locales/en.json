@@ -1832,6 +1832,7 @@
   "energy.battery.historyEmpty": "No history yet.",
   "energy.battery.historySince": "{day} since {time}",
   "energy.battery.historyUntil": "{day} until {time}",
+  "energy.battery.historyAt": "{day} at {time}",
   "energy.battery.historyRange": "{day} {from} – {to}",
   "energy.battery.historyRangeDays": "{fromDay} {from} – {toDay} {to}",
   "energy.battery.dayToday": "Today",

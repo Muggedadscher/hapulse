@@ -452,7 +452,7 @@ private struct BatteryHistoryGroup: View {
                 let phases = Array(BatteryHistory.phases(points, now: now).filter { $0.to == nil || $0.to! > start }.reversed())
                 if !phases.isEmpty {
                     VStack(spacing: 0) {
-                        ForEach(phases, id: \.from) { p in PhaseRow(phase: p, start: start, now: now, reserve: reserve, chargeLimit: chargeLimit) }
+                        ForEach(phases) { p in PhaseRow(phase: p, start: start, now: now, reserve: reserve, chargeLimit: chargeLimit) }
                     }
                     .padding(.horizontal, -16)
                 }

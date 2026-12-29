@@ -624,6 +624,7 @@
   "energy.battery.history7d": "7 giorni",
   "energy.battery.historyAriaDay": "Carica nelle ultime 24 ore",
   "energy.battery.historyAriaWeek": "Carica negli ultimi 7 giorni",
+  "energy.battery.historyAt": "{day} alle {time}",
   "energy.battery.historyEmpty": "Nessuna cronologia.",
   "energy.battery.historyFailed": "Impossibile caricare la cronologia.",
   "energy.battery.historyLoading": "Caricamento cronologia…",
