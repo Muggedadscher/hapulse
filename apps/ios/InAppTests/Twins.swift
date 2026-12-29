@@ -21,8 +21,6 @@ class XCUIElement: NSObject {
         case any = 0, other = 1, window = 4, alert = 7, button = 9, navigationBar = 21, slider = 34, pickerWheel = 38, switchType = 40,
              segmentedControl = 39, image = 43, searchField = 45, scrollView = 46, staticText = 48, textField = 49, secureTextField = 50
     }
-    enum State { case enabled, selected }
-
     fileprivate let find: () -> Node?
     fileprivate let words: String
 
@@ -55,11 +53,13 @@ class XCUIElement: NSObject {
         guard let n = find() else { return false }
         return Kind.hittable(n)
     }
-    override var debugDescription: String { find().map { n in
+    override nonisolated var debugDescription: String { MainActor.assumeIsolated { dump() } }
+    private func dump() -> String {
+        guard let n = find() else { return "not there: \(words)" }
         var out = [n.line]
         n.walk { out.append($0.line) }
         return out.joined(separator: "\n")
-    } ?? "not there: \(words)" }
+    }
 
     func waitForExistence(timeout: TimeInterval) -> Bool {
         if exists { return true }
@@ -224,7 +224,7 @@ struct XCUIElementQuery {
     }
     var element: XCUIElement { firstMatch }
     var count: Int { find().count }
-    var allElementsBoundByIndex: [XCUIElement] { (0..<count).map(element(boundBy:)) }
+    var allElementsBoundByIndex: [XCUIElement] { (0..<count).map { element(boundBy: $0) } }
 }
 
 /// What a predicate can ask about an element.
@@ -233,7 +233,12 @@ private final class Seen: NSObject {
     @objc let label: String
     @objc let identifier: String
     @objc let value: String?
-    init(_ n: Node) { (label, identifier, value) = (n.label, n.identifier, n.value) }
+    init(_ n: Node) {
+        label = n.label
+        identifier = n.identifier
+        value = n.value
+        super.init()
+    }
 }
 
 @MainActor
@@ -363,7 +368,7 @@ extension Node {
         top.adopt(Tree.snapshot().reversed())
         return top
     }
-    private final class Top: NSObject {
+    @MainActor private final class Top: NSObject {
         override var accessibilityFrame: CGRect {
             get { UIScreen.main.bounds }
             set { _ = newValue }
@@ -425,14 +430,14 @@ private enum Kind {
     }
 
     static func reveal(_ n: Node) {
-        _ = n.object.accessibilityScrollToVisible()
+        _ = n.object.bringIntoView()
         Still.wait()
     }
 }
 
 extension NSObject {
     /// iOS brings an element into view for VoiceOver; the same call as XCUITest's before a tap.
-    func accessibilityScrollToVisible() -> Bool {
+    func bringIntoView() -> Bool {
         let s = NSSelectorFromString("_accessibilityScrollToVisible")
         guard responds(to: s) else { return false }
         perform(s)

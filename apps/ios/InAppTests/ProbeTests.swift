@@ -19,7 +19,7 @@ final class ProbeTests: XCTestCase {
             guard let list = class_copyMethodList(cls, &n) else { continue }
             for i in 0..<Int(n) {
                 let name = NSStringFromSelector(method_getName(list[i]))
-                if ["usertesting", "automation", "hidevent", "snapshot", "screenimage"].contains(where: { name.lowercased().contains($0) }) { names.insert("\(cls) \(name)") }
+                if ["usertesting", "automation", "hidevent", "snapshot", "screenimage", "hittest", "scrolltovisible"].contains(where: { name.lowercased().contains($0) }) { names.insert("\(cls) \(name)") }
             }
             free(list)
         }
