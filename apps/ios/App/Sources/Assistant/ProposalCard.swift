@@ -80,6 +80,8 @@ struct ProposalCard: View {
                             .accessibilityIdentifier("hp.assistant.proposal.reject")
                         Button(l.t("assistant.proposal.approve")) { onDecide(true) }
                             .buttonStyle(.borderedProminent)
+                            .tint(AccentStyle(.accentInk))
+                            .foregroundStyle(.accentPart(.onAccentInk)) // white is not readable on the light orange of the dark
                             .accessibilityIdentifier("hp.assistant.proposal.approve")
                     }
                     .controlSize(.large)

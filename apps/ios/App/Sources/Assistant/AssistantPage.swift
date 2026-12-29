@@ -270,7 +270,8 @@ private struct AssistantConversation: View {
     /// The answer the service still writes after its stream broke off.
     let waitingFor: String?
     let service: (any AssistantService)?
-    /// The height between the bar and the field.
+    /// The least height of the conversation, smaller than what is visible: `containerSize` is already without the insets
+    /// (measured on iOS 27). Made as high as the visible part, a long conversation ended behind the keyboard.
     @State private var room: CGFloat = 0
     /// The conversation at its highest, at this width.
     @State private var tallest = CGSize.zero
@@ -278,6 +279,7 @@ private struct AssistantConversation: View {
 
     /// A question and its answer come up from the field, as in Messages.
     static let rise = AnyTransition.offset(y: 32).combined(with: .opacity)
+    private static let end = "end"
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -290,26 +292,41 @@ private struct AssistantConversation: View {
                     }
                 }
                 .modifier(AssistantColumn())
+                // its own height: the frame below offers a height, and long answers were cut to one line to fit in it
+                .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
                     tallest = CGSize(width: size.width, height: size.width == tallest.width ? max(size.height, tallest.height) : size.height)
                 }
                 // The conversation stands at the bottom of a frame that never becomes lower: a card that loses its buttons
                 // lets the rest glide down. A scroll view whose content shrinks would jump there.
-                .frame(minHeight: max(room, tallest.height), alignment: .bottom)
+                .frame(minHeight: max(room.rounded(.down), tallest.height), alignment: .bottom)
                 .hpAnimation(HPMotion.smooth, value: chat.messages.map(\.id))
                 // a proposal comes, is approved and carried out: its card and what is around it move along
                 .hpRowsMove(chat.proposals.mapValues(\.status))
+                .id(Self.end)
             }
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
             .onScrollGeometryChange(for: CGFloat.self) {
                 max(0, $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom)
             } action: { _, new in room = new }
+            // At its end the scroll view keeps the newest message above the keyboard itself, along with the keyboard's
+            // movement. A pull at a short conversation can leave it a third of a point beside the end, and then it does
+            // not: put it back while it rests, nobody sees that. `containerSize` is without the insets, the offset starts
+            // at minus the upper one.
+            .onScrollPhaseChange { _, phase, context in
+                guard phase == .idle else { return }
+                let g = context.geometry
+                let end = max(-g.contentInsets.top, g.contentSize.height - g.containerSize.height - g.contentInsets.top)
+                let off = abs(end - g.contentOffset.y)
+                if off > 0.01, off < 1 { proxy.scrollTo(Self.end, anchor: .bottom) }
+            }
             .onChange(of: chat.messages.last) { old, last in
                 guard let last else { return }
+                // to the very end, below the last message: from there the scroll view keeps it above the keyboard;
                 // to a new message in one move, along with an answer that grows in small steps
                 let motion = old?.id == last.id ? Animation.easeOut(duration: 0.2) : HPMotion.smooth
-                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(last.id, anchor: .bottom) }
+                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(Self.end, anchor: .bottom) }
             }
         }
     }
@@ -345,8 +362,9 @@ struct AssistantMessageView: View {
                         Text(words).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(words)
                     }
                     .accessibilityIdentifier("hp.assistant.working")
+                    .transition(HPMotion.swap)
                 } else if !message.text.isEmpty {
-                    AssistantMarkdownView(text: message.text)
+                    AssistantMarkdownView(text: message.text).transition(HPMotion.swap)
                 }
                 if message.status == .error, let p = message.problem, !waiting {
                     Text(l.t(p.key)).hpText(.footnote)
@@ -360,6 +378,7 @@ struct AssistantMessageView: View {
                             guard let service else { return }
                             Task { await chat.decide(id, approve: approve, via: service) }
                         }
+                        .transition(HPMotion.swap)
                     }
                 }
             }
