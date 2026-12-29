@@ -33,6 +33,16 @@ struct PageScroll<Content: View>: View {
     }
 }
 
+extension SearchFieldPlacement {
+    /// A long page's search: on the phone always there under the title, on the iPad in the bar's row. With the
+    /// accessibility text sizes iOS makes the field several rows high, and staying there it covered the list: it
+    /// leaves with the scrolling then and comes back by pulling the page down, as on the settings page.
+    static func page(_ sizeClass: UserInterfaceSizeClass?, _ typeSize: DynamicTypeSize) -> SearchFieldPlacement {
+        guard sizeClass == .compact else { return .toolbar }
+        return .navigationBarDrawer(displayMode: typeSize.isAccessibilitySize ? .automatic : .always)
+    }
+}
+
 private struct PageGround: ViewModifier {
     let sky: DayPart?
 

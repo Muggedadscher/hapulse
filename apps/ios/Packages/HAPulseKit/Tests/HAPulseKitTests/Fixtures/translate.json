@@ -91,28 +91,28 @@
   },
   {
     "locale": "en",
-    "key": "pool.schedule.nextAction",
-    "out": "Next"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Weekdays"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.statsAria",
-    "out": "Scene statistics"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Used today"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.nvr",
-    "out": "Show Sentinel NVR on mobile"
+    "key": "security.section.showMobile.motion",
+    "out": "Show Motion on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.look.title",
-    "out": "Appearance"
+    "key": "settings.look.strength",
+    "out": "Strength"
   },
   {
     "locale": "en",
-    "key": "twoFactor.finish",
-    "out": "Done"
+    "key": "twoFactor.expired",
+    "out": "Home Assistant started the setup again. Save the new code and delete the old one."
   },
   {
     "locale": "en",
@@ -1422,28 +1422,28 @@
   },
   {
     "locale": "de",
-    "key": "pool.schedule.nextAction",
-    "out": "Nächste Aktion"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Wochentage"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.statsAria",
-    "out": "Szenenstatistik"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Heute genutzt"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.nvr",
-    "out": "Sentinel NVR auf Mobilgeräten einblenden"
+    "key": "security.section.showMobile.motion",
+    "out": "Bewegung auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.look.title",
-    "out": "Erscheinungsbild"
+    "key": "settings.look.strength",
+    "out": "Stärke"
   },
   {
     "locale": "de",
-    "key": "twoFactor.finish",
-    "out": "Fertig"
+    "key": "twoFactor.expired",
+    "out": "Home Assistant hat die Einrichtung neu begonnen. Sichere den neuen Code und lösche den alten."
   },
   {
     "locale": "de",
@@ -2753,28 +2753,28 @@
   },
   {
     "locale": "es",
-    "key": "pool.schedule.nextAction",
-    "out": "Siguiente"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Días de la semana"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.statsAria",
-    "out": "Estadísticas de escenas"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Usadas hoy"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR en el móvil"
+    "key": "security.section.showMobile.motion",
+    "out": "Mostrar Movimiento en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.look.title",
-    "out": "Aspecto"
+    "key": "settings.look.strength",
+    "out": "Intensidad"
   },
   {
     "locale": "es",
-    "key": "twoFactor.finish",
-    "out": "Listo"
+    "key": "twoFactor.expired",
+    "out": "Home Assistant ha empezado de nuevo la configuración. Guarda el código nuevo y borra el antiguo."
   },
   {
     "locale": "es",
@@ -4084,28 +4084,28 @@
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.nextAction",
-    "out": "Prochaine"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Jours de la semaine"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.statsAria",
-    "out": "Statistiques des scènes"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Utilisées aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.nvr",
-    "out": "Afficher Sentinel NVR sur mobile"
+    "key": "security.section.showMobile.motion",
+    "out": "Afficher Mouvement sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.look.title",
-    "out": "Apparence"
+    "key": "settings.look.strength",
+    "out": "Intensité"
   },
   {
     "locale": "fr",
-    "key": "twoFactor.finish",
-    "out": "Terminé"
+    "key": "twoFactor.expired",
+    "out": "Home Assistant a recommencé la configuration. Enregistrez le nouveau code et supprimez l’ancien."
   },
   {
     "locale": "fr",
@@ -5415,28 +5415,28 @@
   },
   {
     "locale": "it",
-    "key": "pool.schedule.nextAction",
-    "out": "Prossima"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Giorni della settimana"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.statsAria",
-    "out": "Statistiche delle scene"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Usate oggi"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.nvr",
-    "out": "Mostra Sentinel NVR su mobile"
+    "key": "security.section.showMobile.motion",
+    "out": "Mostra Movimento su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.look.title",
-    "out": "Aspetto"
+    "key": "settings.look.strength",
+    "out": "Intensità"
   },
   {
     "locale": "it",
-    "key": "twoFactor.finish",
-    "out": "Fine"
+    "key": "twoFactor.expired",
+    "out": "Home Assistant ha ricominciato la configurazione. Salva il nuovo codice ed elimina quello vecchio."
   },
   {
     "locale": "it",
@@ -6746,28 +6746,28 @@
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.nextAction",
-    "out": "Seguinte"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Dias da semana"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.statsAria",
-    "out": "Estatísticas das cenas"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Usadas hoje"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR no telemóvel"
+    "key": "security.section.showMobile.motion",
+    "out": "Mostrar Movimento em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.look.title",
-    "out": "Aspeto"
+    "key": "settings.look.strength",
+    "out": "Intensidade"
   },
   {
     "locale": "pt",
-    "key": "twoFactor.finish",
-    "out": "Concluído"
+    "key": "twoFactor.expired",
+    "out": "O Home Assistant recomeçou a configuração. Guarda o novo código e apaga o antigo."
   },
   {
     "locale": "pt",
@@ -8077,28 +8077,28 @@
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.nextAction",
-    "out": "Nästa"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Veckodagar"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.statsAria",
-    "out": "Scenstatistik"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Använda idag"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.nvr",
-    "out": "Visa Sentinel NVR på mobil"
+    "key": "security.section.showMobile.motion",
+    "out": "Visa Rörelse på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.look.title",
-    "out": "Utseende"
+    "key": "settings.look.strength",
+    "out": "Styrka"
   },
   {
     "locale": "sv",
-    "key": "twoFactor.finish",
-    "out": "Klar"
+    "key": "twoFactor.expired",
+    "out": "Home Assistant har börjat om inställningen. Spara den nya koden och ta bort den gamla."
   },
   {
     "locale": "sv",

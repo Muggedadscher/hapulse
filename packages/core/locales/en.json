@@ -97,6 +97,7 @@
   "onboarding.tokenHint": "your token is stored only in this browser",
   "onboarding.tokenHintApp": "Your token stays on this device, in the keychain.",
   "onboarding.localNetworkDenied": "HAPulse is not allowed to access your local network, so it can't reach Home Assistant. Turn on “Local Network” in the app's iOS settings, then sign in.",
+  "onboarding.savedSignInUnreadable": "HAPulse couldn't read the saved sign-in on this device. Close the app and open it again. If that doesn't help, sign in again.",
   "onboarding.openIOSSettings": "Open Settings",
   "onboarding.divider": "or",
   "onboarding.demoButton": "Explore the demo home",

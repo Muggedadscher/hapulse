@@ -2093,6 +2093,7 @@
   "onboarding.oauthSubmit": "sign in with home assistant",
   "onboarding.oauthSubmitLoading": "redirecting to Home Assistant…",
   "onboarding.openIOSSettings": "Open Settings",
+  "onboarding.savedSignInUnreadable": "HAPulse couldn't read the saved sign-in on this device. Close the app and open it again. If that doesn't help, sign in again.",
   "onboarding.signInFailed": "Sign-in failed: invalid response from Home Assistant.",
   "onboarding.tagline": "your home assistant, beautifully simplified",
   "onboarding.tokenGenericError": "Something went wrong. Check the URL and token and try again.",

@@ -26,6 +26,8 @@ public final class AppController {
         case connection(String)
         /// iOS keeps the app from the local network ("Local Network" is off for HAPulse)
         case localNetwork
+        /// the stored sign-in cannot be read on this device (Keychain); Home Assistant was not asked at all
+        case storedUnreadable
         /// something on this device failed (Keychain, demo data)
         case generic
         /// the same on the token way (the web's text names address and token)
@@ -79,7 +81,7 @@ public final class AppController {
     }
 
     /// On app start: a stored sign-in connects right away, otherwise the sign-in page.
-    public func launch() async {
+    public func launch(retry: Duration = .seconds(1)) async {
         for attempt in 0..<5 {
             do {
                 if let t = try await auth.storedTokens() {
@@ -91,11 +93,11 @@ public final class AppController {
             } catch {
                 // the Keychain can be unreadable for a moment (before the first unlock); that is not "signed out"
                 log.error("reading the stored sign-in failed (\(attempt + 1)/5): \(error)")
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: retry)
             }
         }
         phase = .signedOut
-        problem = .signInFailed
+        problem = .storedUnreadable
         problemWay = .page
     }
 

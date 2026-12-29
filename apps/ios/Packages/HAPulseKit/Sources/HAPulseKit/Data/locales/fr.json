@@ -2093,6 +2093,7 @@
   "onboarding.oauthSubmit": "se connecter avec home assistant",
   "onboarding.oauthSubmitLoading": "redirection vers Home Assistant…",
   "onboarding.openIOSSettings": "Ouvrir Réglages",
+  "onboarding.savedSignInUnreadable": "HAPulse n'a pas pu lire la connexion enregistrée sur cet appareil. Fermez l'app et rouvrez-la. Si cela ne suffit pas, connectez-vous à nouveau.",
   "onboarding.signInFailed": "Connexion échouée : réponse invalide de Home Assistant.",
   "onboarding.tagline": "votre home assistant, enfin simple et élégant",
   "onboarding.tokenGenericError": "Une erreur est survenue. Vérifiez l’adresse et le jeton, puis réessayez.",

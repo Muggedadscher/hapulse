@@ -2093,6 +2093,7 @@
   "onboarding.oauthSubmit": "iniciar sesión con home assistant",
   "onboarding.oauthSubmitLoading": "redirigiendo a home assistant…",
   "onboarding.openIOSSettings": "Abrir Ajustes",
+  "onboarding.savedSignInUnreadable": "HAPulse no ha podido leer el inicio de sesión guardado en este dispositivo. Cierra la app y vuelve a abrirla. Si no funciona, inicia sesión de nuevo.",
   "onboarding.signInFailed": "Error de inicio de sesión: respuesta no válida de Home Assistant.",
   "onboarding.tagline": "tu home assistant, bellamente simplificado",
   "onboarding.tokenGenericError": "Algo salió mal. Comprueba la URL y el token e inténtalo de nuevo.",

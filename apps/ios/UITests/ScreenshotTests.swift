@@ -2788,6 +2788,18 @@ final class ScreenshotTests: XCTestCase {
             start(scheme, more)
             settle()
             try save(app, "devices-list-de-\(name)")
+            app.swipeUp(velocity: .slow)
+            settle()
+            try save(app, "devices-scrolled-de-\(name)")
+            if name == "xxxl", UIDevice.current.userInterfaceIdiom == .phone {
+                // several rows high it must not stay over the list; pulling the page down brings it back
+                let field = app.searchFields.firstMatch
+                XCTAssertFalse(field.exists && field.isHittable, "the large search field stays over the list")
+                for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+                XCTAssertTrue(field.exists && field.isHittable, "the search field does not come back")
+                settle()
+                try save(app, "devices-pulled-de-\(name)")
+            }
             for _ in 0..<40 where !(device("dev_air_filter").exists && device("dev_air_filter").isHittable) { app.swipeUp(velocity: .slow) }
             device("dev_air_filter").tap()
             XCTAssertTrue(head.waitForExistence(timeout: 5))

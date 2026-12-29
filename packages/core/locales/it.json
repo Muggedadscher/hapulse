@@ -97,6 +97,7 @@
   "onboarding.tokenHint": "il tuo token è salvato solo in questo browser",
   "onboarding.tokenHintApp": "Il tuo token resta su questo dispositivo, nel portachiavi.",
   "onboarding.localNetworkDenied": "HAPulse non è autorizzato ad accedere alla tua rete locale e quindi non raggiunge Home Assistant. Attiva «Rete locale» nelle impostazioni iOS dell'app, poi accedi.",
+  "onboarding.savedSignInUnreadable": "HAPulse non è riuscito a leggere l'accesso salvato su questo dispositivo. Chiudi l'app e riaprila. Se non basta, accedi di nuovo.",
   "onboarding.openIOSSettings": "Apri Impostazioni",
   "onboarding.divider": "oppure",
   "onboarding.demoButton": "Esplora la casa dimostrativa",
