@@ -604,18 +604,15 @@ assert(CANONICAL_ROOM_ICONS.includes('grid-2x2'), 'CANONICAL_ROOM_ICONS includes
 
 console.log('\n── createDemoTicker ──');
 
-// The first tick comes after 2 s, while the blocks below run; the end of this file waits for it.
-const ticked = new Promise((resolve) => {
-  const timeout = setTimeout(() => {
-    assert(false, 'createDemoTicker fires within 8s');
-    resolve();
-  }, 8000);
-  const stop = createDemoTicker((entities) => {
-    clearTimeout(timeout);
-    assert(Object.keys(entities).length > 0, 'ticker entity map is not empty');
-    stop();
-    resolve();
-  });
+// The first tick comes after 2 s, when the blocks below have run; Node waits for it (Finish, below).
+const tickerTimeout = setTimeout(() => {
+  stop();
+  assert(false, 'createDemoTicker fires within 8s');
+}, 8000);
+const stop = createDemoTicker((entities) => {
+  clearTimeout(tickerTimeout);
+  stop();
+  assert(Object.keys(entities).length > 0, 'ticker entity map is not empty');
 });
 
 // ---------------------------------------------------------------------------
@@ -1129,6 +1126,15 @@ const OWN_STATES = [
 ];
 assertEqual(ownStateKeys.sort().join(','), OWN_STATES.map((s) => `entityState.${s}`).sort().join(','),
   'HAPulse names only the pseudo-states and the alarm, lock and cover fallback');
+
+// ---------------------------------------------------------------------------
+// Finish: when Node has nothing left to do, so that a failure in any block counts, wherever it stands in this file
+// ---------------------------------------------------------------------------
+
+process.on('exit', () => {
+  console.log(`\n── Results: ${passed} passed, ${failed} failed ──\n`);
+  if (failed > 0) process.exitCode = 1;
+});
 
 // ---------------------------------------------------------------------------
 // Changelog
@@ -3487,11 +3493,3 @@ console.log('\n── heating plan: set up ──');
   assertEqual([...byRoom].map(([id, list]) => `${id}: ${list.join(' ')}`).join(), 'bad: light.a light.desk_lamp', 'overview: a room has its own devices, a room without any is left out');
   assertEqual(rest.join(' '), 'fan.x light.gone media_player.box media_player.tv switch.lost switch.pump', 'overview: without a room, no configuration entity');
 }
-
-// ---------------------------------------------------------------------------
-// Finish: only here, so that a failure in any block above counts
-// ---------------------------------------------------------------------------
-
-await ticked;
-console.log(`\n── Results: ${passed} passed, ${failed} failed ──\n`);
-if (failed > 0) process.exit(1);
