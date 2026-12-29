@@ -39,7 +39,7 @@ enum Shot {
     /// Packs and writes the picture beside the test: packing takes longer than taking it.
     static func write(_ image: UIImage, to file: URL) {
         files.async(group: open) {
-            do { try image.pngData()?.write(to: file) } catch { print("PICTURE NOT WRITTEN \(file.path): \(error)") }
+            do { try image.pngData()?.write(to: file, options: .atomic) } catch { print("PICTURE NOT WRITTEN \(file.path): \(error)") }
         }
     }
     nonisolated static func finish() { open.wait() }
