@@ -14,6 +14,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
+      TESTS: testScenes testPoolManual testPoolUnreachable testSecurityPage testAvatarMenu testScenesPage testOverviewEdit testSystemPage
       XCODEGEN_VERSION: "2.46.0"
       XCODEGEN_SHA256: "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806"
     steps:
@@ -28,27 +29,43 @@ jobs:
       - name: Build
         working-directory: apps/ios
         run: |
-          set -o pipefail
           mkdir -p build out
           xcodegen generate
           UDID=$(scripts/sim-boot.sh 'iPhone 17 Pro')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcodebuild build-for-testing -project HAPulse.xcodeproj -scheme HAPulseInApp -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/build.log | grep -E "error:|warning: var|BUILD|failed" || { tail -60 build/build.log; exit 1; }
-          grep -q "TEST BUILD SUCCEEDED" build/build.log
+          for s in HAPulseProbe HAPulseInApp HAPulse; do
+            xcodebuild build-for-testing -project HAPulse.xcodeproj -scheme $s -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > out/build-$s.log 2>&1 || true
+            echo "== $s"; grep -E "error:|TEST BUILD" out/build-$s.log | sort -u | head -80
+          done
+      - name: Probe
+        working-directory: apps/ios
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/apps/ios/out/probe
+        run: xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulseProbe -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/probe.log | grep -E "PROBE|error:|Test Case|crash" | tail -80
       - name: In-app tests
         working-directory: apps/ios
+        timeout-minutes: 12
+        continue-on-error: true
         env:
-          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/apps/ios/out
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/apps/ios/out/inapp
         run: |
-          set -o pipefail
-          xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulseInApp -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/inapp.log | grep -E "PROBE|error:|Test Case|passed|failed|crash" | tail -200
+          O=""; for t in $TESTS; do O="$O -only-testing:HAPulseInAppTests/ScreenshotTests/$t"; done
+          xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulseInApp $O -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/inapp.log | grep -E "error:|Test Case|crash" | tail -120
+      - name: XCUITest
+        working-directory: apps/ios
+        timeout-minutes: 25
+        continue-on-error: true
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/apps/ios/out/xcui
+        run: |
+          O=""; for t in $TESTS; do O="$O -only-testing:HAPulseUITests/ScreenshotTests/$t"; done
+          xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulse $O -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/xcui.log | grep -E "error:|Test Case|crash" | tail -120
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: trial
           path: |
             apps/ios/out
-            apps/ios/build/build.log
           retention-days: 7

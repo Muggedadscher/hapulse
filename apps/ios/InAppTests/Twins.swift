@@ -1,0 +1,503 @@
+@testable import HAPulse
+import UIKit
+import XCTest
+
+// The names of XCUITest, answered from inside the app. `UITests/ScreenshotTests.swift` is compiled a second time against
+// these: a type of this target goes before one of the same name that a framework brings. The steps, pictures and
+// expectations of a test are therefore one text for both ways.
+
+enum XCUIKeyboardKey: String { case delete = "\u{8}", `return` = "\r" }
+
+struct XCUIGestureVelocity {
+    let points: CGFloat
+    static let `default` = XCUIGestureVelocity(points: 1500)
+    static let slow = XCUIGestureVelocity(points: 500)
+    static let fast = XCUIGestureVelocity(points: 2500)
+}
+
+@MainActor
+class XCUIElement: NSObject {
+    enum ElementType: UInt {
+        case any = 0, other = 1, window = 4, alert = 7, button = 9, navigationBar = 21, slider = 34, pickerWheel = 38, switchType = 40,
+             segmentedControl = 39, image = 43, searchField = 45, scrollView = 46, staticText = 48, textField = 49, secureTextField = 50
+    }
+    enum State { case enabled, selected }
+
+    fileprivate let find: () -> Node?
+    fileprivate let words: String
+
+    fileprivate init(_ words: String, _ find: @escaping () -> Node?) {
+        self.words = words
+        self.find = find
+        super.init()
+    }
+
+    /// As XCUITest does: an element that is not there ends the test.
+    fileprivate var node: Node {
+        if let n = find() { return n }
+        // XCUITest looks again for a moment before it gives up
+        Clock.until(2) { find() != nil }
+        guard let n = find() else {
+            XCTFail("No matches found for \(words)")
+            Stop.now()
+        }
+        return n
+    }
+
+    var exists: Bool { find() != nil }
+    @objc dynamic var label: String { node.label }
+    @objc dynamic var identifier: String { node.identifier }
+    @objc dynamic var value: Any? { node.value }
+    @objc dynamic var frame: CGRect { node.frame }
+    var isSelected: Bool { node.traits.contains(.selected) }
+    var isEnabled: Bool { !node.traits.contains(.notEnabled) }
+    var isHittable: Bool {
+        guard let n = find() else { return false }
+        return Kind.hittable(n)
+    }
+    override var debugDescription: String { find().map { n in
+        var out = [n.line]
+        n.walk { out.append($0.line) }
+        return out.joined(separator: "\n")
+    } ?? "not there: \(words)" }
+
+    func waitForExistence(timeout: TimeInterval) -> Bool {
+        if exists { return true }
+        guard Clock.until(timeout, { exists }) else { return false }
+        Still.wait() // it may still slide in
+        return true
+    }
+
+    // MARK: looking further
+
+    func descendants(matching type: ElementType) -> XCUIElementQuery {
+        XCUIElementQuery("\(words) > \(type)") { [find] in
+            guard let top = find() else { return [] }
+            var out: [Node] = []
+            top.walk { if Kind.matches($0, type) { out.append($0) } }
+            return out
+        }
+    }
+    var buttons: XCUIElementQuery { descendants(matching: .button) }
+    var staticTexts: XCUIElementQuery { descendants(matching: .staticText) }
+    var textFields: XCUIElementQuery { descendants(matching: .textField) }
+    var secureTextFields: XCUIElementQuery { descendants(matching: .secureTextField) }
+    var searchFields: XCUIElementQuery { descendants(matching: .searchField) }
+    var switches: XCUIElementQuery { descendants(matching: .switchType) }
+    var sliders: XCUIElementQuery { descendants(matching: .slider) }
+    var alerts: XCUIElementQuery { descendants(matching: .alert) }
+    var navigationBars: XCUIElementQuery { descendants(matching: .navigationBar) }
+    var windows: XCUIElementQuery { descendants(matching: .window) }
+    var scrollViews: XCUIElementQuery { descendants(matching: .scrollView) }
+    var segmentedControls: XCUIElementQuery { descendants(matching: .segmentedControl) }
+    var pickerWheels: XCUIElementQuery { descendants(matching: .pickerWheel) }
+    var images: XCUIElementQuery { descendants(matching: .image) }
+
+    // MARK: fingers
+
+    func coordinate(withNormalizedOffset o: CGVector) -> XCUICoordinate { XCUICoordinate(self, o, .zero) }
+
+    fileprivate func ready() -> Node {
+        let n = node
+        if Kind.hittable(n) { return n }
+        Kind.reveal(n)
+        return node
+    }
+
+    func tap() {
+        Still.wait()
+        let n = ready()
+        Touch.tap(Kind.point(n))
+        Still.wait()
+    }
+    func press(forDuration d: TimeInterval) {
+        Still.wait()
+        Touch.tap(Kind.point(ready()), hold: d)
+        Still.wait()
+    }
+    func press(forDuration d: TimeInterval, thenDragTo to: XCUIElement) { center.press(forDuration: d, thenDragTo: to.center) }
+    func press(forDuration d: TimeInterval, thenDragTo to: XCUIElement, withVelocity v: XCUIGestureVelocity, thenHoldForDuration h: TimeInterval) {
+        center.press(forDuration: d, thenDragTo: to.center, withVelocity: v, thenHoldForDuration: h)
+    }
+    private var center: XCUICoordinate { coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)) }
+
+    func swipeUp(velocity v: XCUIGestureVelocity = .default) { swipe(0.5, 0.75, 0.5, 0.25, v) }
+    func swipeDown(velocity v: XCUIGestureVelocity = .default) { swipe(0.5, 0.25, 0.5, 0.75, v) }
+    func swipeLeft(velocity v: XCUIGestureVelocity = .default) { swipe(0.85, 0.5, 0.15, 0.5, v) }
+    func swipeRight(velocity v: XCUIGestureVelocity = .default) { swipe(0.15, 0.5, 0.85, 0.5, v) }
+    private func swipe(_ x0: CGFloat, _ y0: CGFloat, _ x1: CGFloat, _ y1: CGFloat, _ v: XCUIGestureVelocity) {
+        Still.wait()
+        let r = node.frame.intersection(UIScreen.main.bounds)
+        guard !r.isNull, !r.isEmpty else { return }
+        Touch.drag(CGPoint(x: r.minX + r.width * x0, y: r.minY + r.height * y0), CGPoint(x: r.minX + r.width * x1, y: r.minY + r.height * y1),
+                   hold: 0, speed: v.points, rest: 0)
+        Still.wait()
+    }
+
+    /// A slider is taken at its knob and moved; a wheel is turned as VoiceOver turns it.
+    func adjust(toNormalizedSliderPosition to: CGFloat) {
+        Still.wait()
+        let n = ready(), r = n.frame
+        let digits = (n.value ?? "").filter { $0.isNumber || $0 == "," || $0 == "." }.replacingOccurrences(of: ",", with: ".")
+        let now = (n.value?.contains("%") == true ? Double(digits).map { $0 / 100 } : nil) ?? 0.5
+        Touch.drag(CGPoint(x: r.minX + r.width * CGFloat(min(max(now, 0), 1)), y: r.midY), CGPoint(x: r.minX + r.width * to, y: r.midY), hold: 0.05, speed: 400, rest: 0.1)
+        Still.wait()
+    }
+    func adjust(toPickerWheelValue to: String) {
+        let first = node.value ?? ""
+        for step in 0..<200 {
+            let now = node.value ?? ""
+            if now == to || now.hasPrefix(to + " ") || now.split(separator: " ").first.map(String.init) == to { return }
+            if step > 0, now == first { break }
+            node.object.accessibilityIncrement()
+            Clock.run(0.02)
+        }
+        XCTFail("the wheel has no \(to)")
+        Stop.now()
+    }
+
+    func typeText(_ text: String) {
+        Clock.until(3) { Keys.responder != nil }
+        guard let input = Keys.responder else {
+            XCTFail("Neither element nor any descendant has keyboard focus: \(words)")
+            Stop.now()
+        }
+        for c in text {
+            switch c {
+            case "\u{8}": input.deleteBackward()
+            case "\n", "\r": Keys.enter(input)
+            default: input.insertText(String(c))
+            }
+            Clock.run(0.01)
+        }
+        Still.wait()
+    }
+}
+
+@MainActor
+struct XCUIElementQuery {
+    fileprivate let find: () -> [Node]
+    fileprivate let words: String
+
+    fileprivate init(_ words: String, _ find: @escaping () -> [Node]) {
+        self.words = words
+        self.find = find
+    }
+
+    private func narrowed(_ how: String, _ keep: @escaping (Node) -> Bool) -> XCUIElementQuery {
+        XCUIElementQuery("\(words) \(how)") { [find] in find().filter(keep) }
+    }
+
+    subscript(_ key: String) -> XCUIElement {
+        XCUIElement("\(words)['\(key)']") { [find] in
+            let all = find()
+            return all.first { $0.identifier == key } ?? all.first { $0.label == key }
+        }
+    }
+    func matching(_ p: NSPredicate) -> XCUIElementQuery { narrowed("where \(p)") { p.evaluate(with: Seen($0)) } }
+    func matching(identifier key: String) -> XCUIElementQuery { narrowed("'\(key)'") { $0.identifier == key || $0.label == key } }
+    /// XCUITest means elements that have such an element inside them; a text without children stands for itself there too.
+    func containing(_ p: NSPredicate) -> XCUIElementQuery {
+        narrowed("with \(p)") { n in
+            var yes = p.evaluate(with: Seen(n))
+            n.walk { if !yes, p.evaluate(with: Seen($0)) { yes = true } }
+            return yes
+        }
+    }
+    func descendants(matching type: XCUIElement.ElementType) -> XCUIElementQuery {
+        XCUIElementQuery("\(words) > \(type)") { [find] in
+            var out: [Node] = [], seen: Set<ObjectIdentifier> = []
+            for top in find() { top.walk { if Kind.matches($0, type), seen.insert(ObjectIdentifier($0)).inserted { out.append($0) } } }
+            return out
+        }
+    }
+    var buttons: XCUIElementQuery { descendants(matching: .button) }
+    var staticTexts: XCUIElementQuery { descendants(matching: .staticText) }
+    var switches: XCUIElementQuery { descendants(matching: .switchType) }
+
+    var firstMatch: XCUIElement { XCUIElement("first of \(words)") { [find] in find().first } }
+    func element(boundBy i: Int) -> XCUIElement {
+        XCUIElement("\(words) #\(i)") { [find] in
+            let all = find()
+            return all.indices.contains(i) ? all[i] : nil
+        }
+    }
+    var element: XCUIElement { firstMatch }
+    var count: Int { find().count }
+    var allElementsBoundByIndex: [XCUIElement] { (0..<count).map(element(boundBy:)) }
+}
+
+/// What a predicate can ask about an element.
+@MainActor
+private final class Seen: NSObject {
+    @objc let label: String
+    @objc let identifier: String
+    @objc let value: String?
+    init(_ n: Node) { (label, identifier, value) = (n.label, n.identifier, n.value) }
+}
+
+@MainActor
+struct XCUICoordinate {
+    private let element: XCUIElement
+    private let part: CGVector
+    private let more: CGVector
+
+    fileprivate init(_ element: XCUIElement, _ part: CGVector, _ more: CGVector) { (self.element, self.part, self.more) = (element, part, more) }
+
+    func withOffset(_ o: CGVector) -> XCUICoordinate { XCUICoordinate(element, part, CGVector(dx: more.dx + o.dx, dy: more.dy + o.dy)) }
+    var screenPoint: CGPoint {
+        let r = element.frame
+        return CGPoint(x: r.minX + r.width * part.dx + more.dx, y: r.minY + r.height * part.dy + more.dy)
+    }
+    func tap() {
+        Still.wait()
+        Touch.tap(screenPoint)
+        Still.wait()
+    }
+    func press(forDuration d: TimeInterval) {
+        Still.wait()
+        Touch.tap(screenPoint, hold: d)
+        Still.wait()
+    }
+    func press(forDuration d: TimeInterval, thenDragTo to: XCUICoordinate) {
+        press(forDuration: d, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0)
+    }
+    func press(forDuration d: TimeInterval, thenDragTo to: XCUICoordinate, withVelocity v: XCUIGestureVelocity, thenHoldForDuration h: TimeInterval) {
+        Still.wait()
+        Touch.drag(screenPoint, to.screenPoint, hold: d, speed: v.points, rest: h)
+        Still.wait()
+    }
+}
+
+@MainActor
+final class XCUIApplication: XCUIElement {
+    enum State: Int { case unknown = 0, notRunning = 1, runningBackgroundSuspended = 2, runningBackground = 3, runningForeground = 4 }
+
+    var launchArguments: [String] = []
+    var state: State { UIApplication.shared.applicationState == .active ? .runningForeground : .runningBackground }
+
+    init() {
+        super.init("app") { Node.app() }
+    }
+    /// Another app cannot be read from here: such a test stays with XCUITest.
+    init(bundleIdentifier: String) {
+        super.init(bundleIdentifier) { nil }
+        XCTFail("\(bundleIdentifier) only through XCUITest")
+        Stop.now()
+    }
+
+    func launch() {
+        Tree.wake()
+        TestRestart.start(launchArguments)
+        Clock.run(0.05)
+        Still.wait()
+    }
+    func terminate() {}
+    func activate() {}
+    func wait(for state: State, timeout: TimeInterval) -> Bool { Clock.until(timeout) { self.state == state } }
+}
+
+@MainActor
+final class XCUIScreenshot {
+    let image: UIImage
+    init(_ image: UIImage) { self.image = image }
+    var pngRepresentation: Data { image.pngData() ?? Data() }
+}
+
+@MainActor
+final class XCUIScreen {
+    static let main = XCUIScreen()
+    func screenshot() -> XCUIScreenshot { XCUIScreenshot(Shot.take()) }
+}
+
+@MainActor
+final class XCUIDevice {
+    static let shared = XCUIDevice()
+    enum Appearance { case light, dark }
+    enum Button { case home }
+    var appearance: Appearance = .light
+    var orientation: UIDeviceOrientation = .portrait {
+        didSet {
+            let mask: UIInterfaceOrientationMask = switch orientation {
+            case .landscapeLeft: .landscapeRight
+            case .landscapeRight: .landscapeLeft
+            case .portraitUpsideDown: .portraitUpsideDown
+            default: .portrait
+            }
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask))
+            }
+            Clock.run(0.1)
+            Still.wait()
+        }
+    }
+    func press(_ button: Button) {
+        XCTFail("the home button only through XCUITest")
+        Stop.now()
+    }
+}
+
+extension XCTAttachment {
+    @MainActor convenience init(screenshot: XCUIScreenshot) { self.init(image: screenshot.image) }
+}
+
+/// `Thread.sleep` in a test would hold the app as well: both share the main thread.
+enum Thread {
+    static func sleep(forTimeInterval t: TimeInterval) { MainActor.assumeIsolated { Clock.run(t) } }
+}
+
+/// Ends the running test the way XCUITest does (`continueAfterFailure == false` stops at the recorded failure).
+enum Stop {
+    static func now() -> Never {
+        NSException(name: .init("HPTestStopped"), reason: "stopped after the recorded failure").raise()
+        fatalError("not reached")
+    }
+}
+
+// MARK: - reading and waiting
+
+extension Node {
+    /// One top over all windows, the frontmost first as XCUITest lists them.
+    @MainActor static func app() -> Node {
+        let top = Node(Top(), parent: nil)
+        top.adopt(Tree.snapshot().reversed())
+        return top
+    }
+    private final class Top: NSObject {
+        override var accessibilityFrame: CGRect {
+            get { UIScreen.main.bounds }
+            set { _ = newValue }
+        }
+    }
+}
+
+@MainActor
+private enum Kind {
+    static func matches(_ n: Node, _ type: XCUIElement.ElementType) -> Bool {
+        if type == .any { return true }
+        if n.automation > 1 { return n.automation == Int(type.rawValue) }
+        let t = n.traits.rawValue
+        let toggle = t & (1 << 53) != 0
+        switch type {
+        case .any: return true
+        case .other: return false
+        case .window: return n.object is UIWindow
+        case .alert: return n.object is UIView && String(describing: Swift.type(of: n.object)).contains("AlertControllerView")
+        case .navigationBar: return n.object is UINavigationBar
+        case .scrollView: return n.object is UIScrollView
+        case .segmentedControl: return n.object is UISegmentedControl
+        case .switchType: return toggle || n.object is UISwitch
+        case .searchField: return n.traits.contains(.searchField)
+        case .secureTextField: return (n.object as? UITextField)?.isSecureTextEntry == true
+        case .textField: return n.object is UITextField && (n.object as? UITextField)?.isSecureTextEntry == false
+        case .button: return n.traits.contains(.button) && !toggle
+        case .slider: return n.traits.contains(.adjustable)
+        case .pickerWheel: return n.traits.contains(.adjustable) && String(describing: Swift.type(of: n.object)).contains("Picker")
+        case .staticText: return n.traits.contains(.staticText) && !n.traits.contains(.button)
+        case .image: return n.traits.contains(.image)
+        }
+    }
+
+    /// Where a finger goes: the element's own point if it names one inside its frame, else the middle.
+    static func point(_ n: Node) -> CGPoint {
+        let middle = CGPoint(x: n.frame.midX, y: n.frame.midY)
+        guard n.object.isAccessibilityElement else { return middle }
+        let own = n.object.accessibilityActivationPoint
+        return n.frame.insetBy(dx: -1, dy: -1).contains(own) ? own : middle
+    }
+
+    static func hittable(_ n: Node) -> Bool {
+        let p = point(n)
+        guard n.frame.width > 0, n.frame.height > 0, UIScreen.main.bounds.contains(p) else { return false }
+        var up: Node? = n
+        while let u = up, !(u.object is UIWindow) { up = u.parent }
+        guard let window = up?.object as? UIWindow, Touch.hit(p) === window else { return false }
+        // what lies there for VoiceOver: this element, something in it or what holds it
+        let there = Tree.at(p, window)
+        guard let there else { return true }
+        if there === n.object { return true }
+        var inside = false
+        n.walk { if $0.object === there { inside = true } }
+        if inside { return true }
+        up = n.parent
+        while let u = up { if u.object === there { return true }; up = u.parent }
+        return false
+    }
+
+    static func reveal(_ n: Node) {
+        _ = n.object.accessibilityScrollToVisible()
+        Still.wait()
+    }
+}
+
+extension NSObject {
+    /// iOS brings an element into view for VoiceOver; the same call as XCUITest's before a tap.
+    func accessibilityScrollToVisible() -> Bool {
+        let s = NSSelectorFromString("_accessibilityScrollToVisible")
+        guard responds(to: s) else { return false }
+        perform(s)
+        return true
+    }
+}
+
+/// The text field that has the keyboard.
+@MainActor
+enum Keys {
+    static var responder: (any UIKeyInput)? {
+        for w in Tree.windows.reversed() { if let r = first(w) as? any UIKeyInput { return r } }
+        return nil
+    }
+    private static func first(_ v: UIView) -> UIView? {
+        if v.isFirstResponder { return v }
+        for s in v.subviews { if let f = first(s) { return f } }
+        return nil
+    }
+    static func enter(_ input: any UIKeyInput) {
+        if let field = input as? UITextField {
+            if field.delegate?.textFieldShouldReturn?(field) ?? true { field.sendActions(for: .editingDidEndOnExit) }
+        } else {
+            input.insertText("\n")
+        }
+    }
+}
+
+/// The app is at rest: two looks 40 ms apart find the same elements at the same places, no page is being pushed or
+/// presented and nothing scrolls. Takes the place of XCUITest's "wait for the app to idle".
+@MainActor
+enum Still {
+    static func wait(_ limit: TimeInterval = 3) {
+        let end = CFAbsoluteTimeGetCurrent() + limit
+        Clock.run(0.02)
+        var last = look()
+        var same = 0
+        while CFAbsoluteTimeGetCurrent() < end {
+            Clock.run(0.04)
+            let now = look()
+            if now == last, !moving { same += 1 } else { same = 0 }
+            if same >= 2 { return }
+            last = now
+        }
+    }
+    private static func look() -> Int {
+        var h = Hasher()
+        for w in Tree.snapshot() {
+            w.walk {
+                h.combine($0.identifier)
+                h.combine(Int($0.frame.minX))
+                h.combine(Int($0.frame.minY))
+                h.combine(Int($0.frame.height))
+            }
+        }
+        return h.finalize()
+    }
+    private static var moving: Bool {
+        Tree.windows.contains { w in
+            var c = w.rootViewController
+            while let v = c {
+                if v.isBeingPresented || v.isBeingDismissed || v.transitionCoordinator != nil { return true }
+                c = v.presentedViewController
+            }
+            return false
+        }
+    }
+}

@@ -196,7 +196,9 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - InAppTests
+      - path: InAppTests
+        excludes: [ProbeTests.swift]
+      - UITests/ScreenshotTests.swift
     dependencies:
       - target: HAPulse
     settings:
@@ -204,7 +206,29 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse.inapptests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) HP_IN_APP"
+  HAPulseProbeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: InAppTests
+        excludes: [Twins.swift]
+    dependencies:
+      - target: HAPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse.probetests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
+  HAPulseProbe:
+    build:
+      targets:
+        HAPulse: all
+        HAPulseProbeTests: [test]
+    test:
+      commandLineArguments:
+        "-hp-scene catalog": true
+      targets:
+        - HAPulseProbeTests
   HAPulseInApp:
     build:
       targets:

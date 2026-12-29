@@ -32,6 +32,8 @@ final class Node {
         }
     }
 
+    func adopt(_ nodes: [Node]) { children = nodes }
+
     func grow(_ seen: inout Set<ObjectIdentifier>) {
         guard depth < 90 else { return }
         for child in Tree.children(object) where seen.insert(ObjectIdentifier(child)).inserted {
@@ -103,6 +105,14 @@ enum Tree {
     static func number(_ object: NSObject, _ key: String) -> Int? {
         guard object.responds(to: NSSelectorFromString(key)) else { return nil }
         return (object.value(forKey: key) as? NSNumber)?.intValue
+    }
+
+    /// The element a finger or VoiceOver finds at a point of the window; nil when iOS does not say.
+    static func at(_ p: CGPoint, _ window: UIWindow) -> NSObject? {
+        let s = NSSelectorFromString("_accessibilityHitTest:withEvent:")
+        guard let m = class_getInstanceMethod(type(of: window), s) else { return nil }
+        typealias F = @convention(c) (AnyObject, Selector, CGPoint, AnyObject?) -> Unmanaged<AnyObject>?
+        return unsafeBitCast(method_getImplementation(m), to: F.self)(window, s, window.convert(p, from: nil), nil)?.takeUnretainedValue() as? NSObject
     }
 
     static func short(_ r: CGRect) -> String { "(\(Int(r.minX)),\(Int(r.minY)) \(Int(r.width))x\(Int(r.height)))" }
