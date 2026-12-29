@@ -36,7 +36,7 @@ struct NvrStill: View {
                 if let image = image ?? NvrPictures.last(camera.id, of: client) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    HPIcon("lucide.camera", size: 28, strokeWidth: 1.5).foregroundStyle(.glas(.onMedia)).opacity(0.55)
+                    HPIcon("lucide.camera", size: 28, strokeWidth: 1.5).hpSymbolsFixed().foregroundStyle(.glas(.onMedia)).opacity(0.55)
                 }
             }
             .clipped()

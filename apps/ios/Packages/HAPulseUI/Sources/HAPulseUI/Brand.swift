@@ -22,6 +22,7 @@ public struct HPLogo: View {
             }
         }
         .frame(width: size, height: size)
+        .hpSymbolsFixed()
         .accessibilityHidden(true)
     }
 }

@@ -72,9 +72,9 @@ private struct NoticeRow: View {
             Button(action: dismiss) {
                 HPIcon("lucide.x", size: 16, strokeWidth: 2)
                     .foregroundStyle(.glas(.toastText))
-                    .frame(width: 40, height: 40)
+                    .hpSymbolFrame(40)
                     .background(Color.white.opacity(0.14), in: Circle())
-                    .frame(width: 44, height: 44)
+                    .hpSymbolFrame(44)
             }
             .buttonStyle(.plain)
             .hpPointer(.circle)

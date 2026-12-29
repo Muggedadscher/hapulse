@@ -77,7 +77,7 @@ struct LinksDrawing<ID: Hashable>: View {
                 switch node.face {
                 case .icon(let icon, let off):
                     Circle().fill(.glas(.fill))
-                    HPIcon(icon, size: 24, strokeWidth: 1.9).foregroundStyle(.glas(off ? .label3 : .label))
+                    HPIcon(icon, size: 24, strokeWidth: 1.9).hpSymbolsFixed().foregroundStyle(.glas(off ? .label3 : .label))
                 case .person(let initial):
                     Circle().fill(.accentPart(.accentSoft))
                     Text(verbatim: initial).hpText(.headline, weight: .bold).foregroundStyle(.accentPart(.accentInk))
@@ -89,7 +89,7 @@ struct LinksDrawing<ID: Hashable>: View {
             ZStack {
                 Circle().fill(.glas(.card)).frame(width: 23, height: 23)
                 Circle().fill(.glas(.green)).frame(width: 20, height: 20)
-                HPIcon("lucide.check", size: 12, strokeWidth: 3.6).foregroundStyle(.white)
+                HPIcon("lucide.check", size: 12, strokeWidth: 3.6).hpSymbolsFixed().foregroundStyle(.white)
             }
             .scaleEffect(done ? 1 : 0)
             // when the line arrives

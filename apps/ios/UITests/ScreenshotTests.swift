@@ -2213,6 +2213,35 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// The pages the other large text tests do not open, with the largest text size (German, light): symbols and their
+    /// circles grow with the text, nothing cut, nothing above another. The top of each page and one or two screens further.
+    @MainActor
+    func testPagesLargeText() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for (scene, extra, id, screens) in [
+            ("room", ["-hp-room", "living_room"], "hp.scene.room", 3),
+            ("security", [], "hp.securityPage.security_hero", 3),
+            ("music", [], "hp.musicPage.play", 2),
+            ("nvr", ["-hp-nvr", "busy"], "hp.nvr.camera.1", 2),
+            ("settings", ["-hp-doorbell", "on"], "hp.scene.settings", 3),
+            ("assistant", ["-hp-assistant", "on"], "hp.assistant.intro", 1),
+        ] as [(String, [String], String, Int)] {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light",
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] + extra
+            app.launch()
+            // a lazy page makes a row only when it comes near
+            for _ in 0..<4 where !any[id].firstMatch.waitForExistence(timeout: 10) { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(any[id].firstMatch.exists, "\(scene) did not appear")
+            for screen in 1...screens {
+                if screen > 1 { app.swipeUp(velocity: .slow) }
+                settle()
+                try save(app, "large-\(scene)-\(screen)-de-light-a11y")
+            }
+            app.terminate()
+        }
+    }
+
     /// The detail's one head: its switch turns the light off and the head says so; the lights window's "Alle
     /// ausschalten" in the head turns the rest off and then goes away (German, light). On iPhone and iPad.
     @MainActor

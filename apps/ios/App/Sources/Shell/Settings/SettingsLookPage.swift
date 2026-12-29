@@ -61,6 +61,7 @@ struct SettingsLookPage: View {
             HStack(spacing: 6) {
                 if !s.appIconHidden {
                     HPIcon(Self.glyph(AppBrand.iconId(s.appIcon, hidden: false)), size: 17, strokeWidth: 2.4)
+                        .hpSymbolsFixed() // part of the small picture
                         .foregroundStyle(.accentPart(.accent))
                         .hpSymbolFade(AppBrand.iconId(s.appIcon, hidden: false))
                 }
@@ -187,7 +188,7 @@ struct SettingsLookPage: View {
                 } label: {
                     HPIcon(symbol.map(Self.glyph) ?? "lucide.eye-off", size: 22, strokeWidth: 2)
                         .foregroundStyle(on ? AnyShapeStyle(.accentPart(.onProminent)) : AnyShapeStyle(.glas(.label2)))
-                        .frame(width: 46, height: 46)
+                        .hpSymbolFrame(46)
                         .background(on ? AnyShapeStyle(.accentPart(.prominent)) : AnyShapeStyle(.glas(.fill)), in: Circle())
                         .scaleEffect(on ? 1.06 : 1)
                 }

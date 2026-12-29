@@ -127,7 +127,7 @@ public struct HPSummaryChip: View {
             HPIcon(icon, size: 21, strokeWidth: 2)
                 .hpSymbolFade(icon)
                 .foregroundStyle(look.glyph)
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(look.ground, in: Circle())
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label))

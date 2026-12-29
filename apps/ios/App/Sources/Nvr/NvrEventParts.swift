@@ -38,7 +38,7 @@ struct NvrClassBadge: View {
     var body: some View {
         HPIcon(kind.icon, size: size * 0.62, strokeWidth: 2.25)
             .foregroundStyle(.black.opacity(0.8))
-            .frame(width: size, height: size)
+            .hpSymbolFrame(size)
             .background(.glas(kind.color), in: .rect(cornerRadius: size * 0.28, style: .continuous))
             .accessibilityHidden(true)
     }
@@ -105,8 +105,8 @@ struct NvrEventList: View {
             play(ev, span, l)
             if let onClip {
                 Button { onClip(ev) } label: {
-                    Image(systemName: "arrow.down.to.line").font(.system(size: 17, weight: .medium)).foregroundStyle(.glas(.label2))
-                        .frame(width: 44, height: 44)
+                    Image(systemName: "arrow.down.to.line").hpSymbolFont(17, weight: .medium).foregroundStyle(.glas(.label2))
+                        .hpSymbolFrame(44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(NvrControlStyle())

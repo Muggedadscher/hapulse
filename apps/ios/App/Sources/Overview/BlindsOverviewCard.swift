@@ -361,7 +361,7 @@ private struct BlindRow: View, Identifiable {
                         HPBlindWindow(open: open, size: 48)
                     } else {
                         HPIcon(d.icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
-                            .frame(width: 48, height: 48)
+                            .hpSymbolFrame(48)
                             .background(.glas(.fill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     VStack(alignment: .leading, spacing: 0) {

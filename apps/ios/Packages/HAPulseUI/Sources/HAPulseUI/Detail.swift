@@ -27,6 +27,7 @@ public struct HPHeadSymbol: View {
             .hpAnimation(HPMotion.snappy, value: filled)
             .frame(width: 44, height: 44)
             .contentShape(Circle())
+            .hpSymbolsFixed() // like the buttons of a bar
         if prominent {
             symbol.foregroundStyle(.accentPart(.onProminent)).background(.accentPart(.prominent), in: Circle())
         } else if strength == .opaque {
@@ -118,7 +119,7 @@ public struct HPDetailHeader<Trailing: View>: View {
     private func tile(_ icon: String) -> some View {
         HPIcon(icon, size: 22, strokeWidth: 1.75)
             .foregroundStyle(tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
-            .frame(width: 40, height: 40)
+            .hpSymbolFrame(40)
             .background(tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityHidden(true)
     }

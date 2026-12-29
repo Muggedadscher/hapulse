@@ -214,7 +214,7 @@ private struct AutomationsTafelCard: View {
         HStack(spacing: 12) {
             HPIcon("lucide.workflow", size: 24, strokeWidth: 1.75)
                 .foregroundStyle(.glas(.label2))
-                .frame(width: 48, height: 48)
+                .hpSymbolFrame(48)
                 .background(.glas(.fill), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {

@@ -188,7 +188,7 @@ private struct SecurityTafelCard: View {
             HPIcon(tafel.icon, size: 28, strokeWidth: 1.75)
                 .hpSymbolFade(tafel.icon)
                 .foregroundStyle(tafel.tone.ink)
-                .frame(width: 56, height: 56)
+                .hpSymbolFrame(56)
                 .background(tafel.tone.soft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -234,7 +234,7 @@ private struct SecurityTafelCard: View {
                     .opacity(f.home ? 1 : 0.5)
             }
         }
-        .frame(width: 32, height: 32)
+        .hpSymbolFrame(32)
         .overlay(Circle().stroke(.glas(.card), lineWidth: 2))
         .hpStateFade(f.home)
         .accessibilityLabel(Text(verbatim: f.label))
@@ -412,7 +412,7 @@ private struct SecuritySensorCard: View {
             HPIcon(icon, size: 18, strokeWidth: 1.75)
                 .hpSymbolFade(icon)
                 .foregroundStyle(ink)
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(soft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {

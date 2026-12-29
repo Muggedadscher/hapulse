@@ -221,7 +221,7 @@ private struct LightCircle: View {
             } label: {
                 HPIcon(d.icon, size: 23, strokeWidth: 2)
                     .foregroundStyle(d.isOn ? HPTone.yellow.glyph : AnyShapeStyle(.glas(.label2)))
-                    .frame(width: 52, height: 52)
+                    .hpSymbolFrame(52)
                     .background(d.isOn ? HPTone.yellow.fill : AnyShapeStyle(.glas(.fill)), in: Circle())
                     .background { if d.isOn { Circle().fill(HPTone.yellow.fill).opacity(0.35).blur(radius: 8) } }
                     .contentShape(Circle())

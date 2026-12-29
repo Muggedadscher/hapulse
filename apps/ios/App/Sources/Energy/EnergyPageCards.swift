@@ -689,7 +689,7 @@ struct EnergyNotConfiguredCard: View {
         HPCard {
             VStack(spacing: 0) {
                 HPIcon("lucide.zap", size: 28, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
-                    .frame(width: 56, height: 56)
+                    .hpSymbolFrame(56)
                     .background(.glas(.fill), in: Circle())
                     .accessibilityHidden(true)
                 Text(l.t("energy.notConfigured.title")).hpText(.headline).foregroundStyle(.glas(.label))

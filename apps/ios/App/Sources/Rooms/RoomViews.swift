@@ -495,7 +495,7 @@ private struct RoomTemperatureRow: View {
         if look.sources.count >= 2 {
             Button { choosing = true } label: {
                 HPListRow(l.t("roomTemp.label"), subtitle: look.status, icon: "lucide.thermometer", minHeight: 64) {
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                    Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
                 }
                 .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))

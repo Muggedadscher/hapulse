@@ -288,7 +288,7 @@ private struct DoorFingerRows: View {
         ForEach(fingers) { f in
             NavigationLink(value: DoorPeopleWindow.Step.finger(f.slot)) {
                 DoorListRow(title: t.finger(f.name), sub: t.enrolled(f, now: .now), subInk: f.print ? .label2 : .warnInk) {
-                    HPIcon("lucide.fingerprint-pattern", size: 22, strokeWidth: 1.8).foregroundStyle(.glas(.label2)).frame(width: 36)
+                    HPIcon("lucide.fingerprint-pattern", size: 22, strokeWidth: 1.8).foregroundStyle(.glas(.label2)).hpSymbolFrame(width: 36)
                 }
             }
             .buttonStyle(.plain)

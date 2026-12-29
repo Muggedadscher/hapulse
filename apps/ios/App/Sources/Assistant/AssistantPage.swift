@@ -197,15 +197,19 @@ struct AssistantPage: View {
                     .accessibilityLabel(l.t("assistant.inputLabel"))
                     .accessibilityIdentifier("hp.assistant.input")
                     .padding(.leading, 16).padding(.vertical, 10)
+                let sendable = isReady && !chat.running && !chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 Button {
                     submit()
                 } label: {
                     Image(systemName: "arrow.up").font(.system(.body, weight: .bold))
                         .frame(width: min(sendSize, 50), height: min(sendSize, 50))
+                        // white is not readable on the light orange of the dark; switched off iOS greys it itself
+                        .foregroundStyle(sendable ? AnyShapeStyle(.accentPart(.onAccentInk)) : AnyShapeStyle(.foreground))
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
-                .disabled(!isReady || chat.running || chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .tint(AccentStyle(.accentInk))
+                .disabled(!sendable)
                 .accessibilityLabel(l.t("assistant.send"))
                 .accessibilityIdentifier("hp.assistant.send")
                 .padding(4)

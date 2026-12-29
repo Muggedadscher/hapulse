@@ -60,8 +60,8 @@ struct SettingsRoomsPage: View {
             }
             .accessibilityIdentifier("hp.manage.room.\(room.id).eye")
             if !hidden {
-                Image(systemName: "line.3.horizontal").font(.system(size: 18)).foregroundStyle(.glas(.label3))
-                    .frame(width: 32, height: 44)
+                Image(systemName: "line.3.horizontal").hpSymbolFont(18).foregroundStyle(.glas(.label3))
+                    .hpSymbolFrame(width: 32, height: 44)
                     .accessibilityHidden(true)
             }
         }

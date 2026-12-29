@@ -170,12 +170,12 @@ struct PoolPumpCircle: View {
                         let phase = on && !reduceMotion ? context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3) / 3 : 0
                         PoolWaves(phase: phase).stroke(style: StrokeStyle(lineWidth: 28 / 12, lineCap: .round, lineJoin: .round))
                     }
-                    .frame(width: 28, height: 28)
+                    .hpSymbolPart(28)
                 }
             }
             .foregroundStyle(on ? HPTone.teal.glyph : AnyShapeStyle(.glas(.label2)))
         }
-        .frame(width: 56, height: 56)
+        .hpSymbolFrame(56)
         .hpAnimation(HPMotion.smooth, value: pump)
         .accessibilityHidden(true)
     }

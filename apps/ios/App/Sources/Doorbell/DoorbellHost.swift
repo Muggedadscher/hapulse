@@ -591,7 +591,7 @@ struct DoorbellRingView: View {
 
     private func cameraButton(_ camera: String, _ l: Localizer) -> some View {
         Button { toCamera(camera) } label: {
-            HPIcon("lucide.video", size: 20)
+            HPIcon("lucide.video", size: 20).hpSymbolsFixed()
                 .foregroundStyle(.glas(.onMedia))
                 .frame(width: 44, height: 44)
                 .hpGlass(.clear, in: Circle(), interactive: true)

@@ -15,9 +15,9 @@ struct EditBarButton: View {
         Button(action: action) {
             HPIcon(icon, size: 17, strokeWidth: 2)
                 .foregroundStyle(pressed ? AnyShapeStyle(.glas(.bg)) : AnyShapeStyle(.glas(.label)))
-                .frame(width: 36, height: 36)
+                .hpSymbolFrame(36)
                 .background(pressed ? AnyShapeStyle(.glas(.label)) : AnyShapeStyle(.glas(.fill)), in: Circle())
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
                 .contentShape(Circle())
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
@@ -63,10 +63,12 @@ struct EditEye: View {
             HPIcon(icon, size: place == .row ? 18 : 16, strokeWidth: 2)
                 .hpSymbolFade(icon)
                 .foregroundStyle(hidden ? AnyShapeStyle(.glas(.bg)) : AnyShapeStyle(.glas(.label)))
-                .frame(width: size, height: size)
+                .hpSymbolFrame(size)
                 .background(circle, in: Circle())
                 .hpShadow(place == .corner ? .tileLift : nil)
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
+                // at a corner it would cover the tile
+                .hpSymbolsFixed(place == .corner)
                 .contentShape(Circle())
         }
         .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))

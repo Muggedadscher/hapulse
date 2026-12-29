@@ -85,7 +85,7 @@ struct NvrOverviewPage: View {
     private func welcome(_ l: Localizer) -> some View {
         VStack(spacing: 8) {
             HPIcon("lucide.cctv", size: 32, strokeWidth: 1.5).foregroundStyle(.glas(.label2))
-                .frame(width: 72, height: 72)
+                .hpSymbolFrame(72)
                 .background(.glas(.fill), in: Circle())
                 .padding(.bottom, 4)
                 .accessibilityHidden(true)
@@ -222,7 +222,7 @@ private struct NvrTafelCard: View {
         return HStack(spacing: 12) {
             HPIcon("lucide.cctv", size: 28, strokeWidth: 1.75)
                 .foregroundStyle(ink(tafel.tone))
-                .frame(width: 56, height: 56)
+                .hpSymbolFrame(56)
                 .background(ok ? AnyShapeStyle(.glas(.greenSoft)) : AnyShapeStyle(.glas(.redSoft)), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
