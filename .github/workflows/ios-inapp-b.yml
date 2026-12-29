@@ -3,7 +3,7 @@ name: iOS in-app trial B
 on:
   push:
     branches: ["claude/project-thread-kus82d"]
-    paths: ["apps/ios/InAppTests/**", ".github/workflows/ios-inapp-b.yml"]
+    paths: ["apps/ios/**", ".github/workflows/ios-inapp-b.yml"]
 permissions:
   contents: read
 concurrency:
@@ -76,6 +76,9 @@ jobs:
         run: |
           O=""; for t in $TESTS; do O="$O -only-testing:HAPulseUITests/ScreenshotTests/$t"; done
           xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulse $O -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/xcui.log | grep -E "error:|Test Case|crash" | tail -120
+      - name: Crash reports
+        if: always()
+        run: cp ~/Library/Logs/DiagnosticReports/HAPulse* apps/ios/out/ 2>/dev/null || true
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

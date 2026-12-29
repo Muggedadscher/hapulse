@@ -13,4 +13,16 @@ enum Shot {
             for window in Tree.windows { window.drawHierarchy(in: window.frame, afterScreenUpdates: after) }
         }
     }
+
+    /// A quarter of the size, only to see whether something still moves.
+    static func small() -> Data {
+        guard let screen = Tree.windows.first?.windowScene?.screen else { return Data() }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 0.5
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(bounds: screen.bounds, format: format).image { _ in
+            for window in Tree.windows { window.drawHierarchy(in: window.frame, afterScreenUpdates: false) }
+        }
+        return image.cgImage?.dataProvider?.data as Data? ?? Data()
+    }
 }

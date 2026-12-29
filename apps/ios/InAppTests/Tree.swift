@@ -61,6 +61,9 @@ final class Node {
 
 @MainActor
 enum Tree {
+    /// Told of every element before it is read (to find the one that ends the process).
+    static var trace: ((String) -> Void)?
+
     static var windows: [UIWindow] {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             .filter { !$0.isHidden && $0.alpha > 0.01 }.sorted { $0.windowLevel < $1.windowLevel }
@@ -85,6 +88,7 @@ enum Tree {
     }
 
     static func children(_ object: NSObject) -> [NSObject] {
+        trace?("\(type(of: object))")
         if object.accessibilityElementsHidden { return [] }
         if let view = object as? UIView, view.isHidden || view.alpha < 0.01 { return [] }
         if let list = object.accessibilityElements, !list.isEmpty { return list.compactMap { $0 as? NSObject } }

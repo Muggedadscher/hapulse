@@ -8,6 +8,8 @@ import XCTest
 
 enum XCUIKeyboardKey: String { case delete = "\u{8}", `return` = "\r" }
 
+enum XCUIKeyModifier { case command }
+
 struct XCUIGestureVelocity {
     let points: CGFloat
     static let `default` = XCUIGestureVelocity(points: 1500)
@@ -42,6 +44,7 @@ class XCUIElement: NSObject {
         return n
     }
 
+    var firstMatch: XCUIElement { self }
     var exists: Bool { find() != nil }
     @objc dynamic var label: String { node.label }
     @objc dynamic var identifier: String { node.identifier }
@@ -92,6 +95,7 @@ class XCUIElement: NSObject {
     var segmentedControls: XCUIElementQuery { descendants(matching: .segmentedControl) }
     var pickerWheels: XCUIElementQuery { descendants(matching: .pickerWheel) }
     var images: XCUIElementQuery { descendants(matching: .image) }
+    var icons: XCUIElementQuery { XCUIElementQuery("icons") { [] } }
 
     // MARK: fingers
 
@@ -156,6 +160,11 @@ class XCUIElement: NSObject {
         Stop.now()
     }
 
+    func typeKey(_ key: String, modifierFlags: XCUIKeyModifier) {
+        XCTFail("keyboard shortcuts only through XCUITest")
+        Stop.now()
+    }
+
     func typeText(_ text: String) {
         Clock.until(3) { Keys.responder != nil }
         guard let input = Keys.responder else {
@@ -214,6 +223,7 @@ struct XCUIElementQuery {
     var buttons: XCUIElementQuery { descendants(matching: .button) }
     var staticTexts: XCUIElementQuery { descendants(matching: .staticText) }
     var switches: XCUIElementQuery { descendants(matching: .switchType) }
+    var scrollViews: XCUIElementQuery { descendants(matching: .scrollView) }
 
     var firstMatch: XCUIElement { XCUIElement("first of \(words)") { [find] in find().first } }
     func element(boundBy i: Int) -> XCUIElement {
@@ -483,6 +493,20 @@ enum Still {
             last = now
         }
     }
+    /// The picture itself has come to rest: three small pictures in a row are alike (a drawing that no element tells of).
+    static func picture(_ limit: TimeInterval) {
+        let end = CFAbsoluteTimeGetCurrent() + limit
+        var last = Shot.small()
+        var same = 0
+        while CFAbsoluteTimeGetCurrent() < end {
+            Clock.run(0.05)
+            let now = Shot.small()
+            if now == last { same += 1 } else { same = 0 }
+            if same >= 2 { return }
+            last = now
+        }
+    }
+
     private static func look() -> Int {
         var h = Hasher()
         for w in Tree.snapshot() {

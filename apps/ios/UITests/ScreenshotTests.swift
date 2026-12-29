@@ -75,6 +75,10 @@ final class ScreenshotTests: XCTestCase {
     /// in place of a fixed sleep before a picture or a tap, so an animation is waited for exactly as long as it runs.
     @MainActor
     private func settle(_ limit: TimeInterval = 3) {
+        #if HP_IN_APP
+        Still.picture(limit)
+        return
+        #else
         XCTContext.runActivity(named: "Settle") { _ in
             let start = Date()
             var change: TimeInterval = 0
@@ -94,6 +98,7 @@ final class ScreenshotTests: XCTestCase {
             let text = String(format: "Settled %@ after %.2f s, last change %.2f s, %d pictures", result, Date().timeIntervalSince(start), change, shots)
             XCTContext.runActivity(named: text) { _ in }
         }
+        #endif
     }
 
     /// A screenshot's raw pixels (cheaper to compare than its PNG).
@@ -389,7 +394,11 @@ final class ScreenshotTests: XCTestCase {
         let end = Date().addingTimeInterval(timeout)
         while Date() < end {
             if condition() { return true }
+            #if HP_IN_APP
+            RunLoop.current.run(until: Date().addingTimeInterval(0.03))
+            #else
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            #endif
         }
         return condition()
     }
@@ -3914,6 +3923,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Pulls the page down until `element` stands whole below the title: `reveal` swipes until its lower edge shows, and
     /// how far a swipe rolls differs from run to run. Held at the end, so that nothing rolls on.
+    @MainActor
     private func pullClear(_ element: XCUIElement, _ app: XCUIApplication, top: CGFloat = 140) {
         let origin = app.coordinate(withNormalizedOffset: .zero)
         for _ in 0..<4 where element.frame.minY < top {
@@ -3925,6 +3935,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Slides a card's strip until `chip` stands whole in it.
+    @MainActor
     private func slide(to chip: XCUIElement, in card: XCUIElement, _ app: XCUIApplication) {
         let origin = app.coordinate(withNormalizedOffset: .zero)
         // not at the very bottom, where the tab bar takes the finger; only as far as needed (a swipe would push the card's
