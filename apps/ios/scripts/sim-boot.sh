@@ -6,9 +6,11 @@
 # wait for the boot is capped at 5 minutes (`simctl bootstatus` can wait forever).
 set -eu
 TYPE="$1"
-RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c '
-import json, sys
+RUNTIME=$(xcrun simctl list runtimes available -j | TYPE="$TYPE" python3 -c '
+import json, os, sys
 rs = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)]
+# some runtimes are for one device only (iOS-27-2-iPhone19-4)
+rs = [r for r in rs if any(d.get("name") == os.environ["TYPE"] for d in r.get("supportedDeviceTypes", []))]
 if not rs:
     sys.exit("no available iOS runtime")
 rs.sort(key=lambda r: [int(x) for x in r["version"].split(".")])
