@@ -15,7 +15,7 @@ struct ActivityCard: View {
     @Environment(AppModel.self) private var model
 
     @MainActor static func items(_ session: HomeSession, _ l: Localizer, limit: Int = 5) -> [RecentActivity.Item] {
-        RecentActivity.list(Array(session.visibleEntities.values), l, session.stateTranslations, limit: limit,
+        RecentActivity.list(session.summary.sorted, l, session.stateTranslations, limit: limit,
                             name: { session.settings.ownName($0.entityId) ?? $0.friendlyName },
                             hasCamera: { e in session.registries.map { RecentActivity.hasCamera(e.entityId, $0) } ?? false })
     }

@@ -364,7 +364,7 @@ struct HomeSessionTests {
 
 /// Counts how often a view reading the entities would be drawn anew.
 @MainActor
-private final class ViewStandIn {
+final class ViewStandIn {
     let session: HomeSession
     private(set) var seen = 0
     private let read: (HomeSession) -> Void

@@ -40,7 +40,7 @@ struct ShellDevice: Identifiable, Hashable {
             }
         }
         let entries = session.registryEntries
-        let all = session.visibleEntities
+        let all = session.summary.byId
         let ids = all.keys.filter { id in
             guard domains.contains(Rooms.domainOf(id)) else { return false }
             if roomOf[id] != nil { return true }

@@ -59,6 +59,11 @@ public enum Waste {
         return JSString.trim(String(decoding: u, as: UTF16.self))
     }
 
+    /// Cheap: false only where `parse` finds nothing.
+    static func mayBeBin(_ e: HAEntity) -> Bool {
+        e.entityId.hasPrefix("sensor.") && (e.attributes["upcoming"] != nil || e.attributes["types"] != nil)
+    }
+
     /// `parseWasteSensor`: nil unless the sensor looks like a waste sensor (an `upcoming` list, or a numeric `daysTo`
     /// with a `types` list). `now`: past pickups are dropped and `daysTo` computed when the sensor has none.
     static func parse(_ e: HAEntity, now: Date?, timeZone: TimeZone) -> Candidate? {

@@ -6,7 +6,7 @@ extension HomeSession {
     public var musicAssistant: MusicAssistant.Info? { MusicAssistant.find(registries) }
 
     public func musicSpeakers() -> [Music.Speaker] {
-        Music.speakers(entities.entities, registries, rooms: rooms, hidden: Set(settings.hiddenEntities),
+        Music.speakers(entities.domain("media_player"), registries, rooms: rooms, hidden: Set(settings.hiddenEntities),
                        ownName: settings.ownName)
     }
 
