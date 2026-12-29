@@ -66,7 +66,7 @@ class XCUIElement: NSObject {
 
     func waitForExistence(timeout: TimeInterval) -> Bool {
         if exists { return true }
-        guard Clock.until(timeout, { exists }) else { return false }
+        guard Cost.of("wait for element", { Clock.until(timeout) { exists } }) else { return false }
         Still.wait() // it may still slide in
         return true
     }
@@ -161,6 +161,7 @@ class XCUIElement: NSObject {
             if now == to || now.hasPrefix(to + " ") || now.split(separator: " ").first.map(String.init) == to { return }
             if step > 0, now == first { break }
             node.object.accessibilityIncrement()
+            Quiet.changed()
             Clock.run(0.02)
         }
         XCTFail("the wheel has no \(to)")
@@ -311,8 +312,11 @@ final class XCUIApplication: XCUIElement {
 
     func launch() {
         Tree.wake()
-        TestRestart.start(launchArguments)
-        Clock.run(0.05)
+        Cost.of("start") {
+            TestRestart.start(launchArguments)
+            Quiet.changed()
+            Clock.run(0.05)
+        }
         Still.wait()
     }
     func terminate() {}
@@ -361,7 +365,14 @@ final class XCUIDevice {
 }
 
 extension XCTAttachment {
-    @MainActor convenience init(screenshot: XCUIScreenshot) { self.init(image: screenshot.image) }
+    /// The pictures are files already where a folder is given; packing each a second time would only cost time.
+    @MainActor convenience init(screenshot: XCUIScreenshot) {
+        if ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] != nil {
+            self.init(string: "see SCREENSHOT_DIR")
+        } else {
+            self.init(image: screenshot.image)
+        }
+    }
 }
 
 /// `Thread.sleep` in a test would hold the app as well: both share the main thread.
@@ -386,6 +397,13 @@ final class Witness: NSObject, XCTestObservation {
         on = true
         XCTestObservationCenter.shared.addTestObserver(one)
     }
+    func testCaseWillStart(_ test: XCTestCase) { MainActor.assumeIsolated { Cost.start() } }
+    func testCaseDidFinish(_ test: XCTestCase) {
+        let seconds = test.testRun?.testDuration ?? 0
+        MainActor.assumeIsolated { print(String(format: "COST %@ %.1f s: %@", test.name, seconds, Cost.line)) }
+    }
+    func testSuiteDidFinish(_ suite: XCTestSuite) { Shot.finish() }
+
     func testCase(_ test: XCTestCase, didRecord issue: XCTIssue) {
         let name = test.name.filter { $0.isLetter || $0.isNumber }
         let said = issue.compactDescription + " " + String(describing: issue.sourceCodeContext.location)
@@ -488,6 +506,7 @@ extension NSObject {
         let s = NSSelectorFromString("_accessibilityScrollToVisible")
         guard responds(to: s) else { return false }
         perform(s)
+        MainActor.assumeIsolated { Quiet.changed() }
         return true
     }
 }
@@ -513,35 +532,48 @@ enum Keys {
     }
 }
 
-/// The app is at rest: two looks 40 ms apart find the same elements at the same places, no page is being pushed or
-/// presented and nothing scrolls. Takes the place of XCUITest's "wait for the app to idle".
+/// The app is at rest. Takes the place of XCUITest's "wait for the app to idle": nothing wakes its main thread, no page is
+/// being pushed or presented, no layer moves. An app that never sleeps (an endless animation) is at rest when several looks
+/// in a row find the same elements at the same places.
 @MainActor
 enum Still {
     static func wait(_ limit: TimeInterval = 3) {
-        let end = CFAbsoluteTimeGetCurrent() + limit
-        Clock.run(0.02)
-        var last = look()
-        var same = 0
-        while CFAbsoluteTimeGetCurrent() < end {
-            Clock.run(0.04)
-            let now = look()
-            if now == last, !moving { same += 1 } else { same = 0 }
-            if same >= 2 { return }
-            last = now
+        Cost.of("rest") {
+            if quiet(for: 0.08, within: 0.8) { return Cost.note("rest: quiet") }
+            settled(limit, pause: 0.04) { look() }
         }
     }
-    /// The picture itself has come to rest: three small pictures in a row are alike (a drawing that no element tells of).
+    /// The picture has come to rest: a longer quiet, since a pause between two loads is none; an app that never sleeps is
+    /// at rest when three small pictures in a row are alike.
     static func picture(_ limit: TimeInterval) {
+        Cost.of("rest of picture") {
+            if quiet(for: 0.2, within: min(limit, 1.5)) { return Cost.note("rest of picture: quiet") }
+            settled(limit, pause: 0.05) { Shot.small().hashValue }
+        }
+    }
+
+    private static func quiet(for long: TimeInterval, within limit: TimeInterval) -> Bool {
         let end = CFAbsoluteTimeGetCurrent() + limit
-        var last = Shot.small()
+        var calm: TimeInterval = 0
+        while CFAbsoluteTimeGetCurrent() < end {
+            calm = Quiet.slice(0.04) ? calm + 0.04 : 0
+            if calm >= long - 0.001 { return true }
+        }
+        return false
+    }
+
+    private static func settled(_ limit: TimeInterval, pause: TimeInterval, _ see: () -> Int) {
+        let end = CFAbsoluteTimeGetCurrent() + limit
+        var last = see()
         var same = 0
         while CFAbsoluteTimeGetCurrent() < end {
-            Clock.run(0.05)
-            let now = Shot.small()
-            if now == last { same += 1 } else { same = 0 }
-            if same >= 2 { return }
+            Clock.run(pause)
+            let now = see()
+            if now == last, !Quiet.moving { same += 1 } else { same = 0 }
+            if same >= 2 { return Cost.note("rest: looks") }
             last = now
         }
+        Cost.note("rest: limit")
     }
 
     private static func look() -> Int {
@@ -555,15 +587,5 @@ enum Still {
             }
         }
         return h.finalize()
-    }
-    private static var moving: Bool {
-        Tree.windows.contains { w in
-            var c = w.rootViewController
-            while let v = c {
-                if v.isBeingPresented || v.isBeingDismissed || v.transitionCoordinator != nil { return true }
-                c = v.presentedViewController
-            }
-            return false
-        }
     }
 }

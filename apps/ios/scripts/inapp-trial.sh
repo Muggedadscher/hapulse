@@ -45,7 +45,7 @@ run() { # scheme, target, folder
   TEST_RUNNER_SCREENSHOT_DIR="$OUT/$3" caffeinate -i xcodebuild test-without-building "${BASE[@]}" -scheme "$1" \
     "${args[@]}" -resultBundlePath "$OUT/$3.xcresult" > "$OUT/$3.log" 2>&1
   local rc=$?
-  grep -E "^Test Case .*(passed|failed)|error:|encountered an error" "$OUT/$3.log" | cut -c1-300
+  grep -E "^Test Case .*(passed|failed)|error:|encountered an error|^COST" "$OUT/$3.log" | cut -c1-600
   echo "$3: exit $rc, $(( $(date +%s) - t0 )) s"
   return $rc
 }

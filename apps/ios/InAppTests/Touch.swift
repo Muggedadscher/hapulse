@@ -43,6 +43,7 @@ enum Touch {
         let context = (window.value(forKey: "_contextId") as? NSNumber)?.uint32Value ?? 0
         setInfo(parent, context, false, false, nil, 0, 0)
         _ = UIApplication.shared.perform(NSSelectorFromString("_enqueueHIDEvent:"), with: parent)
+        Quiet.changed()
     }
 
     /// The window a finger at this point meets: the topmost that has something there.
@@ -51,14 +52,19 @@ enum Touch {
     }
 
     static func tap(_ at: CGPoint, hold: TimeInterval = 0.03) {
-        send(.down, at)
-        Clock.run(hold)
-        send(.up, at)
-        Clock.run(0.02)
+        Cost.of("tap") {
+            send(.down, at)
+            Clock.run(hold)
+            send(.up, at)
+            Clock.run(0.02)
+        }
     }
 
     /// Down at `from`, held, then in even steps to `to`, held again.
     static func drag(_ from: CGPoint, _ to: CGPoint, hold: TimeInterval, speed: CGFloat, rest: TimeInterval) {
+        Cost.of("drag") { move(from, to, hold, speed, rest) }
+    }
+    private static func move(_ from: CGPoint, _ to: CGPoint, _ hold: TimeInterval, _ speed: CGFloat, _ rest: TimeInterval) {
         send(.down, from)
         Clock.run(max(hold, 0.02))
         let way = hypot(to.x - from.x, to.y - from.y)

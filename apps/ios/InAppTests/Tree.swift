@@ -14,26 +14,23 @@ final class Node {
     let object: NSObject
     let up: Up?
     private(set) var children: [Node] = []
-    let identifier: String
-    let label: String
-    let value: String?
-    let traits: UIAccessibilityTraits
-    let frame: CGRect
-    let automation: Int
+    // read only when a test asks: a tree has hundreds of elements, a question is about a few
+    lazy var identifier: String = Tree.text(object, "accessibilityIdentifier") ?? ""
+    lazy var label: String = Tree.text(object, "accessibilityLabel") ?? ""
+    lazy var value: String? = Tree.text(object, "accessibilityValue")
+    lazy var traits: UIAccessibilityTraits = object.accessibilityTraits
+    lazy var automation: Int = Tree.number(object, "_accessibilityAutomationType") ?? 0
+    lazy var frame: CGRect = {
+        let r = (object as? UIView).flatMap { $0.isAccessibilityElement ? nil : $0.convert($0.bounds, to: nil) } ?? object.accessibilityFrame
+        // elements out of sight say "nowhere": infinite or not a number
+        return [r.minX, r.minY, r.width, r.height].allSatisfy({ $0.isFinite && abs($0) < 1e6 }) ? r : .zero
+    }()
     let depth: Int
 
     init(_ object: NSObject, parent: Node?) {
         self.object = object
         up = parent.map { Up($0.object, $0.up) }
         depth = (parent?.depth ?? -1) + 1
-        identifier = Tree.text(object, "accessibilityIdentifier") ?? ""
-        label = Tree.text(object, "accessibilityLabel") ?? ""
-        value = Tree.text(object, "accessibilityValue")
-        traits = object.accessibilityTraits
-        automation = Tree.number(object, "_accessibilityAutomationType") ?? 0
-        let r = (object as? UIView).flatMap { $0.isAccessibilityElement ? nil : $0.convert($0.bounds, to: nil) } ?? object.accessibilityFrame
-        // elements out of sight say "nowhere": infinite or not a number
-        frame = [r.minX, r.minY, r.width, r.height].allSatisfy({ $0.isFinite && abs($0) < 1e6 }) ? r : .zero
     }
 
     func adopt(_ nodes: [Node]) { children = nodes }
@@ -60,7 +57,7 @@ final class Node {
 
     var line: String {
         let name = String(describing: type(of: object)).prefix(60)
-        return "\(String(repeating: " ", count: depth))\(name) t\(traits.rawValue) a\(automation) u\(Tree.number(object, "_accessibilityUserTestingElementType") ?? -1) id='\(identifier)' label='\(label)' value='\(value ?? "-")' \(Tree.short(frame))"
+        return "\(String(repeating: " ", count: depth))\(name) t\(traits.rawValue) a\(automation) id='\(identifier)' label='\(label)' value='\(value ?? "-")' \(Tree.short(frame))"
     }
 }
 
@@ -71,13 +68,22 @@ enum Tree {
             .filter { !$0.isHidden && $0.alpha > 0.01 }.sorted { $0.windowLevel < $1.windowLevel }
     }
 
+    /// The last tree is good until the app runs again: test and app share the main thread.
+    private static var last: (turn: Int, windows: [Node])?
+
     static func snapshot() -> [Node] {
-        var seen: Set<ObjectIdentifier> = []
-        return windows.map { window in
-            let node = Node(window, parent: nil)
-            node.grow(&seen)
-            return node
+        Quiet.listen()
+        if let last, last.turn == Quiet.turn { return last.windows }
+        let fresh = Cost.of("tree") {
+            var seen: Set<ObjectIdentifier> = []
+            return windows.map { window in
+                let node = Node(window, parent: nil)
+                node.grow(&seen)
+                return node
+            }
         }
+        last = (Quiet.turn, fresh)
+        return fresh
     }
 
     static func dump() -> String {

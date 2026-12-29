@@ -9,7 +9,9 @@ enum Shot {
         Tree.windows.filter { !String(describing: type(of: $0)).contains("TextEffectsWindow") }
     }
 
-    static func take(after: Bool = true) -> UIImage {
+    static func take(after: Bool = true) -> UIImage { Cost.of("picture") { draw(after) } }
+
+    private static func draw(_ after: Bool) -> UIImage {
         let screen = Tree.windows.first?.windowScene?.screen ?? UIScreen.main
         let format = UIGraphicsImageRendererFormat(for: screen.traitCollection)
         format.scale = screen.scale
@@ -30,4 +32,15 @@ enum Shot {
         }
         return image.cgImage?.dataProvider?.data as Data? ?? Data()
     }
+
+    private static let files = DispatchQueue(label: "pictures", qos: .userInitiated, attributes: .concurrent)
+    nonisolated private static let open = DispatchGroup()
+
+    /// Packs and writes the picture beside the test: packing takes longer than taking it.
+    static func write(_ image: UIImage, to file: URL) {
+        files.async(group: open) {
+            do { try image.pngData()?.write(to: file) } catch { print("PICTURE NOT WRITTEN \(file.path): \(error)") }
+        }
+    }
+    nonisolated static func finish() { open.wait() }
 }

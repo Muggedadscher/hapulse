@@ -47,7 +47,11 @@ final class ScreenshotTests: XCTestCase {
                     if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
                         let base = URL(fileURLWithPath: dir)
                         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+                        #if HP_IN_APP
+                        Shot.write(shot.image, to: base.appendingPathComponent("\(name).png"))
+                        #else
                         try shot.pngRepresentation.write(to: base.appendingPathComponent("\(name).png"))
+                        #endif
                         try app.debugDescription.write(to: base.appendingPathComponent("\(name).ax.txt"), atomically: true, encoding: .utf8)
                     }
                 }
@@ -395,7 +399,7 @@ final class ScreenshotTests: XCTestCase {
         while Date() < end {
             if condition() { return true }
             #if HP_IN_APP
-            RunLoop.current.run(until: Date().addingTimeInterval(0.03))
+            Clock.run(0.03)
             #else
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
             #endif
@@ -3916,7 +3920,9 @@ final class ScreenshotTests: XCTestCase {
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 12) {
         for _ in 0..<swipes {
             if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }
-            app.swipeUp(velocity: .slow)
+            // a page that became shorter leaves it above, under the title: then the other way
+            let frame = element.exists ? element.frame : .zero
+            if frame.height > 0, frame.midY < 130 { app.swipeDown(velocity: .slow) } else { app.swipeUp(velocity: .slow) }
         }
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
     }
@@ -5382,7 +5388,11 @@ final class ScreenshotTests: XCTestCase {
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
             let base = URL(fileURLWithPath: dir)
             try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+            #if HP_IN_APP
+            Shot.write(Self.upright(shot.image), to: base.appendingPathComponent("\(name).png"))
+            #else
             try Self.upright(shot.image).pngData()?.write(to: base.appendingPathComponent("\(name).png"))
+            #endif
         }
     }
 
