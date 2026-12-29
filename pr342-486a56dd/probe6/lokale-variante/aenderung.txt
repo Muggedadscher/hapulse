@@ -1,0 +1,19 @@
+diff --git a/apps/ios/App/Sources/Assistant/AssistantPage.swift b/apps/ios/App/Sources/Assistant/AssistantPage.swift
+index 53997918..f1e5067a 100644
+--- a/apps/ios/App/Sources/Assistant/AssistantPage.swift
++++ b/apps/ios/App/Sources/Assistant/AssistantPage.swift
+@@ -322,10 +322,13 @@ private struct AssistantConversation: View {
+                 let g = context.geometry
+                 // `containerSize` is without the insets, the offset starts at minus the upper one: 0 at the very end
+                 atEnd = g.contentSize.height - g.contentOffset.y - g.containerSize.height - g.contentInsets.top < 24
++                // a pull can leave it a fraction beside its end, and then the scroll view no longer follows the keyboard
++                let end = max(-g.contentInsets.top, g.contentSize.height - g.containerSize.height - g.contentInsets.top)
++                let off = abs(end - g.contentOffset.y)
++                if off > 0.01, off < 1 { proxy.scrollTo(Self.end, anchor: .bottom) }
+             }
+             // the scroll view does this itself, but not when a pull left it a third of a point beside its end
+-            .onChange(of: room) { old, new in if new < old { keepEnd(proxy) } }
+-            .onChange(of: foot) { old, new in if new > old { keepEnd(proxy) } }
+             .onChange(of: chat.messages.last) { old, last in
+                 guard let last else { return }
+                 // to the very end, below the last message: from there the scroll view keeps it above the keyboard;

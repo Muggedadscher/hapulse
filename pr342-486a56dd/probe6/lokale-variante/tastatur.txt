@@ -1,0 +1,85 @@
+Lokaler Versuch auf 486a56dd, nicht im PR: ohne keepEnd bei room und foot, Rest unter 1 pt nach dem Scrollen ausgeglichen
+
+   short, bottom 684.67, after pulling up 684.67
+1, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+1, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+1, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+2, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+2, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+2, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+3, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+3, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+3, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+4, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+4, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+4, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+5, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+5, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+5, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+6, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+6, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+6, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+7, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+7, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+7, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+8, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+8, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+8, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+9, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+9, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+9, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.67
+10, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+10, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+10, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+end
+
+1, after answer 1: visible answer bottom 439 field top 479 keyboard true
+1, after answer 2: visible answer bottom 439 field top 479 keyboard true
+1, after answer 3: visible answer bottom 439 field top 479 keyboard true
+1, after answer 4: visible answer bottom 439 field top 479 keyboard true
+1, after approving: visible answer bottom 437 field top 479 keyboard true
+end
+
+01-kurz-ohne-zug: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+02-kurz-hoch: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+02-kurz-runter: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+03-kurz-hoch: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+03-kurz-runter: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+04-kurz-hoch: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+04-kurz-runter: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+05-kurz-hoch: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+05-kurz-runter: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+06-lang-am-ende: bottom 684.67, with the keyboard 439.67, field 479.67, visible
+07-lang-15pt: bottom 699.67, with the keyboard 699.67, field 479.67, HIDDEN
+08-lang-140pt: bottom 824.67, with the keyboard 824.67, field 479.67, HIDDEN
+09-nach-freigeben: bottom 682.67, with the keyboard 437.67, field 479.67, visible
+end
