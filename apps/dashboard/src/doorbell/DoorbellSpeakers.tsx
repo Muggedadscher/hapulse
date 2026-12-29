@@ -21,7 +21,7 @@ import type { SpeakerPlan, SpeakerStatus } from './speakerSync';
 
 /** The speakers HAPulse offers: the ones that can announce, plus chosen ones that are gone now (so they can be removed). */
 function useSpeakers(chosen: readonly string[]) {
-  const count = useEntityStore((s) => Object.keys(s.entities).length);
+  const count = useEntityStore((s) => s.entityCount);
   const registries = useEntityStore((s) => s.registries);
   const key = chosen.join('|');
   return useMemo(() => {
