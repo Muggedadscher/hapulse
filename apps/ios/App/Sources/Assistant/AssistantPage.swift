@@ -20,7 +20,6 @@ struct AssistantPage: View {
     /// The intro badge and the send button grow with the text size, like the text beside them.
     @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
     @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Answer: Equatable {
         let id: String
@@ -134,36 +133,20 @@ struct AssistantPage: View {
     }
 
     private func thread(_ l: Localizer) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if chat.messages.isEmpty { intro(l) }
-                    ForEach(chat.messages) { m in
-                        AssistantMessageView(message: m, waiting: stillWriting && m.id == chat.lostAnswer?.answer.id,
-                                             service: service)
-                            .id(m.id)
-                            // a question and its answer come up from the field, as in Messages
-                            .transition(.asymmetric(insertion: .offset(y: 32).combined(with: .opacity), removal: .opacity))
-                    }
-                }
-                .hpAnimation(HPMotion.smooth, value: chat.messages.map(\.id))
-                .padding(.horizontal, sizeClass == .compact ? 16 : 20)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
-                .frame(maxWidth: 700)
-                .frame(maxWidth: .infinity)
+        // two scroll views: the intro stands at the top, a conversation at its newest message. In one the intro jumped
+        // down to the first question.
+        ZStack {
+            if chat.messages.isEmpty {
+                ScrollView { intro(l).modifier(AssistantColumn()) }
+                    .scrollDismissesKeyboard(.interactively)
+                    .transition(HPMotion.swap)
+            } else {
+                AssistantConversation(chat: chat, waitingFor: stillWriting ? chat.lostAnswer?.answer.id : nil, service: service)
+                    .transition(.asymmetric(insertion: AssistantConversation.rise, removal: HPMotion.swap))
             }
-            // the intro from the top, a conversation from its newest message
-            .defaultScrollAnchor(chat.messages.isEmpty ? .top : .bottom)
-            .scrollDismissesKeyboard(.interactively)
-            .onChange(of: chat.messages.last) { old, last in
-                guard let last else { return }
-                // to a new message in one move, along with an answer that grows in small steps
-                let motion = old?.id == last.id ? Animation.easeOut(duration: 0.2) : HPMotion.smooth
-                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(last.id, anchor: .bottom) }
-            }
-            .safeAreaInset(edge: .bottom) { dock(l) }
         }
+        .hpAnimation(HPMotion.smooth, value: chat.messages.isEmpty)
+        .safeAreaInset(edge: .bottom) { dock(l) }
     }
 
     private func intro(_ l: Localizer) -> some View {
@@ -267,6 +250,71 @@ enum AssistantAddress {
     }
 }
 
+/// The page's column: at most 700 wide, in the middle.
+private struct AssistantColumn: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, sizeClass == .compact ? 16 : 20)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
+            .frame(maxWidth: 700)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+/// The questions and answers, the newest at the bottom above the field.
+private struct AssistantConversation: View {
+    let chat: AssistantChat
+    /// The answer the service still writes after its stream broke off.
+    let waitingFor: String?
+    let service: (any AssistantService)?
+    /// The height between the bar and the field.
+    @State private var room: CGFloat = 0
+    /// The conversation at its highest, at this width.
+    @State private var tallest = CGSize.zero
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// A question and its answer come up from the field, as in Messages.
+    static let rise = AnyTransition.offset(y: 32).combined(with: .opacity)
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(chat.messages) { m in
+                        AssistantMessageView(message: m, waiting: m.id == waitingFor, service: service)
+                            .id(m.id)
+                            .transition(.asymmetric(insertion: Self.rise, removal: .opacity))
+                    }
+                }
+                .modifier(AssistantColumn())
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                    tallest = CGSize(width: size.width, height: size.width == tallest.width ? max(size.height, tallest.height) : size.height)
+                }
+                // The conversation stands at the bottom of a frame that never becomes lower: a card that loses its buttons
+                // lets the rest glide down. A scroll view whose content shrinks would jump there.
+                .frame(minHeight: max(room, tallest.height), alignment: .bottom)
+                .hpAnimation(HPMotion.smooth, value: chat.messages.map(\.id))
+                // a proposal comes, is approved and carried out: its card and what is around it move along
+                .hpRowsMove(chat.proposals.mapValues(\.status))
+            }
+            .defaultScrollAnchor(.bottom)
+            .scrollDismissesKeyboard(.interactively)
+            .onScrollGeometryChange(for: CGFloat.self) {
+                max(0, $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom)
+            } action: { _, new in room = new }
+            .onChange(of: chat.messages.last) { old, last in
+                guard let last else { return }
+                // to a new message in one move, along with an answer that grows in small steps
+                let motion = old?.id == last.id ? Animation.easeOut(duration: 0.2) : HPMotion.smooth
+                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(last.id, anchor: .bottom) }
+            }
+        }
+    }
+}
+
 /// One message: the question as a bubble on the right, the answer on the left with its proposals.
 struct AssistantMessageView: View {
     let message: AssistantChat.Message
@@ -316,8 +364,6 @@ struct AssistantMessageView: View {
                 }
             }
             .hpStateFade(working)
-            // a proposal comes, is approved and carried out: its card and what is in it move along
-            .hpRowsMove(message.proposals.map { session.assistantChat.proposals[$0]?.status })
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 20, style: .continuous))

@@ -66,22 +66,25 @@ struct ProposalCard: View {
             .tint(GlasStyle.glas(.label2))
 
             if proposal.status == .pending {
-                Label(until(l).map { l.t("assistant.proposal.until", ["time": .text($0)]) } ?? l.t("assistant.proposal.waiting"),
-                      systemImage: "clock")
-                    .hpText(.footnote).foregroundStyle(.glas(.label2))
-                if let problem {
-                    Text(l.t("assistant.problem.\(problem.rawValue)")).hpText(.footnote).foregroundStyle(.glas(.redInk))
-                        .accessibilityIdentifier("hp.assistant.proposal.problem")
+                Group {
+                    Label(until(l).map { l.t("assistant.proposal.until", ["time": .text($0)]) } ?? l.t("assistant.proposal.waiting"),
+                          systemImage: "clock")
+                        .hpText(.footnote).foregroundStyle(.glas(.label2))
+                    if let problem {
+                        Text(l.t("assistant.problem.\(problem.rawValue)")).hpText(.footnote).foregroundStyle(.glas(.redInk))
+                            .accessibilityIdentifier("hp.assistant.proposal.problem")
+                    }
+                    HStack(spacing: 10) {
+                        Button(l.t("assistant.proposal.reject")) { onDecide(false) }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("hp.assistant.proposal.reject")
+                        Button(l.t("assistant.proposal.approve")) { onDecide(true) }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("hp.assistant.proposal.approve")
+                    }
+                    .controlSize(.large)
                 }
-                HStack(spacing: 10) {
-                    Button(l.t("assistant.proposal.reject")) { onDecide(false) }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("hp.assistant.proposal.reject")
-                    Button(l.t("assistant.proposal.approve")) { onDecide(true) }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("hp.assistant.proposal.approve")
-                }
-                .controlSize(.large)
+                .transition(HPMotion.swap)
             } else {
                 Group {
                     if proposal.status == .running {
@@ -97,6 +100,7 @@ struct ProposalCard: View {
                 }
                 .hpText(.subhead).foregroundStyle(proposal.status == .failed ? .glas(.redInk) : .glas(.label2))
                 .accessibilityIdentifier("hp.assistant.proposal.state")
+                .transition(HPMotion.swap)
             }
         }
         .padding(14)

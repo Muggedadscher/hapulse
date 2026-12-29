@@ -167,6 +167,7 @@ struct NotificationsSheet: View {
                     if count == 0 {
                         ChipWindowEmpty(icon: "lucide.bell-off", title: l.t("notifications.empty"), text: l.t("glas.notifications.emptyHint"))
                             .accessibilityIdentifier("hp.notifications.empty")
+                            .transition(HPMotion.swap)
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 8) {
@@ -202,6 +203,7 @@ struct NotificationsSheet: View {
                                 }
                             }
                         }
+                        .transition(HPMotion.swap)
                     }
                 }
                 .padding(.horizontal, 16)

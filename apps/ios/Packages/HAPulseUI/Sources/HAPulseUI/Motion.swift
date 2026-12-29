@@ -18,6 +18,14 @@ public enum HPMotion {
     public static func run<Result>(_ animation: Animation, _ change: () throws -> Result) rethrows -> Result {
         try withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : animation, change)
     }
+
+    /// One text takes the place of another (a list and its empty note, a button and its result): the old one is gone
+    /// before the new one shows, so the two are never readable on top of each other. At once with "Reduce Motion".
+    @MainActor public static var swap: AnyTransition {
+        guard !UIAccessibility.isReduceMotionEnabled else { return .identity }
+        return .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.1)),
+                           removal: .opacity.animation(.easeOut(duration: 0.1)))
+    }
 }
 
 extension View {

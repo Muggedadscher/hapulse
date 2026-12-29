@@ -173,6 +173,7 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     Gruppen mitten in einer Seite bleiben `HPListGroup`.
   - Wischen nur über `hpSwipeAction` (`swipeActions` von iOS); der ScrollView darum trägt `swipeActionsContainer()`.
     Ohne Aktion keinen Wisch anhängen (`enabled: false`): ein leerer ließ die Zeile verschoben stehen.
+    Damit wird die Zeile zu einer neuen Ansicht; in Fenstern deshalb `chipSwipe`, das ihren Platz in der Liste hält.
     Wie im Web löst Durchziehen nie aus (`allowsFullSwipe: false` fest in `hpSwipeAction`), die Aktion läuft auf Tipp.
   - Werte (Helligkeit) mit dem `Slider` von iOS und der Zahl daneben, ohne `step` (iOS 27 zeichnet sonst Striche).
   - `HPSegment` ist der `Picker` von iOS im Segment-Stil; Symbole darin sind Apple-Symbole (`systemImage`).
@@ -414,7 +415,8 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
   - Zahlen zählen mit `hpCounting`, Symbole blenden mit `hpSymbolFade`; beides ruht bei „Bewegung reduzieren“.
   - Weitere Bausteine in `Motion.swift`, alle ruhig bei „Bewegung reduzieren“: `hpStateFade` (Farbe eines Zustands wechselt
     weich), `hpRowsMove` (Zeilen oder Karten kommen, gehen, tauschen: der Rest rückt nach), `hpArrives` (Inhalt blendet über
-    den Platzhalter), `hpGrowsInView` und `hpDrawsAcross` (Balken und Linien erst, wenn man sie sieht, je einmal).
+    den Platzhalter), `hpGrowsInView` und `hpDrawsAcross` (Balken und Linien erst, wenn man sie sieht, je einmal),
+    `HPMotion.swap` (ein Text ersetzt einen anderen: erst geht der alte, dann kommt der neue, nie beide übereinander).
     Kein nacktes `withAnimation` für Bewegung: `HPMotion.run` beachtet die Einstellung.
   - Ziehen zum Aktualisieren (`hpRefreshable`) auf Übersicht und Räume. Die Raumseite hat es nicht: Ziehen nach unten
     schließt dort die herangezoomte Seite (iOS-Geste, gewinnt gegen `.refreshable`). `hpRefreshable` steht deshalb an der

@@ -96,8 +96,31 @@ extension View {
     /// A row that swipes to the left to one action (web Glas `SwipeRow`, here the swipe actions of iOS), only while
     /// the action can run; never for opening or unlocking. The action runs on a tap on it, not by pulling through.
     func chipSwipe(_ title: String, tone: HPSwipeTone, enabled: Bool, action: @escaping () -> Void) -> some View {
-        hpSwipeAction(title, tone: tone, enabled: enabled, action: action)
+        modifier(ChipSwipe(title: title, tone: tone, enabled: enabled, action: action))
     }
+}
+
+/// With and without its action a row is a new view (`hpSwipeAction`; outside a `List` iOS 27 reads the swipe actions of a
+/// row only once). It stays one place in the list: the new row stands in the place of the old one, which fades, and both
+/// move along when the rows above come or go.
+private struct ChipSwipe: ViewModifier {
+    let title: String
+    let tone: HPSwipeTone
+    let enabled: Bool
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        ZStack {
+            if enabled {
+                content.hpSwipeAction(title, tone: tone, action: action).transition(Self.fade)
+            } else {
+                content.hpSwipeAction(title, tone: tone, enabled: false, action: action).transition(Self.fade)
+            }
+        }
+        .geometryGroup()
+    }
+
+    private static var fade: AnyTransition { .asymmetric(insertion: .identity, removal: .opacity) }
 }
 
 /// The alarm's window is as high as its modes; the others are lists that open half way.
