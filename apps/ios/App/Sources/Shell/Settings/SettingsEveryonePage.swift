@@ -40,6 +40,7 @@ struct SettingsEveryonePage: View {
                 LoadingCard()
             }
         }
+        .hpArrives(session.canSaveSettings || asking)
         .hpAnimation(HPMotion.smooth, value: session.managed)
         .hpAnimation(HPMotion.smooth, value: note)
         .hpAnimation(HPMotion.smooth, value: loaded == nil)

@@ -7,8 +7,6 @@ import Foundation
 public enum LayoutEdit: Equatable, Sendable {
     /// A room's section one place up (`by: -1`) or down (`by: 1`) among `shown`, the sections of edit mode.
     case moveSection(area: String, section: RoomSectionKey, by: Int, shown: [RoomSectionKey])
-    /// A room's section half as wide as the page (1) or as wide as it (2) (web `ROOM_MAX_COLS`).
-    case sectionWidth(area: String, section: RoomSectionKey, span: Int)
     /// A tile of a section to just before `before` (nil: to the end). `ids`: the room's entities per section as edit mode
     /// shows them, hidden ones included (`RoomSections.build`'s snapshot).
     case moveTile(area: String, section: RoomSectionKey, id: String, before: String?, ids: [RoomSectionKey: [String]])
@@ -35,10 +33,6 @@ public enum LayoutEdit: Equatable, Sendable {
             let stored = Self.strings(c["roomSectionOrder"]?[area])
             guard let order = PageLayout.room.moved(section.rawValue, by: dir, shown: shown.map(\.rawValue), stored: stored) else { return [:] }
             return ["roomSectionOrder": Self.with(c["roomSectionOrder"], area, Self.list(order))]
-
-        case let .sectionWidth(area, section, span):
-            guard span == 1 || span == 2 else { return [:] }
-            return ["roomSectionSpans": Self.with(c["roomSectionSpans"], RoomWidth.key(area: area, section), .number(Double(span)))]
 
         case let .moveTile(area, section, id, before, ids):
             let stored = Self.strings(c["entityOrder"]?[area]) ?? []
@@ -116,38 +110,6 @@ public enum LayoutEdit: Equatable, Sendable {
         var m = map?.object ?? [:]
         m[key] = value
         return .object(m)
-    }
-}
-
-/// How wide a room's section is (`customization.roomSectionSpans`, `<area>:<section>`): half the page or all of it. The web
-/// takes the whole width while nothing is stored; the app then makes a section as wide as its tiles need.
-public enum RoomWidth {
-    static func key(area: String, _ section: RoomSectionKey) -> String { "\(area):\(section.rawValue)" }
-
-    /// The stored width, 1 or 2 (web `getRoomSpan`); nil while none is.
-    public static func stored(_ customization: JSONObject, area: String, _ section: RoomSectionKey) -> Int? {
-        guard let n = customization["roomSectionSpans"]?[key(area: area, section)]?.number, n.isFinite else { return nil }
-        return n >= 2 ? 2 : 1
-    }
-
-    /// The section's columns in a grid of twice the page's columns, so that half of three columns exists. `own`: the columns the
-    /// app gives it while no width is stored.
-    public static func units(stored: Int?, own: Int, columns: Int) -> Int {
-        switch stored {
-        case 1: columns
-        case 2: columns * 2
-        default: min(own, columns) * 2
-        }
-    }
-
-    /// The tile columns inside; nil leaves them to the tiles' own width. As wide as the page: the page's columns, so tiles stand
-    /// under each other from section to section; else one per tile while they fit.
-    public static func tileColumns(stored: Int?, own: Int, columns: Int, tiles: Int) -> Int? {
-        switch stored {
-        case 2: columns
-        case 1: tiles <= max(1, columns / 2) ? tiles : nil
-        default: tiles <= min(own, columns) ? tiles : nil
-        }
     }
 }
 

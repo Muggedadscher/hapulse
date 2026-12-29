@@ -26,10 +26,11 @@ func eventually(_ what: String = "", timeout: Duration = .seconds(15), _ check: 
 
 @Suite(.serialized)
 struct HAClientTests {
-    func makeClient(_ ha: FakeHA, token: String = "good") throws -> HAClient {
+    /// - Parameter limit: how long an answer may take; room for a busy runner, a test that waits for the limit sets its own
+    func makeClient(_ ha: FakeHA, token: String = "good", limit: Duration = .seconds(10)) throws -> HAClient {
         var o = HAClient.Options()
         o.retryDelays = [.milliseconds(10), .milliseconds(20)]
-        o.commandTimeout = .milliseconds(300)
+        o.commandTimeout = limit
         o.pingInterval = .seconds(3600)
         return try HAClient(baseURL: URL(string: "https://ha.example:8123/")!, transport: ha, token: { token }, options: o)
     }
@@ -60,7 +61,7 @@ struct HAClientTests {
         await #expect(throws: HAError("service_not_found", "Service nope.x not found.")) {
             try await c.callService("nope", "x")
         }
-        await #expect(throws: HAError.timeout) { try await c.command(["type": "slow"]) }
+        await #expect(throws: HAError.timeout) { try await c.command(["type": "slow"], timeout: .milliseconds(300)) }
         await c.stop()
     }
 
@@ -99,7 +100,7 @@ struct HAClientTests {
 
     @Test func aConnectAsksInOrderAndWithoutWaiting() async throws {
         let ha = FakeHA()
-        let c = try makeClient(ha)
+        let c = try makeClient(ha, limit: .seconds(1))
         // the first is never answered: the others must not wait for it
         for type in ["slow", "subscribe_entities", "subscribe_events", "persistent_notification/subscribe"] {
             try await c.subscribe(["type": .string(type)]) { _ in }

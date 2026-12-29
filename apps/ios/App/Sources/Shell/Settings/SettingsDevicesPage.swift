@@ -119,7 +119,7 @@ struct SettingsDevicesPage: View {
 
     private func row(_ scope: DeviceList.Scope, icon: String, note: String? = nil, _ devices: DeviceList, _ l: Localizer) -> some View {
         let count = l.number(Double(devices.count(scope)))
-        return Button { withAnimation(.snappy) { nav.deviceScope = scope } } label: {
+        return Button { HPMotion.run(.snappy) { nav.deviceScope = scope } } label: {
             HPListRow(scope.title(session, l), subtitle: note, icon: icon, minHeight: note == nil ? 52 : 60, bare: true) {
                 HStack(spacing: 6) {
                     Text(verbatim: count).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2)).hpCounting(count)
@@ -223,7 +223,7 @@ private struct DeviceRow: View {
             }
             EditEye(hidden: item.hidden, label: l.t(item.hidden ? "settings.entities.showAria" : "settings.entities.hideAria", ["name": .text(item.name)]),
                     place: .row) {
-                withAnimation(.snappy) { _ = session.setHidden([item.id], !item.hidden) }
+                HPMotion.run(.snappy) { _ = session.setHidden([item.id], !item.hidden) }
             }
             .disabled(!session.canEditLayout)
             .accessibilityIdentifier("hp.manage.device.\(item.id).eye")

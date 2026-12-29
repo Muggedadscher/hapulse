@@ -865,10 +865,9 @@ module.exports = function pages(h) {
       out.pagesFrameOk = Object.values(res).every((r) => r.ok);
     });
 
-    // ---- K96 edit bar on the pages with a card grid (pagesEdit): S / M / L write the fields (span, height,
-    //      `tallSections` `<page>:<id>`), "⋯" sets columns and a cap, ‹ › keep the focus, the eye and the phone toggle;
-    //      the bar covers nothing (desktop, iPad, phone); after a reload the same order, spans and hidden cards. One page
-    //      after the other as they come in. ----
+    // ---- K96 edit bar on the pages with a card grid (pagesEdit): no size in the bar, and sizes stored by an older version
+    //      change nothing (F148); ‹ › keep the focus, the eye and the phone toggle; the bar covers nothing (desktop, iPad,
+    //      phone); after a reload the same order, widths and hidden cards. One page after the other as they come in. ----
     const EDIT_PAGES = [
       { page: 'security', path: '/security', root: '.security-page', spans: 'securitySectionSpans', heights: 'securitySectionHeights',
         hidden: 'hiddenSecuritySections', mobile: 'mobileHiddenSecuritySections', card: 'people' },
@@ -895,11 +894,11 @@ module.exports = function pages(h) {
     const barCovers = (page, root) => ev(page, (r) => {
       const hits = [];
       for (const cell of document.querySelectorAll(`${r} .overview-grid__cell--editing`)) {
-        const parts = [...cell.querySelectorAll(':scope > .g-size-bar > *')].filter((e) => e.getClientRects().length
-          && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('g-size-bar__space'))
+        const parts = [...cell.querySelectorAll(':scope > .g-edit-bar > *')].filter((e) => e.getClientRects().length
+          && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('g-edit-bar__space'))
           .map((e) => {
             const b = e.getBoundingClientRect();
-            const inset = e.classList.contains('g-size-bar__btn') ? 4 : 0; // the circles are 36 in a 44 hit area
+            const inset = e.classList.contains('g-edit-bar__btn') ? 4 : 0; // the circles are 36 in a 44 hit area
             return { l: b.left + inset, t: b.top + inset, r: b.right - inset, b: b.bottom - inset };
           });
         const content = [...cell.querySelectorAll('.edit-section-outline *')].filter((e) => {
@@ -923,7 +922,7 @@ module.exports = function pages(h) {
       // parts: a page of EDIT_PAGES or `music` (`--only pagesEdit:automations`)
       const editPart = (name) => !onlyParts('pagesEdit').length || onlyParts('pagesEdit').includes(name);
       for (const cfg of EDIT_PAGES.filter((c) => editPart(c.page))) {
-        // S / M / L, "⋯", ‹ ›, eye and phone on the desktop; then a reload
+        // ‹ ›, eye and phone on the desktop; then a reload
         {
           const { page, close } = await open('desktop', 'glas', cfg.path);
           try {
@@ -932,46 +931,20 @@ module.exports = function pages(h) {
               await sleep(ms);
               await settleAnimations(page);
             };
-            const bar = (id) => `${cfg.root} [data-section="${id}"] > .g-size-bar`;
+            const bar = (id) => `${cfg.root} [data-section="${id}"] > .g-edit-bar`;
             const order = () => ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid [data-section]`)].map((e) => e.dataset.section), cfg.root);
             const cust = () => ev(page, () => JSON.parse(localStorage.getItem('hapulse:settings') || '{}').state?.customization || {});
             const A = cfg.card;
-            const isTall = (c) => (c.tallSections || []).includes(`${cfg.page}:${A}`);
             const focusOn = () => ev(page, () => {
               const a = document.activeElement;
               const sec = a && a.closest('[data-section]');
-              return a ? `${a.dataset.move || a.getAttribute('aria-haspopup') || ''}|${sec ? sec.dataset.section : ''}` : '';
+              return a ? `${a.dataset.move || ''}|${sec ? sec.dataset.section : ''}` : '';
             });
             await enterEdit(page);
             const o1 = await order();
             r.name = await ev(page, (sel) => document.querySelector(sel)?.getAttribute('aria-label'), bar(A));
 
-            await page.click(`${bar(A)} [role="radio"]:has-text("L")`);
-            await settle();
-            let c = await cust();
-            r.L = { span: (c[cfg.spans] || {})[A], tall: isTall(c), height: (c[cfg.heights] || {})[A] || 0,
-              cell: await ev(page, (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().height), `${cfg.root} [data-section="${A}"]`) };
-            await page.click(`${bar(A)} [role="radio"]:has-text("S")`);
-            await settle();
-            c = await cust();
-            r.S = { span: c[cfg.spans][A], tall: isTall(c) };
-
-            await page.click(`${bar(A)} [aria-haspopup="dialog"]`);
-            await settle(450);
-            r.sheetTitle = await ev(page, () => [...document.querySelectorAll('[role="dialog"]')].map((d) => d.textContent.slice(0, 80)).join('|'));
-            await page.click('[role="dialog"] [role="radiogroup"] >> nth=0 >> [role="radio"]:has-text("3")');
-            await settle();
-            c = await cust();
-            r.cols = { span: c[cfg.spans][A], none: await ev(page, (sel) => document.querySelector(sel + ' .g-seg').hasAttribute('data-none'), bar(A)) };
-            await page.click('[role="dialog"] [role="radiogroup"] >> nth=1 >> [role="radio"]:has-text("280")');
-            await settle();
-            r.cap = ((await cust())[cfg.heights] || {})[A];
-            await page.click('[role="dialog"] [role="radiogroup"] >> nth=1 >> [role="radio"] >> nth=0');
-            await settle();
-            r.capOff = ((await cust())[cfg.heights] || {})[A];
-            await page.keyboard.press('Escape');
-            await settle(450);
-            r.focusBack = await focusOn();
+            r.sizeControls = await ev(page, (root) => document.querySelectorAll(`${root} .g-edit-bar :is([role="radio"], [aria-haspopup])`).length, cfg.root);
 
             const second = o1[1];
             await page.focus(`${bar(second)} [data-move="1"]`);
@@ -995,9 +968,7 @@ module.exports = function pages(h) {
             r.eye = await toggle(0, cfg.hidden);
             r.phone = await toggle(1, cfg.mobile);
 
-            // the same layout after a reload: A is L, the second card hidden
-            await page.click(`${bar(A)} [role="radio"]:has-text("L")`);
-            await settle();
+            // the same layout after a reload, the second card hidden
             await page.locator(`${bar(second)} [aria-pressed]`).nth(0).click();
             await settle(300);
             const layout = () => ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid [data-section]`)].map((e) => {
@@ -1012,13 +983,11 @@ module.exports = function pages(h) {
             r.reloaded = await layout();
 
             const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-            const ok = !!r.name && r.L.span === 2 && r.L.tall && !r.L.height && r.L.cell >= 470 + 38
-              && r.S.span === 1 && !r.S.tall && r.sheetTitle.includes(r.name)
-              && r.cols.span === 3 && r.cols.none && r.cap === 2 && !r.capOff && r.focusBack === `dialog|${A}`
+            const ok = !!r.name && r.sizeControls === 0
               && r.move.order[2] === second && r.move.focus === `1|${second}` && same(r.moveBack, o1)
               && r.eye.stored && r.eye.pressed === 'true' && !r.eye.back
               && r.phone.stored && r.phone.pressed === 'true' && !r.phone.back
-              && r.before.split(',').includes(`${A}:2:`) && new RegExp(`(^|,)${second}:\\d:h(,|$)`).test(r.before) && r.before === r.reloaded;
+              && new RegExp(`(^|,)${second}:\\d:h(,|$)`).test(r.before) && r.before === r.reloaded;
             res[`${cfg.page}-desktop`] = { ok, order: o1, ...r };
           } catch (e) {
             res[`${cfg.page}-desktop`] = { ok: false, error: String(e.message).slice(0, 200) };
@@ -1026,21 +995,27 @@ module.exports = function pages(h) {
           await close();
         }
 
-        // the bar covers nothing: default sizes, then with a capped titled card, an L card and a hero sharing a row
+        // the bar covers nothing; sizes stored by an older version leave every card as it is
         for (const device of ['desktop', 'ipad', 'phone']) {
-          for (const [variant, extra] of [['default', {}], ['sized', { [cfg.heights]: { [cfg.card]: 1 }, tallSections: [`${cfg.page}:${cfg.card}`] }]]) {
+          let plain = null;
+          for (const [variant, extra] of [['default', {}], ['stored', { [cfg.spans]: { [cfg.card]: 3 }, [cfg.heights]: { [cfg.card]: 1 }, tallSections: [`${cfg.page}:${cfg.card}`] }]]) {
             const { page, close } = await open(device, 'glas', cfg.path, { customization: extra });
             try {
               await enterEdit(page);
               await page.evaluate(() => window.scrollTo(0, 0));
               await settleAnimations(page);
-              const bars = await ev(page, (root) => document.querySelectorAll(`${root} .overview-grid__cell--editing > .g-size-bar`).length, cfg.root);
+              const bars = await ev(page, (root) => document.querySelectorAll(`${root} .overview-grid__cell--editing > .g-edit-bar`).length, cfg.root);
               const cells = await ev(page, (root) => document.querySelectorAll(`${root} .overview-grid__cell--editing`).length, cfg.root);
               const hits = await barCovers(page, cfg.root);
+              const sizes = await ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid [data-section]`)].map((e) => {
+                const b = e.getBoundingClientRect();
+                return `${e.dataset.section}:${Math.round(b.width)}x${Math.round(b.height)}`;
+              }).join(), cfg.root);
+              plain ??= sizes;
               // none of the older edit controls beside the bar
-              const old = await ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid__cell--editing > :is(.edit-badge, .overview-span-dots, .overview-resize-handle, .section-height-dots, .section-height-handle)`)]
+              const old = await ev(page, (root) => [...document.querySelectorAll(`${root} .overview-grid__cell--editing > .edit-badge`)]
                 .filter((e) => e.getClientRects().length).length, cfg.root);
-              res[`${cfg.page}-${device}-${variant}`] = { ok: bars > 0 && bars === cells && hits.length === 0 && old === 0, bars, cells, hits: hits.slice(0, 6), old };
+              res[`${cfg.page}-${device}-${variant}`] = { ok: bars > 0 && bars === cells && hits.length === 0 && old === 0 && sizes === plain, bars, cells, hits: hits.slice(0, 6), old, ...(sizes === plain ? {} : { plain, sizes }) };
             } catch (e) {
               res[`${cfg.page}-${device}-${variant}`] = { ok: false, error: String(e.message).slice(0, 200) };
             }
@@ -1494,7 +1469,7 @@ module.exports = function pages(h) {
       const res = {};
       const keepPart = (name) => !onlyParts('pagesKeep').length || onlyParts('pagesKeep').includes(name);
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
-        // Room G: the sections; half/full writes the room's span (desktop: the handle is dragged by one column)
+        // Room G: the sections; while arranging one below the other, without a handle for the width (F148)
         if (keepPart('room')) {
           const got = {};
           for (const style of ['glas']) {
@@ -1505,27 +1480,19 @@ module.exports = function pages(h) {
                 await page.locator('.g-edit-capsule:visible').first().click();
                 await sleep(300);
                 await settleAnimations(page);
-                const handle = page.locator('.room-page__section:has([data-entity^="light."]) .room-section__resize-handle').first();
-                await handle.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-                await settleAnimations(page);
-                const hb = await handle.boundingBox();
-                const gw = await ev(page, () => document.querySelector('.room-page__sections').getBoundingClientRect().width);
-                await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
-                await page.mouse.down();
-                for (let k = 1; k <= 5; k++) await page.mouse.move(hb.x + hb.width / 2 - (gw / 2) * (k / 5), hb.y + hb.height / 2);
-                await page.mouse.up();
-                await sleep(300);
-                got[style].spans = (await customization(page)).roomSectionSpans || {};
-                got[style].half = await ev(page, () => document.querySelector('.room-page__section:has([data-entity^="light."])').classList.contains('room-page__section--span-1'));
+                got[style].arranging = await ev(page, () => {
+                  const boxes = [...document.querySelectorAll('.room-page__section')].map((e) => e.getBoundingClientRect());
+                  return { stacked: boxes.length > 3 && boxes.every((b, i) => Math.abs(b.width - boxes[0].width) < 1 && (!i || b.top >= boxes[i - 1].bottom)),
+                    handles: document.querySelectorAll('[class*="resize-handle"]').length };
+                });
               }
             } catch (e) {
               got[style] = { error: String(e.message).slice(0, 160) };
             }
             await close();
           }
-          const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
           const ok = !got.glas.error && got.glas.order.length > 3
-            && (device !== 'desktop' || (same(Object.values(got.glas.spans), [1]) && got.glas.half));
+            && (device !== 'desktop' || (got.glas.arranging.stacked && got.glas.arranging.handles === 0));
           res[`${device}-room-sections`] = { ok, ...got };
         }
 
@@ -2694,7 +2661,7 @@ module.exports = function pages(h) {
         // Scenes Q1–Q4: the hero's figures, the activity, the rooms with their
         // tiles; a tile activates its scene by tap, Enter and Space, then it and the hero say "Aktiv" (as in the app), the
         // others name their devices. Then the tiles in the overview's look (radius 22, at least 64 high, circle 36, name
-        // 15/20 600, the glyph in the ink of its tone, no inline colour), two columns (four in a card two columns wide),
+        // 15/20 600, the glyph in the ink of its tone, no inline colour), two columns,
         // on the page background; the activity's rows with the room below the name, all in view; nothing in the hero cut.
         if (keepPart('scenes')) {
           const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
@@ -2745,7 +2712,7 @@ module.exports = function pages(h) {
             return { steps };
           };
           /** Glas: the tiles (look, tone, columns, on the phone without a surface), the activity's rows and list, the
-           *  hero's stats; `wide` = the living room's card two columns wide. */
+           *  hero's stats. */
           const scenesLook = (page) => ev(page, () => {
             const tok = (n, prop = 'color') => {
               const d = document.createElement('div');
@@ -2804,25 +2771,12 @@ module.exports = function pages(h) {
             await close();
           }
           let look;
-          let wide = null;
           {
             const { page, close } = await open(device, 'glas', '/scenes', { mode });
             try {
               look = await scenesLook(page);
             } catch (e) {
               look = { error: String(e.message).slice(0, 200) };
-            }
-            await close();
-          }
-          if (device === 'desktop') {
-            const { page, close } = await open(device, 'glas', '/scenes', { mode, customization: { sceneSectionSpans: { room_living_room: 2 } } });
-            try {
-              wide = await ev(page, () => {
-                const card = [...document.querySelectorAll('.scene-room-card')].find((c) => c.textContent.includes('Living Room'));
-                return getComputedStyle(card.querySelector('.scene-room-card__grid')).gridTemplateColumns.split(' ').length;
-              });
-            } catch (e) {
-              wide = { error: String(e.message).slice(0, 200) };
             }
             await close();
           }
@@ -2850,16 +2804,14 @@ module.exports = function pages(h) {
             && g.space.sent.join() === 'scene.turn_on {"entity_id":"scene.hallway_away"} {}' && lastUsed(g.space, 'Away Mode')
             && first(g.space).startsWith('Away Mode|Hallway|')
             && st.subs.length === 11 && st.subs.every((x) => /^\d+ Geräte?$/.test(x));
-          const phone = device === 'phone';
           const measured = !!look && !look.error && look.radius === '22px' && look.border === '0px' && look.bg
             && look.h >= 64 && look.circle === '36x36' && look.name === '600 15px/20px' && look.tones
             && look.cols === 2 && look.surface === 'none' && look.gridTop === 50
             && look.feedRows >= 56 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
             && look.edges.join() === '0,0,0' && look.top && !look.feedScrolls && look.feedName
-            && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0
-            && (phone || wide === 4);
-          res[`${device}-scenes`] = { ok: fine && measured, same, glas: g, 
-            errors: [got.glas && got.glas.error].filter(Boolean), look, wide };
+            && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0;
+          res[`${device}-scenes`] = { ok: fine && measured, same, glas: g,
+            errors: [got.glas && got.glas.error].filter(Boolean), look };
         }
 
         // System (as in the native app), under fixed values: the tafel's state, its three rings with their bands (values

@@ -23,7 +23,8 @@ public struct HPHeadSymbol: View {
     public var body: some View {
         // with "Fetter Text" as heavy as the bar's own ×
         let symbol = HPIcon(icon, size: 20, strokeWidth: (prominent ? 2.5 : 2) + (legibility == .bold ? 0.6 : 0))
-            .background { if filled { IconShape(icon).fill(.foreground) } }
+            .background { if filled { IconShape(icon).fill(.foreground).transition(.scale(scale: 0.4).combined(with: .opacity)) } }
+            .hpAnimation(HPMotion.snappy, value: filled)
             .frame(width: 44, height: 44)
             .contentShape(Circle())
         if prominent {
@@ -269,6 +270,7 @@ public struct HPHistoryChart: View {
                 .chartYAxis(.hidden)
                 .chartXScale(domain: time)
                 .chartXAxis(.hidden)
+                .hpDrawsAcross()
                 .hpChartScrub(points, ink: tone.ink) { p in
                     (HPTimeTicks.moment(p.time, days: time.upperBound.timeIntervalSince(time.lowerBound) > 25 * 3600, locale: locale), valueText(p.value))
                 }

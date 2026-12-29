@@ -72,9 +72,9 @@ export function ClimateCard({ entities, rooms, onSeeAll }: ClimateCardProps) {
   }
 
   return (
-    <Card className="climate-card card--scroll-body">
+    <Card className="climate-card">
       <HomeCardHead title={t('home.climate.title')} onOpen={onSeeAll} dialog />
-      <div className="card-scroll-body card-scroll-wrap">
+      <div className="card-scroll-wrap">
         {room && <ClimateControl key={room.entity.entity_id} room={room} />}
         {room && list.length > 1 && (
           <RoomStrip

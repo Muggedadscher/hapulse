@@ -81,6 +81,7 @@ public struct HPRoomCard: View {
                 default: EmptyView()
                 }
             }
+            .hpStateFade(tone)
             .hpShadow(.card)
             .contentShape(shape)
         }
@@ -135,6 +136,8 @@ public struct HPRoomHead: View {
                     }
                     if let status {
                         Text(status).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
+                            .hpCounting(status)
+                            .transition(.opacity)
                     }
                     if stacked, let climate {
                         Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
@@ -145,6 +148,8 @@ public struct HPRoomHead: View {
                     Text(climate).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(climate)
                 }
             }
+            .hpStateFade(tone)
+            .hpStateFade(status == nil)
             .padding(.leading, plain ? 4 : 0)
             .frame(minHeight: 44)
             .contentShape(Rectangle())

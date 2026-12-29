@@ -88,13 +88,10 @@ import Testing
         #expect(HomeGrid.columns(.infinity) == 1)
     }
 
-    @Test func spansComeFromTheWebSettings() {
-        let stored: JSONValue = .object(["energy": 2, "hints": 1, "rooms": 1, "devices": 2, "waste": 9, "security": 0])
-        let ids = ["energy", "hints", "rooms", "devices", "waste", "security", "scenes", "nvr"]
-        #expect(ids.map { HomeGrid.span($0, stored: stored) } == [2, 4, 4, 2, 4, 1, 4, 4])
-        #expect(HomeGrid.span("nvr", stored: .object(["nvr": 1])) == 1)
-        #expect(HomeGrid.span("energy", stored: nil) == 1)
-        #expect(HomeGrid.span("energy", stored: .object(["energy": "x"])) == 1)
+    @Test func fixedWidths() {
+        #expect(HomeSections.ids.filter { HomeGrid.span($0) == HomeGrid.maxColumns } == ["hints", "scenes", "devices", "nvr", "rooms"])
+        #expect(HomeSections.ids.filter { HomeGrid.span($0) == 2 } == ["hero"])
+        #expect(["energy", "climate", "blinds", "security", "waste", "activity"].allSatisfy { HomeGrid.span($0) == 1 })
     }
 
     @Test func cardsCloseUp() {
@@ -108,6 +105,30 @@ import Testing
         let wide = HomeGrid.place([(1, 100), (2, 100), (2, 40), (1, 40)], columns: 2)
         #expect(wide.slots.map(\.y) == [0, 120, 240, 300])
         #expect(HomeGrid.place([], columns: 3).height == 0)
+    }
+
+    /// The security page: head, alarm and cameras are wide, the short lists after them stand beside them.
+    @Test func narrowCardsFillTheGap() {
+        let cards: [(span: Int, height: Double)] = [(2, 200), (2, 100), (4, 300), (1, 120), (2, 80), (1, 60), (1, 60), (1, 400)]
+        let r = HomeGrid.place(cards, columns: 3, fills: true)
+        #expect(r.slots.map(\.column) == [0, 0, 0, 2, 0, 2, 2, 2])
+        // the last one is too high for what is left above the cameras
+        #expect(r.slots.map(\.y) == [0, 220, 340, 0, 660, 140, 220, 660])
+        #expect(r.height == 1060)
+        // one card per row: nothing to fill, the order stays
+        let phone = HomeGrid.place(cards, columns: 1, fills: true), before = HomeGrid.place(cards, columns: 1)
+        #expect(phone.slots == before.slots && phone.height == before.height)
+        #expect(HomeGrid.place([], columns: 3, fills: true).height == 0)
+        // no two cards lie on each other, whatever the columns
+        for columns in 1...4 {
+            let slots = HomeGrid.place(cards, columns: columns, fills: true).slots
+            for (i, a) in slots.enumerated() {
+                #expect(a.column >= 0 && a.column + a.span <= columns)
+                for (j, b) in slots.enumerated() where j > i && a.column < b.column + b.span && b.column < a.column + a.span {
+                    #expect(a.y + cards[i].height + HomeGrid.gap <= b.y || b.y + cards[j].height + HomeGrid.gap <= a.y, "\(columns): \(i) and \(j)")
+                }
+            }
+        }
     }
 
     @Test func roomsStandAlone() {

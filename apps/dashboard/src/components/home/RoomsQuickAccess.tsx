@@ -45,8 +45,8 @@ export function RoomsQuickAccess({ rooms, devices, entities }: RoomsQuickAccessP
   );
 
   return (
-    <div className="rooms-quick-section card--scroll-body">
-      <div className="rooms-quick-list card-scroll-body">
+    <div className="rooms-quick-section">
+      <div className="rooms-quick-list">
         {rooms.map((room) => {
           const summary = withRoomTemperature(roomSummary(room, entities), room, entities, temperatureSources[room.id]);
           const lights = (room.domains['light'] ?? []).filter((id) => !hiddenEntities.includes(id));

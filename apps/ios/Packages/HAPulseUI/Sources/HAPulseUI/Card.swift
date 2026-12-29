@@ -201,7 +201,6 @@ public struct HPListGroup<Content: View>: View {
                 }
             }
         }
-        .hpCapped()
         .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
@@ -264,6 +263,7 @@ public struct HPListRow<Trailing: View>: View {
                     .foregroundStyle((bare ? tone?.ink : tone?.glyph) ?? AnyShapeStyle(.glas(.label2)))
                 }
                 .frame(width: 32, height: 32)
+                .hpStateFade(tone)
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 1) {

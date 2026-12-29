@@ -268,7 +268,7 @@ struct SettingsDetail: View {
             .accessibilityAddTraits(.isHeader)
             .overlay(alignment: .leading) {
                 if scope != nil {
-                    Button { withAnimation(.snappy) { nav.deviceScope = nil } } label: {
+                    Button { HPMotion.run(.snappy) { nav.deviceScope = nil } } label: {
                         HPHeadSymbol("lucide.chevron-left")
                     }
                     .buttonStyle(HPPressButtonStyle(scale: 0.94, pointer: .circle))

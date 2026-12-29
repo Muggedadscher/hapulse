@@ -23,7 +23,6 @@ enum LastOverview {
 /// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
 struct OverviewPlaceholder: View {
     @Environment(AppModel.self) private var model
-    @Environment(HomeSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.hpScene) private var hpScene
@@ -48,7 +47,7 @@ struct OverviewPlaceholder: View {
         .accessibilityIdentifier("hp.home.start")
     }
 
-    private var hero: Int { HomeGrid.span("hero", stored: session.settings.customization["homeSectionSpans"]) }
+    private var hero: Int { HomeGrid.span("hero") }
 
     private var chips: some View {
         // wider than the page like the real row, which scrolls

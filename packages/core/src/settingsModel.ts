@@ -36,49 +36,45 @@ export interface CustomizationSettings {
   hiddenSections: string[];
   /** Per-room section display order: areaId → ordered section keys */
   roomSectionOrder: Record<string, string[]>;
-  /**
-   * Per-room section column span on the room page's 2-column grid, keyed by
-   * `${areaId}:${sectionKey}`. 1 = half width, 2 = full width (the default when
-   * unset). Lets a user narrow individual room sections like the other pages.
-   */
+  /** [fork] Section widths once set on the room page, keyed by `${areaId}:${sectionKey}`. No effect since F148. */
   roomSectionSpans: Record<string, number>;
   /** Ordered navigation item ids (sidebar + mobile tabs). */
   navOrder: string[];
   /** Navigation item ids that are hidden. */
   hiddenNav: string[];
-  /** Per-section column span overrides on the home overview grid (1–4). */
+  /** [fork] Card widths once set on the home overview grid. No effect since F148: sizes are fixed. */
   homeSectionSpans: Record<string, number>;
-  /** Per-section max-height level on the home overview grid (0 = no cap, 1–4). */
+  /** [fork] Card heights once set on the home overview grid. No effect since F148. */
   homeSectionHeights: Record<string, number>;
   /** Ordered Automations section ids (hero, activity, cat_*). */
   automationSectionOrder: string[];
   /** Automation section ids that are hidden. */
   hiddenAutomationSections: string[];
-  /** Per-section column span overrides on the automations grid (1–4). */
+  /** [fork] Card widths once set on the automations grid. No effect since F148: sizes are fixed. */
   automationSectionSpans: Record<string, number>;
-  /** Per-section max-height level on the automations grid (0 = no cap, 1–4). */
+  /** [fork] Card heights once set on the automations grid. No effect since F148. */
   automationSectionHeights: Record<string, number>;
   /** Ordered Scenes section ids (hero, activity, room_*). */
   sceneSectionOrder: string[];
   /** Scene section ids that are hidden. */
   hiddenSceneSections: string[];
-  /** Per-section column span overrides on the scenes grid (1–4). */
+  /** [fork] Card widths once set on the scenes grid. No effect since F148: sizes are fixed. */
   sceneSectionSpans: Record<string, number>;
-  /** Per-section max-height level on the scenes grid (0 = no cap, 1–4). */
+  /** [fork] Card heights once set on the scenes grid. No effect since F148. */
   sceneSectionHeights: Record<string, number>;
   /** Ordered Music page section ids (now_playing, other_players, zones). */
   musicSectionOrder: string[];
   /** Music section ids that are hidden. */
   hiddenMusicSections: string[];
-  /** Per-section column span overrides on the music grid (1–4). */
+  /** [fork] Card widths once set on the music grid. No effect since F148: sizes are fixed. */
   musicSectionSpans: Record<string, number>;
   /** Ordered Security page section ids. */
   securitySectionOrder: string[];
   /** Security section ids that are hidden. */
   hiddenSecuritySections: string[];
-  /** Per-section column span overrides on the security grid (1–4). */
+  /** [fork] Card widths once set on the security grid. No effect since F148: sizes are fixed. */
   securitySectionSpans: Record<string, number>;
-  /** Per-section max-height level on the security grid (0 = no cap, 1–4). */
+  /** [fork] Card heights once set on the security grid. No effect since F148. */
   securitySectionHeights: Record<string, number>;
   /** The former switch "Bearbeiten": no effect since 2026-12-22, kept for older versions. */
   editingEnabled: boolean;
@@ -86,17 +82,17 @@ export interface CustomizationSettings {
   systemSectionOrder: string[];
   /** System section ids that are hidden. */
   hiddenSystemSections: string[];
-  /** Per-section column span overrides on the system grid (1–4). */
+  /** [fork] Card widths once set on the system grid. No effect since F148: sizes are fixed. */
   systemSectionSpans: Record<string, number>;
-  /** Per-section max-height level on the system grid (0 = no cap, 1–4). */
+  /** [fork] Card heights once set on the system grid. No effect since F148. */
   systemSectionHeights: Record<string, number>;
   /** Ordered Energy page section ids (hero, usage, devices, solar, water, gas). */
   energySectionOrder: string[];
   /** Energy section ids that are hidden. */
   hiddenEnergySections: string[];
-  /** Per-section column span overrides on the energy grid (1–4). */
+  /** [fork] Card widths once set on the energy grid. No effect since F148: sizes are fixed. */
   energySectionSpans: Record<string, number>;
-  /** Per-section max-height level on the energy grid (0 = no cap, 1–4). */
+  /** [fork] Card heights once set on the energy grid. No effect since F148. */
   energySectionHeights: Record<string, number>;
   /**
    * Section ids hidden on MOBILE ONLY (still shown on desktop/larger screens),
@@ -156,7 +152,7 @@ export interface CustomizationSettings {
   nvrSectionMigrated: boolean;
   /** Same one-time placement for the home hints (first). */
   hintsSectionMigrated: boolean;
-  /** Glas S/M/L: sections drawn "taller" (L), as `<page>:<section>` (core `tallKey`). Read in Glas ≥ 900 px only. */
+  /** [fork] Cards once set to L, as `<page>:<section>`. No effect since F148: sizes are fixed. */
   tallSections: string[];
   /** One-time sidebar reorder to Overview, Rooms, NVR, Pool, rest (see `migrateNavOrderV2`). */
   navOrderV2Migrated: boolean;

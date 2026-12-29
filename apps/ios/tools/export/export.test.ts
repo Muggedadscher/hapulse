@@ -1584,7 +1584,7 @@ describe('iOS export', () => {
         if (r(25) === 0) points.push({ t: t - 120_000, v });
       }
       const nowMs = t + r(3) * 3_600_000 * (r(2) ? 1 : 0.2);
-      const opts = r(3) ? {} : { minSwing: pick([1, 2, 5]), minRestMs: pick([0, 600_000, 7_200_000]) };
+      const opts = r(3) ? {} : { minSwing: pick([1, 2, 5]), minRestMs: pick([0, 600_000, 7_200_000]), minPauseMs: pick([1_800_000, 7_200_000, 86_400_000]) };
       phases.push({ points: points.map((p) => ({ t: p.t, v: Number.isFinite(p.v) ? p.v : 'NaN' })), now: nowMs, opts, phases: core.batteryPhases(points, nowMs, opts) });
     }
     // the series combined (two batteries by capacity) and the demo's days

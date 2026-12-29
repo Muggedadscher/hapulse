@@ -14,7 +14,7 @@ Tagesbalken nach Apple Einstellungen → Batterie (Balken antippen zeigt die Stu
 | Zeile: Name, letzter Lauf, Schalter ohne Rückfrage, deaktiviert blasser | gleich |
 | Kein Treffer, noch nie gelaufen | gleich, dazu „Filter zurücksetzen“ |
 | Gespeicherte Reihenfolge und ausgeblendete Karten (auch „nur auf dem Handy“) | gleich |
-| Bearbeiten (nur Admins): Reihenfolge, S/M/L, ausblenden, am Telefon ausblenden | gleich, dazu Karten ziehen; das Fenster „⋯“ (Spalten 1–4, Höhe begrenzen) fehlt wie auf den anderen Seiten |
+| Bearbeiten (nur Admins): Reihenfolge, ausblenden, am Telefon ausblenden; Größen sind fest (F148) | gleich, dazu Karten ziehen |
 
 **Seit F114 (24.12.2026) folgt das Web der App.** Was unten als Unterschied steht, war der Stand davor; was heute noch
 anders ist, steht in `docs/GLEICHSTAND.md` → „Automationen“.

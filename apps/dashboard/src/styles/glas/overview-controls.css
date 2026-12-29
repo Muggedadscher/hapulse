@@ -7,7 +7,7 @@
   container: g-octl / inline-size;
 }
 
-:root[data-style='glas'] .home-page :is(.climate-card, .blinds-card):not(.overview-grid__cell[class*='section-h-'] *) {
+:root[data-style='glas'] .home-page :is(.climate-card, .blinds-card) {
   max-height: none;
 }
 
@@ -421,10 +421,6 @@
 
 :root[data-style='glas'] .g-strip::-webkit-scrollbar {
   display: none;
-}
-
-:root[data-style='glas'] .g-tall .g-strip {
-  flex-wrap: wrap;
 }
 
 :root[data-style='glas'] .g-strip__chip {

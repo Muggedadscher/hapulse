@@ -488,6 +488,8 @@ eingebetteten `LightCard` wird in Glas per CSS ausgeblendet, **Farbtemperatur un
 
 ### 2.16 Größen S/M/L im Bearbeiten-Modus (SPEC4 Punkt 16)
 
+> Überholt seit F148 (Entscheid Jannick 29.12.2026): Größen lassen sich nicht mehr einstellen, siehe GLAS-DESIGN §7.32.
+
 `components/glas/SizePicker.tsx` (Segment S/M/L) + `components/glas/SizeFineTuneSheet.tsx` („⋯ Anpassen“: die
 klassischen Werte Spalten 1–4 und Höhendeckel aus/180/280/400/560).
 
@@ -1036,7 +1038,7 @@ Spätere Etappen analog („Glas: schwebende Tab-Leiste und Seitenleiste“, „
 | E2 | Glas-Stärke GLOBAL (Admin). „Transparenz reduzieren“ folgt derselben Regel → GLOBAL (Admin), kein Geräte-Schalter. `prefers-contrast: more` greift weiterhin automatisch pro Gerät (Systemeinstellung, kein App-Schalter). |
 | E3 | Neue Inhalte (**Hinweise**, **„Aktiv“ bei Szenen**, **Netz/Solar-Balken** + PV-Ertrag) kommen in **beide Stile**. Hinweise = normale, ausblendbare Home-Sektion. |
 | E4, E5, E7, E10, E14, E16 | Empfehlung übernommen (Hinweis-Tabelle §2.11 mit Tür ≥ 10 min, ohne Batterien; Szenen-Heuristik; Sheets als Eigenbau; feste Seitenleisten-Gruppen; Farbwelten in Glas aus, Akzent iOS-Orange; Inspector ab 1100 px). Bei Unklarheit im Detail kurz beim User nachfragen. |
-| E6 | **L = 2 Spalten + höher.** S = 1 Spalte, M = 2 Spalten; feinere Werte bleiben über „⋯ Anpassen“ erhalten. |
+| E6 | **Überholt (29.12.2026, F148): feste Größen, nichts einzustellen.** Davor: L = 2 Spalten + höher, S = 1 Spalte, M = 2 Spalten; feinere Werte bleiben über „⋯ Anpassen“ erhalten. |
 | E8 | Hauptraum-Karte **immer schlicht** (Glas-3-Kopf, kein Verlauf), **auch wenn in HA ein Raumbild gesetzt ist — kein Raumbild in Glas.** Lichtkacheln wie Empfehlung (Glas-Darstellung derselben Raumlichter). |
 | E9 | Netz/Solar in beiden Stilen (folgt aus E3). |
 | E11 | Ausrollen: „Glas (Vorschau)“ **nur für HA-Admins sichtbar**, bis die wichtigsten Etappen fertig sind. (Endete mit Etappe 7, K111.) |
