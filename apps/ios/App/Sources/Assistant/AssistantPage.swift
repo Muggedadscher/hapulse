@@ -278,6 +278,7 @@ private struct AssistantConversation: View {
 
     /// A question and its answer come up from the field, as in Messages.
     static let rise = AnyTransition.offset(y: 32).combined(with: .opacity)
+    private static let end = "end"
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -290,6 +291,8 @@ private struct AssistantConversation: View {
                     }
                 }
                 .modifier(AssistantColumn())
+                // its own height: the frame below offers a height, and long answers were cut to one line to fit in it
+                .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
                     tallest = CGSize(width: size.width, height: size.width == tallest.width ? max(size.height, tallest.height) : size.height)
                 }
@@ -299,6 +302,7 @@ private struct AssistantConversation: View {
                 .hpAnimation(HPMotion.smooth, value: chat.messages.map(\.id))
                 // a proposal comes, is approved and carried out: its card and what is around it move along
                 .hpRowsMove(chat.proposals.mapValues(\.status))
+                .id(Self.end)
             }
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
@@ -307,9 +311,10 @@ private struct AssistantConversation: View {
             } action: { _, new in room = new }
             .onChange(of: chat.messages.last) { old, last in
                 guard let last else { return }
+                // to the very end, below the last message: from there the scroll view keeps it above the keyboard;
                 // to a new message in one move, along with an answer that grows in small steps
                 let motion = old?.id == last.id ? Animation.easeOut(duration: 0.2) : HPMotion.smooth
-                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(last.id, anchor: .bottom) }
+                withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(Self.end, anchor: .bottom) }
             }
         }
     }
@@ -345,8 +350,9 @@ struct AssistantMessageView: View {
                         Text(words).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(words)
                     }
                     .accessibilityIdentifier("hp.assistant.working")
+                    .transition(HPMotion.swap)
                 } else if !message.text.isEmpty {
-                    AssistantMarkdownView(text: message.text)
+                    AssistantMarkdownView(text: message.text).transition(HPMotion.swap)
                 }
                 if message.status == .error, let p = message.problem, !waiting {
                     Text(l.t(p.key)).hpText(.footnote)
@@ -360,6 +366,7 @@ struct AssistantMessageView: View {
                             guard let service else { return }
                             Task { await chat.decide(id, approve: approve, via: service) }
                         }
+                        .transition(HPMotion.swap)
                     }
                 }
             }
