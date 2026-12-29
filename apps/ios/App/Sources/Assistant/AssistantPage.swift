@@ -275,11 +275,6 @@ private struct AssistantConversation: View {
     @State private var room: CGFloat = 0
     /// The conversation at its highest, at this width.
     @State private var tallest = CGSize.zero
-    /// What covers the bottom: the field, and the keyboard while it is up.
-    @State private var foot: CGFloat = 0
-    /// The newest message is in view: it stays there when the keyboard comes. Scrolled up to read, the place stays.
-    @State private var atEnd = true
-    @State private var touched = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// A question and its answer come up from the field, as in Messages.
@@ -315,33 +310,25 @@ private struct AssistantConversation: View {
             .onScrollGeometryChange(for: CGFloat.self) {
                 max(0, $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom)
             } action: { _, new in room = new }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { foot = $0 }
+            // At its end the scroll view keeps the newest message above the keyboard itself, along with the keyboard's
+            // movement. A pull at a short conversation can leave it a third of a point beside the end, and then it does
+            // not: put it back while it rests, nobody sees that. `containerSize` is without the insets, the offset starts
+            // at minus the upper one.
             .onScrollPhaseChange { _, phase, context in
-                touched = phase == .tracking || phase == .interacting
                 guard phase == .idle else { return }
                 let g = context.geometry
-                // `containerSize` is without the insets, the offset starts at minus the upper one: 0 at the very end
-                atEnd = g.contentSize.height - g.contentOffset.y - g.containerSize.height - g.contentInsets.top < 24
+                let end = max(-g.contentInsets.top, g.contentSize.height - g.containerSize.height - g.contentInsets.top)
+                let off = abs(end - g.contentOffset.y)
+                if off > 0.01, off < 1 { proxy.scrollTo(Self.end, anchor: .bottom) }
             }
-            // the scroll view does this itself, but not when a pull left it a third of a point beside its end
-            .onChange(of: room) { old, new in if new < old { keepEnd(proxy) } }
-            .onChange(of: foot) { old, new in if new > old { keepEnd(proxy) } }
             .onChange(of: chat.messages.last) { old, last in
                 guard let last else { return }
                 // to the very end, below the last message: from there the scroll view keeps it above the keyboard;
                 // to a new message in one move, along with an answer that grows in small steps
                 let motion = old?.id == last.id ? Animation.easeOut(duration: 0.2) : HPMotion.smooth
                 withAnimation(reduceMotion ? nil : motion) { proxy.scrollTo(Self.end, anchor: .bottom) }
-                atEnd = true
             }
         }
-    }
-
-    /// The keyboard takes room: the newest message stays above it, unless a finger is moving the conversation.
-    /// Without an animation of its own, which would run against the keyboard's.
-    private func keepEnd(_ proxy: ScrollViewProxy) {
-        guard atEnd, !touched else { return }
-        proxy.scrollTo(Self.end, anchor: .bottom)
     }
 }
 
