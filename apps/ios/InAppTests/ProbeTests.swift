@@ -69,9 +69,7 @@ final class ProbeTests: XCTestCase {
         for scene in ["catalog", "shell", "pool", "sheet", "chip", "room", "settings"] {
             timed("start \(scene)") { TestRestart.start(["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light"]) }
             timed("run") { Clock.run(2) }
-            Tree.trace = scene == "catalog" ? { [self] in note($0) } : nil
             let text = timed("tree") { Tree.dump() }
-            Tree.trace = nil
             try text.write(to: dir.appendingPathComponent("tree-\(scene).txt"), atomically: true, encoding: .utf8)
             let shot = timed("shot") { Shot.take() }
             try shot.pngData()?.write(to: dir.appendingPathComponent("inapp-\(scene).png"))
@@ -83,7 +81,7 @@ final class ProbeTests: XCTestCase {
         TestRestart.start(["-hp-scene", "pool", "-hp-locale", "de", "-hp-scheme", "light"])
         Clock.run(2)
         let mid = CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY)
-        timed("swipe") { Touch.drag(CGPoint(x: mid.x, y: mid.y + 150), CGPoint(x: mid.x, y: mid.y - 150), hold: 0, speed: 800, rest: 0.1) }
+        timed("swipe") { Touch.drag(CGPoint(x: mid.x, y: mid.y + 250), CGPoint(x: mid.x, y: mid.y - 250), hold: 0, speed: 800, rest: 0.1) }
         Clock.run(1)
         try Shot.take().pngData()?.write(to: dir.appendingPathComponent("finger-swiped.png"))
         Tree.wake()

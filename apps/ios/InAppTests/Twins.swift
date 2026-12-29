@@ -71,6 +71,13 @@ class XCUIElement: NSObject {
         return true
     }
 
+    func waitForNonExistence(timeout: TimeInterval) -> Bool {
+        if !exists { return true }
+        guard Clock.until(timeout, { !exists }) else { return false }
+        Still.wait()
+        return true
+    }
+
     // MARK: looking further
 
     func descendants(matching type: ElementType) -> XCUIElementQuery {
@@ -292,6 +299,7 @@ final class XCUIApplication: XCUIElement {
     var state: State { UIApplication.shared.applicationState == .active ? .runningForeground : .runningBackground }
 
     init() {
+        Witness.start()
         super.init("app") { Node.app() }
     }
     /// Another app cannot be read from here: such a test stays with XCUITest.
@@ -366,6 +374,28 @@ enum Stop {
     static func now() -> Never {
         NSException(name: .init("HPTestStopped"), reason: "stopped after the recorded failure").raise()
         fatalError("not reached")
+    }
+}
+
+/// Picture and tree of the app at the moment of every failure, and how long each test took.
+final class Witness: NSObject, XCTestObservation {
+    private static let one = Witness()
+    @MainActor private static var on = false
+    @MainActor static func start() {
+        guard !on else { return }
+        on = true
+        XCTestObservationCenter.shared.addTestObserver(one)
+    }
+    func testCase(_ test: XCTestCase, didRecord issue: XCTIssue) {
+        let name = test.name.filter { $0.isLetter || $0.isNumber }
+        let said = issue.compactDescription + " " + String(describing: issue.sourceCodeContext.location)
+        MainActor.assumeIsolated {
+            guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
+            let base = URL(fileURLWithPath: dir).appendingPathComponent("fail-\(name)-\(Int(Date().timeIntervalSince1970))")
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            try? Shot.take().pngData()?.write(to: base.appendingPathExtension("png"))
+            try? (said + "\n" + Tree.dump()).write(to: base.appendingPathExtension("txt"), atomically: true, encoding: .utf8)
+        }
     }
 }
 

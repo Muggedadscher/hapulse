@@ -25,11 +25,9 @@ final class Node {
         value = Tree.text(object, "accessibilityValue")
         traits = object.accessibilityTraits
         automation = Tree.number(object, "_accessibilityAutomationType") ?? 0
-        if let view = object as? UIView, !view.isAccessibilityElement {
-            frame = view.convert(view.bounds, to: nil)
-        } else {
-            frame = object.accessibilityFrame
-        }
+        let r = (object as? UIView).flatMap { $0.isAccessibilityElement ? nil : $0.convert($0.bounds, to: nil) } ?? object.accessibilityFrame
+        // elements out of sight say "nowhere": infinite or not a number
+        frame = [r.minX, r.minY, r.width, r.height].allSatisfy({ $0.isFinite && abs($0) < 1e6 }) ? r : .zero
     }
 
     func adopt(_ nodes: [Node]) { children = nodes }
@@ -55,15 +53,12 @@ final class Node {
 
     var line: String {
         let name = String(describing: type(of: object)).prefix(60)
-        return "\(String(repeating: " ", count: depth))\(name) t\(traits.rawValue) a\(automation) id='\(identifier)' label='\(label)' value='\(value ?? "-")' \(Tree.short(frame))"
+        return "\(String(repeating: " ", count: depth))\(name) t\(traits.rawValue) a\(automation) u\(Tree.number(object, "_accessibilityUserTestingElementType") ?? -1) id='\(identifier)' label='\(label)' value='\(value ?? "-")' \(Tree.short(frame))"
     }
 }
 
 @MainActor
 enum Tree {
-    /// Told of every element before it is read (to find the one that ends the process).
-    static var trace: ((String) -> Void)?
-
     static var windows: [UIWindow] {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             .filter { !$0.isHidden && $0.alpha > 0.01 }.sorted { $0.windowLevel < $1.windowLevel }
@@ -88,7 +83,6 @@ enum Tree {
     }
 
     static func children(_ object: NSObject) -> [NSObject] {
-        trace?("\(type(of: object))")
         if object.accessibilityElementsHidden { return [] }
         if let view = object as? UIView, view.isHidden || view.alpha < 0.01 { return [] }
         if let list = object.accessibilityElements, !list.isEmpty { return list.compactMap { $0 as? NSObject } }
