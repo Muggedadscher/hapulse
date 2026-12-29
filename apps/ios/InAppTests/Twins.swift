@@ -20,8 +20,8 @@ struct XCUIGestureVelocity {
 @MainActor
 class XCUIElement: NSObject {
     enum ElementType: UInt {
-        case any = 0, other = 1, window = 4, alert = 7, button = 9, navigationBar = 21, slider = 34, pickerWheel = 38, switchType = 40,
-             segmentedControl = 39, image = 43, searchField = 45, scrollView = 46, staticText = 48, textField = 49, secureTextField = 50
+        case any = 0, other = 1, window = 4, alert = 7, button = 9, navigationBar = 21, slider = 33, pickerWheel = 39, switchType = 40,
+             segmentedControl = 37, image = 43, searchField = 45, scrollView = 46, staticText = 48, textField = 49, secureTextField = 50
     }
     fileprivate let find: () -> Node?
     fileprivate let words: String
@@ -379,7 +379,7 @@ enum Stop {
 
 /// Picture and tree of the app at the moment of every failure, and how long each test took.
 final class Witness: NSObject, XCTestObservation {
-    private static let one = Witness()
+    nonisolated(unsafe) private static let one = Witness() // holds nothing, registered from the main thread
     @MainActor private static var on = false
     @MainActor static func start() {
         guard !on else { return }
@@ -420,14 +420,21 @@ extension Node {
 private enum Kind {
     static func matches(_ n: Node, _ type: XCUIElement.ElementType) -> Bool {
         if type == .any { return true }
+        // iOS calls the alert's view a group (3); XCUITest tells alert and action sheet apart
+        if type == .alert { return ((n.object as? UIView)?.next as? UIAlertController)?.preferredStyle == .alert }
+        // a button with a menu says pop-up button (14), a SwiftUI switch says toggle (41): button and switch for XCUITest
+        if type == .button, n.automation == 14 { return true }
+        if type == .switchType, n.automation == 41 { return true }
+        // iOS calls a window an application (2)
+        if type == .window { return n.object is UIWindow }
         if n.automation > 1 { return n.automation == Int(type.rawValue) }
         let t = n.traits.rawValue
         let toggle = t & (1 << 53) != 0
         switch type {
         case .any: return true
+        case .window: return false // above
         case .other: return false
-        case .window: return n.object is UIWindow
-        case .alert: return n.object is UIView && String(describing: Swift.type(of: n.object)).contains("AlertControllerView")
+        case .alert: return false // above
         case .navigationBar: return n.object is UINavigationBar
         case .scrollView: return n.object is UIScrollView
         case .segmentedControl: return n.object is UISegmentedControl
@@ -454,8 +461,8 @@ private enum Kind {
     static func hittable(_ n: Node) -> Bool {
         let p = point(n)
         guard n.frame.width > 0, n.frame.height > 0, UIScreen.main.bounds.contains(p) else { return false }
-        var up: Node? = n
-        while let u = up, !(u.object is UIWindow) { up = u.parent }
+        var up: Node.Up? = Node.Up(n.object, n.up)
+        while let u = up, !(u.object is UIWindow) { up = u.next }
         guard let window = up?.object as? UIWindow, Touch.hit(p) === window else { return false }
         // what lies there for VoiceOver: this element, something in it or what holds it
         let there = Tree.at(p, window)
@@ -464,8 +471,8 @@ private enum Kind {
         var inside = false
         n.walk { if $0.object === there { inside = true } }
         if inside { return true }
-        up = n.parent
-        while let u = up { if u.object === there { return true }; up = u.parent }
+        up = n.up
+        while let u = up { if u.object === there { return true }; up = u.next }
         return false
     }
 

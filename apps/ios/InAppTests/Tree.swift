@@ -5,8 +5,14 @@ import UIKit
 /// What VoiceOver and XCUITest see of the app, read inside the app: accessibility elements with their containers.
 @MainActor
 final class Node {
+    /// What holds an element, up to its window. Not the nodes themselves: a node that a query hands out outlives its tree.
+    final class Up {
+        let object: NSObject
+        let next: Up?
+        init(_ object: NSObject, _ next: Up?) { (self.object, self.next) = (object, next) }
+    }
     let object: NSObject
-    weak var parent: Node?
+    let up: Up?
     private(set) var children: [Node] = []
     let identifier: String
     let label: String
@@ -18,7 +24,7 @@ final class Node {
 
     init(_ object: NSObject, parent: Node?) {
         self.object = object
-        self.parent = parent
+        up = parent.map { Up($0.object, $0.up) }
         depth = (parent?.depth ?? -1) + 1
         identifier = Tree.text(object, "accessibilityIdentifier") ?? ""
         label = Tree.text(object, "accessibilityLabel") ?? ""
@@ -39,8 +45,9 @@ final class Node {
             node.grow(&seen)
             children.append(node)
         }
-        // a window or sheet that covers all others hides its siblings from VoiceOver
-        if let modal = children.last(where: { $0.object.accessibilityViewIsModal }) { children = [modal] }
+        // a window or sheet that covers all others hides its siblings from VoiceOver; the dimmed ground beside a sheet says
+        // the same of itself, but the sheet is its sibling and stays
+        if let modal = children.last(where: { $0.object.accessibilityViewIsModal && $0.identifier != "PopoverDismissRegion" }) { children = [modal] }
     }
 
     /// This element and everything in it, in the order of the tree.

@@ -4,13 +4,18 @@ import UIKit
 /// processes draw (keyboard, system alerts).
 @MainActor
 enum Shot {
+    /// Without iOS's window for text selection and keyboard: from its first use on it draws black over all others.
+    private static var windows: [UIWindow] {
+        Tree.windows.filter { !String(describing: type(of: $0)).contains("TextEffectsWindow") }
+    }
+
     static func take(after: Bool = true) -> UIImage {
         let screen = Tree.windows.first?.windowScene?.screen ?? UIScreen.main
         let format = UIGraphicsImageRendererFormat(for: screen.traitCollection)
         format.scale = screen.scale
         format.opaque = true
         return UIGraphicsImageRenderer(bounds: screen.bounds, format: format).image { _ in
-            for window in Tree.windows { window.drawHierarchy(in: window.frame, afterScreenUpdates: after) }
+            for window in windows { window.drawHierarchy(in: window.frame, afterScreenUpdates: after) }
         }
     }
 
@@ -21,7 +26,7 @@ enum Shot {
         format.scale = 0.5
         format.opaque = true
         let image = UIGraphicsImageRenderer(bounds: screen.bounds, format: format).image { _ in
-            for window in Tree.windows { window.drawHierarchy(in: window.frame, afterScreenUpdates: false) }
+            for window in windows { window.drawHierarchy(in: window.frame, afterScreenUpdates: false) }
         }
         return image.cgImage?.dataProvider?.data as Data? ?? Data()
     }
