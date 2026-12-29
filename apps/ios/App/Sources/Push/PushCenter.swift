@@ -38,7 +38,7 @@ final class PushCenter: NSObject {
     /// The demo's last ring, so that its notification says who has opened the door.
     @ObservationIgnored private var demoRing: PushSample?
     @ObservationIgnored private var asking = false
-    @ObservationIgnored private let scene = LaunchOptions.current.scene != nil
+    @ObservationIgnored private var scene = LaunchOptions.current.scene != nil
 
     /// This build may receive notifications from Apple, and has Apple's permission for those that ring in silent mode
     /// (`HP_PUSH`, `HP_CRITICAL` in project.yml).
@@ -53,6 +53,15 @@ final class PushCenter: NSObject {
     }
 
     // MARK: start
+
+    #if DEBUG
+    /// A new start inside the same process (`TestRestart`).
+    func restart() {
+        scene = LaunchOptions.current.scene != nil
+        permission = LaunchOptions.current.scene == nil ? .unasked : LaunchOptions.current.push ?? .allowed
+        (demo, demoRing, way, asking) = (nil, nil, nil, false)
+    }
+    #endif
 
     /// Before the first window: a notification can start the app.
     func start(_ app: AppController, _ localizer: Localizer) {

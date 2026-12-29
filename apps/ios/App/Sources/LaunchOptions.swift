@@ -72,13 +72,20 @@ struct LaunchOptions {
 
     /// `-hp-drag off`: no card of the overview and the scenes page can be dragged (`cardsReorderable`). For the UI tests that
     /// open a context menu there, never for one that edits.
-    static let dragOff: Bool = {
-        let args = ProcessInfo.processInfo.arguments
-        guard let i = args.firstIndex(of: "-hp-drag"), i + 1 < args.count else { return false }
-        return args[i + 1] == "off"
-    }()
+    static var dragOff: Bool {
+        guard let i = arguments.firstIndex(of: "-hp-drag"), i + 1 < arguments.count else { return false }
+        return arguments[i + 1] == "off"
+    }
 
-    static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
+    static var current: LaunchOptions { parse(arguments) }
+
+    /// The process's arguments, or those of the test that runs inside the app (`TestRestart`).
+    private static var arguments: [String] {
+        #if DEBUG
+        if let args = TestRestart.arguments { return args }
+        #endif
+        return ProcessInfo.processInfo.arguments
+    }
 
     static func parse(_ args: [String]) -> LaunchOptions {
         func value(_ name: String) -> String? {

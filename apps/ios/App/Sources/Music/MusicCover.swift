@@ -164,7 +164,7 @@ struct MusicBars: View {
     let color: AnyShapeStyle
     var height: CGFloat = 18
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private static let screenshot = LaunchOptions.current.scene != nil
+    private static var screenshot: Bool { LaunchOptions.current.scene != nil }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion || Self.screenshot)) { context in

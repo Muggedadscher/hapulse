@@ -191,7 +191,30 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse.uitests
         GENERATE_INFOPLIST_FILE: YES
+  # The UI tests a second time, inside the app (trial, see README): same file, other way to look and touch.
+  HAPulseInAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - InAppTests
+    dependencies:
+      - target: HAPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.schleerag.hapulse.inapptests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) HP_IN_APP"
 schemes:
+  HAPulseInApp:
+    build:
+      targets:
+        HAPulse: all
+        HAPulseInAppTests: [test]
+    test:
+      commandLineArguments:
+        "-hp-scene catalog": true
+      targets:
+        - HAPulseInAppTests
   HAPulse:
     build:
       targets:

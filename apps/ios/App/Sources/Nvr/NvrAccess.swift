@@ -37,9 +37,14 @@ enum NvrAccess {
     }
 
     #if DEBUG
-    private static let look = LaunchOptions.current.nvr.flatMap(DemoSentinel.Look.init(rawValue:))
-    private static let demo = look.map {
-        SentinelClient(origin: "https://192.0.2.7:10443", token: "demo", http: DemoSentinel(look: $0))
+    private static var look: DemoSentinel.Look? { LaunchOptions.current.nvr.flatMap(DemoSentinel.Look.init(rawValue:)) }
+    private static var demo: SentinelClient? { drawn }
+    private static var drawn: SentinelClient? = make()
+    private static func make() -> SentinelClient? {
+        look.map { SentinelClient(origin: "https://192.0.2.7:10443", token: "demo", http: DemoSentinel(look: $0)) }
     }
+
+    /// A new start inside the same process (`TestRestart`).
+    static func restart() { drawn = make() }
     #endif
 }

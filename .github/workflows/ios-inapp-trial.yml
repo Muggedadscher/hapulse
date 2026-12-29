@@ -1,0 +1,54 @@
+# [fork] Trial (branch only): the app's UI tests inside the app instead of through XCUITest. Goes away with the trial.
+name: iOS in-app trial
+on:
+  push:
+    branches: ["claude/project-thread-kus82d"]
+    paths: ["apps/ios/**", ".github/workflows/ios-inapp-trial.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: ios-inapp-trial
+  cancel-in-progress: true
+jobs:
+  trial:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      XCODEGEN_VERSION: "2.46.0"
+      XCODEGEN_SHA256: "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tools
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes; sysctl hw.ncpu hw.memsize
+          curl -fsSL -o /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  /tmp/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          echo "/tmp/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Build
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          mkdir -p build out
+          xcodegen generate
+          UDID=$(scripts/sim-boot.sh 'iPhone 17 Pro')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project HAPulse.xcodeproj -scheme HAPulseInApp -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/build.log | grep -E "error:|warning: var|BUILD|failed" || { tail -60 build/build.log; exit 1; }
+          grep -q "TEST BUILD SUCCEEDED" build/build.log
+      - name: In-app tests
+        working-directory: apps/ios
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/apps/ios/out
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project HAPulse.xcodeproj -scheme HAPulseInApp -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/inapp.log | grep -E "PROBE|error:|Test Case|passed|failed|crash" | tail -200
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: trial
+          path: |
+            apps/ios/out
+            apps/ios/build/build.log
+          retention-days: 7
