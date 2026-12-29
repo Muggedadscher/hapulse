@@ -15,9 +15,10 @@ cd "$(dirname "$0")/.." || exit 2
 WHAT=${1:-build}
 WHICH=${2:-testScenes,testPoolManual,testPoolUnreachable,testSecurityPage,testAvatarMenu,testScenesPage,testOverviewEdit,testSystemPage}
 SIM=${SIM:-iPhone 17 Pro}
+MIN=${MIN:-19} # GB that stay free for the other runs on this Mac
 if pgrep -x xcodebuild >/dev/null; then echo "another xcodebuild is running, not started" >&2; exit 3; fi
 FREE=$(df -g . | awk 'NR==2 {print $4}')
-if [ "$FREE" -lt 15 ]; then echo "only $FREE GB free, not started" >&2; exit 3; fi
+if [ "$FREE" -lt $((MIN + 1)) ]; then echo "only $FREE GB free, not started" >&2; exit 3; fi
 UDID=$(xcrun simctl list devices available | grep -F "    $SIM (" | tail -n 1 | grep -oE '[0-9A-F-]{36}')
 [ -n "$UDID" ] || { echo "no simulator $SIM" >&2; exit 2; }
 OUT="$PWD/build/inapp-trial/${SIM%% *}"
@@ -47,8 +48,8 @@ run() { # scheme, target, folder
   local job=$!
   # stops only this run when the disk gets tight
   while kill -0 $job 2>/dev/null; do
-    if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt 12 ]; then
-      echo "less than 12 GB free, run stopped"; pkill -P $job xcodebuild || kill $job; break
+    if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt "$MIN" ]; then
+      echo "less than $MIN GB free, run stopped"; pkill -P $job xcodebuild || kill $job; break
     fi
     sleep 5
   done
