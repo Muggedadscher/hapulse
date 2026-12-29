@@ -150,7 +150,6 @@ private struct EnergyChart: View {
     let words: EnergyText
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.hpCardTall) private var tall
     @State private var picked: Int?
     @State private var hovered: Int?
     /// under the finger drawn over the bars
@@ -176,7 +175,7 @@ private struct EnergyChart: View {
         let bars = data.bars
         let step = Energy.axisStep(bars.map(\.total).max() ?? 0), top = 2 * step
         let average = Energy.average(bars)
-        let height: CGFloat = (typeSize.isAccessibilitySize ? 180 : 132) * (tall ? 2 : 1)
+        let height: CGFloat = typeSize.isAccessibilitySize ? 180 : 132
         let lit = scrubbed ?? hovered ?? picked
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 0) {

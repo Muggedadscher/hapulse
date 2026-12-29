@@ -262,8 +262,8 @@ struct RoomPage: View {
                                    heatingPlan: plan != nil)
         let sections = built.sections.filter { Self.titleKey($0.key) != nil }
         let edit = editing ? Edit(ids: built.snapshot, shown: sections.map(\.key)) : nil
-        // on the iPad the sections stand side by side in the overview's columns, each as wide as an admin set it, else as its
-        // tiles need, so a section of two lights does not leave the row half empty (accessibility sizes: one column)
+        // on the iPad the sections stand side by side in the overview's columns, each as wide as its tiles
+        // need, so a section of two lights does not leave the row half empty (accessibility sizes: one column)
         let columns = sizeClass == .regular && !typeSize.isAccessibilitySize ? HomeGrid.columns(Double(width)) : 1
         return VStack(alignment: .leading, spacing: 20) {
             if edit == nil {
@@ -274,21 +274,20 @@ struct RoomPage: View {
             }
             if sections.isEmpty { empty(room, l) }
             if columns > 1 {
-                OverviewGrid(halves: true) {
+                OverviewGrid {
                     ForEach(sections, id: \.key) { section in
                         if let key = Self.titleKey(section.key) {
-                            let own = Self.span(section, plan: plan != nil, columns: columns)
-                            let stored = RoomWidth.stored(session.settings.customization, area: room.id, section.key)
-                            sectionView(section, key: key, room: room, plan: plan, edit: edit, columns: columns, stored: stored,
-                                        tileColumns: RoomWidth.tileColumns(stored: stored, own: own, columns: columns, tiles: section.ids.count), l)
-                                .layoutValue(key: OverviewGrid.Span.self, value: RoomWidth.units(stored: stored, own: own, columns: columns))
+                            let span = Self.span(section, plan: plan != nil, columns: columns), tiles = section.ids.count
+                            // one column per tile while they fit
+                            sectionView(section, key: key, room: room, plan: plan, edit: edit, tileColumns: tiles <= span ? tiles : nil, l)
+                                .layoutValue(key: OverviewGrid.Span.self, value: span)
                         }
                     }
                 }
             } else {
                 ForEach(sections, id: \.key) { section in
                     if let key = Self.titleKey(section.key) {
-                        sectionView(section, key: key, room: room, plan: plan, edit: edit, columns: 1, stored: nil, tileColumns: nil, l)
+                        sectionView(section, key: key, room: room, plan: plan, edit: edit, tileColumns: nil, l)
                     }
                 }
             }
@@ -320,16 +319,16 @@ struct RoomPage: View {
     }
 
     /// A section: its title and its tiles, while editing with its bar above. `tileColumns` fixes the tile columns (the iPad,
-    /// a section as wide as its tiles); nil leaves them to the grid. `stored`: the width an admin gave it.
-    private func sectionView(_ section: RoomSection, key: String, room: Room, plan: HeatingPlanEntities?, edit: Edit?, columns: Int,
-                             stored: Int?, tileColumns: Int?, _ l: Localizer) -> some View {
+    /// a section as wide as its tiles); nil leaves them to the grid.
+    private func sectionView(_ section: RoomSection, key: String, room: Room, plan: HeatingPlanEntities?, edit: Edit?,
+                             tileColumns: Int?, _ l: Localizer) -> some View {
         // while editing only the devices, in one list; the plan just where "Klima" has nothing else (its thermostat has no state)
         let plan = edit == nil || section.ids.isEmpty ? plan : nil
         return VStack(alignment: .leading, spacing: 6) {
-            if let edit { bar(section, l.t(key), edit, columns: columns, stored: stored, l) }
+            if let edit { bar(section, l.t(key), edit, l) }
             head(section, l.t(key), l)
                 .environment(\.hpCardLinksOff, edit != nil)
-            tiles(section, room: room, plan: plan, edit: edit, stored: stored, tileColumns: tileColumns)
+            tiles(section, room: room, plan: plan, edit: edit, tileColumns: tileColumns)
                 .dragReorder(edit != nil && section.key != .nvrCameras) { id, before in
                     if let edit { move(id, before: before, in: section.key, edit) }
                 }
@@ -340,7 +339,7 @@ struct RoomPage: View {
     }
 
     @ViewBuilder
-    private func tiles(_ section: RoomSection, room: Room, plan: HeatingPlanEntities?, edit: Edit?, stored: Int?, tileColumns: Int?) -> some View {
+    private func tiles(_ section: RoomSection, room: Room, plan: HeatingPlanEntities?, edit: Edit?, tileColumns: Int?) -> some View {
         let ids = section.ids
         switch section.key {
         case .climate:
@@ -360,7 +359,7 @@ struct RoomPage: View {
         case .nvrCameras:
             if let client = NvrAccess.client(session) {
                 // which cameras a room has is chosen in the settings: here they only keep still
-                NvrRoomCameras(client: client, ids: ids, columns: sizeClass == .regular && stored != 1 ? min(2, ids.count) : 1)
+                NvrRoomCameras(client: client, ids: ids, columns: sizeClass == .regular ? min(2, ids.count) : 1)
                     .environment(\.hpCardLinksOff, edit != nil)
                     .disabled(edit != nil)
                     .overlay {
@@ -434,19 +433,11 @@ struct RoomPage: View {
 
     // MARK: edit mode
 
-    /// The bar above a section: on the iPad half or all of the page wide (nothing chosen: as wide as its tiles need), and its
-    /// place among the sections.
-    private func bar(_ section: RoomSection, _ title: String, _ edit: Edit, columns: Int, stored: Int?, _ l: Localizer) -> some View {
+    /// The bar above a section: its place among the sections.
+    private func bar(_ section: RoomSection, _ title: String, _ edit: Edit, _ l: Localizer) -> some View {
         let compact = sizeClass == .compact
         let id = section.key.rawValue
         return HStack(spacing: 6) {
-            if columns > 1 {
-                let width = Binding<Int?>(get: { stored }, set: { if let n = $0 { save(.sectionWidth(area: roomId, section: section.key, span: n)) } })
-                HPSegment([HPSegmentOption(Optional(1), title: l.t("glas.edit.widthHalf")), HPSegmentOption(Optional(2), title: l.t("glas.edit.widthFull"))],
-                          selection: width, label: l.t("glas.edit.width"))
-                    .frame(maxWidth: 150)
-                    .accessibilityIdentifier("hp.room.edit.width.\(id)")
-            }
             Spacer(minLength: 0)
             EditBarButton(icon: compact ? "lucide.chevron-up" : "lucide.chevron-left",
                           label: compact ? l.t("settings.rooms.moveUpAria", ["name": .text(title)]) : l.t("editBadge.moveLeftTitle"),

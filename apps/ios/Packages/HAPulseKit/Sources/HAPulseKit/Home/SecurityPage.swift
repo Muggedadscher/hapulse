@@ -7,11 +7,6 @@ public enum SecurityPage {
     /// The cards, in the web's own order (`SECTION_IDS`).
     public static let sectionIds = ["security_hero", "door", "alarm_panel", "cameras", "nvr", "people", "locks", "garage", "doors", "windows", "motion"]
 
-    static let defaultSpans: [String: Int] = [
-        "security_hero": 2, "door": 2, "alarm_panel": 2, "cameras": 4, "nvr": 4, "people": 1, "locks": 2, "garage": 2,
-        "doors": 1, "windows": 1, "motion": 1,
-    ]
-
     static let doorClasses: Set<String> = ["door", "garage_door"]
     static let windowClasses: Set<String> = ["window", "opening"]
     static let motionClasses: Set<String> = ["motion", "occupancy", "presence"]
@@ -99,10 +94,13 @@ public enum SecurityPage {
         return ordered.filter { !hiddenSet.contains($0) && !(compact && mobileSet.contains($0)) }
     }
 
-    /// A card's columns (`securitySectionSpans`, else the web's default), 1 to 4.
-    public static func span(_ id: String, stored: JSONValue?) -> Int {
-        if let own = HomeGrid.span(stored?[id]) { return own }
-        return defaultSpans[id] ?? 1
+    /// A card's columns (web `getSpan`): the cameras a full row, short lists of people and sensors one.
+    public static func span(_ id: String) -> Int {
+        switch id {
+        case "cameras", "nvr": HomeGrid.maxColumns
+        case "people", "doors", "windows", "motion": 1
+        default: 2
+        }
     }
 
     // MARK: lists in the cards

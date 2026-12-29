@@ -15,16 +15,9 @@ struct OverviewStrip<Item: Identifiable, Face: View>: View where Item.ID == Stri
     /// A chip's content; `true` for the chosen one.
     @ViewBuilder let face: (Item, Bool) -> Face
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.hpCardTall) private var tall
 
     var body: some View {
-        Group {
-            if tall {
-                HPFlow(spacing: 8) { chips }.padding(.horizontal, 16)
-            } else {
-                strip
-            }
-        }
+        strip
         .hpAnimation(HPMotion.snappy, value: selected)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)

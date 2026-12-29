@@ -87,7 +87,6 @@ public struct HPCard<Content: View>: View {
         content
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .hpCapped()
             .background(.glas(surface), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
