@@ -8,3 +8,4 @@ App/Extensions/*/Info.plist
 DerivedData/
 *.xcresult
 screenshots/
+build/
