@@ -2,7 +2,7 @@
 # [fork] Trial: the UI tests inside the app (scheme HAPulseInApp) on this Mac, next to the same tests through XCUITest.
 # Never a commit status, no pictures to GitHub; own DerivedData in build/dd-inapp, results in build/inapp-trial/.
 #
-#   scripts/inapp-trial.sh build            compile only (all errors in one list)
+#   scripts/inapp-trial.sh build [all]      compile only (all errors in one list; "all" also for xcui)
 #   scripts/inapp-trial.sh probe            read, touch and photograph the app once
 #   scripts/inapp-trial.sh inapp [a,b|all]  the tests inside the app
 #   scripts/inapp-trial.sh xcui  [a,b|all]  the same tests from outside, to compare
@@ -17,7 +17,7 @@ WHICH=${2:-testScenes,testPoolManual,testPoolUnreachable,testSecurityPage,testAv
 SIM=${SIM:-iPhone 17 Pro}
 if pgrep -x xcodebuild >/dev/null; then echo "another xcodebuild is running, not started" >&2; exit 3; fi
 FREE=$(df -g . | awk 'NR==2 {print $4}')
-if [ "$FREE" -lt 20 ]; then echo "only $FREE GB free, not started" >&2; exit 3; fi
+if [ "$FREE" -lt 15 ]; then echo "only $FREE GB free, not started" >&2; exit 3; fi
 UDID=$(xcrun simctl list devices available | grep -F "    $SIM (" | tail -n 1 | grep -oE '[0-9A-F-]{36}')
 [ -n "$UDID" ] || { echo "no simulator $SIM" >&2; exit 2; }
 OUT="$PWD/build/inapp-trial/${SIM%% *}"
@@ -43,7 +43,16 @@ run() { # scheme, target, folder
   local args=()
   [ "$1" = HAPulseProbe ] || args=($(picked "$2"))
   TEST_RUNNER_SCREENSHOT_DIR="$OUT/$3" caffeinate -i xcodebuild test-without-building "${BASE[@]}" -scheme "$1" \
-    "${args[@]}" -resultBundlePath "$OUT/$3.xcresult" > "$OUT/$3.log" 2>&1
+    "${args[@]}" -resultBundlePath "$OUT/$3.xcresult" > "$OUT/$3.log" 2>&1 &
+  local job=$!
+  # stops only this run when the disk gets tight
+  while kill -0 $job 2>/dev/null; do
+    if [ "$(df -g . | awk 'NR==2 {print $4}')" -lt 10 ]; then
+      echo "less than 10 GB free, run stopped"; pkill -P $job xcodebuild || kill $job; break
+    fi
+    sleep 5
+  done
+  wait $job
   local rc=$?
   grep -E "^Test Case .*(passed|failed)|error:|encountered an error|^COST" "$OUT/$3.log" | cut -c1-600
   echo "$3: exit $rc, $(( $(date +%s) - t0 )) s"
@@ -54,7 +63,9 @@ case "$WHAT" in
   build)
     xcodegen generate >/dev/null || exit 1
     rc=0
-    for s in HAPulseInApp HAPulseProbe HAPulse; do
+    schemes=(HAPulseInApp HAPulseProbe)
+    [ "${2:-}" = all ] && schemes+=(HAPulse)
+    for s in $schemes; do
       t0=$(date +%s)
       caffeinate -i xcodebuild build-for-testing "${BASE[@]}" -scheme $s > "$OUT/build-$s.log" 2>&1 || rc=1
       echo "== $s $(( $(date +%s) - t0 )) s"
