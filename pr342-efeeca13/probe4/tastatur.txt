@@ -1,0 +1,27 @@
+efeeca13
+1, after answer 1: visible answer bottom 439 field top 479 keyboard true
+1, after answer 2: visible answer bottom 439 field top 479 keyboard true
+1, after answer 3: visible answer bottom 439 field top 479 keyboard true
+1, after answer 4: visible answer bottom 439 field top 479 keyboard true
+1, after approving: visible answer bottom 437 field top 479 keyboard true
+2, after answer 1: visible answer bottom 439 field top 479 keyboard true
+2, after answer 2: visible answer bottom 439 field top 479 keyboard true
+2, after answer 3: visible answer bottom 439 field top 479 keyboard true
+2, after answer 4: visible answer bottom 439 field top 479 keyboard true
+2, after approving: visible answer bottom 437 field top 479 keyboard true
+3, after answer 1: visible answer bottom 439 field top 479 keyboard true
+3, after answer 2: visible answer bottom 439 field top 479 keyboard true
+3, after answer 3: visible answer bottom 439 field top 479 keyboard true
+3, after answer 4: visible answer bottom 439 field top 479 keyboard true
+3, after approving: visible answer bottom 437 field top 479 keyboard true
+4, after answer 1: visible answer bottom 439 field top 479 keyboard true
+4, after answer 2: visible answer bottom 439 field top 479 keyboard true
+4, after answer 3: visible answer bottom 439 field top 479 keyboard true
+4, after answer 4: visible answer bottom 439 field top 479 keyboard true
+4, after approving: visible answer bottom 437 field top 479 keyboard true
+5, after answer 1: visible answer bottom 439 field top 479 keyboard true
+5, after answer 2: visible answer bottom 439 field top 479 keyboard true
+5, after answer 3: visible answer bottom 439 field top 479 keyboard true
+5, after answer 4: visible answer bottom 439 field top 479 keyboard true
+5, after approving: visible answer bottom 437 field top 479 keyboard true
+end
