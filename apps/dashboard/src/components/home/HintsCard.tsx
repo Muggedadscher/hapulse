@@ -20,7 +20,7 @@ import { GarageSummaryIcon } from '../garage/GarageIcon';
 import { AlarmModal, DoorsModal, GarageModal, LocksModal } from './chipmodals';
 import { WasteBinModal } from '../waste/WasteBinModal';
 import { formatWasteDate } from '../waste/wasteDisplay';
-import { useEntityMap, useRooms } from '../../ha/hooks';
+import { useOverviewEntities, useOverviewExtra, useRooms } from '../../ha/hooks';
 import { useUIStore } from '../../stores/uiStore';
 import { useLocale, useStateLabel, useT } from '../../i18n/useT';
 import { useEntityName } from '../../lib/entityName';
@@ -103,7 +103,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
   const sl = useStateLabel();
   const locale = useLocale();
   const navigate = useNavigate();
-  const entities = useEntityMap();
+  const entities = useOverviewEntities(useOverviewExtra());
   const nameOf = useEntityName();
   const rooms = useRooms();
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
