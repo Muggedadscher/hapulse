@@ -1480,8 +1480,9 @@ final class ScreenshotTests: XCTestCase {
         let wide = app.windows.firstMatch.frame.width > 700
         if wide {
             // the tafel is two columns wide, the battery one
-            let battery = any["hp.energyPage.edit.battery"].firstMatch
-            XCTAssertTrue(battery.exists && heroBar.frame.width > battery.frame.width * 1.5, "the sizes do not reach the grid")
+            let tafel = editedWidth(any["hp.energyPage.hero"].firstMatch, bar: heroBar)
+            let battery = editedWidth(any["hp.energyPage.battery"].firstMatch, bar: any["hp.energyPage.edit.battery"].firstMatch)
+            XCTAssertGreaterThan(tafel, battery * 1.5, "the sizes do not reach the grid")
         }
         settle()
         try save(app, "energy-page-edit-de-light")
@@ -3189,11 +3190,14 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         try startEditing(app, scope: "hp.home", first: "hints", picture: "card-bar-de-light")
         let pad = app.windows.firstMatch.frame.width > 700
-        let hero = any["hp.home.edit.hero"].firstMatch, energy = any["hp.home.edit.energy"].firstMatch
         reveal(any["hp.home.edit.energy.mobile"].firstMatch, app)
         for name in ["S", "M", "L"] { XCTAssertFalse(app.buttons[name].firstMatch.exists, "there is a size \(name)") }
         XCTAssertFalse(any["hp.home.edit.energy.more"].firstMatch.exists, "there is a window for the size")
-        if pad { XCTAssertTrue(hero.exists && hero.frame.width > energy.frame.width * 1.5, "the main room is not wider than the energy") }
+        if pad {
+            let hero = editedWidth(any["hp.hero"].firstMatch, bar: any["hp.home.edit.hero"].firstMatch)
+            let energy = editedWidth(any["hp.energy"].firstMatch, bar: any["hp.home.edit.energy"].firstMatch)
+            XCTAssertGreaterThan(hero, energy * 1.5, "the main room is not wider than the energy")
+        }
         let phones = any["hp.home.edit.energy.mobile"].firstMatch
         phones.tap()
         XCTAssertTrue(waitFor { phones.isSelected }, "\"hide on phones\" is not pressed")
@@ -3402,8 +3406,9 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let edit = try startEditing(app, scope: "hp.securityPage", first: "security_hero", picture: "security-edit-de-light")
         if app.windows.firstMatch.frame.width > 700 {
-            let tafel = any["hp.securityPage.edit.security_hero"].firstMatch, people = any["hp.securityPage.edit.people"].firstMatch
-            XCTAssertTrue(tafel.frame.width > people.frame.width * 1.5, "the sizes do not reach the grid")
+            let tafel = editedWidth(any["hp.securityPage.security_hero"].firstMatch, bar: any["hp.securityPage.edit.security_hero"].firstMatch)
+            let people = editedWidth(any["hp.securityPage.people"].firstMatch, bar: any["hp.securityPage.edit.people"].firstMatch)
+            XCTAssertGreaterThan(tafel, people * 1.5, "the sizes do not reach the grid")
         }
         let unlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
         let openAll = any["hp.securityPage.garage.openAll"].firstMatch
@@ -3728,6 +3733,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(avatar.frame.maxX, corner, accuracy: 1, "the avatar left its corner")
         try save(app, picture)
         return edit
+    }
+
+    /// How wide a card is while editing: from its left edge to the end of the bar above it. The bar's own frame spans only its
+    /// buttons, which stand at the right end and are the same on every card (29.12.2026: three tests measured it and were red).
+    @MainActor
+    private func editedWidth(_ card: XCUIElement, bar: XCUIElement) -> CGFloat {
+        XCTAssertTrue(card.exists && bar.exists, "no card with a bar: \(card)")
+        return bar.frame.maxX - card.frame.minX
     }
 
     /// A long press that waits for `menu`. On a slow iPad it once arrived as a tap (24.12.2026: the light's detail opened
