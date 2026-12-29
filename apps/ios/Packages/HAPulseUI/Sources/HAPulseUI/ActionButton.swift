@@ -23,9 +23,10 @@ public struct HPActionButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if line != .words { HPIcon(icon, size: iconSize, strokeWidth: 1.75) }
+                if line != .words { HPIcon(icon, size: iconSize, strokeWidth: 1.75).hpSymbolFade(icon) }
                 // side by side a word is never broken, the row takes its next form instead
                 Text(title).hpText(.subhead, weight: .semibold).fixedSize(horizontal: line != .own, vertical: false)
+                    .hpCounting(title)
             }
             .foregroundStyle(.glas(.label))
             .padding(.horizontal, 8)
@@ -35,6 +36,7 @@ public struct HPActionButton: View {
         }
         .buttonStyle(HPPressButtonStyle())
         .opacity(enabled ? 1 : 0.4)
+        .hpStateFade(enabled)
         .accessibilityLabel(Text(verbatim: label ?? title))
     }
 }

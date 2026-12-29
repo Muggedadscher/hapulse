@@ -60,6 +60,7 @@ public struct HPStatusChip: View {
         }
         .padding(.leading, 13)
         .padding(.trailing, accessory == nil ? 16 : 1)
+        .hpStateFade(state)
         .opacity(dimmed ? 0.4 : 1)
         .frame(minHeight: 44)
 
@@ -140,6 +141,7 @@ public struct HPSummaryChip: View {
         .padding(.trailing, accessory == nil ? 18 : 2)
         .padding(.vertical, 6)
         .frame(minHeight: 56)
+        .hpStateFade(state)
         .opacity(dimmed ? 0.4 : 1)
 
         if let accessory {
@@ -225,11 +227,13 @@ public struct HPStatusPill: View {
             if kind != .unavailable { Circle().fill(dot).frame(width: 7, height: 7).accessibilityHidden(true) }
             Text(text).hpText(.footnote, weight: kind == .quiet ? nil : .semibold).lineLimit(1)
                 .minimumScaleFactor(0.8) // the state whole in a narrow column, a little smaller
+                .hpCounting(text)
         }
         .foregroundStyle(fg)
         .padding(.horizontal, 10)
         .frame(minHeight: 26)
         .background(bg, in: Capsule())
+        .hpStateFade(kind)
         .accessibilityElement(children: .combine)
     }
 }

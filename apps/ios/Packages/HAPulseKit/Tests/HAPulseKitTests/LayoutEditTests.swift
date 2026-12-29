@@ -49,33 +49,6 @@ struct LayoutEditTests {
         }
     }
 
-    @Test func aSectionsWidth() {
-        let c: JSONObject = ["roomSectionSpans": ["office:light": 2, "attic:light": 1]]
-        #expect(LayoutEdit.sectionWidth(area: "office", section: .cover, span: 1).patch(c)
-                == ["roomSectionSpans": ["office:light": 2, "attic:light": 1, "office:cover": 1]])
-        #expect(LayoutEdit.sectionWidth(area: "office", section: .light, span: 2).patch(c).isEmpty)
-        #expect(LayoutEdit.sectionWidth(area: "office", section: .light, span: 3).patch(c).isEmpty)
-        #expect(RoomWidth.stored(c, area: "office", .light) == 2 && RoomWidth.stored(c, area: "attic", .light) == 1)
-        #expect(RoomWidth.stored(c, area: "office", .cover) == nil && RoomWidth.stored(["roomSectionSpans": ["a:light": "x"]], area: "a", .light) == nil)
-        #expect(RoomWidth.stored(["roomSectionSpans": ["a:light": 0, "b:light": 9]], area: "b", .light) == 2)
-    }
-
-    @Test func widthsInTheGrid() {
-        // two halves fill the row, also of three columns
-        for columns in 2...4 {
-            #expect(RoomWidth.units(stored: 1, own: 1, columns: columns) * 2 == RoomWidth.units(stored: 2, own: 1, columns: columns))
-            #expect(RoomWidth.units(stored: 2, own: 1, columns: columns) == columns * 2)
-            // nothing stored: as before, in twice the columns
-            #expect(RoomWidth.units(stored: nil, own: 1, columns: columns) == 2 && RoomWidth.units(stored: nil, own: 9, columns: columns) == columns * 2)
-        }
-        #expect(RoomWidth.tileColumns(stored: 2, own: 1, columns: 3, tiles: 7) == 3)
-        #expect(RoomWidth.tileColumns(stored: 1, own: 1, columns: 3, tiles: 1) == 1)
-        #expect(RoomWidth.tileColumns(stored: 1, own: 1, columns: 3, tiles: 2) == nil)
-        #expect(RoomWidth.tileColumns(stored: 1, own: 1, columns: 4, tiles: 2) == 2)
-        #expect(RoomWidth.tileColumns(stored: nil, own: 2, columns: 3, tiles: 2) == 2)
-        #expect(RoomWidth.tileColumns(stored: nil, own: 5, columns: 3, tiles: 5) == nil)
-    }
-
     // MARK: a room's tiles
 
     @Test func aTileMovesInItsSection() {
@@ -254,7 +227,6 @@ struct LayoutEditTests {
         await s.start()
         try await eventuallyMain("managed") { s.canEditLayout && s.managed }
         #expect(s.updateLayout(.temperatureSource(area: "office", entityId: "climate.office")))
-        #expect(s.updateLayout(.sectionWidth(area: "office", section: .light, span: 1)))
         #expect(s.updateLayout(.moveSection(area: "office", section: .cover, by: -1, shown: [.light, .cover])))
         #expect(s.updateLayout(.showChip(.media, false)))
         #expect(s.updateLayout(.showPage("music", false)))
@@ -269,8 +241,7 @@ struct LayoutEditTests {
         let stored = try #require(await ha.systemValue(HomeSession.globalKey))
         let c = try #require(stored["settings"]?["customization"]?.object)
         #expect(c["navOrder"]?.array?.first == "energy" && c["hiddenNav"]?.array?.contains("music") == true)
-        #expect(c["roomSectionSpans"]?["office:light"] == 1)
-        let changed: Set<String> = ["roomTemperatureSource", "roomSectionSpans", "roomSectionOrder", "homeChips", "poolChipMigrated",
+        let changed: Set<String> = ["roomTemperatureSource", "roomSectionOrder", "homeChips", "poolChipMigrated",
                                     "garageChipMigrated", "locksChipMigrated", "hiddenNav", "navOrder", "navOrderV2Migrated"]
         for (key, value) in before where !changed.contains(key) { #expect(c[key] == value, "\(key)") }
         #expect(Set(c.keys).subtracting(before.keys).isSubset(of: changed))

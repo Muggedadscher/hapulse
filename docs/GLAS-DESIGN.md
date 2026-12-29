@@ -52,7 +52,7 @@ Wo eine Apple-Regel eine HAPulse-Funktion entfernen würde, **gewinnt HAPulse**.
 | D17 | Desktop-Kopf: Werkzeuggruppen als **getrennte Glas-Kapseln** [Mitteilungen] · [Bearbeiten/Fertig] · Avatar, daneben Wetter-Pille; **Chips auf jeder Seite** (bis F126; seit F127 wie in der App nur auf der Übersicht, §7.5) | SPEC4 (13) |
 | D18 | **Kontextmenü bei Langdruck (550 ms)**: angehobene Vorschau + Glas-Menü (Details, Zu/Aus Favoriten, Raum öffnen, Ausblenden, + Ein/Aus) | SPEC4 (14) |
 | D19 | **Wisch-Aktionen** nach links (Mitteilung → Verwerfen, Licht → Aus, Schloss → Verriegeln, Garage → Schließen); Entriegeln/Öffnen **nie** per Wischen | SPEC4 (15) |
-| D20 | Bearbeiten: Größen **S/M/L** statt Span-Punkte; Reihenfolge, Ausblenden, Handy-Ausblenden, Chip-/Nav-Bearbeitung bleiben; **kein Wackeln** | SPEC4 (16) |
+| D20 | Bearbeiten: **feste Größen** (seit F148, Entscheid 29.12.2026; vorher S/M/L); Reihenfolge, Ausblenden, Handy-Ausblenden, Chip-/Nav-Bearbeitung bleiben; **kein Wackeln** | SPEC4 (16) |
 | D21 | Desktop/iPad: Detail als **Inspector** rechts (~420 px, Übersicht bleibt bedienbar); Handy: Sheet | SPEC4 (17) |
 | D22 | Dunkelmodus **reines Schwarz** (#000) mit #1C1C1E/#2C2C2E | SPEC4 |
 | D23 | **Nur Systemschrift**, keine Bricolage/Schibsted/Spline Mono, kein ui-rounded | SPEC4 |
@@ -1072,7 +1072,6 @@ Seit F119 wie in der App: je Raum ein Abschnitt mit seinen Geräten als Kacheln 
 | Detail 24H/7D/30D | 168 × 36 (Desktop 32), Radius 18 | 54 × 30, Radius 15 | 13/18 600; gewählt `label`, sonst `label2` |
 | Kamera Zeitleiste/Ereignisse | 40, Radius 20, Innenabstand 3 | 34, Radius 17 | 15/20 600 |
 | Pool Aus/Automatik/Manuell | 44, Radius 22, Innenabstand 3 | 38, Radius 19 | 15/20; gewählt 600 `label`, sonst 400 `label2` |
-| Bearbeiten S/M/L | 120 × 36, Kapsel, Innenabstand 2 | Drittel, Kapsel | 13/18 600 |
 
 Spur `fill`, Linse `seg` (#FFF / #636366) + `segShadow`; gleich breite Segmente, nur Text oder nur Symbole, ≤ 5;
 `role="radiogroup"` + `role="radio"`/`aria-checked`; Linse gleitet `snappy`.
@@ -1124,12 +1123,12 @@ Ring `inset 0 0 0 2px accent` (Klima-Modi 1,5 px). Labels: Verb, Satzschreibung.
 
 - **Einstieg:** Desktop Kopf-Kapsel „Bearbeiten“ ↔ „Fertig“ (prominent); Handy Avatar-Menü → „Bearbeiten“, Kapsel „Fertig“
   oben rechts.
-- **Je Karte (Desktop, Leiste über der Karte, Abstand −2 0 10):** Segment **S / M / L** (120 × 36) · Abstandhalter ·
-  ‹ › Verschieben (36 rund `fill`; Code 44) · **Auge** (Ausblenden; aktiv invertiert: `label` Fläche, `bg` Glyphe) ·
+- **Je Karte (Desktop, Leiste über der Karte, Abstand −2 0 10):** rechtsbündig ‹ › Verschieben (36 rund `fill`; Code 44) · **Auge** (Ausblenden; aktiv invertiert: `label` Fläche, `bg` Glyphe) ·
   **Handy-Ausblenden** (gleich). Ausgeblendete Karten Deckkraft .4. Ziehen zum Sortieren bleibt (6 px / 200 ms Touch / Tastatur).
-- **Größen (E6):** S = 1 Spalte, M = 2 Spalten, **L = 2 Spalten + höher** (Skizze min. 470 px Desktop); Räume immer volle
-  Breite; „⋯ Anpassen“ öffnet die klassischen Werte (Spalten 1–4, Höhendeckel aus/180/280/400/560); passt kein Preset →
-  Segment ohne Auswahl („Eigene“).
+- **Größen sind fest** (Entscheid Jannick 29.12.2026, F148; löst S/M/L und „⋯ Anpassen“ ab): Hinweise, Lieblingsszenen,
+  Favoriten, Kameras, Räume und die Tafeln von Szenen und Automationen gehen über die ganze Breite; Hauptraum, die Tafeln
+  von Sicherheit und Energie, Haustür, Alarm, Schlösser, Garagentore, „Jetzt“ und Verbrauch über zwei Spalten; jede andere
+  Karte eine. Die Höhe ist die des Inhalts. Ein Abschnitt im Raum ist so breit, wie seine Kacheln es brauchen.
 - **Chips/Nav:** Auge-Badges an Chips (26) und Nav-Einträgen (32); Übersicht/Einstellungen nicht ausblendbar.
 - Badges erscheinen mit `bouncy`-Skalieren, versetzt; **kein Wackeln**; Links in Kartenköpfen sind im Modus ausgeblendet.
 
@@ -1253,7 +1252,6 @@ Innenabstand 16, Abstand der Teile 16.
   Tor und Sensor; nicht erreichbar gedimmt. Klima über zwei Spalten mit − Zielwert + rechts. Am Telefon zwei Kacheln je
   Zeile; ab 632 px Platz stehen kurze Abschnitte nebeneinander und rücken nach (eine Spalte je Kachel, zwei je breiter,
   höchstens vier; eine im Bearbeiten-Modus gewählte Breite gilt weiter). Rollläden und HA-Kameras bleiben Karten.
-- **Gedeckelte Höhe** (S/M/L): der Kopf bzw. das Segment bleibt oben stehen und trägt die Kartenfarbe.
 - **Kontrast erzwungen:** Abweichungen in `Highlight`, Ringe in Systemfarben, der Kreis mit Rand.
 
 ### 7.35 Einstellungen (kurze Liste, jede Zeile eine Seite)
@@ -1406,7 +1404,7 @@ Tab-Leiste (`tb`, `tabs`), Energie (`en`), Kontext (`ctx`), Avatar (`av`).
 | Licht-Sheet | `g5h-lights-l.webp`, `g5h-lights-d.webp`; Desktop-Dialog `g5d-dialog-lights.webp` |
 | Detail (Licht-Regler, Verlauf) | `g5h-detail-light-l.webp`; Inspector `g5d-inspector-light.webp` |
 | Kontextmenü | `g5h-context-l.webp`, `g5d-kontextmenue-langdruck.webp` |
-| Bearbeiten (S/M/L) | `g5d-bearbeiten.webp` |
+| Bearbeiten (Größen überholt, F148) | `g5d-bearbeiten.webp` |
 | Kameraseite | `g5h-kamera-d.webp` |
 | Sheet-Inhalte (Glas 4, Kopf überholt, Inhalt gültig) | `g4h-alarm-l`, `g4h-doors-l`, `g4h-garage-l`, `g4h-media-l`, `g4h-people-l`, `g4h-pool-l`, `g4d-dialog-alarm`, `g4d-dialog-weather` (`.webp`) |
 
@@ -1420,7 +1418,7 @@ Tab-Leiste (`tb`, `tabs`), Energie (`en`), Kontext (`ctx`), Avatar (`av`).
 | CSS-Ordner `styles/glas/`, Selektor-Regeln | GLAS-PLAN §1.4 |
 | Sheets/Dialog/Inspector/Kontext/Wischen/Avatar | GLAS-PLAN §2.1–2.6 |
 | Titel-Kollaps, Tab-Leiste, Seitenleiste, Kopf | GLAS-PLAN §2.7–2.10 |
-| Hinweise, aktive Szene, Kartentitel, Energie, Licht, S/M/L | GLAS-PLAN §2.11–2.16 |
+| Hinweise, aktive Szene, Kartentitel, Energie, Licht | GLAS-PLAN §2.11–2.15 |
 | Tests (Kontrast, Selektor-Wächter, Screenshots, Leistung, Safari) | GLAS-PLAN §5 |
 | Umsetzung Etappe 0 und 1, Abweichungen K1–K19, Laborliste | `glas/PLAN-ETAPPE-0-1.md` |
 | Umsetzung Etappe 2 (Rahmen), Festlegungen K20–K45, Abweichungen U1–U13, Laborpunkte | `glas/PLAN-ETAPPE-2.md` |

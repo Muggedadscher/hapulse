@@ -195,9 +195,6 @@ public enum Automations {
         }
     }
 
-    /// Columns a card takes (`automationSectionSpans`): without a stored width the head takes the whole row and every other
-    /// card one column (the web: two for the head and the activity).
-    public static func span(_ id: String, stored: JSONValue?) -> Int {
-        HomeGrid.span(stored?[id]) ?? (id == hero ? HomeGrid.maxColumns : 1)
-    }
+    /// Columns a card takes: the head the whole row, every other card one column.
+    public static func span(_ id: String) -> Int { id == hero ? HomeGrid.maxColumns : 1 }
 }

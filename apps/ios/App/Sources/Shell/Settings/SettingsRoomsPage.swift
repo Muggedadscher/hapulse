@@ -56,7 +56,7 @@ struct SettingsRoomsPage: View {
                 .accessibilityHidden(true)
             EditEye(hidden: hidden, label: l.t(hidden ? "settings.rooms.showAria" : "settings.rooms.hideAria", ["name": .text(room.name)]),
                     place: .row) {
-                withAnimation(.snappy) { _ = session.setRoomHidden(room.id, !hidden) }
+                HPMotion.run(.snappy) { _ = session.setRoomHidden(room.id, !hidden) }
             }
             .accessibilityIdentifier("hp.manage.room.\(room.id).eye")
             if !hidden {
@@ -73,7 +73,7 @@ struct SettingsRoomsPage: View {
     private func move(_ id: String, before: String?, in shown: [String]) {
         var ids = shown.filter { $0 != id }
         ids.insert(id, at: before.flatMap { ids.firstIndex(of: $0) } ?? ids.count)
-        withAnimation(.snappy) { _ = session.setRoomOrder(shown: ids) }
+        HPMotion.run(.snappy) { _ = session.setRoomOrder(shown: ids) }
     }
 
     /// One place up or down for VoiceOver and the keyboard.
@@ -82,7 +82,7 @@ struct SettingsRoomsPage: View {
         return {
             var ids = shown
             ids.swapAt(i, i + by)
-            withAnimation(.snappy) { _ = session.setRoomOrder(shown: ids) }
+            HPMotion.run(.snappy) { _ = session.setRoomOrder(shown: ids) }
         }
     }
 }

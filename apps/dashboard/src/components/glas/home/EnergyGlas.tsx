@@ -200,7 +200,7 @@ function EnergyGlasSetup() {
   const t = useT();
   const haUrl = useConnectionStore((s) => s.url);
   return (
-    <div className="g-energy card--scroll-body">
+    <div className="g-energy">
       <HomeCardHead title={t('home.energy.title')} />
       <EnergyNotConfigured haUrl={haUrl} overview />
     </div>
@@ -334,10 +334,10 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
   const litBar = lit === null ? undefined : bars[lit];
 
   return (
-    <div className="g-energy card--scroll-body" data-stale={stale ? 'true' : undefined}>
+    <div className="g-energy" data-stale={stale ? 'true' : undefined}>
       <HomeCardHead title={t('home.energy.title')} onOpen={() => void navigate('/energy')} />
 
-      <Card className="g-energy__card card-scroll-body">
+      <Card className="g-energy__card">
         <Segment
           className="g-seg--energy"
           label={t('energy.period.ariaLabel')}

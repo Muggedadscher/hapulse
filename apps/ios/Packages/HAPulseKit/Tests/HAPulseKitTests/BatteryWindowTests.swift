@@ -61,7 +61,8 @@ import Testing
         for (i, c) in cases.enumerated() {
             let o = c["opts"]
             let got = BatteryHistory.phases(pts(c["points"]), now: Int64(c["now"]?.number ?? 0),
-                                            minSwing: o?["minSwing"]?.number ?? 3, minRestMs: Int64(o?["minRestMs"]?.number ?? 3_600_000))
+                                            minSwing: o?["minSwing"]?.number ?? 3, minRestMs: Int64(o?["minRestMs"]?.number ?? 3_600_000),
+                                            minPauseMs: Int64(o?["minPauseMs"]?.number ?? 10_800_000))
             let want = (c["phases"]?.array ?? []).map { p in
                 BatteryHistory.Phase(kind: .init(rawValue: p["kind"]?.string ?? "")!, from: Int64(p["from"]?.number ?? 0),
                                      to: p["to"]?.number.map { Int64($0) }, fromSoc: p["fromSoc"]?.number ?? 0,
@@ -116,5 +117,25 @@ import Testing
         #expect(de.tag(p, reserve: 20, chargeLimit: nil) == "Reserve erreicht")
         let y = BatteryHistory.Phase(kind: .rest, from: now - 30 * 3_600_000, to: nil, fromSoc: 50, toSoc: 50, cut: false)
         #expect(de.when(y, start: now - BatteryHistory.day, now: now) == "Gestern seit 04:41")
+    }
+
+    /// The household's 25.–28.12.2026: a little sun a day and no discharge. A row per day, not one from 80 to 88 % "today".
+    @Test func chargingReadsDayByDay() throws {
+        let cal = calendar("Europe/Berlin")
+        let de = BatteryText(Localizer(locale: .de), calendar: cal)
+        func at(_ iso: String) -> Int64 { Int64(ISO8601.parse(iso)!.timeIntervalSince1970 * 1000) }
+        let points: [BatteryHistory.Point] = [
+            .init(t: at("2026-12-24T21:49:00Z"), v: 80), .init(t: at("2026-12-25T10:01:00Z"), v: 81), .init(t: at("2026-12-25T10:45:00Z"), v: 82),
+            .init(t: at("2026-12-25T11:11:00Z"), v: 83), .init(t: at("2026-12-25T11:42:00Z"), v: 84), .init(t: at("2026-12-25T12:29:00Z"), v: 85),
+            .init(t: at("2026-12-25T13:41:00Z"), v: 86), .init(t: at("2026-12-26T13:05:00Z"), v: 87), .init(t: at("2026-12-28T12:13:00Z"), v: 88),
+        ]
+        let now = at("2026-12-28T22:21:00Z")
+        let phases = BatteryHistory.phases(points, now: now)
+        let start = now - 7 * BatteryHistory.day
+        #expect(phases.reversed().prefix(3).map(de.what) == ["Ruht bei 88 %", "Geladen von 87 % auf 88 %", "Ruhte bei 87 %"])
+        #expect(phases.reversed().prefix(2).map { de.when($0, start: start, now: now) } == ["Heute seit 13:13", "Heute um 13:13"])
+        #expect(phases.filter { $0.kind == .charge }.map { "\(Int($0.fromSoc))-\(Int($0.toSoc))" } == ["80-86", "86-87", "87-88"])
+        // the one step and the rest after it begin at the same time and are still two rows
+        #expect(Set(phases.map(\.id)).count == phases.count)
     }
 }

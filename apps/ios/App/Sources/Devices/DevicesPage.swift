@@ -43,6 +43,7 @@ struct DevicesPage: View {
                 .hpAnimation(HPMotion.snappy, value: showsHidden)
                 .hpAnimation(HPMotion.snappy, value: filter.isEmpty)
         }
+        .hpArrives(all != nil && session.loaded)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .modifier(DevicesSourceWatch { load($0, l) })
         .onChange(of: showsHidden) { load(DevicesSource(session), l) }

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HAPulseKit
 
-/// Editing the energy page: the rules (web `Energy.tsx` edit mode, `useGlasSectionEdit`, core `sizePresets.ts`) and
+/// Editing the energy page: the rules (web `Energy.tsx` edit mode, `useGlasSectionEdit`) and
 /// how the session saves them.
 @MainActor
 @Suite(.serialized)
@@ -65,30 +65,6 @@ struct EnergyLayoutTests {
         #expect(EnergyLayout.toggled("hiddenEnergySections", "water", in: c) == ["hiddenEnergySections": ["gas"]])
         #expect(EnergyLayout.toggled("hiddenEnergySections", "solar", in: c) == ["hiddenEnergySections": ["gas", "water", "solar"]])
         #expect(EnergyLayout.toggled("mobileHiddenEnergySections", "hero", in: c) == ["mobileHiddenEnergySections": ["hero"]])
-    }
-
-    @Test func sizesAsTheWebNamesThem() {
-        // core sizePresetOf / sizeOfPreset
-        #expect(EnergyLayout.preset(of: .init(span: 1, height: 0, tall: false)) == .s)
-        #expect(EnergyLayout.preset(of: .init(span: 2, height: 0, tall: false)) == .m)
-        #expect(EnergyLayout.preset(of: .init(span: 2, height: 0, tall: true)) == .l)
-        #expect(EnergyLayout.preset(of: .init(span: 1, height: 0, tall: true)) == nil)
-        #expect(EnergyLayout.preset(of: .init(span: 3, height: 0, tall: false)) == nil)
-        #expect(EnergyLayout.preset(of: .init(span: 2, height: 2, tall: false)) == nil)
-        for p in EnergyLayout.Preset.allCases { #expect(EnergyLayout.preset(of: EnergyLayout.size(of: p)) == p) }
-        // stored: defaults, clamped, tall only without a height cap
-        let c: JSONObject = ["energySectionSpans": ["solar": 9], "energySectionHeights": ["usage": 3, "devices": 7],
-                             "tallSections": ["energy:usage", "energy:hero", "home:energy"]]
-        #expect(EnergyLayout.size("hero", in: c) == .init(span: 2, height: 0, tall: true))
-        #expect(EnergyLayout.size("usage", in: c) == .init(span: 2, height: 3, tall: false))
-        #expect(EnergyLayout.size("solar", in: c) == .init(span: 4, height: 0, tall: false))
-        #expect(EnergyLayout.size("devices", in: c) == .init(span: 1, height: 4, tall: false))
-        // S on the tall tafel: span, height and the mark, everything else kept
-        let patch = EnergyLayout.sizePatch("hero", .s, in: c)
-        #expect(patch["energySectionSpans"] == ["solar": 9, "hero": 1])
-        #expect(patch["energySectionHeights"] == ["usage": 3, "devices": 7, "hero": 0])
-        #expect(patch["tallSections"] == ["energy:usage", "home:energy"])
-        #expect(EnergyLayout.sizePatch("solar", .l, in: c)["tallSections"] == ["energy:usage", "energy:hero", "home:energy", "energy:solar"])
     }
 
     @Test func theAdminDocumentKeepsWhatThePatchDoesNotName() throws {
@@ -166,7 +142,8 @@ struct EnergyLayoutTests {
         // only layout fields, each of its type
         #expect(!s.updateLayout(["energySectionOrder": .null]))
         #expect(!s.updateLayout(["hiddenEnergySections": [1]]))
-        #expect(!s.updateLayout(["energySectionSpans": ["hero": "2"]]))
+        // nobody sets a size any more
+        #expect(!s.updateLayout(["energySectionSpans": ["hero": 2]]))
         #expect(!s.updateLayout(["scryptedToken": "x"]))
         #expect(!s.updateLayout(["energySectionOrder": ["hero"], "theme": "x"]))
         #expect(!s.updateLayout([:]))
@@ -204,10 +181,10 @@ struct EnergyLayoutTests {
         try await eventuallyMain("managed") { s.canEditLayout && s.managed }
         await ha.refuseNextSystemWrites(1)
         s.updateLayout(EnergyLayout.toggled("hiddenEnergySections", "gas", in: s.settings.customization))
-        s.updateLayout(EnergyLayout.sizePatch("hero", .s, in: s.settings.customization))
+        s.updateLayout(["energySectionOrder": ["usage", "hero"]])
         await s.flushSettings()
         try await eventuallyMain("settled") {
-            s.settings.strings("hiddenEnergySections").isEmpty && EnergyLayout.size("hero", in: s.settings.customization).span == 1
+            s.settings.strings("hiddenEnergySections").isEmpty && s.settings.strings("energySectionOrder") == ["usage", "hero"]
         }
         #expect(await ha.systemValue(HomeSession.globalKey)?["rev"] == 4)
         await s.stop()
@@ -240,12 +217,11 @@ struct EnergyLayoutTests {
         s.deviceSecrets = .init(sentinelOrigin: "https://nvr.example", sentinelToken: "device-secret")
         await s.start()
         try await eventuallyMain("ready") { s.canEditLayout && !s.managed }
-        s.updateLayout(EnergyLayout.sizePatch("solar", .l, in: s.settings.customization))
+        s.updateLayout(["energySectionOrder": ["solar", "hero"]])
         s.updateLayout(EnergyLayout.toggled("mobileHiddenEnergySections", "gas", in: s.settings.customization))
         await s.flushSettings()
         let c = try #require(await ha.userValue(HomeSession.snapshotKey)?["customization"]?.object)
-        #expect(c["energySectionSpans"]?["solar"] == 2)
-        #expect(c["tallSections"] == ["energy:solar"])
+        #expect(c["energySectionOrder"] == ["solar", "hero"])
         #expect(c["mobileHiddenEnergySections"] == ["gas"])
         #expect(c["favorites"] == ["light.a"] && c["futureField"] == 7)
         #expect(c["scryptedToken"] == nil)

@@ -319,7 +319,7 @@ private struct Camera: View {
     private var filled: Bool { full || (UIDevice.current.userInterfaceIdiom == .phone && size.width > size.height) }
 
     private func fill(_ on: Bool) {
-        if UIDevice.current.userInterfaceIdiom == .phone { Orientation.turn(on ? .landscapeRight : .portrait) } else { withAnimation(HPMotion.smooth) { full = on } }
+        if UIDevice.current.userInterfaceIdiom == .phone { Orientation.turn(on ? .landscapeRight : .portrait) } else { HPMotion.run(HPMotion.smooth) { full = on } }
     }
 
     // MARK: snapshot, clip, picture in picture

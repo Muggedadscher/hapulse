@@ -308,6 +308,22 @@ final class WindowNav {
 
     /// The window of one of the overview's own cards that is open, a sheet like a chip's.
     var overviewWindow: OverviewWindow?
+    /// What was tapped for the chip's or the overview's window (`hpWindowSource`): it grows out of it and shrinks there again.
+    private(set) var windowSource: String?
+    /// The avatar whose menu opened the notifications (iPhone).
+    var notificationsSource: String?
+
+    /// Opens a chip's window; `source` = what was tapped, nil = nothing on the screen (a notification, a start option).
+    func show(_ chip: SummaryChips.Chip, from source: String? = nil) {
+        windowSource = source
+        chipWindow = chip
+    }
+
+    /// Opens the window of one of the overview's own cards.
+    func show(_ window: OverviewWindow, from source: String? = nil) {
+        windowSource = source
+        overviewWindow = window
+    }
     /// The window of the two-factor sign-in: the reminder, or its setup from the notice or the settings.
     var twoFactor: TwoFactorSheet.Phase?
     /// The bin whose window is open on the overview: here, as turning the iPad builds the page anew.

@@ -63,10 +63,6 @@
   border-radius: var(--radius-card);
 }
 
-:root[data-style='glas'] .overview-grid__cell[class*='section-h-'] .auto-cat-card__list {
-  overflow: hidden auto;
-}
-
 :root[data-style='glas'] .auto-cat-row {
   min-height: 60px;
   padding: 0 16px;
