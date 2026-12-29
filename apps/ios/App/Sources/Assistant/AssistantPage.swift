@@ -270,7 +270,8 @@ private struct AssistantConversation: View {
     /// The answer the service still writes after its stream broke off.
     let waitingFor: String?
     let service: (any AssistantService)?
-    /// The height between the bar and the field.
+    /// The least height of the conversation, smaller than what is visible: `containerSize` is already without the insets
+    /// (measured on iOS 27). Made as high as the visible part, a long conversation ended behind the keyboard.
     @State private var room: CGFloat = 0
     /// The conversation at its highest, at this width.
     @State private var tallest = CGSize.zero
@@ -303,7 +304,6 @@ private struct AssistantConversation: View {
                 }
                 // The conversation stands at the bottom of a frame that never becomes lower: a card that loses its buttons
                 // lets the rest glide down. A scroll view whose content shrinks would jump there.
-                // Whole points: a fraction more than the room and the scroll view no longer counts as at its end.
                 .frame(minHeight: max(room.rounded(.down), tallest.height), alignment: .bottom)
                 .hpAnimation(HPMotion.smooth, value: chat.messages.map(\.id))
                 // a proposal comes, is approved and carried out: its card and what is around it move along
@@ -320,9 +320,10 @@ private struct AssistantConversation: View {
                 touched = phase == .tracking || phase == .interacting
                 guard phase == .idle else { return }
                 let g = context.geometry
-                atEnd = g.contentSize.height - (g.contentOffset.y + g.containerSize.height - g.contentInsets.bottom) < 24
+                // `containerSize` is without the insets, the offset starts at minus the upper one: 0 at the very end
+                atEnd = g.contentSize.height - g.contentOffset.y - g.containerSize.height - g.contentInsets.top < 24
             }
-            // the scroll view does this itself most of the time, but not after every pull at a short conversation
+            // the scroll view does this itself, but not when a pull left it a third of a point beside its end
             .onChange(of: room) { old, new in if new < old { keepEnd(proxy) } }
             .onChange(of: foot) { old, new in if new > old { keepEnd(proxy) } }
             .onChange(of: chat.messages.last) { old, last in
@@ -337,9 +338,10 @@ private struct AssistantConversation: View {
     }
 
     /// The keyboard takes room: the newest message stays above it, unless a finger is moving the conversation.
+    /// Without an animation of its own, which would run against the keyboard's.
     private func keepEnd(_ proxy: ScrollViewProxy) {
         guard atEnd, !touched else { return }
-        withAnimation(reduceMotion ? nil : HPMotion.smooth) { proxy.scrollTo(Self.end, anchor: .bottom) }
+        proxy.scrollTo(Self.end, anchor: .bottom)
     }
 }
 
