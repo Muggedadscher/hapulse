@@ -1,0 +1,87 @@
+d640d16d: alle Lagen
+1, after answer 1: visible answer bottom 439 field top 479 keyboard true
+1, after answer 2: visible answer bottom 439 field top 479 keyboard true
+1, after answer 3: visible answer bottom 439 field top 479 keyboard true
+1, after answer 4: visible answer bottom 439 field top 479 keyboard true
+1, after approving: visible answer bottom 437 field top 479 keyboard true
+2, after answer 1: visible answer bottom 439 field top 479 keyboard true
+2, after answer 2: visible answer bottom 439 field top 479 keyboard true
+2, after answer 3: visible answer bottom 439 field top 479 keyboard true
+2, after answer 4: visible answer bottom 439 field top 479 keyboard true
+2, after approving: visible answer bottom 437 field top 479 keyboard true
+3, after answer 1: visible answer bottom 439 field top 479 keyboard true
+3, after answer 2: visible answer bottom 439 field top 479 keyboard true
+3, after answer 3: visible answer bottom 439 field top 479 keyboard true
+3, after answer 4: visible answer bottom 439 field top 479 keyboard true
+3, after approving: visible answer bottom 437 field top 479 keyboard true
+4, after answer 1: visible answer bottom 439 field top 479 keyboard true
+4, after answer 2: visible answer bottom 439 field top 479 keyboard true
+4, after answer 3: visible answer bottom 439 field top 479 keyboard true
+4, after answer 4: visible answer bottom 439 field top 479 keyboard true
+4, after approving: visible answer bottom 437 field top 479 keyboard true
+5, after answer 1: visible answer bottom 439 field top 479 keyboard true
+5, after answer 2: visible answer bottom 439 field top 479 keyboard true
+5, after answer 3: visible answer bottom 439 field top 479 keyboard true
+5, after answer 4: visible answer bottom 439 field top 479 keyboard true
+5, after approving: visible answer bottom 437 field top 479 keyboard true
+end
+
+   short, bottom 684.67, after pulling up 684.67
+1, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling down 684.67
+1, short, pulled down: visible answer bottom 439 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.67
+1, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.33
+2, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 685.00, after pulling down 685.00
+2, short, pulled down: HIDDEN answer bottom 685 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.33
+2, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.33
+3, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 685.00, after pulling down 685.00
+3, short, pulled down: HIDDEN answer bottom 685 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.33
+3, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.33
+4, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 685.00, after pulling down 685.00
+4, short, pulled down: HIDDEN answer bottom 685 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.33
+4, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 684.67, after pulling up 684.33
+5, short, pulled up: visible answer bottom 439 field top 479 keyboard true
+   short, bottom 685.00, after pulling down 685.00
+5, short, pulled down: HIDDEN answer bottom 685 field top 479 keyboard true
+   long, bottom 684.67, after scrolling up and back to the end 684.33
+5, long, scrolled up and back to the end: visible answer bottom 439 field top 479 keyboard true
+end
+
+d640d16d: hochgescrollt, dann ins Feld getippt
+1, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+2, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+3, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+4, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+5, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+6, scrolled up 15.0 from the end: first question -21.0, with the keyboard -21.0, moved 0.0, keyboard true
+7, scrolled up 25.0 from the end: first question -11.0, with the keyboard -11.0, moved 0.0, keyboard true
+8, scrolled up 35.0 from the end: first question -1.0, with the keyboard -1.0, moved 0.0, keyboard true
+9, scrolled up 50.0 from the end: first question 14.0, with the keyboard 14.0, moved 0.0, keyboard true
+10, scrolled up 80.0 from the end: first question 44.0, with the keyboard 44.0, moved 0.0, keyboard true
+11, scrolled up 154.0 from the end: first question 118.0, with the keyboard 118.0, moved 0.0, keyboard true
+end
+
+efeeca13: hochgescrollt, dann ins Feld getippt
+1, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+2, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+3, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+4, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+5, scrolled up 140.0 from the end: first question 104.0, with the keyboard 104.0, moved 0.0, keyboard true
+6, scrolled up 15.0 from the end: first question -21.0, with the keyboard -21.0, moved 0.0, keyboard true
+7, scrolled up 25.0 from the end: first question -11.0, with the keyboard -11.0, moved 0.0, keyboard true
+8, scrolled up 35.0 from the end: first question -1.0, with the keyboard -1.0, moved 0.0, keyboard true
+9, scrolled up 50.0 from the end: first question 14.0, with the keyboard 14.0, moved 0.0, keyboard true
+10, scrolled up 80.0 from the end: first question 44.0, with the keyboard 44.0, moved 0.0, keyboard true
+11, scrolled up 154.0 from the end: first question 118.0, with the keyboard 118.0, moved 0.0, keyboard true
+end
