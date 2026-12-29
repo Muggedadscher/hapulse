@@ -108,7 +108,7 @@ describe('scope table', () => {
       'mobileHiddenEnergySections', 'scryptedUrl', 'poolChipMigrated', 'wasteSectionMigrated', 'nvrSectionMigrated', 'navOrderV2Migrated',
       'nvrCameraRooms', 'garageChipMigrated', 'locksChipMigrated',
       'uiStyle', 'glassStrength', 'reduceTransparency', // Glas: the admin sets the style for everybody (E1/E2)
-      'hintsSectionMigrated', 'tallSections', // Etappe 4: home hints placed once; Glas L sizes (E6) for everybody
+      'hintsSectionMigrated', 'tallSections', // Etappe 4: home hints placed once; the card sizes have no effect since F148
       'roomTemperatureSource', // the room's temperature source, chosen by the admin for everybody
       'doorbells', // the doorbells, set up by the admin for everybody
       'doorContacts', // the front door's contact, chosen by the admin for everybody

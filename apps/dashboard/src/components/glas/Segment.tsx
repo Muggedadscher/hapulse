@@ -5,8 +5,7 @@
  * A track, a lens that slides to the chosen option (`snappy` spring) and equally wide options with text only or
  * symbols only (never mixed). `role="radiogroup"` with `role="radio"` options; only one option is in the tab order.
  * The sizes per use come from a modifier class (`g-seg--energy`, …) in styles/glas/controls.css. `value: null`
- * chooses nothing (no lens, the first option takes the tab stop; the card sizes S/M/L when a size matches no preset,
- * K78).
+ * chooses nothing (no lens, the first option takes the tab stop).
  *
  * Keys: arrows (wrapping), Home and End. With `activation="auto"` (default) the selection follows the focus — for
  * views (period, grid/list). With `activation="manual"` the keys only move the focus and Space/Enter choose — for

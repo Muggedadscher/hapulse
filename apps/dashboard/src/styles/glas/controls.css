@@ -119,6 +119,11 @@
   font-weight: 600;
 }
 
+/* nothing chosen: no lens */
+:root[data-style='glas'] .g-seg[data-none] .g-seg__lens {
+  visibility: hidden;
+}
+
 /* [fork] A segment shown, not changed (a window while it saves, a battery that cannot be reached) */
 :root[data-style='glas'] .g-seg[aria-disabled='true'] {
   opacity: 0.45;

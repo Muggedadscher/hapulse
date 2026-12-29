@@ -396,14 +396,14 @@ module.exports = function home(h) {
 
     // 3. Nothing lost (GLAS-PLAN stage 4): the main room's media pill only while playing, › and the card open the room,
     //    its lights pill and climate stepper, the climate card's rooms and stepper, close/stop/open of the blinds, the
-    //    seven security rows, a room's status symbol, a capped card that scrolls inside, dragging a card with the
+    //    seven security rows, a room's status symbol, dragging a card with the
     //    keyboard, hiding a chip, the question before unlocking, the devices card's two empty states.
     await block('homeKeep', async () => {
       const res = {};
       // `at` names the step a failure stopped in
       out.homeKeep = res;
       for (const [device, style] of [['desktop', 'glas'], ['phone', 'glas']]) {
-        const w = await open(device, style, '/', { customization: { favorites: FAVORITES, hiddenSections: [], homeSectionHeights: { security: 1 } } });
+        const w = await open(device, style, '/', { customization: { favorites: FAVORITES, hiddenSections: [], homeSectionHeights: { security: 1 } /* no effect since F148 */ } });
         const page = w.page;
         const r = {};
         const at = (step) => { res.at = `${device}-${style}: ${step}`; };
@@ -483,20 +483,15 @@ module.exports = function home(h) {
           r.blinds.push((await entity(page, BLINDS)).state);
         }
 
-        // security: seven rows; capped at 180 px it scrolls inside
+        // security: seven rows, whole (a height stored by an older version caps nothing, F148)
         at('security');
         await bringSection(page, 'security');
         r.security = await ev(page, () => {
           const cell = document.querySelector('.home-page [data-section="security"]');
-          const body = cell.querySelector('.card-scroll-body');
           const rows = [...cell.querySelectorAll('.security-row')].map((x) => [
             (x.querySelector('.security-row__label') || {}).textContent, (x.querySelector('.security-row__value') || {}).textContent]);
-          const before = body.scrollTop;
-          body.scrollTop = 60;
-          const scrolled = body.scrollTop;
-          body.scrollTop = before;
-          return { rows, capped: cell.classList.contains('section-h-1'), overflow: getComputedStyle(body).overflowY,
-            inner: body.scrollHeight - body.clientHeight, scrolled };
+          const card = cell.querySelector('.security-card');
+          return { rows, inner: card.scrollHeight - card.clientHeight };
         });
 
         // the rows of locks, garage, windows and doors open their window
@@ -593,8 +588,7 @@ module.exports = function home(h) {
           && Object.values(r.climateRoom).every((list) => list.length === 2 && list.filter((x) => x.on).length === 1)
           && r.climateRoom.living.find((x) => x.on).name === 'Living Room' && r.climateRoom.bedroom.find((x) => x.on).name === 'Bedroom'
           && same(r.blinds, ['open', 'stopped', 'closed'])
-          && r.security.rows.length === 7 && r.security.rows.every(([l, v]) => l && v) && r.security.capped
-          && /auto|scroll/.test(r.security.overflow) && r.security.inner > 20 && r.security.scrolled > 0
+          && r.security.rows.length === 7 && r.security.rows.every(([l, v]) => l && v) && r.security.inner <= 1
           && r.roomStatus[0] && !r.roomStatus[0].status && r.roomStatus[1].status
           && !r.roomStatus[2].status
           && r.unlock.asked.state === 'locked' && r.unlock.cancelled === 'locked' && r.unlock.confirmed === 'unlocked'
@@ -672,56 +666,33 @@ module.exports = function home(h) {
       out.homeEnergyOk = Object.values(res).every((r) => r.ok);
     });
 
-    // 5. Glas, edit mode from 900 px: S/M/L write the span and height plus `tallSections`; "⋯" sets columns and
-    //    a height cap (a cap ends L); ‹ › move a card and keep the focus; Space on the eye hides without a keyboard drag,
-    //    the phone button hides on phones; a press on the bar never drags, one on the card does.
+    // 5. Glas, edit mode from 900 px: the bar offers no size and sizes stored by an older version change nothing (F148);
+    //    ‹ › move a card and keep the focus; Space on the eye hides without a keyboard drag, the phone button hides on
+    //    phones; a press on the bar never drags, one on the card does.
     await block('homeEdit', async () => {
       const res = {};
+      const boxes = async (customization) => {
+        const x = await open('desktop', 'glas', '/', customization ? { customization } : {});
+        const got = await ev(x.page, () => [...document.querySelectorAll('.home-page [data-section]')].map((e) => {
+          const b = e.getBoundingClientRect();
+          return `${e.dataset.section}:${Math.round(b.width)}x${Math.round(b.height)}`;
+        }));
+        await x.close();
+        return got;
+      };
+      res.sizes = [await boxes(), await boxes({ homeSectionSpans: { scenes: 1, security: 3, energy: 4 }, homeSectionHeights: { security: 1, energy: 2 }, tallSections: ['home:climate'] })];
       const w = await open('desktop', 'glas');
       const page = w.page;
       const cust = () => ev(page, () => __h.cust());
       const order = () => ev(page, () => __h.order());
-      const bar = (id) => `.home-page [data-section="${id}"] > .g-size-bar`;
+      const bar = (id) => `.home-page [data-section="${id}"] > .g-edit-bar`;
       const settle = async (ms = 250) => {
         await sleep(ms);
         await settleAnimations(page);
       };
       await editMode(page);
       const o1 = await order();
-      await page.click(`${bar('scenes')} [role="radio"]:has-text("L")`);
-      await settle();
-      let c = await cust();
-      res.L = { span: (c.homeSectionSpans || {}).scenes, tall: c.tallSections || [], height: (c.homeSectionHeights || {}).scenes,
-        cell: await ev(page, () => Math.round(document.querySelector('.home-page [data-section="scenes"]').getBoundingClientRect().height)) };
-      await page.click(`${bar('scenes')} [role="radio"]:has-text("S")`);
-      await settle();
-      c = await cust();
-      res.S = { span: c.homeSectionSpans.scenes, tall: c.tallSections || [] };
-      await page.click(`${bar('scenes')} [aria-haspopup="dialog"]`);
-      await until(page, () => __h.dialogs().length > 0);
-      await settle();
-      await page.click('[role="dialog"] [role="radiogroup"] >> nth=0 >> [role="radio"]:has-text("3")');
-      await settle();
-      c = await cust();
-      res.sheet = { span: c.homeSectionSpans.scenes, none: await ev(page, (sel) => document.querySelector(sel + ' .g-seg').hasAttribute('data-none'), bar('scenes')) };
-      await escape(page);
-      res.focusBack = await ev(page, () => {
-        const a = document.activeElement;
-        return a ? `${a.getAttribute('aria-haspopup') || ''}|${(a.closest('[data-section]') || { dataset: {} }).dataset.section}` : '';
-      });
-      await page.click(`${bar('scenes')} [role="radio"]:has-text("L")`);
-      await settle();
-      await page.click(`${bar('scenes')} [aria-haspopup="dialog"]`);
-      await until(page, () => __h.dialogs().length > 0);
-      await settle();
-      await page.click('[role="dialog"] [role="radiogroup"] >> nth=1 >> [role="radio"]:has-text("280")');
-      await settle();
-      c = await cust();
-      res.cap = { height: c.homeSectionHeights.scenes, tall: c.tallSections || [] };
-      await page.click('[role="dialog"] [role="radiogroup"] >> nth=1 >> [role="radio"] >> nth=0');
-      await settle();
-      res.capOff = (await cust()).homeSectionHeights.scenes;
-      await escape(page);
+      res.sizeControls = await ev(page, () => document.querySelectorAll('.home-page .g-edit-bar :is([role="radio"], [aria-haspopup])').length);
 
       // ‹ › with the keyboard: the focus stays on the arrow
       const second = o1[1];
@@ -779,7 +750,7 @@ module.exports = function home(h) {
         await settle(600);
       };
       const space = await ev(page, (sel) => {
-        const r = document.querySelector(sel + ' .g-size-bar__space').getBoundingClientRect();
+        const r = document.querySelector(sel + ' .g-edit-bar__space').getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
       }, bar(o1[1]));
       await drag(space, { x: space.x + 300, y: space.y + 200 });
@@ -798,10 +769,7 @@ module.exports = function home(h) {
       await w.close();
 
       out.homeEdit = res;
-      out.homeEditOk = res.L.span === 2 && res.L.tall.includes('home:scenes') && !res.L.height && res.L.cell >= 470
-        && res.S.span === 1 && !res.S.tall.includes('home:scenes')
-        && res.sheet.span === 3 && res.sheet.none && res.focusBack === 'dialog|scenes'
-        && res.cap.height === 2 && !res.cap.tall.includes('home:scenes') && res.capOff === 0
+      out.homeEditOk = res.sizes[0].length > 5 && same(res.sizes[0], res.sizes[1]) && res.sizeControls === 0
         && res.moveEnter.order[2] === second && res.moveEnter.focus === `1|${second}`
         && res.moveSpace.order[3] === second && res.moveSpace.focus === `1|${second}` && same(res.moveBack, o1)
         && res.eye.hidden.includes(second) && same(res.eye.order, o1) && !/picked up/i.test(res.eye.live) && !res.eyeBack.includes(second)
@@ -1135,16 +1103,12 @@ module.exports = function home(h) {
 
     // 12. Glas from the page's two columns on (F81): every card keeps its own height (masonry). Checked on the page: the card fills its cell
     //     (no stretch), cards never overlap, the gap between two cards of one column is the grid's gap (26 px, plus at
-    //     most one 4-px row of rounding; above a wider card a column may end earlier), and no card lies above a card that comes before it (with energy as a full row
-    //     in the middle). Empty scenes and devices are hidden and come back in edit mode (plain grid again), and after
+    //     most one 4-px row of rounding; above a wider card a column may end earlier), and no card lies above a card that comes before it. Empty scenes and devices are hidden and come back in edit mode (plain grid again), and after
     //     edit mode the masonry is back. The phone: no masonry, empties hidden.
     await block('homeMasonry', async () => {
       const res = {};
-      const cases = [
-        ['desktop', 'glas', {}], ['desktop', 'glas', { energy: 4 }], ['phone', 'glas', {}],
-      ];
-      for (const [device, style, spans] of cases) {
-        const w = await open(device, style, '/', { customization: { favorites: [], homeSectionSpans: { hints: 4, hero: 2, rooms: 4, ...spans } } });
+      for (const [device, style] of [['desktop', 'glas'], ['phone', 'glas']]) {
+        const w = await open(device, style, '/', { customization: { favorites: [] } });
         const page = w.page;
         await sleep(300);
         const read = () => ev(page, () => {
@@ -1243,7 +1207,7 @@ module.exports = function home(h) {
           && hidden(r.view) && hidden(r.after)
           && r.edit.overlap === 0 && r.edit.ids.includes('scenes') && r.edit.ids.includes('devices') && !r.edit.masonry
           && r.edit.spans === 0 && (device !== 'desktop' || (r.roLoop === 0 && laid(r.resized) && (!masonry || (r.grow.frames > 20 && r.grow.bad === 0))));
-        res[`${device}-${style}${spans.energy ? '-energy4' : ''}`] = r;
+        res[`${device}-${style}`] = r;
       }
       out.homeMasonry = res;
       out.homeMasonryOk = Object.values(res).every((r) => r.ok);

@@ -296,6 +296,7 @@ public struct HPHueSlider: View {
     let spectrum: Spectrum
     let onCommit: ((Double) -> Void)?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// What the track shows: the accent colours, or the colours a lamp gives (hue of HSV, web `.light-card__hue`).
     public enum Spectrum: Sendable { case accent, light }
@@ -332,8 +333,9 @@ public struct HPHueSlider: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { p in
-                hue = min(max((p.x - 12) / w * 359, 0), 359).rounded()
-                onCommit?(hue)
+                let picked = min(max((p.x - 12) / w * 359, 0), 359).rounded()
+                withAnimation(reduceMotion ? nil : HPMotion.snappy) { hue = picked }
+                onCommit?(picked)
             }
             .hpHorizontalPan { v in
                 hue = min(max((v.location.x - 12) / w * 359, 0), 359).rounded()

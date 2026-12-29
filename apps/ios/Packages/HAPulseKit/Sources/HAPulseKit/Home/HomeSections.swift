@@ -105,20 +105,10 @@ public enum HomeGrid {
         return min(maxColumns, max(1, Int((width + gap) / (narrowest + gap))))
     }
 
-    /// A stored width as columns, 1 to 4; nil when there is none (or no number).
-    static func span(_ stored: JSONValue?) -> Int? {
-        guard let own = stored?.number, own.isFinite else { return nil }
-        return Int(max(1, min(Double(maxColumns), own)))
-    }
-
-    /// Columns a section takes (the web's `homeSectionSpans`, set in its edit mode). Hints, scenes and favourites are
-    /// full rows unless the user sized them, the main room is two columns wide; hints and rooms always are full rows. The
-    /// cameras are a full row too, in the web one column until it follows (Jannick, 26.12.2026).
-    public static func span(_ id: String, stored: JSONValue?) -> Int {
-        if id == "hints" || id == "rooms" { return maxColumns }
-        if let own = span(stored?[id]) { return own }
+    /// Columns a section takes: hints, scenes, favourites, cameras and rooms are full rows, the main room is two columns wide.
+    public static func span(_ id: String) -> Int {
         if id == "hero" { return 2 }
-        return ["scenes", "devices", "nvr"].contains(id) ? maxColumns : 1
+        return ["hints", "scenes", "devices", "nvr", "rooms"].contains(id) ? maxColumns : 1
     }
 
     public struct Slot: Equatable, Sendable {
@@ -128,7 +118,11 @@ public enum HomeGrid {
     }
 
     /// Where the cards go: each into the highest free place, from the left, not above the card before it.
-    public static func place(_ cards: [(span: Int, height: Double)], columns: Int) -> (slots: [Slot], height: Double) {
+    ///
+    /// `fills`: also above it, so that a narrow card closes the gap beside the wide ones before it (security and energy, web
+    /// `grid-auto-flow: row dense`).
+    public static func place(_ cards: [(span: Int, height: Double)], columns: Int, fills: Bool = false) -> (slots: [Slot], height: Double) {
+        guard !fills else { return filled(cards, columns: max(1, columns)) }
         var bottoms = Array(repeating: 0.0, count: max(1, columns))
         var slots: [Slot] = []
         var last = 0.0
@@ -144,6 +138,31 @@ public enum HomeGrid {
             last = best.y
         }
         return (slots, max(0, (bottoms.max() ?? 0) - gap))
+    }
+
+    private static func filled(_ cards: [(span: Int, height: Double)], columns: Int) -> (slots: [Slot], height: Double) {
+        var slots: [Slot] = []
+        // where each card ends, the gap below it included
+        var ends: [Double] = []
+        for card in cards {
+            let span = min(max(1, card.span), columns), height = card.height + gap
+            func isFree(_ column: Int, _ y: Double) -> Bool {
+                for (other, end) in zip(slots, ends) where other.column < column + span && column < other.column + other.span {
+                    if other.y < y + height && y < end { return false }
+                }
+                return true
+            }
+            // the highest free place begins at the top or where a card ends; below all of them there always is one
+            var slot = Slot(column: 0, span: span, y: ends.max() ?? 0)
+            for y in ([0] + ends).sorted() {
+                guard let column = (0...(columns - span)).first(where: { isFree($0, y) }) else { continue }
+                slot = Slot(column: column, span: span, y: y)
+                break
+            }
+            slots.append(slot)
+            ends.append(slot.y + height)
+        }
+        return (slots, max(0, (ends.max() ?? 0) - gap))
     }
 
     /// The sections in rows: the rooms alone (a long, lazy list), everything between them as one block of cards.

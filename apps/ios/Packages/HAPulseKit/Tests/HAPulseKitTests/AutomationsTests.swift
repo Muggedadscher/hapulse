@@ -83,11 +83,9 @@ import Testing
                                      compact: true, editing: true) == ["cat_pool", "hero", "activity", "cat_licht"])
     }
 
-    /// Without a stored width the page looks as before editing came: the head across, everything else one column.
+    /// The head across, everything else one column.
     @Test func widths() {
-        #expect(["hero", "activity", "cat_pool"].map { Automations.span($0, stored: nil) } == [4, 1, 1])
-        let stored: JSONValue = ["hero": 2, "cat_pool": 3, "activity": "x"]
-        #expect(["hero", "activity", "cat_pool"].map { Automations.span($0, stored: stored) } == [2, 1, 3])
+        #expect(["hero", "activity", "cat_pool"].map { Automations.span($0) } == [4, 1, 1])
     }
 
     @Test func runningAndUnavailable() {

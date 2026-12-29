@@ -58,7 +58,6 @@ struct RecentActivityList: View {
             }
         }
         .hpAnimation(HPMotion.smooth, value: changes)
-        .hpCapped()
         .background(.glas(surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .onChange(of: changes) { old, new in

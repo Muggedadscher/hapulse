@@ -39,6 +39,7 @@ struct ClimateTile: View {
                             .foregroundStyle(look.tone?.glyph ?? AnyShapeStyle(.glas(.label2)))
                             .frame(width: 36, height: 36)
                             .background(look.tone?.fill ?? AnyShapeStyle(.glas(.fill)), in: Circle())
+                            .hpStateFade(look.tone)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(name)
                                 .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(2)

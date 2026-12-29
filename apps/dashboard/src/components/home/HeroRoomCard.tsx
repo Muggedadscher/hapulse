@@ -72,9 +72,9 @@ export function HeroRoomCard({ rooms, entities }: HeroRoomCardProps) {
   const devices = Object.values(room.domains).flat().length;
 
   return (
-    <Card className="hero-room-card card--scroll-body">
+    <Card className="hero-room-card">
       <HomeCardHead title={room.name} onOpen={() => void navigate(`/room/${room.id}`)} />
-      <div className="g-hero card-scroll-body">
+      <div className="g-hero">
         <div className="g-hero__top">
           <p className="g-hero__about">
             {t('glas.hero.main')} · {t('home.hero.deviceCount', { count: devices })}

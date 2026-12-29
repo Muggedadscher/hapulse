@@ -34,11 +34,11 @@ export function ScenesCard({ entities }: ScenesCardProps) {
   const scrollable = scenes.length > 4;
 
   return (
-    <Card className={`scenes-card${scenes.length > 0 ? ' card--scroll-body' : ''}`}>{/* [fork] */}
+    <Card className={`scenes-card${scenes.length > 0 ? '' : ''}`}>{/* [fork] */}
       <HomeCardHead title={t('home.scenes.title')} onOpen={() => void navigate('/scenes')} />
 
       {scenes.length > 0 ? (
-        <div className={`card-scroll-body ${scrollable ? 'scenes-card__scroll-track' : 'scenes-card__grid'}`}>
+        <div className={`${scrollable ? 'scenes-card__scroll-track' : 'scenes-card__grid'}`}>
           {scenes.map((scene, i) => {
             const name = nameOf(scene, sceneHaName(scene)); // [fork]
             return ( // [fork] the tile is shared with the room and the scenes page

@@ -4,25 +4,25 @@
    window's (sheet-content.css, shared since stage 5); the lists sit in lists.css. */
 
 /* ---- "Alle verriegeln", "Alle schließen / öffnen" (K93): plain 44 — fill, label, 15/20 600, on the page between the
-   title and the rows' surface (in the surface while the cell is capped). The confirmation of stage 3 stays. The
+   title and the rows' surface. The confirmation of stage 3 stays. The
    classic line below them falls away: the rows' own separators start at the text. ---- */
 :root[data-style='glas']
   .security-page
-  .overview-grid__cell:not([class*='section-h-'])
+  .overview-grid__cell
   :is(.locks-section-card, .garage-section-card)::before {
   top: calc(var(--g-card-head) + var(--g-card-gap) + 54px);
 }
 
 :root[data-style='glas']
   .security-page
-  .overview-grid__cell:not([class*='section-h-'])
+  .overview-grid__cell
   :is(.locks-section-card__header, .garage-section-card__title-row) {
   margin-bottom: calc(var(--g-card-gap) - 12px);
 }
 
 :root[data-style='glas']
   .security-page
-  .overview-grid__cell:not([class*='section-h-'])
+  .overview-grid__cell
   :is(.locks-section-card__controls, .garage-section-card__controls) {
   margin: 0 -16px -2px;
 }

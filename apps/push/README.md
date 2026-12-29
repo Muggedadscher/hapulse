@@ -93,6 +93,9 @@ Im bezahlten Entwicklerkonto, als Inhaber oder Admin: Certificates, Identifiers 
 2. In Home Assistant einen Benutzer „Mitteilungen“ anlegen (kein Admin, nur lokal) und ein langlebiges Token erzeugen.
 3. `/etc/hapulse-push/env` nach `env.example`, Rechte 600, `root:root`. Der Schlüssel von Apple kommt als Datei daneben,
    Rechte 640, `root:hapulse-push`. Beides nie in einen Chat oder ins Repo kopieren.
+   Token und Schlüssel trägt `deploy/einrichten.sh` ein (als root aufrufen, nach Schritt 5): Es fragt beides ab, prüft es,
+   setzt die Rechte und startet den Dienst. Das Token lässt sich nur erzeugen, solange man in Home Assistant als
+   „Mitteilungen“ angemeldet ist (Profil → Sicherheit).
 4. `dist/serve.js` nach `/opt/hapulse-push/serve.js`, dazu eine `package.json` mit `{"type":"module"}`.
 5. ```bash
    install -m 644 deploy/hapulse-push.service /etc/systemd/system/

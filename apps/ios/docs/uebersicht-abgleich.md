@@ -12,7 +12,7 @@ Grundsatz: Funktionen wie im Web, Form nach iOS.
 | Sicherheit | fehlt | Karte; Schlösser, Garage, Fenster und Türen öffnen ihr Fenster |
 | Müllabholung | Karte mit Fenster | Fenster auch aus dem Hinweis |
 | Aktivität | fehlt | Karte; ein Tipp öffnet das Gerät (im Web ohne Tipp) |
-| Raster mit Spalten, gespeicherte Breiten (`homeSectionSpans`) | eine Spalte | Spalten auf dem iPad, Breiten übernommen |
+| Raster mit Spalten, feste Breiten (F148) | eine Spalte | Spalten auf dem iPad, gleiche Breiten |
 | Szenen, Favoriten, Räume | vorhanden | – |
 | Energie (`EnergyGlas.tsx`, Regeln `glasEnergy.ts`, `energy.ts`) | fehlt | Karte wie im Web: Tag/Woche/Monat, Verbrauch mit Vergleich und PV-Ertrag, Balken Netz/Batterie/Solar mit Achse und Ø, Wert beim Antippen, Batteriezeile (Nachtrag Energie, Web-Stand `main` 2c839bc) |
 
@@ -41,8 +41,8 @@ Noch nicht in der App:
   nur Kameras aus Home Assistant.
 - **Hinweis „Heizplan fehlt“**: braucht die Abfrage, welche Räume ein Plan abdeckt.
 - **Links „Details“** an den Karten: sobald es die Seiten gibt.
-- **Bearbeiten** der Übersicht: seit 24.12.2026 da (Reihenfolge, S/M/L, Ausblenden); offen sind das Fenster „⋯“, die höhere
-  Größe L und die Chips. Gespeicherte Höhen gelten in der App nicht, jede Karte ist so hoch wie ihr Inhalt.
+- **Bearbeiten** der Übersicht: seit 24.12.2026 da (Reihenfolge, Ausblenden, Chips). Größen sind seit F148 fest: jede Karte ist so hoch wie
+  ihr Inhalt.
 
 ## Nachtrag 24.12.2026: Wetter, Hauptraum, Klima, Rollläden, Alarm-Fenster
 

@@ -149,8 +149,8 @@ struct NvrCameraTile: View {
 // MARK: - Events
 
 /// The events of the last 24 hours as pictures to swipe through, newest first: time (before today with its day), what it
-/// was, and which camera. A tap opens the recording there; a long press shows the whole picture first. `bleeds`: the
-/// strip runs to the edges of the screen; a card beside others keeps it inside.
+/// was, and which camera. A tap opens the recording there; a long press shows the whole picture first. The
+/// strip runs to the edges of the screen: its card takes the whole row.
 struct NvrEventsSection: View {
     let client: SentinelClient
     let events: [SentinelRecentEvent]
@@ -158,12 +158,11 @@ struct NvrEventsSection: View {
     let now: Double
     let place: String
     var titled = true
-    var bleeds = true
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        let edge: CGFloat = !bleeds ? 0 : sizeClass == .compact ? 16 : 20
+        let edge: CGFloat = sizeClass == .compact ? 16 : 20
         VStack(alignment: .leading, spacing: 10) {
             if titled { NvrHead(icon: "lucide.zap", title: model.localizer.t("nvr.events.title")) }
             ScrollView(.horizontal) {
@@ -175,7 +174,7 @@ struct NvrEventsSection: View {
             .contentMargins(.horizontal, edge, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollIndicators(.hidden)
-            .scrollClipDisabled(bleeds && sizeClass == .compact) // the iPad's row ends at the edge of its page: a sidebar or a window stands beside it
+            .scrollClipDisabled(sizeClass == .compact) // the iPad's row ends at the edge of its page: a sidebar or a window stands beside it
             .padding(.horizontal, -edge)
         }
         .accessibilityElement(children: .contain)

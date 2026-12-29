@@ -41,78 +41,78 @@
   },
   {
     "locale": "en",
-    "key": "glas.headerMenu.label",
-    "out": "More actions"
+    "key": "glas.notifications.emptyHint",
+    "out": "New messages from Home Assistant appear here."
   },
   {
     "locale": "en",
-    "key": "globalSettings.favorite.remove",
-    "out": "Remove from favorites"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "Turn off the heating plan?"
   },
   {
     "locale": "en",
-    "key": "hints.empty",
-    "out": "Nothing is out of the ordinary right now."
+    "key": "history.empty",
+    "out": "No history recorded for this range."
   },
   {
     "locale": "en",
-    "key": "home.chipmodals.weather.today",
-    "out": "Today"
+    "key": "home.devices.emptyTitle",
+    "out": "No active devices"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.activity",
-    "out": "Show Activity on mobile"
+    "key": "home.security.allClosed",
+    "out": "All closed"
   },
   {
     "locale": "en",
-    "key": "manage.devices.noRoom",
-    "out": "No room"
+    "key": "manage.diff.rest",
+    "out": "Other"
   },
   {
     "locale": "en",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Hide Players on mobile"
+    "key": "music.state.loading",
+    "out": "Loading…"
   },
   {
     "locale": "en",
-    "key": "notify.live",
-    "out": "Live Activities"
+    "key": "notify.ring.replies",
+    "out": "Replies in the notification"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.recording",
-    "out": "Recording"
+    "key": "nvr.player.back15",
+    "out": "15 s back"
   },
   {
     "locale": "en",
-    "key": "nvr.talk.micOff",
-    "out": "Microphone is off"
+    "key": "onboarding.demoButton",
+    "out": "Explore the demo home"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.nextAction",
-    "out": "Next"
+    "key": "pool.target.onlyAuto",
+    "out": "The filter time only applies in automatic mode."
   },
   {
     "locale": "en",
-    "key": "scenes.hero.statsAria",
-    "out": "Scene statistics"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.nvr",
-    "out": "Show Sentinel NVR on mobile"
+    "key": "settings.accent.green",
+    "out": "Green"
   },
   {
     "locale": "en",
-    "key": "settings.look.title",
-    "out": "Appearance"
+    "key": "settings.search.clear",
+    "out": "End search"
   },
   {
     "locale": "en",
-    "key": "twoFactor.finish",
-    "out": "Done"
+    "key": "twoFactor.setUp",
+    "out": "Set up two-factor"
   },
   {
     "locale": "en",
@@ -278,24 +278,6 @@
   },
   {
     "locale": "en",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Drag to resize — currently 2.5 of 2.5 columns"
-  },
-  {
-    "locale": "en",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Drag left / right to resize (2.5 of 2.5 columns)"
-  },
-  {
-    "locale": "en",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -318,6 +300,22 @@
       "name": 2.5
     },
     "out": "Hide 2.5"
+  },
+  {
+    "locale": "en",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Lock 2.5"
+  },
+  {
+    "locale": "en",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Show 2.5"
   },
   {
     "locale": "en",
@@ -1372,78 +1370,78 @@
   },
   {
     "locale": "de",
-    "key": "glas.headerMenu.label",
-    "out": "Weitere Aktionen"
+    "key": "glas.notifications.emptyHint",
+    "out": "Neue Meldungen von Home Assistant erscheinen hier."
   },
   {
     "locale": "de",
-    "key": "globalSettings.favorite.remove",
-    "out": "Aus Favoriten entfernen"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "Heizplan ausschalten?"
   },
   {
     "locale": "de",
-    "key": "hints.empty",
-    "out": "Gerade weicht nichts ab."
+    "key": "history.empty",
+    "out": "Für diesen Zeitraum ist kein Verlauf aufgezeichnet."
   },
   {
     "locale": "de",
-    "key": "home.chipmodals.weather.today",
-    "out": "Heute"
+    "key": "home.devices.emptyTitle",
+    "out": "Keine aktiven Geräte"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.activity",
-    "out": "Aktivität auf Mobilgeräten einblenden"
+    "key": "home.security.allClosed",
+    "out": "Alle geschlossen"
   },
   {
     "locale": "de",
-    "key": "manage.devices.noRoom",
-    "out": "Ohne Raum"
+    "key": "manage.diff.rest",
+    "out": "Weiteres"
   },
   {
     "locale": "de",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Player auf Mobilgeräten ausblenden"
+    "key": "music.state.loading",
+    "out": "Lädt …"
   },
   {
     "locale": "de",
-    "key": "notify.live",
-    "out": "Live-Anzeigen"
+    "key": "notify.ring.replies",
+    "out": "Antworten in der Mitteilung"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.recording",
-    "out": "Aufnahme aktiv"
+    "key": "nvr.player.back15",
+    "out": "15 s zurück"
   },
   {
     "locale": "de",
-    "key": "nvr.talk.micOff",
-    "out": "Mikrofon ist aus"
+    "key": "onboarding.demoButton",
+    "out": "Das Demo-Zuhause erkunden"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.nextAction",
-    "out": "Nächste Aktion"
+    "key": "pool.target.onlyAuto",
+    "out": "Die Filterzeit wirkt nur im Modus Automatik."
   },
   {
     "locale": "de",
-    "key": "scenes.hero.statsAria",
-    "out": "Szenenstatistik"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.nvr",
-    "out": "Sentinel NVR auf Mobilgeräten einblenden"
+    "key": "settings.accent.green",
+    "out": "Grün"
   },
   {
     "locale": "de",
-    "key": "settings.look.title",
-    "out": "Erscheinungsbild"
+    "key": "settings.search.clear",
+    "out": "Suche beenden"
   },
   {
     "locale": "de",
-    "key": "twoFactor.finish",
-    "out": "Fertig"
+    "key": "twoFactor.setUp",
+    "out": "Zwei-Faktor einrichten"
   },
   {
     "locale": "de",
@@ -1609,24 +1607,6 @@
   },
   {
     "locale": "de",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Zum Anpassen ziehen — aktuell 2,5 von 2,5 Spalten"
-  },
-  {
-    "locale": "de",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Nach links / rechts ziehen, um die Größe zu ändern (2,5 von 2,5 Spalten)"
-  },
-  {
-    "locale": "de",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -1649,6 +1629,22 @@
       "name": 2.5
     },
     "out": "2,5 ausblenden"
+  },
+  {
+    "locale": "de",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "2,5 verriegeln"
+  },
+  {
+    "locale": "de",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "2,5 einblenden"
   },
   {
     "locale": "de",
@@ -2703,78 +2699,78 @@
   },
   {
     "locale": "es",
-    "key": "glas.headerMenu.label",
-    "out": "Más acciones"
+    "key": "glas.notifications.emptyHint",
+    "out": "Los nuevos mensajes de Home Assistant aparecen aquí."
   },
   {
     "locale": "es",
-    "key": "globalSettings.favorite.remove",
-    "out": "Quitar de favoritos"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "¿Apagar el plan de calefacción?"
   },
   {
     "locale": "es",
-    "key": "hints.empty",
-    "out": "Ahora mismo no hay nada fuera de lo normal."
+    "key": "history.empty",
+    "out": "No hay historial registrado para este período."
   },
   {
     "locale": "es",
-    "key": "home.chipmodals.weather.today",
-    "out": "Hoy"
+    "key": "home.devices.emptyTitle",
+    "out": "Sin dispositivos activos"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.activity",
-    "out": "Mostrar Actividad en móvil"
+    "key": "home.security.allClosed",
+    "out": "Todas cerradas"
   },
   {
     "locale": "es",
-    "key": "manage.devices.noRoom",
-    "out": "Sin habitación"
+    "key": "manage.diff.rest",
+    "out": "Otros"
   },
   {
     "locale": "es",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Ocultar Reproductores en móvil"
+    "key": "music.state.loading",
+    "out": "Cargando…"
   },
   {
     "locale": "es",
-    "key": "notify.live",
-    "out": "Actividades en directo"
+    "key": "notify.ring.replies",
+    "out": "Respuestas en la notificación"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.recording",
-    "out": "Grabando"
+    "key": "nvr.player.back15",
+    "out": "15 s atrás"
   },
   {
     "locale": "es",
-    "key": "nvr.talk.micOff",
-    "out": "El micrófono está desactivado"
+    "key": "onboarding.demoButton",
+    "out": "Explorar el hogar de demostración"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.nextAction",
-    "out": "Siguiente"
+    "key": "pool.target.onlyAuto",
+    "out": "El tiempo de filtrado solo actúa en modo automático."
   },
   {
     "locale": "es",
-    "key": "scenes.hero.statsAria",
-    "out": "Estadísticas de escenas"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR en el móvil"
+    "key": "settings.accent.green",
+    "out": "Verde"
   },
   {
     "locale": "es",
-    "key": "settings.look.title",
-    "out": "Aspecto"
+    "key": "settings.search.clear",
+    "out": "Cerrar la búsqueda"
   },
   {
     "locale": "es",
-    "key": "twoFactor.finish",
-    "out": "Listo"
+    "key": "twoFactor.setUp",
+    "out": "Configurar doble factor"
   },
   {
     "locale": "es",
@@ -2940,24 +2936,6 @@
   },
   {
     "locale": "es",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Arrastra para redimensionar — actualmente 2,5 de 2,5 columnas"
-  },
-  {
-    "locale": "es",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Arrastra a izquierda / derecha para redimensionar (2,5 de 2,5 columnas)"
-  },
-  {
-    "locale": "es",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -2980,6 +2958,22 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
+  },
+  {
+    "locale": "es",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Bloquear 2,5"
+  },
+  {
+    "locale": "es",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Mostrar 2,5"
   },
   {
     "locale": "es",
@@ -4034,78 +4028,78 @@
   },
   {
     "locale": "fr",
-    "key": "glas.headerMenu.label",
-    "out": "Plus d’actions"
+    "key": "glas.notifications.emptyHint",
+    "out": "Les nouveaux messages de Home Assistant apparaissent ici."
   },
   {
     "locale": "fr",
-    "key": "globalSettings.favorite.remove",
-    "out": "Retirer des favoris"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "Désactiver le planning de chauffage ?"
   },
   {
     "locale": "fr",
-    "key": "hints.empty",
-    "out": "Rien d'inhabituel pour le moment."
+    "key": "history.empty",
+    "out": "Aucun historique enregistré pour cette période."
   },
   {
     "locale": "fr",
-    "key": "home.chipmodals.weather.today",
-    "out": "Aujourd’hui"
+    "key": "home.devices.emptyTitle",
+    "out": "Aucun appareil actif"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.activity",
-    "out": "Afficher Activité sur mobile"
+    "key": "home.security.allClosed",
+    "out": "Tout fermé"
   },
   {
     "locale": "fr",
-    "key": "manage.devices.noRoom",
-    "out": "Sans pièce"
+    "key": "manage.diff.rest",
+    "out": "Autres"
   },
   {
     "locale": "fr",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Masquer Lecteurs sur mobile"
+    "key": "music.state.loading",
+    "out": "Chargement…"
   },
   {
     "locale": "fr",
-    "key": "notify.live",
-    "out": "Activités en direct"
+    "key": "notify.ring.replies",
+    "out": "Réponses dans la notification"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.recording",
-    "out": "Enregistrement"
+    "key": "nvr.player.back15",
+    "out": "15 s en arrière"
   },
   {
     "locale": "fr",
-    "key": "nvr.talk.micOff",
-    "out": "Le micro est désactivé"
+    "key": "onboarding.demoButton",
+    "out": "Découvrir la maison de démo"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.nextAction",
-    "out": "Prochaine"
+    "key": "pool.target.onlyAuto",
+    "out": "La durée de filtration ne s’applique qu’en mode automatique."
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.statsAria",
-    "out": "Statistiques des scènes"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.nvr",
-    "out": "Afficher Sentinel NVR sur mobile"
+    "key": "settings.accent.green",
+    "out": "Vert"
   },
   {
     "locale": "fr",
-    "key": "settings.look.title",
-    "out": "Apparence"
+    "key": "settings.search.clear",
+    "out": "Terminer la recherche"
   },
   {
     "locale": "fr",
-    "key": "twoFactor.finish",
-    "out": "Terminé"
+    "key": "twoFactor.setUp",
+    "out": "Configurer la double authentification"
   },
   {
     "locale": "fr",
@@ -4271,24 +4265,6 @@
   },
   {
     "locale": "fr",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Glissez pour redimensionner — actuellement 2,5 colonnes sur 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Glisser vers la gauche / droite pour redimensionner (2,5 colonnes sur 2,5)"
-  },
-  {
-    "locale": "fr",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -4311,6 +4287,22 @@
       "name": 2.5
     },
     "out": "Masquer 2,5"
+  },
+  {
+    "locale": "fr",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Verrouiller 2,5"
+  },
+  {
+    "locale": "fr",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Afficher 2,5"
   },
   {
     "locale": "fr",
@@ -5365,78 +5357,78 @@
   },
   {
     "locale": "it",
-    "key": "glas.headerMenu.label",
-    "out": "Altre azioni"
+    "key": "glas.notifications.emptyHint",
+    "out": "I nuovi messaggi di Home Assistant compaiono qui."
   },
   {
     "locale": "it",
-    "key": "globalSettings.favorite.remove",
-    "out": "Rimuovi dai preferiti"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "Disattivare il programma riscaldamento?"
   },
   {
     "locale": "it",
-    "key": "hints.empty",
-    "out": "Al momento non c’è nulla fuori dal normale."
+    "key": "history.empty",
+    "out": "Nessuna cronologia registrata per questo intervallo."
   },
   {
     "locale": "it",
-    "key": "home.chipmodals.weather.today",
-    "out": "Oggi"
+    "key": "home.devices.emptyTitle",
+    "out": "Nessun dispositivo attivo"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.activity",
-    "out": "Mostra Attività su mobile"
+    "key": "home.security.allClosed",
+    "out": "Tutte chiuse"
   },
   {
     "locale": "it",
-    "key": "manage.devices.noRoom",
-    "out": "Senza stanza"
+    "key": "manage.diff.rest",
+    "out": "Altro"
   },
   {
     "locale": "it",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Nascondi Lettori su mobile"
+    "key": "music.state.loading",
+    "out": "Caricamento…"
   },
   {
     "locale": "it",
-    "key": "notify.live",
-    "out": "Attività in tempo reale"
+    "key": "notify.ring.replies",
+    "out": "Risposte nella notifica"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.recording",
-    "out": "Registrazione"
+    "key": "nvr.player.back15",
+    "out": "15 s indietro"
   },
   {
     "locale": "it",
-    "key": "nvr.talk.micOff",
-    "out": "Il microfono è disattivato"
+    "key": "onboarding.demoButton",
+    "out": "Esplora la casa dimostrativa"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.nextAction",
-    "out": "Prossima"
+    "key": "pool.target.onlyAuto",
+    "out": "Il tempo di filtrazione vale solo in modalità automatica."
   },
   {
     "locale": "it",
-    "key": "scenes.hero.statsAria",
-    "out": "Statistiche delle scene"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.nvr",
-    "out": "Mostra Sentinel NVR su mobile"
+    "key": "settings.accent.green",
+    "out": "Verde"
   },
   {
     "locale": "it",
-    "key": "settings.look.title",
-    "out": "Aspetto"
+    "key": "settings.search.clear",
+    "out": "Chiudi la ricerca"
   },
   {
     "locale": "it",
-    "key": "twoFactor.finish",
-    "out": "Fine"
+    "key": "twoFactor.setUp",
+    "out": "Configura la verifica a due fattori"
   },
   {
     "locale": "it",
@@ -5602,24 +5594,6 @@
   },
   {
     "locale": "it",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Trascina per ridimensionare — attualmente 2,5 di 2,5 colonne"
-  },
-  {
-    "locale": "it",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Trascina a sinistra / destra per ridimensionare (2,5 di 2,5 colonne)"
-  },
-  {
-    "locale": "it",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -5642,6 +5616,22 @@
       "name": 2.5
     },
     "out": "Nascondi 2,5"
+  },
+  {
+    "locale": "it",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Blocca 2,5"
+  },
+  {
+    "locale": "it",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Mostra 2,5"
   },
   {
     "locale": "it",
@@ -6696,78 +6686,78 @@
   },
   {
     "locale": "pt",
-    "key": "glas.headerMenu.label",
-    "out": "Mais ações"
+    "key": "glas.notifications.emptyHint",
+    "out": "As novas mensagens do Home Assistant aparecem aqui."
   },
   {
     "locale": "pt",
-    "key": "globalSettings.favorite.remove",
-    "out": "Remover dos favoritos"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "Desligar o plano de aquecimento?"
   },
   {
     "locale": "pt",
-    "key": "hints.empty",
-    "out": "De momento não há nada fora do normal."
+    "key": "history.empty",
+    "out": "Sem histórico registado para este período."
   },
   {
     "locale": "pt",
-    "key": "home.chipmodals.weather.today",
-    "out": "Hoje"
+    "key": "home.devices.emptyTitle",
+    "out": "Sem dispositivos ativos"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.activity",
-    "out": "Mostrar Atividade em dispositivos móveis"
+    "key": "home.security.allClosed",
+    "out": "Todas fechadas"
   },
   {
     "locale": "pt",
-    "key": "manage.devices.noRoom",
-    "out": "Sem divisão"
+    "key": "manage.diff.rest",
+    "out": "Outros"
   },
   {
     "locale": "pt",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Ocultar Leitores em dispositivos móveis"
+    "key": "music.state.loading",
+    "out": "A carregar…"
   },
   {
     "locale": "pt",
-    "key": "notify.live",
-    "out": "Atividades em direto"
+    "key": "notify.ring.replies",
+    "out": "Respostas na notificação"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.recording",
-    "out": "A gravar"
+    "key": "nvr.player.back15",
+    "out": "15 s atrás"
   },
   {
     "locale": "pt",
-    "key": "nvr.talk.micOff",
-    "out": "O microfone está desligado"
+    "key": "onboarding.demoButton",
+    "out": "Explorar a casa de demonstração"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.nextAction",
-    "out": "Seguinte"
+    "key": "pool.target.onlyAuto",
+    "out": "O tempo de filtragem só se aplica no modo automático."
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.statsAria",
-    "out": "Estatísticas das cenas"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.nvr",
-    "out": "Mostrar Sentinel NVR no telemóvel"
+    "key": "settings.accent.green",
+    "out": "Verde"
   },
   {
     "locale": "pt",
-    "key": "settings.look.title",
-    "out": "Aspeto"
+    "key": "settings.search.clear",
+    "out": "Fechar a procura"
   },
   {
     "locale": "pt",
-    "key": "twoFactor.finish",
-    "out": "Concluído"
+    "key": "twoFactor.setUp",
+    "out": "Configurar dois fatores"
   },
   {
     "locale": "pt",
@@ -6933,24 +6923,6 @@
   },
   {
     "locale": "pt",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Arrasta para redimensionar — atualmente 2,5 de 2,5 colunas"
-  },
-  {
-    "locale": "pt",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Arrasta para a esquerda / direita para redimensionar (2,5 de 2,5 colunas)"
-  },
-  {
-    "locale": "pt",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -6973,6 +6945,22 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
+  },
+  {
+    "locale": "pt",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Trancar 2,5"
+  },
+  {
+    "locale": "pt",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Mostrar 2,5"
   },
   {
     "locale": "pt",
@@ -8027,78 +8015,78 @@
   },
   {
     "locale": "sv",
-    "key": "glas.headerMenu.label",
-    "out": "Fler åtgärder"
+    "key": "glas.notifications.emptyHint",
+    "out": "Nya meddelanden från Home Assistant visas här."
   },
   {
     "locale": "sv",
-    "key": "globalSettings.favorite.remove",
-    "out": "Ta bort från favoriter"
+    "key": "heatingPlan.offConfirm.title",
+    "out": "Stäng av värmeschemat?"
   },
   {
     "locale": "sv",
-    "key": "hints.empty",
-    "out": "Just nu är allt som vanligt."
+    "key": "history.empty",
+    "out": "Ingen historik registrerad för det här intervallet."
   },
   {
     "locale": "sv",
-    "key": "home.chipmodals.weather.today",
-    "out": "Idag"
+    "key": "home.devices.emptyTitle",
+    "out": "Inga aktiva enheter"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.activity",
-    "out": "Visa Aktivitet på mobil"
+    "key": "home.security.allClosed",
+    "out": "Allt stängt"
   },
   {
     "locale": "sv",
-    "key": "manage.devices.noRoom",
-    "out": "Utan rum"
+    "key": "manage.diff.rest",
+    "out": "Övrigt"
   },
   {
     "locale": "sv",
-    "key": "music.section.hideMobile.otherPlayers",
-    "out": "Dölj Spelare på mobil"
+    "key": "music.state.loading",
+    "out": "Laddar…"
   },
   {
     "locale": "sv",
-    "key": "notify.live",
-    "out": "Liveaktiviteter"
+    "key": "notify.ring.replies",
+    "out": "Svar i notisen"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.recording",
-    "out": "Spelar in"
+    "key": "nvr.player.back15",
+    "out": "15 s bakåt"
   },
   {
     "locale": "sv",
-    "key": "nvr.talk.micOff",
-    "out": "Mikrofonen är av"
+    "key": "onboarding.demoButton",
+    "out": "Utforska demohemmet"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.nextAction",
-    "out": "Nästa"
+    "key": "pool.target.onlyAuto",
+    "out": "Filtertiden gäller bara i automatiskt läge."
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.statsAria",
-    "out": "Scenstatistik"
+    "key": "scenes.time.unknown",
+    "out": "—"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.nvr",
-    "out": "Visa Sentinel NVR på mobil"
+    "key": "settings.accent.green",
+    "out": "Grön"
   },
   {
     "locale": "sv",
-    "key": "settings.look.title",
-    "out": "Utseende"
+    "key": "settings.search.clear",
+    "out": "Avsluta sökningen"
   },
   {
     "locale": "sv",
-    "key": "twoFactor.finish",
-    "out": "Klar"
+    "key": "twoFactor.setUp",
+    "out": "Ställ in tvåfaktor"
   },
   {
     "locale": "sv",
@@ -8264,24 +8252,6 @@
   },
   {
     "locale": "sv",
-    "key": "columnResize.ariaLabel",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Dra för att ändra storlek — just nu 2,5 av 2,5 kolumner"
-  },
-  {
-    "locale": "sv",
-    "key": "columnResize.title",
-    "vars": {
-      "span": 2.5,
-      "max": 2.5
-    },
-    "out": "Dra vänster/höger för att ändra storlek (2,5 av 2,5 kolumner)"
-  },
-  {
-    "locale": "sv",
     "key": "connections.count",
     "vars": {
       "on": 2.5,
@@ -8304,6 +8274,22 @@
       "name": 2.5
     },
     "out": "Dölj 2,5"
+  },
+  {
+    "locale": "sv",
+    "key": "devices.row.lockLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Lås 2,5"
+  },
+  {
+    "locale": "sv",
+    "key": "devices.row.showLabel",
+    "vars": {
+      "name": 2.5
+    },
+    "out": "Visa 2,5"
   },
   {
     "locale": "sv",

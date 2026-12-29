@@ -81,8 +81,7 @@
 
 /* ---- Water with one meter and gas: the card is only its figure. The title above the surface like the other cards
    (pages.css), the value in it as the figure 22/28 600: the header's box falls away, its title row is the head and its
-   value the surface's content. Capped (a height from "⋯"), the title row sits in the surface like the other capped
-   cards. ---- */
+   value the surface's content. ---- */
 :root[data-style='glas'] .energy-page :is(.energy-water:not(:has(> .energy-kv-list)), .energy-gas) > .energy-card__header {
   display: contents;
 }
@@ -106,16 +105,6 @@
     > .energy-card__title-row {
     padding-left: 4px;
   }
-}
-
-:root[data-style='glas']
-  .energy-page
-  .overview-grid__cell[class*='section-h-']
-  :is(.energy-water:not(:has(> .energy-kv-list)), .energy-gas)
-  > .energy-card__header
-  > .energy-card__title-row {
-  margin: 0 -16px -4px;
-  padding: 6px 16px 0;
 }
 
 :root[data-style='glas']
