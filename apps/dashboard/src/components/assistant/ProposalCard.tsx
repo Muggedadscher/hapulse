@@ -3,9 +3,12 @@
  * person taps "Freigeben"; the card shows the call as it would run and the state before it.
  */
 
+import { useRef } from 'react';
 import { CircleCheck, CircleSlash, CircleX, Clock, Wrench } from 'lucide-react';
 import type { AssistantProblem, AssistantProposal } from '../../assistant/client';
 import { useLocale, useT, type TKey } from '../../i18n/useT';
+import { RowsMotion } from '../glas/RowsMotion';
+import { StateSpan } from '../glas/StateSpan';
 import './ProposalCard.css';
 
 const pretty = (v: unknown): string => JSON.stringify(v, null, 2);
@@ -19,6 +22,7 @@ export function ProposalCard({
   problem?: AssistantProblem | undefined;
   onDecide: (decision: 'approve' | 'reject') => void;
 }) {
+  const card = useRef<HTMLElement>(null);
   const t = useT();
   const locale = useLocale();
   const { status } = proposal;
@@ -36,9 +40,9 @@ export function ProposalCard({
       <Wrench size={18} strokeWidth={1.75} aria-hidden="true" />
     );
   return (
-    <section className={`assistant-proposal assistant-proposal--${status}`} aria-label={t('assistant.proposal.label')}>
+    <section ref={card} className={`assistant-proposal assistant-proposal--${status}`} aria-label={t('assistant.proposal.label')}>
       <div className="assistant-proposal__head">
-        <span className="assistant-proposal__icon">{icon}</span>
+        <StateSpan on={status} icon className="assistant-proposal__icon">{icon}</StateSpan>
         <div className="assistant-proposal__titles">
           <span className="assistant-proposal__kicker">{t('assistant.proposal.label')}</span>
           <span className="assistant-proposal__title">{proposal.title}</span>
@@ -84,6 +88,7 @@ export function ProposalCard({
             : t(`assistant.proposal.${status}` as TKey)}
         </p>
       )}
+      <RowsMotion of={card} order={status} />
     </section>
   );
 }

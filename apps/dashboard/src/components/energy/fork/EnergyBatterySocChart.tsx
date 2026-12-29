@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { simplifyLine } from '@hapulse/core';
 import { useLocale, useT } from '../../../i18n/useT';
 import { ScrubBubble, useChartScrub } from '../../glas/ChartScrub';
+import { seen } from '../../glas/seen';
 
 /** the chart's least height (without the hour labels); it grows with the card */
 const CHART_H = 96;
@@ -74,6 +75,7 @@ export function SocChart({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  useEffect(() => seen(box.current), []); // the line draws itself once it is in view
   const { width } = size;
   const chartH = Math.max(CHART_H, size.height - LABELS_H);
   const [start, end] = range ? [range.start, range.end] : dayBounds(new Date(now));

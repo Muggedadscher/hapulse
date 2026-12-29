@@ -8,7 +8,9 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Ring } from '../Ring';
+import { StateSpan, useStateFade } from '../StateSpan';
 import type { RingTone } from '../Ring';
+import { Counting } from '../Counting';
 import './Tafel.css';
 
 /** A state's colour family; `none` = no state (counts, a neutral head). */
@@ -34,17 +36,18 @@ export interface TafelHeadProps {
 }
 
 export function TafelHead({ icon, badge, tone, kicker, title, sub, titleHint, pill }: TafelHeadProps) {
+  const titleRef = useStateFade<HTMLParagraphElement>(typeof title === 'string' ? title : tone);
   const titleLine = (
-    <p className="g-tafel__title" data-tone={tone} title={titleHint}>
+    <p ref={titleRef} className="g-tafel__title" data-tone={tone} title={titleHint}>
       {title}
     </p>
   );
   return (
     <div className="g-tafel__head">
       {badge ?? (
-        <span className="g-tafel__badge" data-tone={tone} aria-hidden="true">
+        <StateSpan on={tone} icon className="g-tafel__badge" data-tone={tone} aria-hidden="true">
           {icon}
-        </span>
+        </StateSpan>
       )}
       <div className="g-tafel__head-text">
         {kicker && <p className="g-tafel__kicker">{kicker}</p>}
@@ -67,6 +70,8 @@ export interface TafelFigure {
   icon?: React.ReactNode;
   label: string;
   value: string;
+  /** the number behind `value`: it counts to a new one instead of jumping */
+  count?: { value: number; format: (value: number) => string } | undefined;
   unit?: string | undefined;
   /** `warn` and `danger` tint symbol and value; `solar` the symbol (chart colour, §2.4); `none` = `label2` */
   tone?: TafelTone | undefined;
@@ -80,6 +85,16 @@ interface TafelGridProps {
    *  88 keeps three short counts in one row on the phone (labels may wrap) */
   min?: 88 | 130 | 140;
   max?: number;
+}
+
+/** A word that changes fades, a number may count (`count`). */
+function TafelValue({ figure: f, fades }: { figure: TafelFigure; fades: boolean }) {
+  return (
+    <dd ref={useStateFade<HTMLElement>(fades ? f.value : null)} className="g-tafel__value">
+      {f.count ? <Counting {...f.count} /> : f.value}
+      {f.unit && <span className="g-tafel__unit">{` ${f.unit}`}</span>}
+    </dd>
+  );
 }
 
 /** The figures as a description list; hairlines between the cells (tafel.css). */
@@ -99,10 +114,7 @@ export function TafelGrid({ items, kind = 'number', min = 130, max = 4 }: TafelG
             {f.icon}
             <span className="g-tafel__label-text">{f.label}</span>
           </dt>
-          <dd className="g-tafel__value">
-            {f.value}
-            {f.unit && <span className="g-tafel__unit">{` ${f.unit}`}</span>}
-          </dd>
+          <TafelValue figure={f} fades={kind === 'text'} />
         </div>
       ))}
     </dl>

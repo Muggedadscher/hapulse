@@ -9,13 +9,14 @@
  * A list card on the phone, side by side as tiles from 600 px (styles/glas/home-lists.css).
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { BellRing, CalendarClock, ChevronRight, Droplets, Flame, Grid2x2, DoorClosed, DoorOpen, Fingerprint, Lock, LockOpen, ShieldAlert, ShieldCheck, Cctv, Trash2, Users } from 'lucide-react';
 import { lockUnreachable } from '@hapulse/core';
 import type { Hint, WasteBin } from '@hapulse/core';
 import { Card } from '../ui/Card';
 import { HomeCardHead } from '../glas/home/HomeCardHead'; // [fork]
+import { RowsMotion } from '../glas/RowsMotion';
 import { GarageSummaryIcon } from '../garage/GarageIcon';
 import { AlarmModal, DoorsModal, GarageModal, LocksModal } from './chipmodals';
 import { WasteBinModal } from '../waste/WasteBinModal';
@@ -99,6 +100,7 @@ export interface HintsCardProps {
 }
 
 export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
+  const list = useRef<HTMLUListElement>(null);
   const t = useT();
   const sl = useStateLabel();
   const locale = useLocale();
@@ -227,7 +229,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
       {hints.length === 0 ? (
         <p className="hints-card__empty">{t('hints.empty')}</p>
       ) : (
-        <ul className="hints-card__list" aria-labelledby="hints-card-title">
+        <ul className="hints-card__list" aria-labelledby="hints-card-title" ref={list}>
           {hints.map((h) => {
             const { title, sub } = text(h);
             return (
@@ -256,6 +258,7 @@ export function HintsCard({ hints, cameraNames, onOpen }: HintsCardProps) {
           })}
         </ul>
       )}
+      <RowsMotion of={list} order={hints.map((h) => h.id).join()} off={editMode} />
     </Card>
   );
 }

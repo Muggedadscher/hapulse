@@ -5,6 +5,7 @@ import { callService } from '../../ha/service';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useT, useStateLabel } from '../../i18n/useT';
 import type { HassEntity } from '@hapulse/core';
+import { StateSpan } from '../glas/StateSpan'; // [fork]
 import './cards.css';
 import { useCommitRange } from '../ui/useCommitRange'; // [fork]
 
@@ -84,7 +85,9 @@ export function MediaCard({ entity, name }: MediaCardProps) {
           onClick={handlePlayPause}
           aria-label={isPlaying ? t('cards.media.pause') : t('cards.media.play')}
         >
-          {isPlaying ? <Pause size={16} strokeWidth={2} /> : <Play size={16} strokeWidth={2} />}
+          <StateSpan on={isPlaying} icon style={{ display: 'flex' }}>{/* [fork] */}
+            {isPlaying ? <Pause size={16} strokeWidth={2} /> : <Play size={16} strokeWidth={2} />}
+          </StateSpan>
         </button>
 
         {volumeLevel != null && (

@@ -427,4 +427,4 @@ Nach jedem Upstream-Merge:
     Glas-eigene Hover-Regeln stehen unter `@media (hover: hover)`; der Selektor-Wächter (`styleRules`) meldet eine
     Tönung unter `:hover` außerhalb davon. Nach Änderungen an Farben, Flächen oder Texten
     `checks --part polish` laufen lassen (`polishContrast` misst jeden sichtbaren Text gegen seinen Grund,
-    `polishHover` den Ruhezustand nach einem Tipp, `polishTransitions` die Übergänge).
+    `polishHover` den Ruhezustand nach einem Tipp, `polishTransitions` die Übergänge, `polishStates` gleitende Zeilen, Zustände, Zahlen und Verläufe).
