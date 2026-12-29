@@ -27,7 +27,7 @@ export function ActivityCard({ entities }: { entities: HassEntityMap }) {
   if (recent.length === 0) return null;
 
   return (
-    <Card className="activity-card card--scroll-body">
+    <Card className="activity-card">
       <HomeCardHead title={t('home.activity.title')} onOpen={() => void navigate('/system')} />
       <ChangeList items={recent} registries={registries} onOpen={openEntityDetail} />
     </Card>

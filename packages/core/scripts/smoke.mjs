@@ -157,10 +157,6 @@ import {
   glasEnergyCompare,
   trimStatistics,
   energyChange,
-  sizePresetOf,
-  sizeOfPreset,
-  tallKey,
-  withTall,
   roomGlances,
   roomTemperature,
   roomTemperatureSources,
@@ -2297,16 +2293,6 @@ console.log('\n── hints, active scenes, glas energy, sizes ──');
     if (tzBefore === undefined) delete process.env.TZ;
     else process.env.TZ = tzBefore;
   }
-
-  // card sizes S / M / L (E6)
-  for (const p of ['S', 'M', 'L']) assertEqual(sizePresetOf(sizeOfPreset(p)), p, `size: ${p} round trip`);
-  assertEqual(JSON.stringify(sizeOfPreset('L')), JSON.stringify({ span: 2, height: 0, tall: true }), 'size: L = 2 columns + taller');
-  assertEqual(sizePresetOf({ span: 3, height: 0, tall: false }), null, 'size: 3 columns → own');
-  assertEqual(sizePresetOf({ span: 2, height: 2, tall: false }), null, 'size: height cap → own');
-  assertEqual(sizePresetOf({ span: 1, height: 0, tall: true }), null, 'size: 1 column + taller → own');
-  assertEqual(tallKey('home', 'energy'), 'home:energy', 'size: tall key');
-  assertEqual(withTall(['home:a', 'home:b'], 'home:a', true).join(','), 'home:b,home:a', 'size: withTall no duplicate');
-  assertEqual(withTall(['home:a', 'home:b'], 'home:a', false).join(','), 'home:b', 'size: withTall removes');
 
   // main-room glances and light levels (Glas, K83)
   const glRoom = (domains) => ({ id: 'r', name: 'R', entityIds: Object.values(domains).flat(), domains });

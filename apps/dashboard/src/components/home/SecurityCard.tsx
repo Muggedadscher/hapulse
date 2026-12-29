@@ -125,10 +125,10 @@ export function SecurityCard({ entities, onOpen }: SecurityCardProps) {
   };
 
   return (
-    <Card className="security-card card--scroll-body">{/* [fork] */}
+    <Card className="security-card">{/* [fork] */}
       <HomeCardHead title={t('home.security.title')} onOpen={() => void navigate('/security')} />
 
-      <div className="card-scroll-body card-scroll-wrap">
+      <div className="card-scroll-wrap">
       {alarm && <SecurityRow icon={<Shield />} label={t('home.security.alarmLabel')} value={alarmLabel} tone={gTone.alarm} />}
       {locks.length > 0 && (
         <SecurityRow

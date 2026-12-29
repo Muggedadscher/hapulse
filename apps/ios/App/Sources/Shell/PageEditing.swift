@@ -2,7 +2,7 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-// The edit mode of a page of cards (web `EditToggle`, `SortableGrid` and the Glas `SizeBar`), the same on every page
+// The edit mode of a page of cards (web `EditToggle`, `SortableGrid` and the Glas `EditBar`), the same on every page
 // that has one: "Bearbeiten" for an admin, a bar above each card (order, hide, hide on phones), and besides the
 // web's arrows a card can be dragged to its place (iOS 27 `reorderable`). The rules are the page's `PageLayout`, saved
 // for everybody by `HomeSession.updateLayout`. The parts of a page:

@@ -68,7 +68,7 @@ export function BatteriesCard({ batteries, limit, onAll, ...list }: BatteryListP
   const known = batteries.filter((b) => b.charge !== null);
   const silent = batteries.length - known.length;
   return (
-    <Card className="batteries-card card--scroll-body">
+    <Card className="batteries-card">
       <SystemCardTitle block="batteries-card" icon={<BatteryMedium size={18} strokeWidth={2} />} title={t('system.batteries.title')} onOpen={onAll} />
       <SystemList label={t('system.batteries.listAria')}>
         <BatteryRows {...list} batteries={known.slice(0, limit)} />
