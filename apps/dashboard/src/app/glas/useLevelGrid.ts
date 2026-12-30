@@ -4,10 +4,11 @@
  * can give is marked in its own markup, on one element:
  *
  *   data-level="rows" data-level-least="3"   a list of as many rows as fit (its children), each up to 14 px higher
+ *       data-level-rest="50"                 a line this high right after it says how many are left (components/glas/LevelRest)
  *   data-level="spread"                      rows up to 14 px higher, none left out
  *   data-level="area" data-level-more="40" data-level-less="60"   a chart or a picture, so much higher or lower
  *
- * The hook writes `--g-give` there (px per row, or for the area) and, for a list, `data-g-rows`; styles/glas/level.css turns
+ * A row with `data-level-keep` always stays, at its own height. The hook writes `--g-give` there (px per row, or for the area) and, for a list, `data-g-rows`; styles/glas/level.css turns
  * them into height; `data-g-full` marks a card with a row of its own. No card gets a fixed height, so its cell still tells the ResizeObserver when its content changes.
  * Below `from` (window), in one column and in edit mode the grid is a plain one again.
  */
@@ -44,27 +45,34 @@ interface Measured {
 }
 
 const marked = (cell: HTMLElement) => cell.querySelector<HTMLElement>('[data-level]');
+const rowsOf = (mark: HTMLElement) => Array.from(mark.children).filter((row) => !row.hasAttribute('data-level-keep'));
 const px = (value: string) => parseFloat(value) || 0;
 const idOf = (cell: HTMLElement) => cell.dataset.section ?? '';
 
 /** What a card of this height can be, from its own height, its mark and its rows' own heights. */
-export function levelHeights(own: number, kind: string | undefined, rows: readonly number[], least: number, less = 0, more = 0): Pick<Measured, 'heights' | 'rows'> {
+export function levelHeights(own: number, kind: string | undefined, rows: readonly number[], least: number, less = 0, more = 0, rest = 0): Pick<Measured, 'heights' | 'rows'> {
   if (kind === 'area') return { heights: [[own - less, own + more]], rows: [] };
   if (kind === 'spread') return { heights: [[own, own + SPREAD * rows.length]], rows: [] };
   if (kind !== 'rows' || rows.length === 0) return { heights: [[own, own]], rows: [] };
   const few = Math.min(Math.max(1, least), rows.length);
-  const heights: HeightRange[] = [];
+  const heights: HeightRange[] = [], counts: number[] = [];
   let low = own - rows.slice(few).reduce((a, b) => a + b, 0);
   for (let n = few; n <= rows.length; n++) {
     if (n > few) low += rows[n - 1]!;
-    heights.push([low, low + SPREAD * n]);
+    // the line for the rest never stands for a single row
+    if (rest && n === rows.length - 1) continue;
+    const from = n < rows.length ? low + rest : low;
+    heights.push([from, from + SPREAD * n]);
+    counts.push(n);
   }
-  return { heights, rows: heights.map((_, k) => few + k) };
+  return { heights, rows: counts };
 }
 
 class LevelLayout {
   private readonly ro = new ResizeObserver((entries) => this.changed(entries));
-  private readonly mo = new MutationObserver(() => {
+  private readonly mo = new MutationObserver((records) => {
+    // a list that is opened by its last line
+    for (const { type, target } of records) if (type === 'attributes') this.known.delete((target as HTMLElement).closest<HTMLElement>('.overview-grid__cell')!);
     this.watch();
     this.layout();
   });
@@ -102,7 +110,7 @@ class LevelLayout {
     for (const cell of this.cells()) {
       this.ro.observe(cell);
       const list = marked(cell);
-      if (list && list.dataset.level !== 'area') this.mo.observe(list, { childList: true });
+      if (list && list.dataset.level !== 'area') this.mo.observe(list, { childList: true, attributes: true, attributeFilter: ['data-level-least'] });
     }
   }
 
@@ -118,7 +126,7 @@ class LevelLayout {
 
   private rows(mark: HTMLElement, width: number): number[] {
     const give = px(mark.style.getPropertyValue('--g-give'));
-    return Array.from(mark.children, (row) => {
+    return rowsOf(mark).map((row) => {
       const now = (row as HTMLElement).offsetHeight;
       const kept = this.rowHeights.get(row);
       const same = kept?.width === width ? kept : null;
@@ -135,7 +143,7 @@ class LevelLayout {
     const mark = marked(cell), kind = mark?.dataset.level;
     if (mark?.dataset.gRows) {
       // a row left out that was never measured at this width: all rows once
-      const missing = Array.from(mark.children).some((row) => (row as HTMLElement).offsetHeight === 0 && this.rowHeights.get(row)?.width !== width);
+      const missing = rowsOf(mark).some((row) => (row as HTMLElement).offsetHeight === 0 && this.rowHeights.get(row)?.width !== width);
       if (missing) delete mark.dataset.gRows;
     }
     const rows = mark && kind !== 'area' ? this.rows(mark, width) : [];
@@ -143,9 +151,11 @@ class LevelLayout {
     const give = mark ? px(mark.style.getPropertyValue('--g-give')) : 0;
     let own = cell.scrollHeight - give * (kind === 'area' ? 1 : Math.min(shown, rows.length));
     own += rows.slice(shown).reduce((a, b) => a + b, 0);
+    const rest = px(mark?.dataset.levelRest ?? '');
+    if (mark?.dataset.gRows) own -= rest;
     if (last && Math.abs(last.own - own) < 1.5) own = last.own;
     const number = (name: string) => px(mark?.getAttribute(name) ?? '');
-    return { own, ...levelHeights(own, kind, rows, number('data-level-least'), number('data-level-less'), number('data-level-more')) };
+    return { own, ...levelHeights(own, kind, rows, number('data-level-least'), number('data-level-less'), number('data-level-more'), rest) };
   }
 
   private remeasure(cell: HTMLElement): void {
@@ -258,12 +268,12 @@ class LevelLayout {
     const kind = mark.dataset.level;
     let k = 0;
     if (own.rows.length) while (k + 1 < own.rows.length && own.heights[k + 1]![0] <= height + 0.5) k++;
-    const rows = own.rows.length ? own.rows[k]! : kind === 'area' ? 1 : mark.childElementCount;
+    const rows = own.rows.length ? own.rows[k]! : kind === 'area' ? 1 : rowsOf(mark).length;
     const from = own.rows.length ? own.heights[k]![0] : own.own;
     const give = rows > 0 ? Math.round(((height - from) / rows) * 100) / 100 : 0;
     const text = Math.abs(give) < 0.05 ? '' : `${give}px`;
     if (mark.style.getPropertyValue('--g-give') !== text) mark.style.setProperty('--g-give', text);
-    const cut = own.rows.length && rows < mark.childElementCount ? String(rows) : undefined;
+    const cut = own.rows.length && rows < rowsOf(mark).length ? String(rows) : undefined;
     if (mark.dataset.gRows !== cut) {
       if (cut) mark.dataset.gRows = cut;
       else delete mark.dataset.gRows;

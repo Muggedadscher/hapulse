@@ -16,33 +16,38 @@
   max-height: none;
 }
 
+/* a tafel has no title: it begins on the line of the titles beside it, with the page's edge */
+:root[data-style='glas'] .page > .overview-grid[data-g-level] > .overview-grid__cell[data-section] > .card:first-child {
+  margin-top: 0;
+}
+
 /* the rows a list has no room for */
 :root[data-style='glas']
   :is(
-    [data-g-rows='1'] > :nth-child(n + 2),
-    [data-g-rows='2'] > :nth-child(n + 3),
-    [data-g-rows='3'] > :nth-child(n + 4),
-    [data-g-rows='4'] > :nth-child(n + 5),
-    [data-g-rows='5'] > :nth-child(n + 6),
-    [data-g-rows='6'] > :nth-child(n + 7),
-    [data-g-rows='7'] > :nth-child(n + 8),
-    [data-g-rows='8'] > :nth-child(n + 9),
-    [data-g-rows='9'] > :nth-child(n + 10),
-    [data-g-rows='10'] > :nth-child(n + 11),
-    [data-g-rows='11'] > :nth-child(n + 12),
-    [data-g-rows='12'] > :nth-child(n + 13),
-    [data-g-rows='13'] > :nth-child(n + 14),
-    [data-g-rows='14'] > :nth-child(n + 15),
-    [data-g-rows='15'] > :nth-child(n + 16),
-    [data-g-rows='16'] > :nth-child(n + 17),
-    [data-g-rows='17'] > :nth-child(n + 18),
-    [data-g-rows='18'] > :nth-child(n + 19),
-    [data-g-rows='19'] > :nth-child(n + 20),
-    [data-g-rows='20'] > :nth-child(n + 21),
-    [data-g-rows='21'] > :nth-child(n + 22),
-    [data-g-rows='22'] > :nth-child(n + 23),
-    [data-g-rows='23'] > :nth-child(n + 24),
-    [data-g-rows='24'] > :nth-child(n + 25)
+    [data-g-rows='1'] > :nth-child(n + 2):not([data-level-keep]),
+    [data-g-rows='2'] > :nth-child(n + 3):not([data-level-keep]),
+    [data-g-rows='3'] > :nth-child(n + 4):not([data-level-keep]),
+    [data-g-rows='4'] > :nth-child(n + 5):not([data-level-keep]),
+    [data-g-rows='5'] > :nth-child(n + 6):not([data-level-keep]),
+    [data-g-rows='6'] > :nth-child(n + 7):not([data-level-keep]),
+    [data-g-rows='7'] > :nth-child(n + 8):not([data-level-keep]),
+    [data-g-rows='8'] > :nth-child(n + 9):not([data-level-keep]),
+    [data-g-rows='9'] > :nth-child(n + 10):not([data-level-keep]),
+    [data-g-rows='10'] > :nth-child(n + 11):not([data-level-keep]),
+    [data-g-rows='11'] > :nth-child(n + 12):not([data-level-keep]),
+    [data-g-rows='12'] > :nth-child(n + 13):not([data-level-keep]),
+    [data-g-rows='13'] > :nth-child(n + 14):not([data-level-keep]),
+    [data-g-rows='14'] > :nth-child(n + 15):not([data-level-keep]),
+    [data-g-rows='15'] > :nth-child(n + 16):not([data-level-keep]),
+    [data-g-rows='16'] > :nth-child(n + 17):not([data-level-keep]),
+    [data-g-rows='17'] > :nth-child(n + 18):not([data-level-keep]),
+    [data-g-rows='18'] > :nth-child(n + 19):not([data-level-keep]),
+    [data-g-rows='19'] > :nth-child(n + 20):not([data-level-keep]),
+    [data-g-rows='20'] > :nth-child(n + 21):not([data-level-keep]),
+    [data-g-rows='21'] > :nth-child(n + 22):not([data-level-keep]),
+    [data-g-rows='22'] > :nth-child(n + 23):not([data-level-keep]),
+    [data-g-rows='23'] > :nth-child(n + 24):not([data-level-keep]),
+    [data-g-rows='24'] > :nth-child(n + 25):not([data-level-keep])
   ) {
   display: none;
 }
@@ -74,6 +79,66 @@
   padding-block: calc(8px + var(--g-give, 0px) / 2);
 }
 
+:root[data-style='glas'] [data-level] > [data-level-keep] {
+  --g-give: 0px;
+}
+
+/* the devices' bars: rows without separators */
+:root[data-style='glas'] [data-level].energy-devices__list > .energy-device {
+  min-height: calc(20px + var(--g-give, 0px));
+}
+
+:root[data-style='glas'] .security-page [data-level] :is(.people-list__row, .motion-list__row) {
+  min-height: calc(62px + var(--g-give, 0px));
+}
+
+:root[data-style='glas'] .security-page .sensor-section-card [data-level] .motion-list__row {
+  padding-block: calc(8px + var(--g-give, 0px) / 2);
+}
+
+:root[data-style='glas'] .security-page [data-level] .garage-row {
+  padding-block: calc(14px + var(--g-give, 0px) / 2);
+}
+
+:root[data-style='glas'] .security-page [data-level] .locks-row {
+  padding-block: calc(12px + var(--g-give, 0px) / 2);
+}
+
+/* the line after a list: how many are left (components/glas/LevelRest.tsx) */
+:root[data-style='glas'] .g-level-rest {
+  display: none;
+}
+
+:root[data-style='glas'] [data-g-rows] + .g-level-rest {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+  padding: 0 16px 0 68px;
+  border: 0;
+  background: linear-gradient(var(--g-sep), var(--g-sep)) no-repeat 68px 0 / calc(100% - 84px) 0.5px;
+  color: var(--g-accent-ink);
+  font: 400 17px / 22px var(--g-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-level-rest:hover {
+    background-color: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-level-rest:active {
+  background-color: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-level-rest:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+  border-radius: 12px 12px 26px 26px;
+}
+
 /* the last changes: five where the cards do not end on a line */
 :root[data-style='glas'] .home-page .overview-grid:not([data-g-level]) .activity-card .g-sys-item:nth-child(n + 6) {
   display: none;
@@ -85,6 +150,29 @@
   height: calc(132px + var(--g-give, 0px));
   min-height: 0;
   max-height: none;
+}
+
+:root[data-style='glas'] .energy-page [data-g-level] .en-chart__area {
+  flex: none;
+  height: calc(150px + var(--g-give, 0px));
+  max-height: none;
+}
+
+:root[data-style='glas'] .energy-page [data-g-level] .en-bat__chart {
+  flex: none;
+  height: calc(118px + var(--g-give, 0px));
+}
+
+/* ---- The security page's single camera: as large as its column, as on the overview ---- */
+:root[data-style='glas'] .security-page [data-g-level] .nvr-sec__cams[data-level] .nvr-camgrid {
+  display: block;
+}
+
+:root[data-style='glas'] .security-page [data-g-level] .nvr-sec__cams[data-level] .nvr-camtile {
+  width: 100%;
+  height: 0;
+  padding: calc(62.5% + var(--g-give, 0px)) 0 0;
+  aspect-ratio: auto;
 }
 
 /* ---- The overview's cameras beside other cards (nvr/NvrHomeCard.tsx, as in the app's `NvrHomeCard`) ---- */

@@ -88,7 +88,7 @@ export function SystemActivityCard({ entities, registries, hidden, limit, onOpen
   return (
     <Card className="activity-card">
       <SystemCardTitle block="activity-card" icon={<Activity size={18} strokeWidth={2} />} title={t('home.activity.title')} onOpen={onAll} />
-      <ChangeList items={items} registries={registries} onOpen={onOpen} />
+      <ChangeList items={items} registries={registries} onOpen={onOpen} least={3} />
     </Card>
   );
 }

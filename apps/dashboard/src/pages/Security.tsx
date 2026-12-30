@@ -20,6 +20,7 @@ import { SensorSectionCard } from '../components/security/SensorSectionCard';
 import { CameraGrid } from '../components/security/CameraGrid';
 import { applyStoredOrder } from '../lib/order';
 import { NvrSecuritySection } from '../nvr/NvrSecuritySection'; // [fork]
+import { useNvrHomeShape } from '../nvr/NvrHomeCard'; // [fork]
 import { useNvrConfigured } from '../nvr/config'; // [fork]
 import { useCameraSource } from '../nvr/cameraSource'; // [fork]
 import { GarageSectionCard } from '../components/garage/GarageSectionCard'; // [fork]
@@ -27,7 +28,7 @@ import { DoorRow } from '../door/DoorRow'; // [fork]
 import { useDoorController } from '../door/useDoor'; // [fork]
 import { withDefaultSlot } from '../lib/defaultSlot'; // [fork]
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork]
+import { useLevelGrid } from '../app/glas/useLevelGrid'; // [fork]
 import type { HassEntity } from '@hapulse/core';
 import './Page.css';
 import './Security.css';
@@ -156,6 +157,9 @@ const DEFAULT_SPANS: Record<string, number> = {
 function getSpan(id: string): number {
   return DEFAULT_SPANS[id] ?? 1;
 }
+
+// [fork] short cards that stand side by side in one of the two columns (app `SecurityPage.isHalf`)
+const isHalf = (id: string) => id === 'windows' || id === 'motion';
 
 function spanClass(span: number): string {
   if (span >= 4) return 'overview-grid__cell--span-4';
@@ -290,8 +294,13 @@ export function Security() {
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
 
-  // [fork] cards keep their own height, the next one closes up (as in the app)
-  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')], 632);
+  // [fork] both columns end on one line (as in the app); a single camera is one column wide, several take the row
+  const nvrCameras = useNvrHomeShape().cameras;
+  useLevelGrid(pageRef, !editMode, [visibleIds.join(','), nvrCameras, cameras.length], {
+    most: 2,
+    span: (id) => ((id === 'nvr' && nvrCameras !== 1) || (id === 'cameras' && cameras.length > 1) ? 4 : 1),
+    half: isHalf,
+  });
 
   // Empty state
   if (totalEntities === 0 && !hasNvr) { // [fork] an NVR alone is enough for the page
