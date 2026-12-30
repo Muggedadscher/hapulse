@@ -92,31 +92,64 @@ public enum LevelGrid {
         return out
     }
 
+    /// One to four of six cards: the fewest first, then the earliest.
+    private static let picks: [[Int]] = (1...4).flatMap { n in
+        (0..<64).map { mask in (0..<6).filter { mask >> $0 & 1 == 1 } }.filter { $0.count == n }
+    }
+
     /// Where the cards go. `before`: the columns they had; they stay while those still end on a line, so no card changes its column
     /// because a text got longer. `wideBelow`: the wide cards of a block stand under the narrow ones instead of above them.
     public static func place(_ cards: [Card], columns: Int, before: [Int]? = nil, wideBelow: Bool = false) -> Result {
         let columns = max(1, columns), shape = shape(cards.map(\.span), columns: columns)
         var slots = [Slot](repeating: Slot(column: 0, span: 1, y: 0, height: 0), count: cards.count)
+        let known = before.flatMap { $0.count == cards.count ? $0 : nil }
+        var blocks = blocks(cards.map(\.span), columns: columns)
+        func narrow(_ block: [Int]) -> Int { block.count { cards[$0].span == 1 } }
+        func solved(_ block: [Int]) -> Result {
+            Solver(block.map { cards[$0] }, columns: shape[block[0]].columns, wideBelow: wideBelow).solve(before: known.map { k in block.map { k[$0] } })
+        }
+        /// The cards of `at` do not end on a line and a full row follows: a few of the next cards stand above it if that
+        /// helps, as few and as early ones as possible. Only where every card keeps its width, or its height would be another one.
+        func filled(_ at: Int, _ alone: Result) -> Result {
+            let block = blocks[at], wide = shape[block[0]].columns
+            guard alone.open > 8, narrow(block) >= wide, let next = blocks.indices.first(where: { $0 > at && narrow(blocks[$0]) > 0 }),
+                  shape[blocks[next][0]].columns == wide else { return alone }
+            let rest = blocks[next]
+            let small = rest.filter { cards[$0].span == 1 }.prefix(6).map { $0 }
+            var best = (open: max(alone.open, solved(rest).open) - 8, up: [Int](), result: alone)
+            for pick in picks where pick.allSatisfy({ $0 < small.count }) {
+                if !best.up.isEmpty && best.open <= 1 { break }
+                let up = pick.map { small[$0] }
+                let left = rest.filter { !up.contains($0) }
+                if !left.isEmpty && narrow(left) < wide { continue }
+                let result = solved(block + up)
+                if result.open >= best.open { continue }
+                let open = max(result.open, left.isEmpty ? 0 : solved(left).open)
+                if open < best.open { best = (open, up, result) }
+            }
+            blocks[at] += best.up
+            blocks[next].removeAll { best.up.contains($0) }
+            return best.result
+        }
         var y = 0.0, open = 0.0
-        for block in blocks(cards.map(\.span), columns: columns) {
+        for at in blocks.indices where !blocks[at].isEmpty {
             if y > 0 { y += gap }
-            if columns == 1 || !block.contains(where: { cards[$0].span == 1 }) {
-                for i in block {
-                    if i != block[0] { y += gap }
+            if columns == 1 || narrow(blocks[at]) == 0 {
+                for i in blocks[at] {
+                    if i != blocks[at][0] { y += gap }
                     let height = cards[i].most
                     slots[i] = Slot(column: 0, span: columns, columns: columns, y: y, height: height)
                     y += height
                 }
                 continue
             }
-            let known = before.flatMap { b in b.count == cards.count ? block.map { b[$0] } : nil }
-            let solved = Solver(block.map { cards[$0] }, columns: shape[block[0]].columns, wideBelow: wideBelow).solve(before: known)
-            for (k, i) in block.enumerated() {
-                slots[i] = solved.slots[k]
+            let result = filled(at, solved(blocks[at]))
+            for (k, i) in blocks[at].enumerated() {
+                slots[i] = result.slots[k]
                 slots[i].y += y
             }
-            y += solved.height
-            open = max(open, solved.open)
+            y += result.height
+            open = max(open, result.open)
         }
         return Result(slots: slots, height: y, open: open)
     }

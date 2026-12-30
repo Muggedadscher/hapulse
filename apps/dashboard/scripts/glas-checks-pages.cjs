@@ -9,6 +9,7 @@
 // energy from its counter (`__hapulseDemo.energyLoads()`).
 
 const { blocks } = require('./glas-checks-blocks.cjs');
+const { levelView, levelOk } = require('./glas-checks-level.cjs');
 
 module.exports = function pages(h) {
   const { DE, DEVICES, ABORTED, settleAnimations, seedScript, run } = h;
@@ -587,7 +588,8 @@ module.exports = function pages(h) {
                   if (where === 'bare') {
                     return { ...base, ok: getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)'
                       && before.content === 'none' && tr.bottom <= r.top + 44.5 && !!body
-                      && body.top >= surface - 0.5 && body.top <= surface + 1.5 };
+                      // up to 14 below: a room's share of the common line (level.css)
+                      && body.top >= surface - 0.5 && body.top <= surface + 14 + 1.5 };
                   }
                   return { ...base, ok: getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)'
                     && before.content !== 'none' && before.backgroundColor !== 'rgba(0, 0, 0, 0)'
@@ -632,55 +634,22 @@ module.exports = function pages(h) {
         return out;
       });
 
-      // columns and alignment
-      const WANT = { 1920: [4, 4], 1440: [3, 4], 1100: [2, 2], 900: [2, 2] };
+      // columns: how many at which width, all ending on one line
+      // where cards begin: security, energy and system have two columns (short cards side by side in one), the scenes at most three
+      const TWO = { 1920: 2, 1440: 2, 1100: 2, 900: 2 };
+      const WANT = { all: { 1920: 4, 1440: 3, 1100: 2, 900: 2 }, '/scenes': { 1920: 3, 1440: 3, 1100: 2, 900: 2 },
+        '/security': TWO, '/energy': TWO, '/system': TWO };
       for (const w of [1920, 1440, 1100, 900]) {
-        for (const p of [...GRID, '/pool']) {
+        for (const p of GRID) {
           const { page, close } = await open('desktop', 'glas', p, { viewport: { width: w, height: 1000 } });
           try {
-            const got = await ev(page, () => {
-              const grid = document.querySelector('.page > .overview-grid');
-              const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
-              const wide = !!grid && ![...grid.children].some((c) => c.classList.contains('overview-grid__cell')
-                && ![...c.classList].some((k) => k.startsWith('overview-grid__cell--span-')));
-              // a headless card next to a card with a title above: same row = cells start on the same line
-              const HEADLESS = '.security-hero-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card';
-              const titled = [...document.querySelectorAll('.page .card')].filter((c) => getComputedStyle(c, '::before').content !== 'none'
-                && getComputedStyle(c).backgroundColor === 'rgba(0, 0, 0, 0)' && c.getClientRects().length);
-              const pairs = [];
-              // the grid item and the top of its grid area
-              const item = (el) => el.closest('.overview-grid__cell') || el;
-              const rowTop = (el) => {
-                const it = item(el);
-                return it.getBoundingClientRect().top - (it === el ? parseFloat(getComputedStyle(el).marginTop) || 0 : 0);
-              };
-              for (const h of document.querySelectorAll(`.page :is(${HEADLESS})`)) {
-                if (!h.getClientRects().length) continue;
-                const hr = item(h).getBoundingClientRect();
-                const top = rowTop(h);
-                const mate = titled.find((t) => Math.abs(rowTop(t) - top) < 1 && item(t).getBoundingClientRect().left !== hr.left);
-                const full = Math.abs(hr.width - item(h).parentElement.getBoundingClientRect().width) < 1;
-                pairs.push({ h: h.classList[1] || h.classList[0], mate: !!mate, full,
-                  d: mate ? Math.round(h.getBoundingClientRect().top - (mate.getBoundingClientRect().top + 50)) : null,
-                  top: Math.round(h.getBoundingClientRect().top - top) });
-              }
-              // security, three columns: people fill the column beside hero and alarm, above the full-width cameras
-              const top = (sel) => document.querySelector(sel)?.getBoundingClientRect().top;
-              const people = top('.security-page .people-list-card'), cams = top('.security-page__camera-section');
-              // energy: the battery fills the column beside the hero
-              const hero = document.querySelector('.energy-page .energy-hero')?.getBoundingClientRect();
-              const battery = top('.energy-page .energy-battery');
-              const gap = cols === 3 && ((people !== undefined && cams !== undefined && people > cams)
-                || (hero !== undefined && battery !== undefined && battery > hero.bottom));
-              return { cols, wide, gap, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
-            });
-            // a column of the scenes page holds two tiles, at least 330 wide: three at 1920 (as in the app)
-            const want = p === '/pool' ? null : p === '/scenes' ? Math.min(3, WANT[w][0]) : WANT[w][got.wide ? 1 : 0];
-            // with a mate the surface sits on its line; alone in its row (or full width) it keeps its place
-            const pairOk = got.pairs.every((x) => (x.mate ? Math.abs(x.d) <= 1 : x.top === 0 || !x.full));
-            const ok = (want === null || got.cols === want) && !got.overflow && !got.gap && pairOk;
-            const aligned = got.pairs.filter((x) => x.mate).map((x) => x.h);
-            res[`cols-${w}${p}`] = { ok, cols: got.cols, ...(got.wide ? { wide: true } : {}), aligned, ...(ok ? {} : got) };
+            const got = await ev(page, levelView, '.page > .overview-grid');
+            got.overflow = await ev(page, () => document.documentElement.scrollWidth > innerWidth + 0.5);
+            // the page's head has no title: it begins on the line of the titles beside it
+            got.head = await ev(page, () => [...document.querySelectorAll('.page :is(.security-hero-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card)')]
+              .map((h) => Math.round(h.getBoundingClientRect().top - (h.closest('.overview-grid__cell') || h).getBoundingClientRect().top)));
+            const ok = levelOk(got) && (WANT[p] || WANT.all)[w] === got.cols && !got.overflow && got.head.every((d) => d === 0);
+            res[`cols-${w}${p}`] = { ok, cols: got.cols, ...(ok ? {} : got) };
           } catch (e) {
             res[`cols-${w}${p}`] = { ok: false, error: String(e.message).slice(0, 160) };
           }
@@ -1453,8 +1422,8 @@ module.exports = function pages(h) {
     };
     /** Section titles of a room in their order. */
     const roomSections = (page) => ev(page, () => [...document.querySelectorAll('.room-page__section')]
-      .filter((e) => e.getClientRects().length)
-      .map((e) => e.querySelector('.section-label, .g-card-head__title')?.textContent.trim()));
+      .map((e) => e.querySelector('.section-label, .g-card-head__title')) // the sections have no box of their own (useRoomGrid)
+      .filter((e) => e && e.getClientRects().length).map((e) => e.textContent.trim()));
 
     await block('pagesKeep', async (keepPart) => {
       const res = {};
@@ -2556,7 +2525,7 @@ module.exports = function pages(h) {
 
             await ev(page, () => window.__hapulseDemo.placeEntity('automation.evening_lights', 'living_room'));
             await step('start', async () => {}, async () => ({ figures: await figures(), cards: (await texts('.auto-cat-card')).length,
-              recent: (await texts('.auto-feed-card .g-sys-row')).length, bars: (await texts('.auto-hero-card .g-hours__bars')).length }));
+              recent: await page.locator('.auto-feed-card .g-sys-row').filter({ visible: true }).count(), bars: (await texts('.auto-hero-card .g-hours__bars')).length }));
             await step('tap', async () => {
               const sw = row('Humidity Alert').locator('.auto-row-toggle');
               await sw.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -2614,7 +2583,7 @@ module.exports = function pages(h) {
             const line = getComputedStyle(rows[1], '::before');
             return {
               rows: Math.min(...[...document.querySelectorAll('.auto-cat-row')].map((r) => box(r).height)) >= 59.5,
-              recent: Math.min(...[...document.querySelectorAll('.auto-feed-card .g-sys-row')].map((r) => box(r).height)) >= 55.5,
+              recent: Math.min(...[...document.querySelectorAll('.auto-feed-card .g-sys-row')].filter((r) => r.getClientRects().length > 0).map((r) => box(r).height)) >= 55.5,
               text: Math.round(box(rows[0].querySelector('.auto-cat-row__name')).left - box(rows[0]).left) === 16,
               lines: line.left === '16px' && line.content !== 'none' && getComputedStyle(rows[0], '::before').content === 'none',
               edges: [lb.left - cb.left, cb.right - lb.right, cb.bottom - lb.bottom].every((d) => Math.abs(d) <= 1.5),
@@ -2631,7 +2600,7 @@ module.exports = function pages(h) {
             const look = await automationsLook(page);
             const g = await automationsRun(page);
             const fine = {
-              start: g.start.dom.figures === '16,14,2,6' && g.start.dom.cards === 6 && g.start.dom.recent === 5 && g.start.dom.bars === 1,
+              start: g.start.dom.figures === '16,14,2,6' && g.start.dom.cards === 6 && (device === 'phone' ? g.start.dom.recent === 5 : g.start.dom.recent >= 3) /* as many as fit (useLevelGrid) */ && g.start.dom.bars === 1,
               tap: g.tap.sent.join() === 'automation.turn_on {"entity_id":"automation.comfort_humidity"}' && g.tap.dom === '16,15,1,6',
               space: g.space.sent.join() === 'automation.turn_off {"entity_id":"automation.away_mode"}' && g.space.dom === '16,14,2,6',
               search: g.search.dom === 'Evening Lights,Morning Lights',
@@ -2726,7 +2695,7 @@ module.exports = function pages(h) {
             const fcard = feed.closest('.scene-feed-card');
             const fcb = fcard.getBoundingClientRect();
             const flb = feed.getBoundingClientRect();
-            const feedRows = [...feed.querySelectorAll('.scene-feed-row')];
+            const feedRows = [...feed.querySelectorAll('.scene-feed-row')].filter((r) => r.getClientRects().length > 0);
             const fname = feedRows[0].querySelector('.scene-feed-row__name');
             const froom = getComputedStyle(feedRows[0].querySelector('.scene-feed-row__room'));
             return {
@@ -2785,10 +2754,13 @@ module.exports = function pages(h) {
             && st.hero.lastUsed === `${DE['scenes.hero.lastUsed']} Cooking Mode Kitchen · ${hourAgo}`
             && st.hero.stats.length === 2 && /^\d+ /.test(st.hero.stats[0]) && st.hero.stats[0].replace(/^\d+ /, '') === usedToday
             && st.hero.stats[1] === `5 ${DE['scenes.hero.roomLabel.other']}`
-            && st.feed.map((f) => f.split('|')[0]).join() === 'Cooking Mode,Movie Night,Focus Mode,Bright Mode,Welcome Home,Wake Up,Morning Coffee,Sleep'
+            // with two columns and more as many rows as fit (useLevelGrid), and the room with three scenes, twice as wide, last
+            && (device === 'phone' ? st.feed.length === 8 : st.feed.length >= 3)
+            && 'Cooking Mode,Movie Night,Focus Mode,Bright Mode,Welcome Home,Wake Up,Morning Coffee,Sleep'.startsWith(st.feed.map((f) => f.split('|')[0]).join())
             && st.feed[0] === `Cooking Mode|Kitchen|${hourAgo}`
-            && st.rooms.join(' // ') === ['Bedroom / 2 / Sleep / Wake Up', 'Hallway / 2 / Away Mode / Welcome Home', 'Kitchen / 2 / Cooking Mode / Morning Coffee',
+            && [...st.rooms].sort().join(' // ') === ['Bedroom / 2 / Sleep / Wake Up', 'Hallway / 2 / Away Mode / Welcome Home', 'Kitchen / 2 / Cooking Mode / Morning Coffee',
               'Living Room / 3 / Movie Night / Bright Mode / Relax Mode', 'Office / 2 / Focus Mode / Meeting'].join(' // ')
+            && st.rooms.findIndex((x) => x.startsWith('Living Room')) === (device === 'phone' ? 3 : 4)
             && g.tap.sent.join() === 'scene.turn_on {"entity_id":"scene.living_room_relax"} {}' && lastUsed(g.tap, 'Relax Mode')
             && first(g.tap) === `Relax Mode|Living Room|${DE['scenes.time.justNow']}`
             && g.enter.sent.join() === 'scene.turn_on {"entity_id":"scene.office_meeting"} {}' && lastUsed(g.enter, 'Meeting')
@@ -2798,7 +2770,7 @@ module.exports = function pages(h) {
             && st.subs.length === 11 && st.subs.every((x) => /^\d+ Geräte?$/.test(x));
           const measured = !!look && !look.error && look.radius === '22px' && look.border === '0px' && look.bg
             && look.h >= 64 && look.circle === '36x36' && look.name === '600 15px/20px' && look.tones
-            && look.cols === 2 && look.surface === 'none' && look.gridTop === 50
+            && look.cols === (device === 'phone' ? 2 : 3) && look.surface === 'none' && look.gridTop >= 50 && look.gridTop <= (device === 'phone' ? 50 : 64) /* its share of the line */
             && look.feedRows >= 56 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
             && look.edges.join() === '0,0,0' && look.top && !look.feedScrolls && look.feedName
             && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0;
@@ -2868,7 +2840,7 @@ module.exports = function pages(h) {
             const card = (name) => {
               const c = document.querySelector(`.system-page .${name}`);
               const list = c.querySelector('.g-sys-list');
-              const items = [...list.querySelectorAll('.g-sys-item')];
+              const items = [...list.querySelectorAll('.g-sys-item')].filter((i) => i.getClientRects().length > 0);
               const cb = c.getBoundingClientRect();
               const lb = list.getBoundingClientRect();
               return {

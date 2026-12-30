@@ -115,6 +115,11 @@ export function levelShape(spans: readonly number[], count: number): { span: num
   return out;
 }
 
+/** One to four of six cards: the fewest first, then the earliest. */
+const PICKS: number[][] = Array.from({ length: 64 }, (_, mask) => [0, 1, 2, 3, 4, 5].filter((k) => (mask >> k) & 1))
+  .filter((pick) => pick.length >= 1 && pick.length <= 4)
+  .sort((a, b) => a.length - b.length);
+
 /** Where the cards go. `before`: the columns they had; they stay while those still end on a line, so no card changes its
  *  column because a text got longer. `wideBelow`: the wide cards of a block stand under the narrow ones. */
 export function levelPlace(
@@ -127,26 +132,56 @@ export function levelPlace(
   const spans = cards.map((c) => c.span);
   const shape = levelShape(spans, columns);
   const slots: LevelSlot[] = cards.map(() => ({ column: 0, span: 1, columns: 1, y: 0, height: 0 }));
+  const known = before?.length === cards.length ? before : null;
+  const narrow = (block: readonly number[]) => block.filter((i) => spans[i] === 1).length;
+  const solved = (block: readonly number[]) =>
+    solve(block.map((i) => cards[i]!), shape[block[0]!]!.columns, wideBelow, known && block.map((i) => known[i]!));
+  const blocks = levelBlocks(spans, columns);
+  /** The cards of `at` do not end on a line and a full row follows: a few of the next cards stand above it if that helps,
+   *  as few and as early ones as possible. Only where every card keeps its width, or its height would be another one. */
+  const filled = (at: number, alone: LevelResult): LevelResult => {
+    const block = blocks[at]!;
+    const next = blocks.findIndex((b, k) => k > at && narrow(b) > 0);
+    const wide = shape[block[0]!]!.columns;
+    if (alone.open <= 8 || next < 0 || narrow(block) < wide || shape[blocks[next]![0]!]!.columns !== wide) return alone;
+    const rest = blocks[next]!;
+    const small = rest.filter((i) => spans[i] === 1).slice(0, 6);
+    let best = { open: Math.max(alone.open, solved(rest).open) - 8, up: [] as number[], result: alone };
+    for (const pick of PICKS) {
+      if (best.up.length > 0 && best.open <= 1) break;
+      if (pick.some((k) => k >= small.length)) continue;
+      const up = pick.map((k) => small[k]!);
+      const left = rest.filter((i) => !up.includes(i));
+      if (left.length > 0 && narrow(left) < wide) continue;
+      const result = solved([...block, ...up]);
+      if (result.open >= best.open) continue;
+      const open = Math.max(result.open, left.length > 0 ? solved(left).open : 0);
+      if (open < best.open) best = { open, up, result };
+    }
+    block.push(...best.up);
+    blocks[next] = rest.filter((i) => !best.up.includes(i));
+    return best.result;
+  };
   let y = 0;
   let open = 0;
-  for (const block of levelBlocks(spans, columns)) {
+  blocks.forEach((block, at) => {
+    if (block.length === 0) return;
     if (y > 0) y += LEVEL_GAP;
-    if (columns === 1 || !block.some((i) => cards[i]!.span === 1)) {
+    if (columns === 1 || narrow(block) === 0) {
       block.forEach((i, k) => {
         if (k > 0) y += LEVEL_GAP;
         slots[i] = { column: 0, span: columns, columns, y, height: most(cards[i]!) };
         y += most(cards[i]!);
       });
-      continue;
+      return;
     }
-    const known = before?.length === cards.length ? block.map((i) => before[i]!) : null;
-    const solved = solve(block.map((i) => cards[i]!), shape[block[0]!]!.columns, wideBelow, known);
+    const result = filled(at, solved(block));
     block.forEach((i, k) => {
-      slots[i] = { ...solved.slots[k]!, y: solved.slots[k]!.y + y };
+      slots[i] = { ...result.slots[k]!, y: result.slots[k]!.y + y };
     });
-    y += solved.height;
-    open = Math.max(open, solved.open);
-  }
+    y += result.height;
+    open = Math.max(open, result.open);
+  });
   return { slots, height: y, open };
 }
 

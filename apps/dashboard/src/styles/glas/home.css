@@ -75,6 +75,7 @@
   isolation: isolate;
   row-gap: 0;
   padding: 0 16px 16px;
+  overflow: visible; /* the round corner would cut the focus ring of the title */
   background: none;
   box-shadow: none;
 }

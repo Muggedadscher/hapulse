@@ -524,7 +524,7 @@ module.exports = function gestures(h) {
       await ev(page, (id) => {
         const spacer = Object.assign(document.createElement('div'), { id: '__spacer' });
         spacer.style.height = '120px';
-        __x.card(id).closest('.room-page__card-grid').before(spacer);
+        __x.card(id).closest('.overview-grid').before(spacer);
       }, LIGHT_ON);
       res.pageGrew = await menuGone(page);
       await ev(page, () => document.getElementById('__spacer').remove());
@@ -761,7 +761,8 @@ module.exports = function gestures(h) {
       await until(page, () => !!__s.panel());
       await settleAnimations(page);
       res.open = await ev(page, () => __x.windows());
-      // the page beside answers a tap and scrolls
+      // the page beside answers a tap and scrolls (the page is narrower now: the other tile can stand below the fold)
+      await bring(page, SENSOR_2);
       res.page = await ev(page, (id) => {
         const card = __x.card(id);
         const b = card.getBoundingClientRect();

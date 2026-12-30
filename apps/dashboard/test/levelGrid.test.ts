@@ -76,6 +76,27 @@ describe('levelPlace', () => {
     expect(levelPlace([], 3)).toEqual({ slots: [], height: 0, open: 0 });
   });
 
+  it('fills a block above a full row with the next cards', () => {
+    // "Sicherheit": state and door beside the alarm leave a gap above the cameras; the people below them fill it
+    const cards = [card(160), card(120), card(420), card(300, 300, 4), card(100), card(200), card(180), card(200), card(180)];
+    const r = levelPlace(cards, 2);
+    check(cards, r, 'filled');
+    expect(r.open).toBeLessThanOrEqual(1);
+    expect(r.slots[4]!.y).toBeLessThan(r.slots[3]!.y);
+    expect(r.slots.slice(5).every((s) => s.y > r.slots[3]!.y)).toBe(true);
+    // a second time with the columns they have: nothing moves
+    expect(levelPlace(cards, 2, r.slots.map((s) => s.column))).toEqual(r);
+    // not the next ones, but the first ones that close both blocks: the people and the garage
+    const some = [518, 66, 336, 0, 176, 188, 262, 192, 130, 208].map((h, i) => (i === 3 ? card(265, 265, 4) : card(h, i < 3 ? h : h + (i % 3 ? 28 : 14))));
+    const o = levelPlace(some, 2);
+    check(some, o, 'some');
+    expect(o.open).toBeLessThanOrEqual(1);
+    expect(o.slots.flatMap((s, i) => (i > 3 && s.y < o.slots[3]!.y ? [i] : [])).length).toBeGreaterThan(1);
+    // where it does not help all stay below: one more would leave the other alone, with the whole width
+    const no = [card(160), card(180), card(300, 300, 4), card(400), card(400)];
+    expect(levelPlace(no, 2).slots.slice(3).every((s) => s.y > 300)).toBe(true);
+  });
+
   it('lets a wide card wait for company', () => {
     // the camera, then the scenes in a row of their own, then what stands beside the camera
     expect(levelBlocks([4, 2, 4, 1, 1], 3)).toEqual([[0], [2], [1, 3, 4]]);

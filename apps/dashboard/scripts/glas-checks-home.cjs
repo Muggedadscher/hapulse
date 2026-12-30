@@ -10,6 +10,7 @@
 /* global __h -- the overview checks' helpers in the page (homeHelpers below) */
 
 const { blocks } = require('./glas-checks-blocks.cjs');
+const { levelView, levelOk } = require('./glas-checks-level.cjs');
 
 module.exports = function home(h) {
   const { DE, DEVICES, ABORTED, run, settleAnimations, seedScript } = h;
@@ -1014,30 +1015,7 @@ module.exports = function home(h) {
         const w = await open(device, style, '/', { customization: { favorites: [] } });
         const page = w.page;
         await sleep(300);
-        const read = () => ev(page, () => {
-          const grid = document.querySelector('.home-page .overview-grid');
-          const g = __h.rect(grid);
-          const cells = [...grid.children].filter((c) => c.getClientRects().length > 0).map((c) => ({ id: c.getAttribute('data-section')
-            || (c.querySelector('[data-section]') || { getAttribute: () => null }).getAttribute('data-section'), box: __h.rect(c), cut: c.scrollHeight - Math.ceil(c.getBoundingClientRect().height) }));
-          const beside = (a, b) => a.x < b.right - 1 && b.x < a.right - 1;
-          let overlap = 0;
-          cells.forEach((a, i) => cells.slice(i + 1).forEach((b) => {
-            if (beside(a.box, b.box) && a.box.y < b.box.bottom - 1 && b.box.y < a.box.bottom - 1) overlap++;
-          }));
-          // blocks: split at the cards over the whole width; what stands lowest in each column ends on one line and
-          // together these cards are as wide as the page
-          const blocks = [[]];
-          for (const c of [...cells].sort((a, b) => a.box.y - b.box.y)) {
-            if (c.box.w > g.w - 2) blocks.push([]);
-            else blocks[blocks.length - 1].push(c.box);
-          }
-          const ends = blocks.filter((b) => b.length > 0).map((b) => {
-            const last = b.filter((x) => !b.some((y) => y !== x && beside(x, y) && y.y >= x.bottom - 1));
-            const bottoms = last.map((x) => x.bottom);
-            return { off: Math.round(Math.max(...bottoms) - Math.min(...bottoms)), free: Math.round(g.w - last.reduce((n, x) => n + x.w, 0) - (last.length - 1) * 20) };
-          });
-          return { level: grid.hasAttribute('data-g-level'), ids: cells.map((c) => c.id), overlap, ends, cut: Math.max(...cells.map((c) => c.cut)) };
-        });
+        const read = () => ev(page, levelView, '.home-page .overview-grid');
         const r = { view: await read() };
         await editMode(page);
         r.edit = await read();
@@ -1098,7 +1076,7 @@ module.exports = function home(h) {
         const hidden = (v) => !v.ids.includes('scenes') && !v.ids.includes('devices');
         const desktop = device === 'desktop';
         const laid = (v) => v.overlap === 0 && v.level === desktop && !v.ids.includes('rooms') && !v.ids.includes('hero')
-          && (!desktop || (v.cut <= 1 && v.ends.length > 0 && v.ends.every((e) => e.off <= 1 && Math.abs(e.free) <= 2)));
+          && (!desktop || (v.ends.length > 0 && levelOk(v)));
         r.ok = laid(r.view) && laid(r.after) && same(r.view, r.after)
           && hidden(r.view) && hidden(r.after)
           && r.edit.overlap === 0 && r.edit.ids.includes('scenes') && r.edit.ids.includes('devices') && !r.edit.level

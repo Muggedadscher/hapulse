@@ -119,7 +119,7 @@ class LevelLayout {
     const shown = new Map(this.cells().map((cell) => [cell, getComputedStyle(cell).height]));
     this.unpin();
     for (const { target } of entries) if (target !== this.grid) this.remeasure(target as HTMLElement);
-    this.layout(shown);
+    this.layout(shown, entries.some(({ target }) => target === this.grid));
   }
 
   // ---- measuring ----
@@ -204,8 +204,9 @@ class LevelLayout {
     return { units, spans, measured, at, columns };
   }
 
-  /** `shown`: the cells' heights as they are on screen, inside a ResizeObserver callback. */
-  layout(shown?: ReadonlyMap<HTMLElement, string>): void {
+  /** `shown`: the cells' heights as they are on screen, inside a ResizeObserver callback. `free`: the number of columns may
+   *  change; there only when the grid itself has another width, for a cell's new width would be a "ResizeObserver loop". */
+  layout(shown?: ReadonlyMap<HTMLElement, string>, free = true): void {
     const { grid } = this;
     this.unpin();
     const { most = 4, narrowest = NARROWEST } = this.options();
@@ -214,12 +215,13 @@ class LevelLayout {
     const cells = this.cells().filter((c) => c.getClientRects().length > 0);
     if (!cells.length) return this.clear();
     if (total !== this.width) this.width = total;
-    const columns = Math.min(most, Math.max(2, levelColumns(total, narrowest)));
+    const fit = Math.min(most, Math.max(2, levelColumns(total, narrowest)));
+    const columns = free || !this.before ? fit : Math.min(fit, this.before.columns);
     grid.setAttribute('data-g-level', '');
 
     let best = this.solve(cells, columns, total);
     // do they not end on a line with as many columns as fit, one fewer, if no card becomes a full row by it
-    if (best.at.open > 8 && columns > 2 && !best.spans.includes(columns - 1)) {
+    if (best.at.open > 8 && columns > 2 && (free || !this.before) && !best.spans.includes(columns - 1)) {
       const fewer = this.solve(cells, columns - 1, total);
       if (fewer.at.open < best.at.open - 8) best = fewer;
     }
@@ -257,8 +259,11 @@ class LevelLayout {
       cell.toggleAttribute('data-g-pinned', true);
       moved = true;
     }
-    if (!moved) return;
+    // with this number of columns they do not end on a line, or more fit: the next frame looks at all of them
+    const again = !free && (best.at.open > 8 || columns < fit);
+    if (!moved && !again) return;
     this.frame = requestAnimationFrame(() => {
+      if (again) return this.layout();
       this.unpin();
       grid.style.height = height;
     });

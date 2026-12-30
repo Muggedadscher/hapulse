@@ -85,6 +85,30 @@ import Testing
         #expect(LevelGrid.place([], columns: 3) == LevelGrid.Result(slots: [], height: 0, open: 0))
     }
 
+    @Test func theNextCardsFillABlock() {
+        // "Sicherheit": state and door beside the alarm leave a gap above the cameras; the people below them fill it
+        let full = Card(span: 4, height: 300)
+        let cards = [Card(height: 160), Card(height: 120), Card(height: 420), full] + [100, 200, 180, 200, 180].map { Card(height: $0) }
+        let r = LevelGrid.place(cards, columns: 2)
+        check(cards, r, "filled")
+        #expect(r.open <= 1)
+        #expect(r.slots[4].y < r.slots[3].y)
+        #expect(r.slots.dropFirst(5).allSatisfy { $0.y > r.slots[3].y })
+        // a second time with the columns they have: nothing moves
+        #expect(LevelGrid.place(cards, columns: 2, before: r.slots.map(\.column)) == r)
+        // not the next ones, but the first ones that close both blocks: the people and the garage
+        let some = [518.0, 66, 336, 0, 176, 188, 262, 192, 130, 208].enumerated().map { i, h in
+            i == 3 ? Card(span: 4, height: 265) : i < 3 ? Card(height: h) : Card(heights: [h...h + (i % 3 == 0 ? 14 : 28)])
+        }
+        let o = LevelGrid.place(some, columns: 2)
+        check(some, o, "some")
+        #expect(o.open <= 1)
+        #expect(o.slots.enumerated().filter { $0.offset > 3 && $0.element.y < o.slots[3].y }.count > 1)
+        // where it does not help all stay below: one more would leave the other alone, with the whole width
+        let no = [Card(height: 160), Card(height: 180), full, Card(height: 400), Card(height: 400)]
+        #expect(LevelGrid.place(no, columns: 2).slots.dropFirst(3).allSatisfy { $0.y > 300 })
+    }
+
     @Test func aWideCardWaitsForCompany() {
         // the camera, then the scenes in a row of their own, then what stands beside the camera
         #expect(LevelGrid.blocks([4, 2, 4, 1, 1], columns: 3) == [[0], [2], [1, 3, 4]])
