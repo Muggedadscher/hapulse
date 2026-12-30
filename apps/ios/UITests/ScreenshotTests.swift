@@ -725,6 +725,7 @@ final class ScreenshotTests: XCTestCase {
         let exit = app.buttons["hp.nvr.cam.exit"]
         XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
         XCTAssertTrue(says(page, "Mikrofon an", 5), "full screen ends the talk")
+        settle() // the iPhone is still turning
         try save(app, "talk-camera-full-de")
         exit.tap()
         XCTAssertTrue(waitFor { !exit.exists }, "full screen does not end")
@@ -4301,6 +4302,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["hp.nvr.cam.full"].tap()
         let exit = app.buttons["hp.nvr.cam.exit"]
         XCTAssertTrue(exit.waitForExistence(timeout: 5), "no full screen")
+        settle() // the iPhone is still turning
         try save(app, "nvr-camera-full")
         exit.tap()
         XCTAssertTrue(waitFor(timeout: 5) { !exit.exists && golive.exists }, "full screen does not end")

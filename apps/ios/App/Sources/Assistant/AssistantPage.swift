@@ -205,8 +205,8 @@ struct AssistantPage: View {
                 } label: {
                     Image(systemName: "arrow.up").font(.system(.body, weight: .bold))
                         .frame(width: min(sendSize, 50), height: min(sendSize, 50))
-                        // white is not readable on the light orange of the dark; switched off iOS greys it itself
-                        .foregroundStyle(sendable ? AnyShapeStyle(.accentPart(.onAccentInk)) : AnyShapeStyle(.foreground))
+                        // white is not readable on the light orange of the dark; switched off, iOS leaves it white there
+                        .foregroundStyle(sendable ? AnyShapeStyle(.accentPart(.onAccentInk)) : AnyShapeStyle(.glas(.label3)))
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
