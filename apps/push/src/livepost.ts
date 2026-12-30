@@ -87,7 +87,12 @@ export class LivePost {
     if (what.card === undefined || what.token === undefined) return;
     const known = live.cards[what.card];
     if (what.token === '') live.cards[what.card] = { token: '', rev: known?.rev ?? 0, over: true };
-    else live.cards[what.card] = { ...known, rev: known?.rev ?? 0, token: what.token };
+    else {
+      const card = this.deps.store.data.live.cards.find((c) => c.id === what.card);
+      // until then the card stands still on that device
+      if (card && !known?.token) this.#log(`live ${card.kind}: can be changed ${sec(this.#now() - card.since)} s after its beginning`);
+      live.cards[what.card] = { ...known, rev: known?.rev ?? 0, token: what.token };
+    }
     const ids = Object.keys(live.cards);
     for (const id of ids.slice(0, Math.max(0, ids.length - MAX_CARDS_KEPT))) delete live.cards[id];
   }

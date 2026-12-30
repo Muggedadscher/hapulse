@@ -88,11 +88,11 @@ extension HPDeviceTile {
                 .hpSymbolFade(icon)
                 .foregroundStyle(isOn ? tone.glyph : AnyShapeStyle(.glas(.label2)))
         }
-        .frame(width: 36, height: 36)
+        .hpSymbolFrame(36)
         .phaseAnimator([1.0, 1.12, 1.0], trigger: pulse) { view, scale in
             view.scaleEffect(scale)
         } animation: { _ in .timingCurve(0.3, 0, 0.2, 1, duration: 0.35) }
-        .frame(width: 44, height: 44)
+        .hpSymbolFrame(44)
         .contentShape(Circle())
         .hpAnimation(.easeInOut(duration: 0.3), value: isOn)
     }
@@ -148,7 +148,7 @@ public struct HPRoomTile: View {
                 HPIcon(icon, size: 20, strokeWidth: 1.75)
                     .hpSymbolFade(icon)
                     .foregroundStyle(fg)
-                    .frame(width: 36, height: 36)
+                    .hpSymbolFrame(36)
                     .background(bg, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     TileName(name)

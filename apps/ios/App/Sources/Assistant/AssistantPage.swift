@@ -17,6 +17,7 @@ struct AssistantPage: View {
     /// The service still writes the answer whose stream broke off.
     @State private var stillWriting = false
     @FocusState private var inputFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The intro badge and the send button grow with the text size, like the text beside them.
     @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
     @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
@@ -197,23 +198,32 @@ struct AssistantPage: View {
                     .accessibilityLabel(l.t("assistant.inputLabel"))
                     .accessibilityIdentifier("hp.assistant.input")
                     .padding(.leading, 16).padding(.vertical, 10)
+                let sendable = isReady && !chat.running && !chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 Button {
                     submit()
                 } label: {
                     Image(systemName: "arrow.up").font(.system(.body, weight: .bold))
                         .frame(width: min(sendSize, 50), height: min(sendSize, 50))
+                        // white is not readable on the light orange of the dark; switched off iOS greys it itself
+                        .foregroundStyle(sendable ? AnyShapeStyle(.accentPart(.onAccentInk)) : AnyShapeStyle(.foreground))
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.circle)
-                .disabled(!isReady || chat.running || chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .tint(AccentStyle(.accentInk))
+                .disabled(!sendable)
                 .accessibilityLabel(l.t("assistant.send"))
                 .accessibilityIdentifier("hp.assistant.send")
                 .padding(4)
             }
             .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(l.t(page.writes ? "assistant.noteWrites" : "assistant.note"))
-                .hpText(.caption1).foregroundStyle(.glas(.label3))
+                .hpText(.caption1).foregroundStyle(.glas(typeSize.isAccessibilitySize ? .label2 : .label3))
                 .multilineTextAlignment(.center)
+                // several lines high with large text: the page scrolling behind them would make them unreadable
+                .padding(typeSize.isAccessibilitySize ? 8 : 0)
+                .background {
+                    if typeSize.isAccessibilitySize { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.glas(.bg)) }
+                }
         }
         .hpRowsMove(page)
         .padding(.horizontal, sizeClass == .compact ? 12 : 20)

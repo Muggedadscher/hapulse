@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { HassEntity, Registries } from '@hapulse/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  CARD_LIMIT_MS, CONFIRM_MS, CURVE_POINTS, ENDED_KEEP_MS, GARAGE_AFTER_MS, HEATING_LIMIT_MS, LOST_AFTER_MS, LiveRules, emptyLive, surelyNobodyHome,
+  CARD_LIMIT_MS, CONFIRM_MS, CURVE_POINTS, ENDED_KEEP_MS, GARAGE_AFTER_MS, HEATING_LIMIT_MS, LOST_AFTER_MS, LiveRules, PAUSE_LIMIT_MS, emptyLive, surelyNobodyHome,
 } from '../src/live.js';
 import { CLOSED_SHOWN_MS, LivePost, livePayload } from '../src/livepost.js';
 import { Store } from '../src/store.js';
@@ -76,6 +76,23 @@ describe('oven', () => {
     expect(card()!.endedAt).toBe(clock);
     run(ENDED_KEEP_MS);
     expect(rules.state.cards).toHaveLength(0);
+  });
+
+  it('goes when the oven stays paused, and comes anew when it runs again', () => {
+    ovenOn();
+    const first = card()!.id;
+    clock += 20 * MIN;
+    set('sensor.ofen_zustand', 'pause');
+    run(PAUSE_LIMIT_MS - 1);
+    expect(card()!.endedAt).toBeUndefined();
+    run(1);
+    expect(card()!.endedAt).toBe(clock);
+    run(MIN);
+    expect(rules.state.cards).toHaveLength(1);
+    set('sensor.ofen_zustand', 'run');
+    run();
+    expect(card()!.id).not.toBe(first);
+    expect(card()!.content.phase).toBe('heating');
   });
 
   it('a "preheated" left over from before does not count', () => {

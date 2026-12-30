@@ -339,7 +339,7 @@ private struct ScenesActivityCard: View {
         return Button { nav.showDetail(item.id, from: source) } label: {
             HStack(spacing: 12) {
                 HPIcon(item.icon, size: 18, strokeWidth: 2).foregroundStyle(.glas(item.tone.ink))
-                    .frame(width: 32, height: 32)
+                    .hpSymbolFrame(32)
                     .background(.glas(.fill), in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: item.name).hpText(.body).foregroundStyle(.glas(.label)).lineLimit(1)

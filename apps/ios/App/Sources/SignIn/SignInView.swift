@@ -279,6 +279,7 @@ private struct SignInProblem: View {
         case .tokenRejected: localizer.t("onboarding.tokenRejected")
         case .connection(let message): localizer.t("onboarding.connectionError", ["message": .text(message)])
         case .localNetwork: localizer.t("onboarding.localNetworkDenied")
+        case .storedUnreadable: localizer.t("onboarding.savedSignInUnreadable")
         case .generic: localizer.t("onboarding.oauthGenericError")
         case .tokenGeneric: localizer.t("onboarding.tokenGenericError")
         }

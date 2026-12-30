@@ -91,28 +91,28 @@
   },
   {
     "locale": "en",
-    "key": "pool.target.onlyAuto",
-    "out": "The filter time only applies in automatic mode."
+    "key": "pool.target.none",
+    "out": "No target"
   },
   {
     "locale": "en",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Never"
   },
   {
     "locale": "en",
-    "key": "settings.accent.green",
-    "out": "Green"
+    "key": "settings.accent.custom",
+    "out": "Custom colour"
   },
   {
     "locale": "en",
-    "key": "settings.search.clear",
-    "out": "End search"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Drag the handle to sort. The eye hides a room."
   },
   {
     "locale": "en",
-    "key": "twoFactor.setUp",
-    "out": "Set up two-factor"
+    "key": "twoFactor.scanApp",
+    "out": "Scan it with the app that should show the code"
   },
   {
     "locale": "en",
@@ -1420,28 +1420,28 @@
   },
   {
     "locale": "de",
-    "key": "pool.target.onlyAuto",
-    "out": "Die Filterzeit wirkt nur im Modus Automatik."
+    "key": "pool.target.none",
+    "out": "Kein Ziel"
   },
   {
     "locale": "de",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Nie"
   },
   {
     "locale": "de",
-    "key": "settings.accent.green",
-    "out": "Grün"
+    "key": "settings.accent.custom",
+    "out": "Eigene Farbe"
   },
   {
     "locale": "de",
-    "key": "settings.search.clear",
-    "out": "Suche beenden"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
   },
   {
     "locale": "de",
-    "key": "twoFactor.setUp",
-    "out": "Zwei-Faktor einrichten"
+    "key": "twoFactor.scanApp",
+    "out": "Mit der App scannen, die den Code zeigen soll"
   },
   {
     "locale": "de",
@@ -2749,28 +2749,28 @@
   },
   {
     "locale": "es",
-    "key": "pool.target.onlyAuto",
-    "out": "El tiempo de filtrado solo actúa en modo automático."
+    "key": "pool.target.none",
+    "out": "Sin objetivo"
   },
   {
     "locale": "es",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "es",
-    "key": "settings.accent.green",
-    "out": "Verde"
+    "key": "settings.accent.custom",
+    "out": "Color propio"
   },
   {
     "locale": "es",
-    "key": "settings.search.clear",
-    "out": "Cerrar la búsqueda"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
   },
   {
     "locale": "es",
-    "key": "twoFactor.setUp",
-    "out": "Configurar doble factor"
+    "key": "twoFactor.scanApp",
+    "out": "Escanéalo con la app que deba mostrar el código"
   },
   {
     "locale": "es",
@@ -4078,28 +4078,28 @@
   },
   {
     "locale": "fr",
-    "key": "pool.target.onlyAuto",
-    "out": "La durée de filtration ne s’applique qu’en mode automatique."
+    "key": "pool.target.none",
+    "out": "Aucun objectif"
   },
   {
     "locale": "fr",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Jamais"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.green",
-    "out": "Vert"
+    "key": "settings.accent.custom",
+    "out": "Couleur personnalisée"
   },
   {
     "locale": "fr",
-    "key": "settings.search.clear",
-    "out": "Terminer la recherche"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
   },
   {
     "locale": "fr",
-    "key": "twoFactor.setUp",
-    "out": "Configurer la double authentification"
+    "key": "twoFactor.scanApp",
+    "out": "Scannez-le avec l’app qui doit afficher le code"
   },
   {
     "locale": "fr",
@@ -5407,28 +5407,28 @@
   },
   {
     "locale": "it",
-    "key": "pool.target.onlyAuto",
-    "out": "Il tempo di filtrazione vale solo in modalità automatica."
+    "key": "pool.target.none",
+    "out": "Nessun obiettivo"
   },
   {
     "locale": "it",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Mai"
   },
   {
     "locale": "it",
-    "key": "settings.accent.green",
-    "out": "Verde"
+    "key": "settings.accent.custom",
+    "out": "Colore personale"
   },
   {
     "locale": "it",
-    "key": "settings.search.clear",
-    "out": "Chiudi la ricerca"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
   },
   {
     "locale": "it",
-    "key": "twoFactor.setUp",
-    "out": "Configura la verifica a due fattori"
+    "key": "twoFactor.scanApp",
+    "out": "Scansionalo con l’app che deve mostrare il codice"
   },
   {
     "locale": "it",
@@ -6736,28 +6736,28 @@
   },
   {
     "locale": "pt",
-    "key": "pool.target.onlyAuto",
-    "out": "O tempo de filtragem só se aplica no modo automático."
+    "key": "pool.target.none",
+    "out": "Sem objetivo"
   },
   {
     "locale": "pt",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Nunca"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.green",
-    "out": "Verde"
+    "key": "settings.accent.custom",
+    "out": "Cor personalizada"
   },
   {
     "locale": "pt",
-    "key": "settings.search.clear",
-    "out": "Fechar a procura"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
   },
   {
     "locale": "pt",
-    "key": "twoFactor.setUp",
-    "out": "Configurar dois fatores"
+    "key": "twoFactor.scanApp",
+    "out": "Lê-o com a app que deve mostrar o código"
   },
   {
     "locale": "pt",
@@ -8065,28 +8065,28 @@
   },
   {
     "locale": "sv",
-    "key": "pool.target.onlyAuto",
-    "out": "Filtertiden gäller bara i automatiskt läge."
+    "key": "pool.target.none",
+    "out": "Inget mål"
   },
   {
     "locale": "sv",
-    "key": "scenes.time.unknown",
-    "out": "—"
+    "key": "scenes.time.never",
+    "out": "Aldrig"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.green",
-    "out": "Grön"
+    "key": "settings.accent.custom",
+    "out": "Egen färg"
   },
   {
     "locale": "sv",
-    "key": "settings.search.clear",
-    "out": "Avsluta sökningen"
+    "key": "settings.roomsPage.shownFoot",
+    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
   },
   {
     "locale": "sv",
-    "key": "twoFactor.setUp",
-    "out": "Ställ in tvåfaktor"
+    "key": "twoFactor.scanApp",
+    "out": "Skanna med appen som ska visa koden"
   },
   {
     "locale": "sv",

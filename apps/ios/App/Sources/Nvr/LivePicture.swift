@@ -45,7 +45,7 @@ struct LivePicture: View {
                 if let shown {
                     Image(uiImage: shown).resizable().scaledToFill()
                 } else {
-                    HPIcon("lucide.camera", size: 28, strokeWidth: 1.5).foregroundStyle(.glas(.onMedia)).opacity(0.55)
+                    HPIcon("lucide.camera", size: 28, strokeWidth: 1.5).hpSymbolsFixed().foregroundStyle(.glas(.onMedia)).opacity(0.55)
                 }
             }
             // over the still from the start, seen once it runs

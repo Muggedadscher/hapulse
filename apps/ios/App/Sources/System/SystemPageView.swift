@@ -174,7 +174,7 @@ private struct SystemTafelCard: View {
                     HPIcon(icon, size: 24, strokeWidth: 1.75)
                         .hpSymbolFade(icon)
                         .foregroundStyle(ink)
-                        .frame(width: 48, height: 48)
+                        .hpSymbolFrame(48)
                         .background(soft, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {

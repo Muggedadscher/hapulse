@@ -158,16 +158,27 @@ public struct HPSection<Content: View>: View {
 /// itself (never to the card's edge).
 public struct HPSeparator: View {
     let leading: CGFloat
+    let grows: Bool
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 100
 
-    public init(leading: CGFloat = 16) {
+    /// - Parameter grows: before the text stands a symbol, which grows with large text; false = a picture, which does not
+    public init(leading: CGFloat = 16, grows: Bool = true) {
         self.leading = leading
+        self.grows = grows
+    }
+
+    /// 16 to the row's edge, the symbol, 12 to the text
+    private var start: CGFloat {
+        let symbol = leading - 28
+        guard grows, symbol > 0 else { return leading }
+        return leading - symbol + CGFloat(SymbolGrowth.frame(Double(symbol), unit: Double(unit / 100)))
     }
 
     public var body: some View {
         Rectangle()
             .fill(.glas(.sep))
             .frame(height: 0.5)
-            .padding(.leading, leading)
+            .padding(.leading, start)
             .padding(.trailing, 16)
             .accessibilityHidden(true)
     }
@@ -177,12 +188,15 @@ public struct HPSeparator: View {
 /// (`HPSeparator`) between rows that starts at `separatorInset` (16 without, 60 with a leading circle) and none after the last.
 public struct HPListGroup<Content: View>: View {
     let separatorInset: CGFloat
+    /// false = the rows begin with a picture, which keeps its size with large text
+    let separatorGrows: Bool
     /// `card` beside cards on a page: in the dark `group` is lighter than they are
     let surface: GlasColor
     let content: Content
 
-    public init(separatorInset: CGFloat = 16, surface: GlasColor = .group, @ViewBuilder content: () -> Content) {
+    public init(separatorInset: CGFloat = 16, separatorGrows: Bool = true, surface: GlasColor = .group, @ViewBuilder content: () -> Content) {
         self.separatorInset = separatorInset
+        self.separatorGrows = separatorGrows
         self.surface = surface
         self.content = content()
     }
@@ -194,7 +208,7 @@ public struct HPListGroup<Content: View>: View {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     VStack(spacing: 0) {
                         if index > 0 {
-                            HPSeparator(leading: separatorInset)
+                            HPSeparator(leading: separatorInset, grows: separatorGrows)
                         }
                         row
                     }
@@ -253,7 +267,7 @@ public struct HPListRow<Trailing: View>: View {
                     if !bare { Circle().fill(tone?.fill ?? AnyShapeStyle(.glas(.fill))) }
                     Group {
                         if let symbol {
-                            Image(systemName: symbol).font(.system(size: bare ? 19 : 15, weight: bare ? .regular : .medium))
+                            Image(systemName: symbol).hpSymbolFont(bare ? 19 : 15, weight: bare ? .regular : .medium)
                         } else if let icon {
                             HPIcon(icon, size: bare ? 22 : 18, strokeWidth: bare ? 1.75 : 2)
                                 .hpSymbolFade(icon)
@@ -262,7 +276,7 @@ public struct HPListRow<Trailing: View>: View {
                     // without its circle the symbol stands on the row itself
                     .foregroundStyle((bare ? tone?.ink : tone?.glyph) ?? AnyShapeStyle(.glas(.label2)))
                 }
-                .frame(width: 32, height: 32)
+                .hpSymbolFrame(32)
                 .hpStateFade(tone)
                 .accessibilityHidden(true)
             }

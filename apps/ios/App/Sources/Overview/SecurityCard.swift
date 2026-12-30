@@ -77,7 +77,7 @@ struct SecurityCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         return HStack(spacing: 0) {
             HPIcon(row.icon, size: 22, strokeWidth: 1.75).hpSymbolFade(row.icon).foregroundStyle(.glas(ink ?? .label2))
-                .frame(width: 24, alignment: .leading)
+                .hpSymbolFrame(width: 24, alignment: .leading)
                 .padding(.trailing, 16)
                 .accessibilityHidden(true)
             // the value stands under the label with the accessibility text sizes, and where both do not fit into one

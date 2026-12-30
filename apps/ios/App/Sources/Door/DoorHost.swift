@@ -165,7 +165,7 @@ struct DoorRowCard: View {
         HStack(spacing: 12) {
             HPIcon(v.icon, size: 18, strokeWidth: 1.75)
                 .foregroundStyle(.glas(v.ink))
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(.glas(v.soft), in: Circle())
                 .hpSymbolFade(v.icon)
                 .accessibilityHidden(true)
@@ -206,7 +206,6 @@ struct DoorRowCard: View {
 /// A person's initial or a coloured symbol before a row.
 struct DoorLead: View {
     let kind: DoorText.Row.Lead
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 36
 
     init(_ kind: DoorText.Row.Lead) { self.kind = kind }
 
@@ -222,7 +221,7 @@ struct DoorLead: View {
             }
         }
         .foregroundStyle(tone?.ink ?? AnyShapeStyle(.glas(.label2)))
-        .frame(width: min(size, 56), height: min(size, 56))
+        .hpSymbolFrame(36)
         .background(tone?.soft ?? AnyShapeStyle(.glas(.fill)), in: Circle())
         .accessibilityHidden(true)
     }
@@ -273,7 +272,7 @@ struct DoorAddRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            HPIcon(icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 36)
+            HPIcon(icon, size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(width: 36)
             Text(title).hpText(.body).foregroundStyle(.accentPart(.accentInk)).frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)

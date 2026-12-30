@@ -115,7 +115,7 @@ struct TwoFactorSheet: View {
         HPListGroup {
             Button { save() } label: {
                 HStack(spacing: 12) {
-                    HPIcon("lucide.key-round", size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 32, height: 32)
+                    HPIcon("lucide.key-round", size: 22, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(32)
                         .accessibilityHidden(true)
                     Text(l.t("twoFactor.save")).hpText(.headline).foregroundStyle(.accentPart(.accentInk))
                         .multilineTextAlignment(.leading)

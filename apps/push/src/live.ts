@@ -15,6 +15,8 @@ import { changedAt, nameOf, short, type House } from './rules.js';
 export const GARAGE_AFTER_MS = 10 * 60_000;
 /** Programs like defrosting never report "preheated"; after this long the card stops saying "heating up". */
 export const HEATING_LIMIT_MS = 25 * 60_000;
+/** An open oven door is a pause of seconds; paused for longer the oven cools down, and "preheated" is no longer true. */
+export const PAUSE_LIMIT_MS = 5 * 60_000;
 /** An oven or door that cannot be reached for this long: nobody knows what is going on, the card goes. */
 export const LOST_AFTER_MS = 10 * 60_000;
 /** iOS ends a Live Activity after eight hours by itself. */
@@ -149,8 +151,8 @@ export class LiveRules {
     const { state } = oven;
     let card = this.#running(state.entity_id);
     if (gone(state)) return;
-    // the door open is "pause", the oven stays hot; everything else is not (or no longer) running
-    const on = state.state === 'run' || (state.state === 'pause' && card !== undefined);
+    // the door open is "pause", the oven stays hot; a long pause and everything else is not (or no longer) running
+    const on = state.state === 'run' || (state.state === 'pause' && card !== undefined && now - changedAt(state, now) < PAUSE_LIMIT_MS);
     if (!on) {
       this.state.over = this.state.over.filter((id) => id !== state.entity_id);
       if (card) this.#end(card, now);

@@ -1945,7 +1945,18 @@ final class ScreenshotTests: XCTestCase {
             let input = any["hp.assistant.input"].firstMatch
             input.tap()
             input.typeText("Mach das Licht im Wohnzimmer aus")
-            any["hp.assistant.send"].firstMatch.tap()
+            // the keyboard can go and come back while typing: the arrow moves with it, and the tap would hit a key
+            let send = any["hp.assistant.send"].firstMatch
+            var place = CGRect.null
+            var still = 0
+            XCTAssertTrue(waitFor {
+                let now = send.frame
+                still = now == place ? still + 1 : 0
+                place = now
+                // four alike readings: three quarters of a second at rest
+                return still >= 3 && send.isEnabled && send.isHittable
+            }, "the send button does not come to rest")
+            send.tap()
             let approve = any["hp.assistant.proposal.approve"].firstMatch
             XCTAssertTrue(approve.waitForExistence(timeout: 15), "no proposal")
             settle()
@@ -2209,6 +2220,35 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(any[scene == "alarmchip" ? "hp.window.alarm" : "hp.scene.\(scene)"].firstMatch.waitForExistence(timeout: 20), "no window \(scene)")
             settle()
             try save(app, "window-\(scene)-de-light-a11y")
+            app.terminate()
+        }
+    }
+
+    /// The pages the other large text tests do not open, with the largest text size (German, light): symbols and their
+    /// circles grow with the text, nothing cut, nothing above another. The top of each page and one or two screens further.
+    @MainActor
+    func testPagesLargeText() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        for (scene, extra, id, screens) in [
+            ("room", ["-hp-room", "living_room"], "hp.scene.room", 3),
+            ("security", [], "hp.securityPage.security_hero", 3),
+            ("music", [], "hp.musicPage.play", 2),
+            ("nvr", ["-hp-nvr", "busy"], "hp.nvr.camera.1", 2),
+            ("settings", ["-hp-doorbell", "on"], "hp.scene.settings", 3),
+            ("assistant", ["-hp-assistant", "on"], "hp.assistant.intro", 1),
+        ] as [(String, [String], String, Int)] {
+            app.launchArguments = ["-hp-scene", scene, "-hp-locale", "de", "-hp-scheme", "light",
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] + extra
+            app.launch()
+            // a lazy page makes a row only when it comes near
+            for _ in 0..<4 where !any[id].firstMatch.waitForExistence(timeout: 10) { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(any[id].firstMatch.exists, "\(scene) did not appear")
+            for screen in 1...screens {
+                if screen > 1 { app.swipeUp(velocity: .slow) }
+                settle()
+                try save(app, "large-\(scene)-\(screen)-de-light-a11y")
+            }
             app.terminate()
         }
     }
@@ -2785,6 +2825,18 @@ final class ScreenshotTests: XCTestCase {
             start(scheme, more)
             settle()
             try save(app, "devices-list-de-\(name)")
+            app.swipeUp(velocity: .slow)
+            settle()
+            try save(app, "devices-scrolled-de-\(name)")
+            if name == "xxxl", UIDevice.current.userInterfaceIdiom == .phone {
+                // several rows high it must not stay over the list; pulling the page down brings it back
+                let field = app.searchFields.firstMatch
+                XCTAssertFalse(field.exists && field.isHittable, "the large search field stays over the list")
+                for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+                XCTAssertTrue(field.exists && field.isHittable, "the search field does not come back")
+                settle()
+                try save(app, "devices-pulled-de-\(name)")
+            }
             for _ in 0..<40 where !(device("dev_air_filter").exists && device("dev_air_filter").isHittable) { app.swipeUp(velocity: .slow) }
             device("dev_air_filter").tap()
             XCTAssertTrue(head.waitForExistence(timeout: 5))

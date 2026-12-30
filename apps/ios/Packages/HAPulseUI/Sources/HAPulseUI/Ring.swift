@@ -37,6 +37,6 @@ public struct HPRing<Middle: View>: View {
         .hpAnimation(.easeInOut(duration: 0.4), value: tone)
         .padding(lineWidth / 2)
         .overlay { middle }
-        .frame(width: size, height: size)
+        .hpSymbolFrame(size)
     }
 }

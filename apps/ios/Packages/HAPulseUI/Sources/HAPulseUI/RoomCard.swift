@@ -57,7 +57,7 @@ public struct HPRoomCard: View {
                         Circle().fill(circle.0)
                         HPIcon(icon, size: 15, strokeWidth: 2).hpSymbolFade(icon).foregroundStyle(circle.1)
                     }
-                    .frame(width: 26, height: 26)
+                    .hpSymbolFrame(26)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(line1).hpText(.footnote).foregroundStyle(.glas(.label2)).monospacedDigit().lineLimit(1).hpCounting(line1)
                         if let line2 {
@@ -126,7 +126,7 @@ public struct HPRoomHead: View {
                     HPIcon(icon, size: 15, strokeWidth: 2)
                         .hpSymbolFade(icon)
                         .foregroundStyle(colors.1)
-                        .frame(width: 26, height: 26)
+                        .hpSymbolFrame(26)
                         .background(colors.0, in: Circle())
                 }
                 VStack(alignment: .leading, spacing: 0) {

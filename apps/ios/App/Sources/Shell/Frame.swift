@@ -101,7 +101,7 @@ struct AvatarMenuButton: View {
                 if let avatar {
                     HPAvatar(initial: avatar.initial, picture: avatar.picture, size: 36)
                 } else {
-                    HPIcon("lucide.user-round", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label))
+                    HPIcon("lucide.user-round", size: 20, strokeWidth: 1.75).hpSymbolsFixed().foregroundStyle(.glas(.label))
                         .frame(width: 36, height: 36)
                         .background(.glas(.fill), in: Circle())
                 }

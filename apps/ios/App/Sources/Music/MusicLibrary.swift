@@ -58,12 +58,12 @@ struct MusicLibraryHead: View {
                     model.favorites.toggle()
                 } label: {
                     Image(systemName: model.favorites ? "star.fill" : "star")
-                        .font(.system(size: 17, weight: .medium))
+                        .hpSymbolFont(17, weight: .medium)
                         .contentTransition(.symbolEffect(.replace))
                         .foregroundStyle(model.favorites ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label)))
-                        .frame(width: 36, height: 36)
+                        .hpSymbolFrame(36)
                         .background(model.favorites ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.glas(.fill)), in: Circle())
-                        .frame(width: 44, height: 44)
+                        .hpSymbolFrame(44)
                         .contentShape(Circle())
                 }
                 .buttonStyle(HPPressButtonStyle(scale: 0.9, pointer: .circle))
@@ -170,7 +170,7 @@ private struct MusicShelf: View {
                 }
             }
             if kind == .track {
-                HPListGroup(separatorInset: 68) {
+                HPListGroup(separatorInset: 68, separatorGrows: false) {
                     ForEach(items.prefix(5)) { item in MusicTrackRow(item: item, target: look.target, base: look.base, model: model) }
                 }
             } else {
@@ -222,9 +222,9 @@ struct MusicTile: View {
                     }
                     .overlay(alignment: .bottomTrailing) {
                         if !round {
-                            Image(systemName: "play.fill").font(.system(size: 14, weight: .semibold))
+                            Image(systemName: "play.fill").hpSymbolFont(14, weight: .semibold)
                                 .foregroundStyle(.glas(.label))
-                                .frame(width: 36, height: 36)
+                                .hpSymbolFrame(36)
                                 .background(.regularMaterial, in: Circle())
                                 .padding(8)
                         }
@@ -284,8 +284,8 @@ struct MusicTrackRow: View {
             Menu {
                 MusicItemActions(item: item, target: target, model: model, session: session, l: l)
             } label: {
-                Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold)).foregroundStyle(.glas(.label2))
-                    .frame(width: 44, height: 44)
+                Image(systemName: "ellipsis").hpSymbolFont(16, weight: .semibold).foregroundStyle(.glas(.label2))
+                    .hpSymbolFrame(44)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(Text(verbatim: l.t("music.library.itemMenuAria", ["name": .text(item.name)])))
@@ -382,8 +382,8 @@ struct MusicSearchField: View {
                     model.query = ""
                     focus.wrappedValue = false
                 } label: {
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 17)).foregroundStyle(.glas(.label2))
-                        .frame(width: 44, height: 44)
+                    Image(systemName: "xmark.circle.fill").hpSymbolFont(17).foregroundStyle(.glas(.label2))
+                        .hpSymbolFrame(44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -476,7 +476,7 @@ struct MusicAllView: View {
                 MusicTrackRow(item: item, target: look.target, base: look.base, model: model)
                     .overlay(alignment: .bottom) {
                         if item.id != items.last?.id {
-                            HPSeparator(leading: 68)
+                            HPSeparator(leading: 68, grows: false)
                         }
                     }
                     .onAppear { if item.id == items.last?.id { readOn() } }

@@ -29,7 +29,7 @@ struct MusicUpNext: View {
             if titles.isEmpty {
                 MusicNote(text: l.t("music.queue.empty"))
             } else {
-                HPListGroup(separatorInset: 68) {
+                HPListGroup(separatorInset: 68, separatorGrows: false) {
                     ForEach(titles, id: \.offset) { _, item in MusicQueueRow(item: item, base: base) }
                 }
             }
