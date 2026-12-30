@@ -537,43 +537,43 @@ enum Keys {
 /// in a row find the same elements at the same places.
 @MainActor
 enum Still {
+    /// `Quiet.turn` when the app was last found at rest: with the run loop not run since then nothing can have moved.
+    private static var rested = -1
+
     static func wait(_ limit: TimeInterval = 3) {
-        Cost.of("rest") {
-            if quiet(for: 0.08, within: 0.8) { return Cost.note("rest: quiet") }
-            settled(limit, pause: 0.04) { look() }
-        }
+        if Quiet.turn == rested { return Cost.note("rest: still at rest") }
+        Cost.of("rest") { settled(limit, calm: 0.08, alike: 2) { look() } }
+        rested = Quiet.turn
     }
-    /// The picture has come to rest: a longer quiet, since a pause between two loads is none; an app that never sleeps is
-    /// at rest when three small pictures in a row are alike.
+    /// The picture has come to rest: longer than for a tap, since a pause between two loads is no rest.
     static func picture(_ limit: TimeInterval) {
-        Cost.of("rest of picture") {
-            if quiet(for: 0.2, within: min(limit, 1.5)) { return Cost.note("rest of picture: quiet") }
-            settled(limit, pause: 0.05) { Shot.small().hashValue }
-        }
+        Cost.of("rest of picture") { settled(limit, calm: 0.2, alike: 3) { Shot.small().hashValue } }
+        rested = Quiet.turn
     }
 
-    private static func quiet(for long: TimeInterval, within limit: TimeInterval) -> Bool {
-        let end = CFAbsoluteTimeGetCurrent() + limit
-        var calm: TimeInterval = 0
-        while CFAbsoluteTimeGetCurrent() < end {
-            calm = Quiet.slice(0.04) ? calm + 0.04 : 0
-            if calm >= long - 0.001 { return true }
-        }
-        return false
-    }
-
-    private static func settled(_ limit: TimeInterval, pause: TimeInterval, _ see: () -> Int) {
-        let end = CFAbsoluteTimeGetCurrent() + limit
+    /// At rest is an app that slept for `calm` seconds or, as many pages never sleep, one that looked the same `alike`
+    /// times more while nothing was on its way. A look that stays the same for long is enough even with an animation
+    /// left in a layer.
+    private static func settled(_ limit: TimeInterval, calm: TimeInterval, alike: Int, _ see: () -> Int) {
+        let start = CFAbsoluteTimeGetCurrent()
         var last = see()
-        var same = 0
-        while CFAbsoluteTimeGetCurrent() < end {
-            Clock.run(pause)
-            let now = see()
-            if now == last, !Quiet.moving { same += 1 } else { same = 0 }
-            if same >= 2 { return Cost.note("rest: looks") }
-            last = now
+        var (slept, same, change) = (0.0, 0, 0.0)
+        func done(_ how: String) {
+            Cost.note("rest: \(how)")
+            Cost.add("(rest after the last change)", CFAbsoluteTimeGetCurrent() - start - change)
         }
-        Cost.note("rest: limit")
+        while CFAbsoluteTimeGetCurrent() - start < limit {
+            let noise = Quiet.slice(0.04)
+            if let noise { slept = 0; Cost.note("noise: \(noise.rawValue)") } else { slept += 0.04 }
+            if slept >= calm - 0.001 { return done("quiet") }
+            // asleep: it looks as it did
+            let now = noise == nil ? last : see()
+            if now == last { same += 1 } else { (same, change) = (0, CFAbsoluteTimeGetCurrent() - start) }
+            last = now
+            if same >= alike, noise != .page, noise != .animation { return done("looks") }
+            if same >= 3 * alike, noise != .page { return done("looks, animation left") }
+        }
+        done("limit")
     }
 
     private static func look() -> Int {

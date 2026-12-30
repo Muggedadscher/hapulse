@@ -33,13 +33,19 @@ enum Quiet {
     /// The test itself did something to the app without running it.
     static func changed() { turn &+= 1 }
 
-    /// Lets the app run for `seconds`; true if it had nothing to do in that time and nothing is on its way.
-    static func slice(_ seconds: TimeInterval) -> Bool {
+    /// What keeps the app from being at rest.
+    enum Noise: String { case page, animation, work, wakes }
+
+    /// Lets the app run for `seconds`; nil if it had nothing to do in that time and nothing is on its way.
+    static func slice(_ seconds: TimeInterval) -> Noise? {
         listen()
         let (w, b) = (wakes, busy)
         Clock.run(seconds)
+        if moving { return .page }
+        if Tree.windows.contains(where: { animated($0.layer) }) { return .animation }
+        if busy - b >= 0.004 { return .work }
         // the end of the slice wakes the loop too
-        return wakes - w <= 2 && busy - b < 0.004 && !moving && !Tree.windows.contains { animated($0.layer) }
+        return wakes - w <= 2 ? nil : .wakes
     }
 
     /// A page is being pushed or a window presented.
@@ -58,7 +64,10 @@ enum Quiet {
     private static func animated(_ layer: CALayer) -> Bool {
         if layer.isHidden { return false }
         for key in layer.animationKeys() ?? [] {
-            if let a = layer.animation(forKey: key), a.repeatCount < 100, a.repeatDuration < 100, a.duration < 100 { return true }
+            guard let a = layer.animation(forKey: key), a.repeatCount < 100, a.repeatDuration < 100, a.duration < 100 else { continue }
+            // one that is over but was left in the layer moves nothing
+            let long = max(a.duration * Double(max(a.repeatCount, 1)), a.repeatDuration) * (a.autoreverses ? 2 : 1) / Double(max(a.speed, 0.01))
+            if a.beginTime == 0 || a.beginTime + long > layer.convertTime(CACurrentMediaTime(), from: nil) { return true }
         }
         return (layer.sublayers ?? []).contains { animated($0) }
     }
@@ -89,6 +98,10 @@ enum Cost {
     static func note(_ name: String) {
         let old = sums[name] ?? (0, 0)
         sums[name] = (old.seconds, old.count + 1)
+    }
+    static func add(_ name: String, _ seconds: Double) {
+        let old = sums[name] ?? (0, 0)
+        sums[name] = (old.seconds + seconds, old.count + 1)
     }
     static func start() { (sums, open) = ([:], []) }
     static var line: String {
