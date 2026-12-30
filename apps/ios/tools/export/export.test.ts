@@ -2457,6 +2457,18 @@ describe('iOS export', () => {
     writeJson(join(FIX, 'twofactor.json'), { users, answers, codes, links, hosts, days });
   });
 
+  it('golden: homes of the sign-in page', () => {
+    // core signInHomes.ts: the list on the HAPulse server, and everything that is none (its page for a missing file)
+    const h = (name: unknown, url: unknown) => ({ name, url });
+    const texts = ['', '<!doctype html><title>HAPulse</title>', 'null', '[]', '{}', '{"homes":{}}', '{"homes":[]}', ...[
+      [h('Zuhause', 'https://ha.example.org')], [h(' Zuhause ', ' https://ha.example.org// ')], [h('Zuhause', 'http://192.0.2.5:8123'), h('Büro', 'https://b.example.org/ha/')],
+      [h('', 'https://a.example.org'), h('  ', 'https://a.example.org'), h(5, 'https://a.example.org'), h('A', null), null, 'x', h('B', 'https://b.example.org')],
+      [h('A', 'ha.example.org'), h('A', 'ftp://ha.example.org'), h('A', 'https://'), h('A', 'https://u:p@ha.example.org'), h('A', 'https://ha.example.org?x=1'), h('A', 'https://ha.example.org/#a'), h('A', 'https://ha example.org'), h('A', 'javascript:alert(1)')],
+      [h('A', 'https://a.example.org'), h('B', 'https://a.example.org/')], Array.from({ length: 10 }, (_, i) => h(`H${i}`, `https://h${i}.example.org`)),
+    ].map((homes) => JSON.stringify({ homes }))];
+    writeJson(join(FIX, 'signinhomes.json'), { cases: texts.map((text) => ({ text, homes: core.readSignInHomes(text) })) });
+  });
+
   it('golden: doorbell settings', () => {
     // core doorbell.ts and doorbellSpeakers.ts: the chime of a doorbell, the stored choices and a change of one, the
     // locks to choose from, the speakers that can announce, and the automation that plays the gong on them

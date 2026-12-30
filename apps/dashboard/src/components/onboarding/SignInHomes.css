@@ -1,0 +1,60 @@
+/* [fork] The homes to choose from on the sign-in page (SignInHomes.tsx) */
+.sign-in-homes {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bg-raised);
+}
+
+.sign-in-homes--loading {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  color: var(--text-dim);
+}
+
+.sign-in-homes__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  line-height: 22px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sign-in-homes__row + .sign-in-homes__row::before {
+  content: '';
+  position: absolute;
+  inset: 0 16px auto 50px;
+  height: 0.5px;
+  background: var(--line);
+}
+
+.sign-in-homes__icon {
+  flex: none;
+  color: var(--text-dim);
+}
+
+.sign-in-homes__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.sign-in-homes__check {
+  flex: none;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.sign-in-homes__row[aria-checked='true'] .sign-in-homes__check {
+  opacity: 1;
+}

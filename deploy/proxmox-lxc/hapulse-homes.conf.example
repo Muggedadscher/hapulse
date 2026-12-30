@@ -1,0 +1,14 @@
+# [fork] /etc/nginx/snippets/hapulse-homes.conf (optional): die Häuser zur Auswahl auf der Anmeldeseite von App und Web,
+# damit niemand die Adresse tippen muss. Die Liste liegt außerhalb der Releases in /etc/hapulse/homes.json:
+#
+#   { "homes": [{ "name": "Zuhause", "url": "https://ha.example.org" }] }
+#
+# Wer die HAPulse-Adresse kennt, kann sie lesen. Die Adresse muss von außen erreichbar sein, sonst klappt das Anmelden nur
+# im Heimnetz. Ohne die Datei fragt die Anmeldeseite wie bisher nach der Adresse. Die Regeln stehen in
+# packages/core/src/signInHomes.ts.
+location = /homes.json {
+    alias /etc/hapulse/homes.json;
+    default_type application/json;
+    add_header Cache-Control "no-cache";
+    include snippets/hapulse-security.conf;
+}

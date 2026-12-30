@@ -3,18 +3,29 @@ import AuthenticationServices
 import HAPulseKit
 import HAPulseUI
 
-/// Sign-in, as iOS apps open: symbol, name, the address and one main button (Home Assistant's own sign-in page, the
-/// password never reaches HAPulse); the long-lived token (a sheet) and the demo home are small text buttons below.
+/// Sign-in, as iOS apps open: symbol, name, the home to choose (or its address) and one main button (Home Assistant's own
+/// sign-in page, the password never reaches HAPulse); the long-lived token (a sheet) and the demo home are small text
+/// buttons below.
 struct SignInView: View {
     let app: AppController
     let localizer: Localizer
     @Environment(\.webAuthenticationSession) private var webAuth
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var address = ""
+    /// "Andere Adresse" is chosen (its field stands below the homes)
+    @State private var other = false
+    /// the home chosen; nil = the first one
+    @State private var chosen: String?
     @State private var tokenOpen = false
 
     private func t(_ key: String) -> String { localizer.t(key) }
+
+    private var homes: [SignInHome] { app.homes ?? [] }
+    private var home: SignInHome? { other ? nil : homes.first { $0.url == chosen } ?? homes.first }
+    /// what the page signs in to
+    private var target: String { home?.url ?? address }
 
     /// On the phone the buttons stand at the bottom edge, in the thumb's reach. On the iPad they belong to the column
     /// in the middle, and with the accessibility text sizes they scroll with it (they would fill the screen).
@@ -32,8 +43,23 @@ struct SignInView: View {
                         .accessibilityIdentifier("hp.scene.signin")
                 }
                 VStack(spacing: 12) {
-                    SignInAddressField(localizer: localizer, address: $address, identifier: "hp.signin.url") {
-                        if !app.busy { Task { await signIn() } }
+                    if app.homes == nil {
+                        SignInField(label: t("onboarding.homesLabel")) {
+                            ProgressView().frame(maxWidth: .infinity).accessibilityLabel(t("common.loading"))
+                        }
+                    } else if !homes.isEmpty {
+                        SignInHomeList(homes: homes, home: home, localizer: localizer) { picked in
+                            chosen = picked?.url
+                            other = picked == nil
+                            app.clearProblem()
+                        }
+                        .disabled(app.busy)
+                    }
+                    if app.homes != nil, home == nil {
+                        SignInAddressField(localizer: localizer, address: $address, identifier: "hp.signin.url",
+                                           labelled: homes.isEmpty) {
+                            if !app.busy { Task { await signIn() } }
+                        }
                     }
                     if app.problemWay == .page, let problem = app.problem {
                         SignInProblem(problem: problem, localizer: localizer)
@@ -46,6 +72,7 @@ struct SignInView: View {
                 if !pinned { actions }
             }
             .hpRowsMove(app.problemWay == .page ? app.problem : nil)
+            .hpRowsMove(other) // the found homes (or the field) take the loader's place at once, a fade would lay one over the other
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
             .frame(maxWidth: 440)
@@ -59,11 +86,19 @@ struct SignInView: View {
             if pinned { actions.padding(.horizontal, 24).padding(.bottom, 8) }
         }
         .background(.glas(.bg))
+        .task { await app.loadHomes() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await app.loadHomes() } }
+        }
         // a problem of the token way is visible only in its form
         .onChange(of: app.problem, initial: true) { _, problem in
             if problem != nil, app.problemWay == .token { tokenOpen = true }
         }
-        .onChange(of: address) { app.clearProblem() }
+        .onChange(of: address) {
+            app.clearProblem()
+            // homes that arrive late do not take the place of an address being typed
+            if homes.isEmpty { other = true }
+        }
         .sheet(isPresented: $tokenOpen) {
             TokenSignIn(app: app, localizer: localizer, address: $address)
         }
@@ -77,12 +112,16 @@ struct SignInView: View {
                 SignInButtonLabel(text: t(app.running == .page ? "onboarding.oauthSubmitLoading" : "onboarding.oauthSubmit"),
                                   running: app.running == .page)
             }
+            .disabled(app.homes == nil)
             .buttonStyle(.glassProminent)
             .tint(AccentStyle(.prominent)) // the app's accent, not the system blue (outside the frame nothing tints it)
             .buttonBorderShape(typeSize.isAccessibilitySize ? .roundedRectangle(radius: 28) : .capsule)
             .accessibilityIdentifier("hp.signin.submit")
             VStack(spacing: 0) {
-                smallButton("onboarding.tokenSubmit", "hp.signin.tokenopen") { tokenOpen = true }
+                smallButton("onboarding.tokenSubmit", "hp.signin.tokenopen") {
+                    if let home { address = home.url } // nobody types the address of a chosen home
+                    tokenOpen = true
+                }
                 smallButton("onboarding.demoButton", "hp.signin.demo") { Task { await app.startDemo() } }
             }
         }
@@ -103,7 +142,7 @@ struct SignInView: View {
     }
 
     private func signIn() async {
-        guard let page = await app.beginSignIn(address: address) else { return }
+        guard let page = await app.beginSignIn(address: target) else { return }
         do {
             let callback = try await webAuth.authenticate(using: page, callbackURLScheme: "hapulse", preferredBrowserSession: nil)
             await app.finishSignIn(callback: callback)
@@ -182,14 +221,60 @@ private struct TokenSignIn: View {
     }
 }
 
+/// The homes to choose from, as iOS lists a choice: a check mark on the chosen one, "Andere Adresse" last (`nil`).
+private struct SignInHomeList: View {
+    let homes: [SignInHome]
+    let home: SignInHome?
+    let localizer: Localizer
+    let pick: (SignInHome?) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(localizer.t("onboarding.homesLabel"))
+                .hpText(.footnote, weight: .semibold)
+                .foregroundStyle(.glas(.label2))
+                .padding(.leading, 16)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(homes) { h in
+                    row(h.name, icon: "lucide.house", on: h == home, id: "hp.signin.home") { pick(h) }
+                    HPSeparator(leading: 60)
+                }
+                row(localizer.t("onboarding.otherAddress"), icon: "lucide.link", on: home == nil, id: "hp.signin.other") { pick(nil) }
+            }
+            .background(.glas(.card), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .sensoryFeedback(.selection, trigger: home)
+    }
+
+    private func row(_ title: String, icon: String, on: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HPListRow(title, icon: icon, minHeight: 50, bare: true) {
+                HPIcon("lucide.check", size: 20, strokeWidth: 2.5)
+                    .foregroundStyle(.accentPart(.accentInk))
+                    .opacity(on ? 1 : 0)
+                    .hpStateFade(on)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .hpPointer(.row)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+}
+
 private struct SignInAddressField: View {
     let localizer: Localizer
     @Binding var address: String
     let identifier: String
+    /// without: it stands below the row that names it
+    var labelled = true
     let submit: () -> Void
 
     var body: some View {
-        SignInField(label: localizer.t("onboarding.urlLabel")) {
+        SignInField(label: labelled ? localizer.t("onboarding.urlLabel") : nil) {
             TextField(localizer.t("onboarding.urlPlaceholder"), text: $address)
                 .textContentType(.URL)
                 .keyboardType(.URL)
@@ -205,16 +290,18 @@ private struct SignInAddressField: View {
 
 /// A field with its label above, on the surface of a card.
 private struct SignInField<Field: View>: View {
-    let label: String
+    let label: String?
     @ViewBuilder let field: Field
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .hpText(.footnote, weight: .semibold)
-                .foregroundStyle(.glas(.label2))
-                .padding(.leading, 16)
-                .accessibilityHidden(true) // the field says it
+            if let label {
+                Text(label)
+                    .hpText(.footnote, weight: .semibold)
+                    .foregroundStyle(.glas(.label2))
+                    .padding(.leading, 16)
+                    .accessibilityHidden(true) // the field says it
+            }
             field
                 .tint(AccentStyle(.accentInk))
                 .padding(.horizontal, 16)

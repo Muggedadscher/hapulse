@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F153 — 2026-12-30
+
+**Anmelden: Zuhause auswählen** · _Sign-in: choose your home_
+
+### Neu / Added
+
+- Auf der Anmeldeseite steht dein Zuhause schon zur Auswahl, die Adresse von Home Assistant muss niemand mehr eintippen  
+  _The sign-in page already offers your home, nobody has to type the address of Home Assistant any more_
+- „Andere Adresse“ führt weiter zum Adressfeld  
+  _“Another address” still leads to the address field_
+
 ## F152 — 2026-12-30
 
 **Batterie: Korrekturen sind kein Laden** · _Battery: corrections are no charging_

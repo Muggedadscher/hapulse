@@ -91,28 +91,28 @@
   },
   {
     "locale": "en",
-    "key": "pool.schedule.on",
-    "out": "Schedule on"
+    "key": "pool.schedule.noWindows",
+    "out": "No times set"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hide.activity",
-    "out": "Hide Activity"
+    "key": "scenes.hero.totalLabel",
+    "out": "Total scenes"
   },
   {
     "locale": "en",
-    "key": "security.sensor.clear",
-    "out": "Clear"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Show Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.page.connections",
-    "out": "Connections"
+    "key": "settings.page.account",
+    "out": "Account and connection"
   },
   {
     "locale": "en",
-    "key": "twoFactor.offBody",
-    "out": "Your password alone is then enough to sign in again."
+    "key": "twoFactor.later",
+    "out": "Later"
   },
   {
     "locale": "en",
@@ -1420,28 +1420,28 @@
   },
   {
     "locale": "de",
-    "key": "pool.schedule.on",
-    "out": "Zeitplan aktiv"
+    "key": "pool.schedule.noWindows",
+    "out": "Keine Zeiten festgelegt"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hide.activity",
-    "out": "Aktivität ausblenden"
+    "key": "scenes.hero.totalLabel",
+    "out": "Szenen insgesamt"
   },
   {
     "locale": "de",
-    "key": "security.sensor.clear",
-    "out": "Frei"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Übersicht auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.page.connections",
-    "out": "Verbindungen"
+    "key": "settings.page.account",
+    "out": "Konto und Verbindung"
   },
   {
     "locale": "de",
-    "key": "twoFactor.offBody",
-    "out": "Zum Anmelden reicht dann wieder dein Passwort allein."
+    "key": "twoFactor.later",
+    "out": "Später"
   },
   {
     "locale": "de",
@@ -2749,28 +2749,28 @@
   },
   {
     "locale": "es",
-    "key": "pool.schedule.on",
-    "out": "Programación activa"
+    "key": "pool.schedule.noWindows",
+    "out": "Sin horarios definidos"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hide.activity",
-    "out": "Ocultar Actividad"
+    "key": "scenes.hero.totalLabel",
+    "out": "Escenas en total"
   },
   {
     "locale": "es",
-    "key": "security.sensor.clear",
-    "out": "Despejado"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostrar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.page.connections",
-    "out": "Conexiones"
+    "key": "settings.page.account",
+    "out": "Cuenta y conexión"
   },
   {
     "locale": "es",
-    "key": "twoFactor.offBody",
-    "out": "Entonces volverá a bastar tu contraseña para iniciar sesión."
+    "key": "twoFactor.later",
+    "out": "Más tarde"
   },
   {
     "locale": "es",
@@ -4078,28 +4078,28 @@
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.on",
-    "out": "Programmation active"
+    "key": "pool.schedule.noWindows",
+    "out": "Aucune plage définie"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hide.activity",
-    "out": "Masquer Activité"
+    "key": "scenes.hero.totalLabel",
+    "out": "Scènes au total"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.clear",
-    "out": "Libre"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Afficher Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.page.connections",
-    "out": "Connexions"
+    "key": "settings.page.account",
+    "out": "Compte et connexion"
   },
   {
     "locale": "fr",
-    "key": "twoFactor.offBody",
-    "out": "Votre mot de passe seul suffira de nouveau pour vous connecter."
+    "key": "twoFactor.later",
+    "out": "Plus tard"
   },
   {
     "locale": "fr",
@@ -5407,28 +5407,28 @@
   },
   {
     "locale": "it",
-    "key": "pool.schedule.on",
-    "out": "Pianificazione attiva"
+    "key": "pool.schedule.noWindows",
+    "out": "Nessun orario impostato"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hide.activity",
-    "out": "Nascondi Attività"
+    "key": "scenes.hero.totalLabel",
+    "out": "Scene in totale"
   },
   {
     "locale": "it",
-    "key": "security.sensor.clear",
-    "out": "Libero"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostra Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.page.connections",
-    "out": "Connessioni"
+    "key": "settings.page.account",
+    "out": "Account e connessione"
   },
   {
     "locale": "it",
-    "key": "twoFactor.offBody",
-    "out": "Per accedere basterà di nuovo solo la password."
+    "key": "twoFactor.later",
+    "out": "Più tardi"
   },
   {
     "locale": "it",
@@ -6736,28 +6736,28 @@
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.on",
-    "out": "Agendamento ativo"
+    "key": "pool.schedule.noWindows",
+    "out": "Sem horários definidos"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hide.activity",
-    "out": "Ocultar Atividade"
+    "key": "scenes.hero.totalLabel",
+    "out": "Cenas no total"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.clear",
-    "out": "Livre"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Mostrar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.page.connections",
-    "out": "Ligações"
+    "key": "settings.page.account",
+    "out": "Conta e ligação"
   },
   {
     "locale": "pt",
-    "key": "twoFactor.offBody",
-    "out": "Para iniciar sessão volta a bastar a palavra-passe."
+    "key": "twoFactor.later",
+    "out": "Mais tarde"
   },
   {
     "locale": "pt",
@@ -8065,28 +8065,28 @@
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.on",
-    "out": "Schema på"
+    "key": "pool.schedule.noWindows",
+    "out": "Inga tider inställda"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hide.activity",
-    "out": "Dölj Aktivitet"
+    "key": "scenes.hero.totalLabel",
+    "out": "Scener totalt"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.clear",
-    "out": "Fri"
+    "key": "security.section.showMobile.securityHero",
+    "out": "Visa Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.page.connections",
-    "out": "Anslutningar"
+    "key": "settings.page.account",
+    "out": "Konto och anslutning"
   },
   {
     "locale": "sv",
-    "key": "twoFactor.offBody",
-    "out": "Då räcker det med lösenordet igen för att logga in."
+    "key": "twoFactor.later",
+    "out": "Senare"
   },
   {
     "locale": "sv",

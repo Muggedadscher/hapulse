@@ -87,6 +87,12 @@ import Testing
         #expect(Self.entities(gone)["binary_sensor.front_door"]?.state == Self.entities(Self.home)["binary_sensor.front_door"]?.state)
     }
 
+    @Test func aStateOfAScene() {
+        let home = Self.home.states(["sensor.demo_battery_soc": "31", "sensor.not_there": "1"])
+        #expect(Self.entities(home)["sensor.demo_battery_soc"]?.state == "31")
+        #expect(home.entities.count == Self.home.entities.count)
+    }
+
     @Test @MainActor func theSessionSpeaksTheLanguage() async throws {
         let session = try HomeSession.demo(.de)
         await session.start()

@@ -57,12 +57,16 @@ public final class AppController {
     /// the last four characters of the long-lived token in use (the settings show it masked, like the web)
     public private(set) var tokenTail: String?
 
+    /// the homes to choose from on the sign-in page; nil while the HAPulse server is being asked, empty = type the address
+    public private(set) var homes: [SignInHome]?
+
     private let auth: HAAuth
     /// this device's own tokens (Sentinel, Music Assistant)
     private let secrets: any DeviceSecretStore
     private let transport: any HATransport
     private let clientOptions: HAClient.Options
     private let makeDemo: @MainActor () throws -> HomeSession
+    private let findHomes: @Sendable () async -> [SignInHome]
     /// Brings up iOS's question for the local network and waits for the answer (`LocalNetworkGate`).
     private let mayReach: @MainActor (URL) async -> Bool
     private var pendingURL: URL?
@@ -71,6 +75,7 @@ public final class AppController {
 
     public init(auth: HAAuth, secrets: any DeviceSecretStore = MemorySecretStore(), transport: any HATransport, clientOptions: HAClient.Options = .init(),
                 mayReach: @escaping @MainActor (URL) async -> Bool = { _ in true },
+                findHomes: @escaping @Sendable () async -> [SignInHome] = { [] },
                 makeDemo: @escaping @MainActor () throws -> HomeSession = { try HomeSession.demo(.en) }) {
         self.auth = auth
         self.secrets = secrets
@@ -78,6 +83,7 @@ public final class AppController {
         self.clientOptions = clientOptions
         self.mayReach = mayReach
         self.makeDemo = makeDemo
+        self.findHomes = findHomes
     }
 
     /// On app start: a stored sign-in connects right away, otherwise the sign-in page.
@@ -117,6 +123,14 @@ public final class AppController {
     private var launched = false
 
     // MARK: sign-in
+
+    /// Asks for the homes to choose from, on every visit of the sign-in page and when the app comes back to it without any
+    /// (there was no network yet). Homes once found stay when the server does not answer later.
+    public func loadHomes() async {
+        guard homes?.isEmpty ?? true else { return }
+        let found = await findHomes()
+        if homes?.isEmpty ?? true { homes = found }
+    }
 
     /// First step of the sign-in with Home Assistant's page: the address the app opens in the system sign-in window,
     /// or nil (with `problem` set) when the typed address is no address or iOS keeps the app from the local network.

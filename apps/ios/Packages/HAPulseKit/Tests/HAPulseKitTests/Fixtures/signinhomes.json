@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "homes": [],
+      "text": ""
+    },
+    {
+      "homes": [],
+      "text": "<!doctype html><title>HAPulse</title>"
+    },
+    {
+      "homes": [],
+      "text": "null"
+    },
+    {
+      "homes": [],
+      "text": "[]"
+    },
+    {
+      "homes": [],
+      "text": "{}"
+    },
+    {
+      "homes": [],
+      "text": "{\"homes\":{}}"
+    },
+    {
+      "homes": [],
+      "text": "{\"homes\":[]}"
+    },
+    {
+      "homes": [
+        {
+          "name": "Zuhause",
+          "url": "https://ha.example.org"
+        }
+      ],
+      "text": "{\"homes\":[{\"name\":\"Zuhause\",\"url\":\"https://ha.example.org\"}]}"
+    },
+    {
+      "homes": [
+        {
+          "name": "Zuhause",
+          "url": "https://ha.example.org"
+        }
+      ],
+      "text": "{\"homes\":[{\"name\":\" Zuhause \",\"url\":\" https://ha.example.org// \"}]}"
+    },
+    {
+      "homes": [
+        {
+          "name": "Zuhause",
+          "url": "http://192.0.2.5:8123"
+        },
+        {
+          "name": "Büro",
+          "url": "https://b.example.org/ha"
+        }
+      ],
+      "text": "{\"homes\":[{\"name\":\"Zuhause\",\"url\":\"http://192.0.2.5:8123\"},{\"name\":\"Büro\",\"url\":\"https://b.example.org/ha/\"}]}"
+    },
+    {
+      "homes": [
+        {
+          "name": "B",
+          "url": "https://b.example.org"
+        }
+      ],
+      "text": "{\"homes\":[{\"name\":\"\",\"url\":\"https://a.example.org\"},{\"name\":\"  \",\"url\":\"https://a.example.org\"},{\"name\":5,\"url\":\"https://a.example.org\"},{\"name\":\"A\",\"url\":null},null,\"x\",{\"name\":\"B\",\"url\":\"https://b.example.org\"}]}"
+    },
+    {
+      "homes": [],
+      "text": "{\"homes\":[{\"name\":\"A\",\"url\":\"ha.example.org\"},{\"name\":\"A\",\"url\":\"ftp://ha.example.org\"},{\"name\":\"A\",\"url\":\"https://\"},{\"name\":\"A\",\"url\":\"https://u:p@ha.example.org\"},{\"name\":\"A\",\"url\":\"https://ha.example.org?x=1\"},{\"name\":\"A\",\"url\":\"https://ha.example.org/#a\"},{\"name\":\"A\",\"url\":\"https://ha example.org\"},{\"name\":\"A\",\"url\":\"javascript:alert(1)\"}]}"
+    },
+    {
+      "homes": [
+        {
+          "name": "A",
+          "url": "https://a.example.org"
+        }
+      ],
+      "text": "{\"homes\":[{\"name\":\"A\",\"url\":\"https://a.example.org\"},{\"name\":\"B\",\"url\":\"https://a.example.org/\"}]}"
+    },
+    {
+      "homes": [
+        {
+          "name": "H0",
+          "url": "https://h0.example.org"
+        },
+        {
+          "name": "H1",
+          "url": "https://h1.example.org"
+        },
+        {
+          "name": "H2",
+          "url": "https://h2.example.org"
+        },
+        {
+          "name": "H3",
+          "url": "https://h3.example.org"
+        },
+        {
+          "name": "H4",
+          "url": "https://h4.example.org"
+        },
+        {
+          "name": "H5",
+          "url": "https://h5.example.org"
+        },
+        {
+          "name": "H6",
+          "url": "https://h6.example.org"
+        },
+        {
+          "name": "H7",
+          "url": "https://h7.example.org"
+        }
+      ],
+      "text": "{\"homes\":[{\"name\":\"H0\",\"url\":\"https://h0.example.org\"},{\"name\":\"H1\",\"url\":\"https://h1.example.org\"},{\"name\":\"H2\",\"url\":\"https://h2.example.org\"},{\"name\":\"H3\",\"url\":\"https://h3.example.org\"},{\"name\":\"H4\",\"url\":\"https://h4.example.org\"},{\"name\":\"H5\",\"url\":\"https://h5.example.org\"},{\"name\":\"H6\",\"url\":\"https://h6.example.org\"},{\"name\":\"H7\",\"url\":\"https://h7.example.org\"},{\"name\":\"H8\",\"url\":\"https://h8.example.org\"},{\"name\":\"H9\",\"url\":\"https://h9.example.org\"}]}"
+    }
+  ]
+}
