@@ -1560,10 +1560,11 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(any["hp.energyPage.edit.hero.back"].firstMatch.isEnabled, "the first card can move back")
         let wide = app.windows.firstMatch.frame.width > 700
         if wide {
-            // the tafel is two columns wide, the battery one
+            // two equal columns
             let tafel = editedWidth(any["hp.energyPage.hero"].firstMatch, bar: heroBar)
             let battery = editedWidth(any["hp.energyPage.battery"].firstMatch, bar: any["hp.energyPage.edit.battery"].firstMatch)
-            XCTAssertGreaterThan(tafel, battery * 1.5, "the sizes do not reach the grid")
+            XCTAssertEqual(tafel, battery, accuracy: 2, "the columns are not equally wide")
+            XCTAssertLessThan(tafel, app.windows.firstMatch.frame.width * 0.55, "the tafel is wider than its column")
         }
         settle()
         try save(app, "energy-page-edit-de-light")
@@ -3350,12 +3351,16 @@ final class ScreenshotTests: XCTestCase {
 
         app.launchArguments = ["-hp-scene", "security", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
-        let tafel = any["hp.securityPage.security_hero"].firstMatch, people = any["hp.securityPage.people"].firstMatch
+        let tafel = any["hp.securityPage.security_hero"].firstMatch
         XCTAssertTrue(tafel.waitForExistence(timeout: 20), "no tafel")
         settle()
         if pad {
-            XCTAssertTrue(people.exists && people.frame.minX > tafel.frame.maxX && people.frame.minY < tafel.frame.maxY,
-                          "the people do not fill the gap beside the tafel")
+            // two columns that begin and end on one line
+            let cards = ["security_hero", "alarm_panel", "people", "locks", "garage", "doors", "windows", "motion"]
+                .map { any["hp.securityPage.\($0)"].firstMatch }.filter(\.exists).map(\.frame)
+            let left = cards.filter { $0.midX < tafel.frame.maxX }, right = cards.filter { $0.midX >= tafel.frame.maxX }
+            XCTAssertFalse(left.isEmpty || right.isEmpty, "the cards do not stand in two columns")
+            XCTAssertEqual(left.map(\.maxY).max() ?? 0, right.map(\.maxY).max() ?? 0, accuracy: 9, "the columns do not end on one line")
         }
         try save(app, "security-filled-de-light")
         guard pad else { return app.terminate() }
@@ -3551,7 +3556,8 @@ final class ScreenshotTests: XCTestCase {
         if app.windows.firstMatch.frame.width > 700 {
             let tafel = editedWidth(any["hp.securityPage.security_hero"].firstMatch, bar: any["hp.securityPage.edit.security_hero"].firstMatch)
             let people = editedWidth(any["hp.securityPage.people"].firstMatch, bar: any["hp.securityPage.edit.people"].firstMatch)
-            XCTAssertGreaterThan(tafel, people * 1.5, "the sizes do not reach the grid")
+            XCTAssertEqual(tafel, people, accuracy: 2, "the columns are not equally wide")
+            XCTAssertLessThan(tafel, app.windows.firstMatch.frame.width * 0.55, "the tafel is wider than its column")
         }
         let unlock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
         let openAll = any["hp.securityPage.garage.openAll"].firstMatch
