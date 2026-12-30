@@ -59,6 +59,7 @@ struct CoverTile: View {
                 .disabled(!d.reachable)
         }
         .padding(12)
+        .hpFillsRow()
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
         .entityMenu(e.entityId, source: zoomID, hides: true)

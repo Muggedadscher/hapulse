@@ -170,6 +170,7 @@ public struct HPSceneTile: View {
             .padding(.leading, 14)
             .padding(.trailing, corner ? 24 : 8)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .hpFillsRow()
             .background(filled ? AnyShapeStyle(.glas(.tileOn)) : AnyShapeStyle(.glas(.card)), in: shape)
             .hpShadow(filled ? .tileLift : nil)
             .contentShape(shape)

@@ -70,6 +70,7 @@ struct ClimateTile: View {
         .padding(.leading, 10)
         .padding(.trailing, corner ? 14 : 10)
         .padding(.vertical, 8)
+        .hpFillsRow()
         .frame(maxHeight: fills ? .infinity : nil, alignment: .top)
         .background(.glas(inWindow ? .group : .card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .hpZoomSource(zoomID)
