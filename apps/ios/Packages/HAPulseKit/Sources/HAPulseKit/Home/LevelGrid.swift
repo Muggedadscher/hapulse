@@ -1,0 +1,340 @@
+import Foundation
+
+/// The rule of every page of cards on a wide screen (Jannick, 30.12.2026: "Alles endet auf einer Linie"): between two full
+/// rows all columns end on one line. A card keeps its look; what gives way are lists (as many rows as fit), a little
+/// room in rows and charts, and the picture of a camera. The page decides the order, the grid the column.
+public enum LevelGrid {
+    public static let gap = HomeGrid.gap
+
+    public struct Card: Equatable, Sendable {
+        /// Columns it takes; as many as there are (or more): a row of its own.
+        public var span: Int
+        /// The heights it can take, ascending, each a range: one for a card that only stretches, one per number of rows for a list.
+        public var heights: [ClosedRange<Double>]
+
+        public init(span: Int = 1, heights: [ClosedRange<Double>]) {
+            self.span = max(1, span)
+            self.heights = heights.isEmpty ? [0...0] : heights
+        }
+
+        public init(span: Int = 1, height: Double) { self.init(span: span, heights: [height...height]) }
+
+        var least: Double { heights[0].lowerBound }
+        var most: Double { heights[heights.count - 1].upperBound }
+    }
+
+    /// The heights of a list that shows `least` to `most` rows, measured with both: every row may be `spread` higher.
+    public static func rows(_ least: Int, _ most: Int, low: Double, high: Double, spread: Double) -> [ClosedRange<Double>] {
+        guard most > least else { return [low...(low + spread * Double(max(1, least)))] }
+        let row = max(0, high - low) / Double(most - least)
+        return (least...most).map { n in
+            let height = low + row * Double(n - least)
+            return height...(height + spread * Double(n))
+        }
+    }
+
+    public struct Slot: Equatable, Sendable {
+        public var column: Int
+        public var span: Int
+        /// How many columns its block has (`shape`).
+        public var columns = 1
+        public var y: Double
+        public var height: Double
+    }
+
+    public struct Result: Equatable, Sendable {
+        public var slots: [Slot]
+        public var height: Double
+        /// How far the shortest column ends above the line, at the worst.
+        public var open: Double
+    }
+
+    /// How wide each card will be: its columns and how many its block has. With fewer cards than columns they are wider, so no
+    /// column stays empty. Known before the heights are, which depend on it.
+    public static func shape(_ spans: [Int], columns: Int) -> [(span: Int, columns: Int)] {
+        let columns = max(1, columns)
+        var out = spans.map { (span: min(max(1, $0), columns), columns: columns) }
+        guard columns > 1 else { return out }
+        for block in blocks(spans, columns: columns) {
+            let narrow = block.filter { spans[$0] == 1 }.count
+            let covered = block.filter { spans[$0] > 1 }.map { min(spans[$0], columns) }.max() ?? 0
+            for i in block {
+                if narrow == 0 { out[i] = (columns, columns) } else { out[i].columns = min(columns, max(1, covered + narrow)) }
+            }
+        }
+        return out
+    }
+
+    /// Where the cards go. `before`: the columns they had; they stay while those still end on a line, so no card changes its column
+    /// because a text got longer.
+    public static func place(_ cards: [Card], columns: Int, before: [Int]? = nil) -> Result {
+        let columns = max(1, columns), shape = shape(cards.map(\.span), columns: columns)
+        var slots = [Slot](repeating: Slot(column: 0, span: 1, y: 0, height: 0), count: cards.count)
+        var y = 0.0, open = 0.0
+        for block in blocks(cards.map(\.span), columns: columns) {
+            if y > 0 { y += gap }
+            if columns == 1 || !block.contains(where: { cards[$0].span == 1 }) {
+                for i in block {
+                    if i != block[0] { y += gap }
+                    let height = cards[i].most
+                    slots[i] = Slot(column: 0, span: columns, columns: columns, y: y, height: height)
+                    y += height
+                }
+                continue
+            }
+            let known = before.flatMap { b in b.count == cards.count ? block.map { b[$0] } : nil }
+            let solved = Solver(block.map { cards[$0] }, columns: shape[block[0]].columns).solve(before: known)
+            for (k, i) in block.enumerated() {
+                slots[i] = solved.slots[k]
+                slots[i].y += y
+            }
+            y += solved.height
+            open = max(open, solved.open)
+        }
+        return Result(slots: slots, height: y, open: open)
+    }
+
+    /// The cards between two full rows, by their index. A wide card with nothing to stand beside waits for the next block
+    /// that has narrow ones; is there none, it is a full row.
+    static func blocks(_ spans: [Int], columns: Int) -> [[Int]] {
+        var out: [[Int]] = [], block: [Int] = []
+        func narrow(_ block: [Int]) -> Bool { block.contains { spans[$0] == 1 } }
+        for (i, span) in spans.enumerated() {
+            if span >= columns, columns > 1 {
+                if narrow(block) { out.append(block); block = [] }
+                out.append([i])
+            } else {
+                block.append(i)
+            }
+        }
+        if !block.isEmpty { out.append(block) }
+        return out
+    }
+
+    // MARK: - One block
+
+    /// Tries which narrow card stands in which column (the wide ones stand at the top left) and takes what ends most evenly, then what
+    /// is lowest, shows the most rows and keeps the page's order.
+    struct Solver {
+        let cards: [Card]
+        let columns: Int
+        let wide: [Int]
+        let narrow: [Int]
+        /// Columns under the wide cards.
+        let covered: Int
+        /// The heights the wide cards take together, without and with their room to give.
+        let wideHeight: Double
+        let wideRange: ClosedRange<Double>
+
+        init(_ cards: [Card], columns: Int) {
+            self.cards = cards
+            let wide = cards.indices.filter { cards[$0].span > 1 }, narrow = cards.indices.filter { cards[$0].span == 1 }
+            self.wide = wide
+            self.narrow = narrow
+            let covered = wide.map { min(cards[$0].span, columns) }.max() ?? 0
+            self.covered = covered
+            self.columns = columns
+            let gaps = gap * Double(max(0, wide.count - 1))
+            let low = wide.reduce(gaps) { $0 + cards[$1].least }, high = wide.reduce(gaps) { $0 + cards[$1].most }
+            wideRange = low...max(low, high)
+            wideHeight = low + (high - low) * 0.57 // the picture's own height (60 less, 45 more)
+        }
+
+        private struct Plan {
+            var column: [Int] // of each narrow card
+            var line: Double
+            var top: Double // height of the wide cards
+            var open: Double
+            var cost: Double
+        }
+
+        func solve(before: [Int]?) -> Result {
+            var reach: [Int: [ClosedRange<Double>]] = [:]
+            if let before {
+                let column = narrow.map { before[$0] }
+                if column.allSatisfy({ 0..<columns ~= $0 }), let plan = best(column, &reach), plan.open <= 1 { return build(plan) }
+            }
+            var found: [Plan] = []
+            func take(_ column: [Int]) {
+                guard let plan = best(column, &reach) else { return }
+                found.append(plan)
+                if found.count > 400 { shorten() }
+            }
+            func shorten() { found = Array(found.sorted { $0.cost < $1.cost }.prefix(60)) }
+            if pow(Double(columns), Double(narrow.count)) <= 20_000 {
+                eachColumn(take)
+            } else {
+                search(take, cost: { best($0, &reach)?.cost ?? .infinity })
+            }
+            shorten()
+            let results = found.map { build($0) }
+            return zip(results, found).min { fine($0.0, $0.1) < fine($1.0, $1.1) }?.0
+                ?? build(Plan(column: narrow.map { _ in 0 }, line: 0, top: wideHeight, open: 0, cost: 0))
+        }
+
+        /// Every way to spread the cards, columns that begin alike in the order of their first card only.
+        private func eachColumn(_ take: ([Int]) -> Void) {
+            var column = [Int](repeating: 0, count: narrow.count)
+            func step(_ k: Int, _ left: Int, _ right: Int) { // columns used so far below the wide cards and beside them
+                if k == narrow.count { return take(column) }
+                for c in 0..<min(covered, left + 1) { column[k] = c; step(k + 1, max(left, c + 1), right) }
+                for c in 0..<min(columns - covered, right + 1) { column[k] = covered + c; step(k + 1, left, max(right, c + 1)) }
+            }
+            step(0, 0, 0)
+        }
+
+        /// Too many cards to try everything: the highest first into the shortest column, then single cards moved and swapped while that helps.
+        private func search(_ take: ([Int]) -> Void, cost: ([Int]) -> Double) {
+            var ends = (0..<columns).map { $0 < covered ? wideHeight + gap : 0 }
+            var column = [Int](repeating: 0, count: narrow.count)
+            for k in narrow.indices.sorted(by: { (cards[narrow[$0]].least, $1) > (cards[narrow[$1]].least, $0) }) {
+                let c = ends.indices.min { (ends[$0], $0) < (ends[$1], $1) }!
+                column[k] = c
+                ends[c] += cards[narrow[k]].least + gap
+            }
+            var now = cost(column)
+            for _ in 0..<12 {
+                var better: (column: [Int], cost: Double)?
+                func attempt(_ next: [Int]) {
+                    let c = cost(next)
+                    if c < (better?.cost ?? now) - 1e-6 { better = (next, c) }
+                }
+                for k in narrow.indices {
+                    for c in 0..<columns where c != column[k] { var next = column; next[k] = c; attempt(next) }
+                    for m in narrow.indices where m > k && column[m] != column[k] { var next = column; next.swapAt(k, m); attempt(next) }
+                }
+                guard let better else { break }
+                (column, now) = better
+            }
+            take(column)
+        }
+
+        /// The heights a set of cards can take below each other, the gap above each included, merged.
+        private func reachable(_ set: Int, _ memo: inout [Int: [ClosedRange<Double>]]) -> [ClosedRange<Double>] {
+            if let known = memo[set] { return known }
+            var sums: [ClosedRange<Double>] = [0...0]
+            for k in narrow.indices where set & (1 << k) != 0 {
+                let card = cards[narrow[k]]
+                sums = merged(sums.flatMap { sum in
+                    card.heights.map { (sum.lowerBound + $0.lowerBound + gap)...(sum.upperBound + $0.upperBound + gap) }
+                })
+            }
+            memo[set] = sums
+            return sums
+        }
+
+        private func merged(_ ranges: [ClosedRange<Double>]) -> [ClosedRange<Double>] {
+            ranges.sorted { $0.lowerBound < $1.lowerBound }.reduce(into: []) { out, r in
+                if let last = out.last, r.lowerBound <= last.upperBound + 0.5 {
+                    out[out.count - 1] = last.lowerBound...max(last.upperBound, r.upperBound)
+                } else {
+                    out.append(r)
+                }
+            }
+        }
+
+        /// The line these columns meet best; nil with an empty column.
+        private func best(_ column: [Int], _ memo: inout [Int: [ClosedRange<Double>]]) -> Plan? {
+            var sets = [Int](repeating: 0, count: columns)
+            for (k, c) in column.enumerated() { sets[c] |= 1 << k }
+            guard !sets[covered...].contains(0) else { return nil }
+            let own = sets.map { reachable($0, &memo) }
+            var plan: Plan?
+            let room = wideRange.upperBound - wideRange.lowerBound
+            // the wide cards at their own height first; they give way only when that closes the line
+            var tops = [wideHeight]
+            if covered > 0, room > 1 { tops += stride(from: 0.0, through: 1, by: 0.125).map { wideRange.lowerBound + room * $0 } }
+            for top in tops {
+                if let plan, plan.open <= 0.5, plan.top == wideHeight { break }
+                // measured with the gap above the first card: the columns beside the wide cards begin one gap higher
+                let ranges = own.enumerated().map { c, r in
+                    let start = c < covered ? top + gap : 0
+                    return r.map { ($0.lowerBound + start)...($0.upperBound + start) }
+                }
+                let lines = ranges.flatMap { $0.flatMap { [$0.lowerBound, $0.upperBound] } }
+                for line in Set(lines) {
+                    var open = 0.0
+                    for r in ranges {
+                        open = max(open, r.reduce(Double.infinity) { d, x in
+                            min(d, line < x.lowerBound ? x.lowerBound - line : line > x.upperBound ? line - x.upperBound : 0)
+                        })
+                        if let plan, open * 10 > plan.cost { break }
+                    }
+                    let cost = open * 10 + line * 0.02 + abs(top - wideHeight) * 0.03
+                    if cost < (plan?.cost ?? .infinity) { plan = Plan(column: column, line: line - gap, top: top, open: open, cost: cost) }
+                }
+            }
+            return plan
+        }
+
+        /// Beside what `best` counts: rows that are not shown and cards that stand above an earlier one.
+        private func fine(_ result: Result, _ plan: Plan) -> Double {
+            var cost = plan.cost
+            for (i, card) in cards.enumerated() where card.heights.count > 1 {
+                let shown = card.heights.lastIndex { $0.lowerBound <= result.slots[i].height + 0.5 } ?? 0
+                cost += Double(card.heights.count - 1 - shown) * 0.4
+            }
+            for (a, first) in narrow.enumerated() {
+                for later in narrow[(a + 1)...] where result.slots[later].y < result.slots[first].y - 1 { cost += 0.15 }
+            }
+            return cost
+        }
+
+        private func build(_ plan: Plan) -> Result {
+            var slots = cards.map { Slot(column: 0, span: min($0.span, columns), columns: columns, y: 0, height: 0) }
+            // the wide cards share what they give by how much each can
+            let ratio = wideRange.upperBound > wideRange.lowerBound ? (plan.top - wideRange.lowerBound) / (wideRange.upperBound - wideRange.lowerBound) : 0
+            var y = 0.0
+            for i in wide {
+                slots[i].y = y
+                slots[i].height = cards[i].least + (cards[i].most - cards[i].least) * ratio
+                y += slots[i].height + gap
+            }
+            var ends: [Double] = Set(plan.column.filter { $0 < covered }).count < covered ? [plan.top] : []
+            for c in 0..<columns {
+                let mine = narrow.indices.filter { plan.column[$0] == c }.map { narrow[$0] }
+                guard !mine.isEmpty else { continue }
+                let start = c < covered ? plan.top + gap : 0
+                let heights = share(plan.line - start - gap * Double(mine.count - 1), mine.map { cards[$0] })
+                var y = start
+                for (i, height) in zip(mine, heights) {
+                    slots[i].column = c
+                    slots[i].y = y
+                    slots[i].height = height
+                    y += height + gap
+                }
+                ends.append(y - gap)
+            }
+            let bottom = max(ends.max() ?? 0, covered > 0 ? plan.top : 0)
+            return Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom))
+        }
+
+        /// The cards of a column, together `total` high if they can: which number of rows each list shows (the most rows it can), then the rest
+        /// by how much each can give.
+        private func share(_ total: Double, _ cards: [Card]) -> [Double] {
+            var best: (pick: [Int], cost: Double)?
+            var pick = [Int](repeating: 0, count: cards.count)
+            func step(_ k: Int, _ low: Double, _ high: Double, _ hidden: Double) {
+                if k == cards.count {
+                    let off = max(0, low - total, total - high)
+                    // little stretched: between two ways to fill the column the one with more rows
+                    let cost = off * 1000 + hidden * 10 + max(0, total - low) * 0.01
+                    if cost < (best?.cost ?? .infinity) { best = (pick, cost) }
+                    return
+                }
+                for (n, r) in cards[k].heights.enumerated() {
+                    if low + r.lowerBound > total + 200, n > 0 { break }
+                    pick[k] = n
+                    // the first rows of a list count more than the tenth
+                    let left = Double(cards[k].heights.count - 1 - n) / Double(max(1, cards[k].heights.count - 1))
+                    step(k + 1, low + r.lowerBound, high + r.upperBound, hidden + left * left)
+                }
+            }
+            step(0, 0, 0, 0)
+            let ranges = zip(cards, best?.pick ?? pick).map { $0.heights[$1] }
+            let low = ranges.reduce(0) { $0 + $1.lowerBound }, room = ranges.reduce(0) { $0 + $1.upperBound - $1.lowerBound }
+            let ratio = room > 0 ? min(1, max(0, (total - low) / room)) : 0
+            return ranges.map { $0.lowerBound + ($0.upperBound - $0.lowerBound) * ratio }
+        }
+    }
+}

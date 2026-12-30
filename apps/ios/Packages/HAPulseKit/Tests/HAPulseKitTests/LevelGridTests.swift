@@ -1,0 +1,114 @@
+import Foundation
+import Testing
+@testable import HAPulseKit
+
+/// "Alles endet auf einer Linie": the columns of a page end together (`LevelGrid`).
+@Suite struct LevelGridTests {
+    typealias Card = LevelGrid.Card
+
+    /// The overview's cards as measured on the approved drawings: how high each can be.
+    private static func home(_ columns: Int, without hidden: Set<String> = [], grown: Double = 0) -> (ids: [String], cards: [Card]) {
+        let camera = Card(span: 2, heights: [columns == 4 ? 538...643 : 558...663])
+        let energy = columns == 4 ? 487.0 : 445, climate = (columns == 4 ? 412.0 : 431) + grown, blinds = columns == 4 ? 286.0 : 302
+        let security = columns == 4 ? 380.0 : 364
+        let all: [(String, Card)] = [
+            ("nvr", camera),
+            ("climate", Card(height: climate)),
+            ("energy", Card(heights: [energy...(energy + 40)])),
+            ("security", Card(heights: [security...(security + 84)])),
+            ("blinds", Card(height: blinds)),
+            ("waste", Card(heights: LevelGrid.rows(2, 5, low: 172, high: 352, spread: 14))),
+            ("activity", Card(heights: LevelGrid.rows(2, 10, low: 162, high: 610, spread: 14)))
+        ]
+        let shown = all.filter { !hidden.contains($0.0) }
+        return (shown.map(\.0), shown.map(\.1))
+    }
+
+    /// Nothing lies on another card, everything is inside, and every height is one the card can take.
+    private func check(_ cards: [Card], _ r: LevelGrid.Result, _ note: String) {
+        for (i, a) in r.slots.enumerated() {
+            #expect(a.column >= 0 && a.column + a.span <= a.columns, "\(note): \(i)")
+            #expect(a.y + a.height <= r.height + 0.01, "\(note): \(i)")
+            #expect(cards[i].heights.contains { $0.lowerBound - 0.01 <= a.height && a.height <= $0.upperBound + 0.01 }, "\(note): \(i) \(a.height)")
+            for (j, b) in r.slots.enumerated() where j > i && a.columns == b.columns && a.column < b.column + b.span && b.column < a.column + a.span {
+                #expect(a.y + a.height + LevelGrid.gap <= b.y + 0.01 || b.y + b.height + LevelGrid.gap <= a.y + 0.01, "\(note): \(i) and \(j)")
+            }
+        }
+    }
+
+    /// The end of each column of a page that is one block.
+    private func ends(_ r: LevelGrid.Result) -> [Double] {
+        let n = r.slots.map(\.columns).max() ?? 1
+        return (0..<n).map { c in r.slots.filter { $0.column <= c && c < $0.column + $0.span }.map { $0.y + $0.height }.max() ?? 0 }
+    }
+
+    @Test(arguments: [3, 4]) func theOverviewEndsOnOneLine(_ columns: Int) {
+        let ids = Self.home(columns).ids
+        for hidden in [[]] + ids.map({ [$0] }) {
+            let (_, cards) = Self.home(columns, without: Set(hidden))
+            var r = LevelGrid.place(cards, columns: columns)
+            if r.open > 8 { r = LevelGrid.place(cards, columns: columns - 1) } // as the page does
+            let note = "\(columns), without \(hidden)"
+            check(cards, r, note)
+            #expect(r.open <= 1, "\(note): \(r.open)")
+            let e = ends(r)
+            #expect((e.max() ?? 0) - (e.min() ?? 0) <= 1, "\(note): \(e)")
+        }
+    }
+
+    @Test func aCardKeepsItsColumn() {
+        // a line more in "Klima": the other cards give way, none changes its column
+        let first = LevelGrid.place(Self.home(3).cards, columns: 3)
+        let before = first.slots.map(\.column)
+        let grown = LevelGrid.place(Self.home(3, grown: 20).cards, columns: 3, before: before)
+        #expect(grown.slots.map(\.column) == before)
+        #expect(grown.open <= 1)
+        // the same cards, the same places
+        #expect(LevelGrid.place(Self.home(3).cards, columns: 3) == first)
+    }
+
+    @Test func listsShowWhatFits() {
+        #expect(LevelGrid.rows(2, 4, low: 100, high: 220, spread: 10) == [100...120, 160...190, 220...260])
+        #expect(LevelGrid.rows(3, 3, low: 100, high: 100, spread: 10) == [100...130])
+        // beside a card of 300 the list shows its fifth row (280) and spreads by 20
+        let r = LevelGrid.place([Card(height: 300), Card(heights: LevelGrid.rows(1, 9, low: 80, high: 480, spread: 6))], columns: 2)
+        #expect(r.slots.map(\.height) == [300, 300])
+        #expect(r.open == 0)
+    }
+
+    @Test func fullRowsStandAlone() {
+        let r = LevelGrid.place([Card(span: 4, height: 50), Card(height: 100), Card(height: 100), Card(span: 4, height: 30), Card(height: 70)], columns: 3)
+        #expect(r.slots.map(\.y) == [0, 70, 70, 190, 240])
+        // two cards for three columns: each takes a half; one alone takes the row
+        #expect(r.slots.map(\.columns) == [3, 2, 2, 3, 1])
+        #expect(r.height == 310)
+        #expect(LevelGrid.place([], columns: 3) == LevelGrid.Result(slots: [], height: 0, open: 0))
+    }
+
+    @Test func aWideCardWaitsForCompany() {
+        // the camera, then the scenes in a row of their own, then what stands beside the camera
+        #expect(LevelGrid.blocks([4, 2, 4, 1, 1], columns: 3) == [[0], [2], [1, 3, 4]])
+        #expect(LevelGrid.blocks([2, 4], columns: 3) == [[1], [0]])
+        #expect(LevelGrid.shape([2, 4], columns: 3).map(\.span) == [3, 3])
+        // two columns: it is a full row where it stands
+        #expect(LevelGrid.blocks([4, 2, 4, 1, 1], columns: 2) == [[0], [1], [2], [3, 4]])
+        #expect(LevelGrid.blocks([1, 1], columns: 1) == [[0, 1]])
+    }
+
+    @Test func oneColumnKeepsTheOrder() {
+        let r = LevelGrid.place([Card(span: 4, height: 50), Card(span: 2, height: 100), Card(height: 10)], columns: 1)
+        #expect(r.slots.map(\.y) == [0, 70, 190])
+        #expect(r.slots.allSatisfy { $0.columns == 1 && $0.span == 1 && $0.column == 0 })
+    }
+
+    @Test func manyCardsAreQuick() {
+        // a page with twenty rooms: not everything is tried, still nothing overlaps and the end is nearly even
+        let cards = (0..<20).map { Card(height: Double(90 + ($0 * 37) % 160)) }
+        for columns in 2...4 {
+            let r = LevelGrid.place(cards, columns: columns)
+            check(cards, r, "\(columns)")
+            #expect(r.open <= 12, "\(columns): \(r.open)")
+        }
+        #expect(ContinuousClock().measure { _ = LevelGrid.place(cards, columns: 4) } < .seconds(4))
+    }
+}
