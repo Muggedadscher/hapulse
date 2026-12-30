@@ -9,6 +9,8 @@
 // numbers that count, charts that wait until they are seen). The checks run in
 // real time like the page checks.
 
+const { blocks } = require('./glas-checks-blocks.cjs');
+
 module.exports = function polish(h) {
   const { DE, DEVICES, ABORTED, settleAnimations, seedScript, SCENES, NVR } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -206,6 +208,8 @@ module.exports = function polish(h) {
       for (const c of node.children || []) remember(c, node);
     };
     remember(root, null);
+    /** One message per ancestor, sent together instead of one after the other. */
+    const force = (chain, forcedPseudoClasses) => Promise.all(chain.map((nodeId) => cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses })));
     const diffs = [];
     for (const item of collected.items) {
       const attr = 'data-g-hv' + (item.pseudo ? '-' + item.pseudo.slice(2) : '');
@@ -213,7 +217,7 @@ module.exports = function polish(h) {
       if (!nodeId) continue;
       const chain = [];
       for (let n = nodeId; n && n !== root.nodeId; n = parentOf.get(n)) chain.push(n);
-      for (const n of chain) await cdp.send('CSS.forcePseudoState', { nodeId: n, forcedPseudoClasses: ['hover'] });
+      await force(chain, ['hover']);
       const now = await page.evaluate(([a, i, pseudo, props]) => {
         const el = document.querySelector(`[${a}="${i}"]`);
         const cs = getComputedStyle(el, pseudo || undefined);
@@ -221,7 +225,7 @@ module.exports = function polish(h) {
         if (cs.outlineStyle !== 'none') v.outline = cs.outlineColor + ' ' + cs.outlineWidth;
         return v;
       }, [attr, item.i, item.pseudo, PROPS]);
-      for (const n of chain) await cdp.send('CSS.forcePseudoState', { nodeId: n, forcedPseudoClasses: [] });
+      await force(chain, []);
       const changed = Object.keys({ ...item.rest, ...now }).filter((p) => item.rest[p] !== now[p]);
       if (changed.length) {
         diffs.push({ kind: item.kind, sels: item.sels.map((s) => s.replace(":root[data-style='glas'] ", '')),
@@ -890,25 +894,7 @@ module.exports = function polish(h) {
   }
 
   async function polishChecks(browser, url, out, opts = {}) {
-    const pageErrors = [];
-    const ran = [];
-    const only = opts.only || [];
-    const block = async (name, fn) => {
-      if (only.length && !only.includes(name)) return;
-      ran.push(name);
-      try {
-        await fn();
-      } catch (e) {
-        // WebKit has no CDP (Etappe 7, K112): a block that needs it is skipped and listed, never counted as green
-        if (/CDP session is only available in Chromium/.test(String(e && e.message))) {
-          ran.splice(ran.indexOf(name), 1);
-          (out.skippedNoCdp = out.skippedNoCdp || []).push(name);
-          return;
-        }
-        out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-        out[name + 'Ok'] = false;
-      }
-    };
+    const { block, pageErrors, done } = blocks('polish', out, opts);
     const ev = (page, fn, a) => page.evaluate(fn, a);
 
     /** A real-time document of the demo. `extra`: mode, customization, storage, sentinel (the stand-in), prepare (a
@@ -982,10 +968,20 @@ module.exports = function polish(h) {
     // ---- K108: on a touch screen no hover tint stays after a tap — every page, window, menu and edit mode in Glas on
     //      the phone and the iPad (both report `(hover: none)`); in forced colours the tiles and buttons of the windows
     //      keep an edge. The selectors of `:hover` rules no view met are listed (coverage) ----
-    await block('polishHover', async () => {
-      const res = { media: {}, pages: {}, views: {}, edges: {}, unparsed: 0, findings: [], allowed: [], edgeless: [] };
-      const seen = new Set();
-      const matched = new Set();
+    await block('polishHover', async (hoverPart) => {
+      const res = { media: {}, pages: {}, views: {}, edges: {}, coverage: {}, unparsed: 0, findings: [], allowed: [], edgeless: [] };
+      let seen;
+      let matched;
+      /** Which hover rules the views of one part met (reported, not judged). */
+      const coverage = async (name, fn) => {
+        seen = new Set();
+        matched = new Set();
+        await fn();
+        const unmatched = [...seen].filter((sel) => !matched.has(sel)).sort();
+        res.coverage[name] = { seen: seen.size, unmatched: unmatched.length,
+          upstream: unmatched.filter((sel) => !sel.startsWith(':root[data-style="glas"]')),
+          glas: unmatched.filter((sel) => sel.startsWith(':root[data-style="glas"]')) };
+      };
       const audit = async (page, ctx, where) => {
         const cdp = await ctx.newCDPSession(page);
         await settleAnimations(page);
@@ -1002,44 +998,49 @@ module.exports = function polish(h) {
         }
         return { checked: collected.items.length, findings: diffs.length };
       };
+      // enough windows with edges in forced colours, on each device
+      let edgesOk = true;
       for (const device of ['phone', 'ipad']) {
-        for (const p of ROUTES) {
-          const o = await open(device, 'glas', p, nvrOpts(p));
-          try {
-            if (!(device in res.media)) res.media[device] = await ev(o.page, () => matchMedia('(hover: none)').matches);
-            if (p === '/nvr/1') await o.page.waitForFunction(() => window.__snvr && window.__snvr.state(), null, { timeout: 15000 });
-            res.pages[`${device} ${p}`] = await audit(o.page, o.ctx, `${device} ${p}`);
-          } finally {
-            await o.close();
+        if (hoverPart(`${device}-pages`)) await coverage(`${device}-pages`, async () => {
+          for (const p of ROUTES) {
+            const o = await open(device, 'glas', p, nvrOpts(p));
+            try {
+              if (!(device in res.media)) res.media[device] = await ev(o.page, () => matchMedia('(hover: none)').matches);
+              if (p === '/nvr/1') await o.page.waitForFunction(() => window.__snvr && window.__snvr.state(), null, { timeout: 15000 });
+              res.pages[`${device} ${p}`] = await audit(o.page, o.ctx, `${device} ${p}`);
+            } finally {
+              await o.close();
+            }
           }
-        }
-        for (const name of [...WINDOWS, ...VIEWS]) {
-          await inScene(device, name, {}, res.views, (o) => audit(o.page, o.ctx, `${device} ${name}`));
-        }
-        for (const name of WINDOWS) {
-          await inScene(device, name, { forced: true }, res.edges, async (o) => {
-            const r = await ev(o.page, edgeless);
-            for (const m of r.missing) res.edgeless.push({ where: `${device} ${name}`, ...m });
-            return { checked: r.checked, missing: r.missing.length, ...(r.noWindow ? { noWindow: true } : {}) };
+        });
+        for (const [part, names] of [['windows', WINDOWS], ['views', VIEWS]]) {
+          if (hoverPart(`${device}-${part}`)) await coverage(`${device}-${part}`, async () => {
+            for (const name of names) await inScene(device, name, {}, res.views, (o) => audit(o.page, o.ctx, `${device} ${name}`));
           });
         }
+        if (hoverPart(`${device}-edges`)) {
+          for (const name of WINDOWS) {
+            await inScene(device, name, { forced: true }, res.edges, async (o) => {
+              const r = await ev(o.page, edgeless);
+              for (const m of r.missing) res.edgeless.push({ where: `${device} ${name}`, ...m });
+              return { checked: r.checked, missing: r.missing.length, ...(r.noWindow ? { noWindow: true } : {}) };
+            });
+          }
+          edgesOk = edgesOk && WINDOWS.filter((name) => (res.edges[`${device} ${name}`] || {}).checked > 0).length >= WINDOWS.length / 2;
+        }
       }
-      const unmatched = [...seen].filter((sel) => !matched.has(sel)).sort();
-      res.coverage = { seen: seen.size, unmatched: unmatched.length,
-        upstream: unmatched.filter((sel) => !sel.startsWith(':root[data-style="glas"]')),
-        glas: unmatched.filter((sel) => sel.startsWith(':root[data-style="glas"]')) };
       out.polishHover = res;
       out.polishHoverOk = Object.values(res.media).every(Boolean) && res.findings.length === 0 && res.edgeless.length === 0
         && Object.values(res.pages).every((r) => r.checked > 0)
-        && Object.values(res.edges).filter((r) => r.checked > 0).length >= WINDOWS.length;
-    });
+        && edgesOk;
+    }, { parts: ['phone', 'ipad'].flatMap((d) => ['pages', 'windows', 'views', 'edges'].map((k) => `${d}-${k}`)) });
 
     // ---- K109: contrast on the screen, light — every visible text ≥ 4.5:1 (large ≥ 3:1), a symbol on its own, the icons
     //      of controls without text and the focus rings ≥ 3:1; on the iPad (required, GLAS-PLAN §5.4) and the phone:
     //      every page scrolled through, every window and the menus, edit modes and camera views of the hover sweep. The
     //      page's timers are held while it is measured. Text over the moving camera picture is unstable here: the NVR
     //      part measures it on white, black and infrared pictures (nvrImmersive) ----
-    await block('polishContrast', async () => {
+    await block('polishContrast', async (contrastPart) => {
       const res = { views: {}, findings: [], unstable: [], noGlyphs: [], rings: {}, ringFindings: [], skip: {}, skipKinds: {} };
       /** A picture of the viewport (or a clip), one pixel per CSS pixel, CSS animations stopped for it (Playwright). */
       const shot = (page, clip) => page.screenshot({ scale: 'css', animations: 'disabled', caret: 'hide', ...(clip ? { clip } : {}) });
@@ -1210,9 +1211,11 @@ module.exports = function polish(h) {
         }
         return { checked };
       };
+      const seen = [];
       for (const device of ['ipad', 'phone']) {
-        for (const p of ROUTES) {
+        for (const p of contrastPart(`${device}-pages`) ? ROUTES : []) {
           const where = `${device} ${p}`;
+          seen.push(where);
           const o = await open(device, 'glas', p, { ...nvrOpts(p), clock: true });
           try {
             if (p === '/nvr/1') await o.page.waitForFunction(() => window.__snvr && window.__snvr.state(), null, { timeout: 15000 });
@@ -1223,7 +1226,8 @@ module.exports = function polish(h) {
             await o.close();
           }
         }
-        for (const name of [...WINDOWS, ...VIEWS]) {
+        const scenes = [...(contrastPart(`${device}-windows`) ? WINDOWS : []), ...(contrastPart(`${device}-views`) ? VIEWS : [])];
+        for (const name of scenes) {
           await inScene(device, name, { clock: true }, res.views, async (o) => {
             const r = await measureHere(o.page, `${device} ${name}`);
             if (WINDOWS.includes(name)) res.rings[`${device} ${name}`] = await ringsHere(o.page, `${device} ${name}`);
@@ -1235,8 +1239,8 @@ module.exports = function polish(h) {
       out.polishContrast = res;
       const measured = (r) => !r.skipped && Object.keys(r).some((k) => k !== 'positions' && r[k] > 0);
       out.polishContrastOk = res.findings.length === 0 && res.ringFindings.length === 0
-        && ROUTES.every((p) => ['ipad', 'phone'].every((d) => measured(res.views[`${d} ${p}`] || {})));
-    });
+        && seen.every((where) => measured(res.views[where] || {}));
+    }, { parts: ['ipad', 'phone'].flatMap((d) => [`${d}-pages`, `${d}-windows`, `${d}-views`]) });
 
     // ---- K110: performance (GLAS-PLAN §5.5, E17) — the phone with 4× CPU slowdown (it slows the main thread only, not
     //      the compositor and the blur): the overview scrolled for 3 s by a wheel gesture, p95 of the frame times
@@ -1299,13 +1303,14 @@ module.exports = function polish(h) {
       }
       res.software = !res.renderer || /swiftshader|llvmpipe|software/i.test(res.renderer);
       out.polishPerfOk = res.runs.glas.every((r) => r.scrolled > 300);
-    });
+    }, { alone: true });
 
     // ---- GLAS-DESIGN §6.4, GLAS-PLAN Etappe 7: reduced motion once for everything — every route (opened and scrolled),
     //      a window (opened and closed), the menus and the context menu on the phone and a tab change; the routes, the
     //      window and the notifications also on the iPad. No animation moves or resizes anything, nothing repeats, a
     //      fade lasts at most 200 ms ----
-    await block('polishReduced', async () => {
+    await block('polishReduced', async (reducedPart) => {
+      const devices = ['phone', 'ipad'].filter(reducedPart);
       const res = { views: {}, findings: [] };
       const rec = [recordAnimations, null];
       const keys = new Set();
@@ -1327,7 +1332,7 @@ module.exports = function polish(h) {
         }
         return list.length;
       };
-      for (const device of ['phone', 'ipad']) {
+      for (const device of devices) {
         for (const p of ROUTES) {
           const where = `${device} ${p}`;
           const o = await open(device, 'glas', p, { ...nvrOpts(p), reduce: true, init: rec });
@@ -1355,7 +1360,7 @@ module.exports = function polish(h) {
           });
         }
       }
-      {
+      if (devices.includes('phone')) {
         const o = await open('phone', 'glas', '/', { reduce: true, init: rec });
         try {
           await look(o.page, 'phone /');
@@ -1367,9 +1372,9 @@ module.exports = function polish(h) {
         }
       }
       out.polishReduced = res;
-      out.polishReducedOk = res.findings.length === 0 && ROUTES.every((p) => res.views[`phone ${p}`] && res.views[`ipad ${p}`])
+      out.polishReducedOk = res.findings.length === 0 && ROUTES.every((p) => devices.every((d) => res.views[`${d} ${p}`]))
         && !Object.values(res.views).some((v) => v.skipped);
-    });
+    }, { parts: ['phone', 'ipad'] });
 
     // ---- K111: the Glas rows under Einstellungen → Darstellung (strength, reduce transparency; the style row is gone
     //      since 2026-12-17): admins can change them, non-admins see them read-only; the foot says who can and whom it
@@ -1826,8 +1831,7 @@ module.exports = function polish(h) {
       out.polishStatesOk = bad.length === 0;
     });
 
-    out.polishPageErrors = pageErrors;
-    return ran.every((k) => out[k + 'Ok']) && pageErrors.length === 0;
+    return done();
   }
 
   return { polishChecks, collect, hoverDiffs, edgeless };

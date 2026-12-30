@@ -4,7 +4,7 @@
 //   node apps/dashboard/scripts/glas-shots.cjs compare <dir-a> <dir-b> [<diff-dir>] [--expect <regex>]
 //   node apps/dashboard/scripts/glas-shots.cjs checks  <base-url | --serve <dist>>
 //     [--part stage1|frame|sheets|gestures|home|pages|nvr|polish]
-//     [--only <block>,…] [--no-media] [--engine chromium|webkit]
+//     [--only <block>[:<part>],…] [--jobs <n>] [--no-media] [--engine chromium|webkit]
 //
 // shoot options: --strength clear|tinted|opaque  --reduce  --modes light,dark
 //   --devices phone,ipad,desktop  --scenes home,room,…  --contrast  --forced-colors  --engine chromium|webkit
@@ -34,9 +34,11 @@
 //   (glas-checks-gestures.cjs), the overview's content of stage 4 (PLAN-ETAPPE-4.md §3, glas-checks-home.cjs), the
 //   other pages of stage 5 (PLAN-ETAPPE-5.md §3, glas-checks-pages.cjs), the NVR views of stage 6 (PLAN-ETAPPE-6.md
 //   §3, glas-checks-nvr.cjs) and the polish of stage 7 (PLAN-ETAPPE-7.md §3, glas-checks-polish.cjs); --part runs one.
-//   Since 2026-12-17 the app is always Glas: no check compares with Klassisch any more. --only runs some blocks of the
-//   window, gesture, overview, page, NVR or polish checks (e.g. sheetsDrag, gesturesInspector, homeHints, pagesSwitches,
-//   nvrImmersive, polishHover). --no-media: without ffmpeg (VP9) the NVR checks are skipped and reported instead of
+//   Since 2026-12-17 the app is always Glas: no check compares with Klassisch any more. --only runs some blocks (e.g.
+//   sheetsDrag, gesturesInspector, homeHints, pagesSwitches, nvrImmersive) or a part of one (pagesKeep:devices); a name
+//   that does not exist lists all of them. --jobs: how many run at the same time, each as a process of its own (default:
+//   one per processor; 1 = one after the other in one browser); what measures times runs afterwards and alone. stderr
+//   says what is done, stdout gets the result of all as one JSON (glas-checks-blocks.cjs). --no-media: without ffmpeg (VP9) the NVR checks are skipped and reported instead of
 //   failing the run. --engine webkit (Playwright's WebKit, Etappe 7 K112): the blocks that need CDP (touch drags, safe
 //   areas, forced hover, frame times) are skipped and listed in `skippedNoCdp`, never counted as green.
 //
@@ -52,7 +54,9 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const os = require('os');
 const { execSync } = require('child_process');
+const { blocks, unitsOf, runUnits } = require('./glas-checks-blocks.cjs');
 
 // 2026-10-06 12:30 Europe/Berlin — fixed, so greetings, relative times and today's bars never move
 const FIXED = Date.parse('2026-10-06T10:30:00Z');
@@ -893,17 +897,8 @@ const near = (v, want, tol = 1) => typeof v === 'number' && Math.abs(v - want) <
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Runtime checks of stage 2 (docs/glas/PLAN-ETAPPE-2.md §6.3). */
-async function frameChecks(browser, url, out) {
-  const pageErrors = [];
-  /** One check: an exception marks it failed (with the message) instead of ending the run. */
-  const block = async (name, fn) => {
-    try {
-      await fn();
-    } catch (e) {
-      out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-      out[name + 'Ok'] = false;
-    }
-  };
+async function frameChecks(browser, url, out, opts = {}) {
+  const { block, pageErrors, done } = blocks('frame', out, opts);
   const open = async (device, style, p, extra = {}) => {
     const ctx = await newContext(browser, device, { demo: true, mode: 'light', style, strength: 'clear', ...extra });
     await ctx.addInitScript(pageHelpers);
@@ -1556,30 +1551,51 @@ async function frameChecks(browser, url, out) {
       && has(res.desktopRoom, 'g-back');
   });
 
-  out.framePageErrors = pageErrors;
-  return out.tabsMinOk && out.tabGeometryOk && out.topTabsOk && out.tabsExpandOk && out.avatarMenuOk && out.notificationsOk
-    && out.menusOk && out.frameRoutesOk && out.editEverywhereOk && out.opaqueOk && out.sidebarOk && out.reducedMotionFrameOk
-    && out.focusWalkOk && pageErrors.length === 0;
+  return done();
 }
 
+/** Stage 1 as one block: its results stand under their own names. */
+async function stage1Part(browser, url, out, opts) {
+  const { block, done } = blocks('stage1', out, opts);
+  await block('stage1', async () => { out.stage1Ok = await stage1Checks(browser, url, out); });
+  return done();
+}
+
+const PARTS = {
+  stage1: stage1Part, frame: frameChecks, sheets: SHEETS.sheetsChecks, gestures: GESTURES.gesturesChecks, home: HOME.homeChecks,
+  pages: PAGES.pagesChecks, nvr: NVR.nvrChecks, polish: POLISH.polishChecks,
+};
+
 async function checks() {
-  const { srv, url } = await baseUrl(3);
-  const pw = loadPlaywright();
-  const browser = await pw[arg('engine', 'chromium')].launch();
   const part = arg('part', 'all');
-  const out = {};
+  if (part !== 'all' && !PARTS[part]) throw new Error(`--part: ${Object.keys(PARTS).join(', ')}`);
+  const parts = Object.entries(PARTS).filter(([name]) => part === 'all' || name === part);
+  const only = list('only', '');
+  const found = [];
+  for (const [, run] of parts) await run(null, '', {}, { list: found });
+  const units = unitsOf(found, only);
+  const jobs = Number(arg('jobs', String(os.availableParallelism())));
+  if (!(jobs >= 1)) throw new Error('--jobs: a number from 1');
+  const { srv, url } = await baseUrl(3);
   let ok = true;
-  if (part === 'all' || part === 'stage1') ok = (await stage1Checks(browser, url, out)) && ok;
-  if (part === 'all' || part === 'frame') ok = (await frameChecks(browser, url, out)) && ok;
-  if (part === 'all' || part === 'sheets') {
-    ok = (await SHEETS.sheetsChecks(browser, url, out, { only: list('only', '') })) && ok;
+  let out = {};
+  if (jobs > 1 && units.length > 1) {
+    const media = fs.mkdtempSync(path.join(os.tmpdir(), 'glas-checks-'));
+    try {
+      const env = units.some((u) => u.part === 'nvr' || u.part === 'polish') ? NVR.shareMedia(media) : {};
+      const args = [...(arg('engine') ? ['--engine', arg('engine')] : []), ...(flag('no-media') ? ['--no-media'] : [])];
+      ({ ok, out } = await runUnits({ script: __filename, url, units, jobs, args, env, skipped: (got) => !!got.nvrMedia }));
+    } finally {
+      fs.rmSync(media, { recursive: true, force: true });
+    }
+  } else {
+    const browser = await loadPlaywright()[arg('engine', 'chromium')].launch();
+    for (const [name, run] of parts) {
+      if (!units.some((u) => u.part === name)) continue;
+      ok = (await run(browser, url, out, { only, noMedia: flag('no-media') })) && ok;
+    }
+    await browser.close();
   }
-  if (part === 'all' || part === 'gestures') ok = (await GESTURES.gesturesChecks(browser, url, out, { only: list('only', '') })) && ok;
-  if (part === 'all' || part === 'home') ok = (await HOME.homeChecks(browser, url, out, { only: list('only', '') })) && ok;
-  if (part === 'all' || part === 'pages') ok = (await PAGES.pagesChecks(browser, url, out, { only: list('only', '') })) && ok;
-  if (part === 'all' || part === 'nvr') ok = (await NVR.nvrChecks(browser, url, out, { only: list('only', ''), noMedia: flag('no-media') })) && ok;
-  if (part === 'all' || part === 'polish') ok = (await POLISH.polishChecks(browser, url, out, { only: list('only', '') })) && ok;
-  await browser.close();
   if (srv) srv.close();
   console.log(JSON.stringify({ ok, ...out }, null, 1));
   process.exit(ok ? 0 : 1);

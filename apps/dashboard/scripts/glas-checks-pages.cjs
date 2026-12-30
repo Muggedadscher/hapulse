@@ -8,6 +8,8 @@
 // schedule, restart) are read from the demo's call log (`__hapulseDemo.calls()`), the statistics requests of the
 // energy from its counter (`__hapulseDemo.energyLoads()`).
 
+const { blocks } = require('./glas-checks-blocks.cjs');
+
 module.exports = function pages(h) {
   const { DE, DEVICES, ABORTED, settleAnimations, seedScript, run } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -54,28 +56,7 @@ module.exports = function pages(h) {
   }
 
   async function pagesChecks(browser, url, out, opts = {}) {
-    const pageErrors = [];
-    const ran = [];
-    // --only names blocks (`pagesKeep`) or parts of one (`pagesKeep:devices`, the parts of a block with several pages):
-    // after a fix only the affected checks run (plan §3)
-    const onlyBlocks = (opts.only || []).map((o) => o.split(':')[0]);
-    const onlyParts = (name) => (opts.only || []).filter((o) => o.startsWith(`${name}:`)).map((o) => o.slice(name.length + 1));
-    const block = async (name, fn) => {
-      if (onlyBlocks.length && !onlyBlocks.includes(name)) return;
-      ran.push(name);
-      try {
-        await fn();
-      } catch (e) {
-        // WebKit has no CDP (Etappe 7, K112): a block that needs it is skipped and listed, never counted as green
-        if (/CDP session is only available in Chromium/.test(String(e && e.message))) {
-          ran.splice(ran.indexOf(name), 1);
-          (out.skippedNoCdp = out.skippedNoCdp || []).push(name);
-          return;
-        }
-        out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-        out[name + 'Ok'] = false;
-      }
-    };
+    const { block, pageErrors, done } = blocks('pages', out, opts);
     const ev = (page, fn, a) => page.evaluate(fn, a);
 
     /** A real-time document of the demo. */
@@ -433,7 +414,8 @@ module.exports = function pages(h) {
         }, sel);
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
         for (const [name, sel] of CHARTS) {
-          const { page, close } = await open(device, 'glas', '/energy', { mode });
+          // a fixed hour: shortly after midnight the day has no bar yet that a finger could read
+          const { page, close } = await open(device, 'glas', '/energy', { mode, fixedTime: ENERGY_AT });
           try {
             const chart = page.locator(sel).first();
             await chart.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -917,10 +899,9 @@ module.exports = function pages(h) {
       return hits;
     }, root);
 
-    await block('pagesEdit', async () => {
+    await block('pagesEdit', async (editPart) => {
       const res = {};
       // parts: a page of EDIT_PAGES or `music` (`--only pagesEdit:automations`)
-      const editPart = (name) => !onlyParts('pagesEdit').length || onlyParts('pagesEdit').includes(name);
       for (const cfg of EDIT_PAGES.filter((c) => editPart(c.page))) {
         // ‹ ›, eye and phone on the desktop; then a reload
         {
@@ -1114,16 +1095,15 @@ module.exports = function pages(h) {
       }
       out.pagesEdit = res;
       out.pagesEditOk = Object.values(res).every((r) => r.ok);
-    });
+    }, { parts: [...EDIT_PAGES.map((c) => c.page), 'music'] });
 
     // ---- K92: the segments with the lens. The pool's mode, on the page and in the chip's window: "Automatik" sends one
     //      select_option call; manual activation (the arrows only move the focus, Space chooses); "Manuell" asks for the
     //      run length on every tap, also when it is the mode, and sends nothing; the labels are in the UI language
     //      and never cut; six options are buttons instead. ----
-    await block('pagesSegments', async () => {
+    await block('pagesSegments', async (segPart) => {
       const res = {};
       // parts: pool, energy, devices, settings (`--only pagesSegments:settings`)
-      const segPart = (name) => !onlyParts('pagesSegments').length || onlyParts('pagesSegments').includes(name);
       const MODE = 'input_select.modus_poolpumpe';
       const calls = (page) => ev(page, () => window.__hapulseDemo.calls().map(({ domain, service, data, target }) => ({ domain, service, data, target })));
       const clear = (page) => ev(page, () => window.__hapulseDemo.clearCalls());
@@ -1422,7 +1402,7 @@ module.exports = function pages(h) {
       }
       out.pagesSegments = res;
       out.pagesSegmentsOk = Object.values(res).every((r) => r.ok);
-    });
+    }, { parts: ['pool', 'energy', 'settings'] });
 
     // ---- §3.1 "Nicht verlieren" (pagesKeep) page by page: what a page could do before Glas it still does (Klassisch
     //      was the reference until its removal on 17.12.2026; each step's result is checked on its own).
@@ -1465,9 +1445,8 @@ module.exports = function pages(h) {
       .filter((e) => e.getClientRects().length)
       .map((e) => e.querySelector('.section-label, .g-card-head__title')?.textContent.trim()));
 
-    await block('pagesKeep', async () => {
+    await block('pagesKeep', async (keepPart) => {
       const res = {};
-      const keepPart = (name) => !onlyParts('pagesKeep').length || onlyParts('pagesKeep').includes(name);
       for (const [device, mode] of [['desktop', 'light'], ['phone', 'dark']]) {
         // Room G: the sections; while arranging one below the other, without a handle for the width (F148)
         if (keepPart('room')) {
@@ -2634,7 +2613,8 @@ module.exports = function pages(h) {
               figures: `${value.fontWeight} ${value.fontSize}/${value.lineHeight}` === '600 28px/34px',
             };
           });
-          const { page, close } = await open(device, 'glas', '/automations', { mode });
+          // a fixed hour: shortly after midnight today has no runs yet
+          const { page, close } = await open(device, 'glas', '/automations', { mode, fixedTime: ENERGY_AT });
           try {
             const look = await automationsLook(page);
             const g = await automationsRun(page);
@@ -3476,7 +3456,7 @@ module.exports = function pages(h) {
       }
       out.pagesKeep = res;
       out.pagesKeepOk = Object.values(res).every((r) => r.ok);
-    });
+    }, { parts: ['room', 'security', 'pool', 'energy', 'music', 'devices', 'automations', 'scenes', 'system', 'settings', 'onboarding'] });
 
     /** The look of a page's empty state (§7.31): circle 56 `fill` with the glyph in `label2`, title 17/22 600 `label`,
      *  text 15/20 `label2`. */
@@ -3753,9 +3733,8 @@ module.exports = function pages(h) {
     //      an alarm, before lights on), its name says it for screen readers, live. all: "Klima
     //      alle" and "Rollläden alle" have the room's controls (capsule 40, pills 36, little blind 40 radius 12, position
     //      15/20 600, buttons 40). ----
-    await block('pagesMenus', async () => {
+    await block('pagesMenus', async (menuPart) => {
       const res = {};
-      const menuPart = (name) => !onlyParts('pagesMenus').length || onlyParts('pagesMenus').includes(name);
       const say = (key, count) => DE[key].replace('{count}', String(count));
       // the window on top: a closing window leaves its ghost copy behind for a moment
       const head = (page) => page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"]')]
@@ -4105,7 +4084,7 @@ module.exports = function pages(h) {
 
       out.pagesMenus = res;
       out.pagesMenusOk = Object.keys(res).length > 0 && Object.values(res).every((r) => r.ok);
-    });
+    }, { parts: ['chips', 'more', 'rooms', 'all'] });
 
     // ---- pagesSettingsSplit: from 1100 px the settings' list fills the window from edge to edge wherever the page
     //      beside it is scrolled to, scrolls for itself to its last row, and its title lies over the scroll edge ----
@@ -4142,8 +4121,7 @@ module.exports = function pages(h) {
       out.pagesSettingsSplitOk = Object.values(res).every((r) => r.ok);
     });
 
-    out.pagesPageErrors = pageErrors;
-    return ran.every((k) => out[k + 'Ok']) && pageErrors.length === 0;
+    return done();
   }
 
   // ---- Scenes for `shoot` (its paused clock: only `run` moves time): a page in edit mode with its bars (as
