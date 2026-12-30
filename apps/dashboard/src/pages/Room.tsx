@@ -12,11 +12,10 @@ import { SortableItem } from '../components/ui/SortableItem';
 import { EntityCard } from '../components/cards/EntityCard';
 import { useRoom, useEntityMap, useCustomization } from '../ha/hooks';
 import { callService } from '../ha/service'; // [fork]
-import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork]
+import { useRoomGrid } from '../app/glas/useRoomGrid'; // [fork]
 import { HeroGlance } from '../components/glas/home/HeroGlance'; // [fork]
 import { RoomTile } from '../components/glas/room/RoomTile'; // [fork] the native app's tiles
 import { RoomClimateTile } from '../components/glas/room/RoomClimateTile'; // [fork]
-import { roomSectionSpan } from '../components/glas/room/roomTileLook'; // [fork]
 import { useUIStore } from '../stores/uiStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useT, type TKey } from '../i18n/useT';
@@ -30,12 +29,6 @@ import { HeatingPlanCard } from '../components/heating/HeatingPlanCard'; // [for
 import { useAreaHasHeatingPlan } from '../components/heating/useHeatingPlan'; // [fork]
 import { HeatingSetupCard } from '../components/heating/HeatingSetupCard'; // [fork] set up a plan with one button (docs/HEIZPLAN.md)
 import { RoomTemperatureSource } from '../components/room/RoomTemperatureSource'; // [fork] where the room's temperature comes from
-
-/** [fork] A section is as wide as its tiles need, in the page's four columns; nobody sets it (F148). */
-function sectionSpanClass(section: { key: string; ids: string[] }): string {
-  const span = roomSectionSpan(section.key, section.ids.length);
-  return span > 1 ? ` overview-grid__cell--span-${span}` : '';
-}
 
 // ── Sortable section wrapper ──────────────────────────────────────────────────
 
@@ -167,7 +160,7 @@ export function Room() {
   const heatingPlan = useAreaHasHeatingPlan(areaId ?? ''); // [fork] the plan card stands in "Klima" (not while arranging)
   const pageRef = useRef<HTMLDivElement>(null); // [fork]
   const sectionsKey = Object.values(room?.domains ?? {}).flat().join(',') + areaCameraIds.join(','); // [fork]
-  useGlasMasonry(pageRef, !editMode, [areaId, sectionsKey, hiddenEntities, roomSectionOrder], 632); // [fork] the sections close up
+  useRoomGrid(pageRef, !editMode && sectionsKey !== '', [areaId, sectionsKey, hiddenEntities, roomSectionOrder, entityOrder]); // [fork] the tiles end on one line
   const handleReorderSections = useCallback(
     (newKeys: string[]) => {
       if (!areaId) return;
@@ -390,10 +383,10 @@ export function Room() {
           ))}
         </SortableGrid>
       ) : (
-        // [fork] the overview's columns, each section as wide as its tiles need
+        // [fork] placed by useRoomGrid; on the phone one under the other
         <div className="overview-grid">
           {orderedSectionDefs.map((s) => (
-            <div key={s.key} className={`overview-grid__cell${sectionSpanClass(s)}`}>
+            <div key={s.key} className="overview-grid__cell">
               <section className="room-page__section" data-section={s.key}>
                 <SectionHead section={s} label={s.label} entities={entities} />
                 {renderSectionContent(s)}
