@@ -8,7 +8,7 @@ extension EnvironmentValues {
     @Entry public var hpLevel: Bool = false
 }
 
-/// Rows below each other, each as high as it wants to be; is the whole taller, every row gets the same share of the rest.
+/// Rows below each other, each as high as it wants to be (offered any height it takes it, so a stack lays it out last); is the whole taller, every row gets the same share of the rest.
 public struct HPSpreadRows: Layout {
     public init() {}
 
@@ -19,7 +19,7 @@ public struct HPSpreadRows: Layout {
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
         let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         let own = heights(width, subviews).reduce(0, +)
-        guard let height = proposal.height, height.isFinite else { return CGSize(width: width, height: own) }
+        guard let height = proposal.height else { return CGSize(width: width, height: own) }
         return CGSize(width: width, height: subviews.isEmpty ? 0 : max(own, height))
     }
 

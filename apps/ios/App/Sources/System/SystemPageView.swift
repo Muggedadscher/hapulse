@@ -20,7 +20,6 @@ struct SystemPageView: View {
     @State private var home = SystemHome()
     @State private var trends = BatteryTrendStore()
     @State private var route: SystemRoute?
-    @State private var columns = 1
     @State private var editing = false
 
     var body: some View {
@@ -37,9 +36,6 @@ struct SystemPageView: View {
                 }
             }
         }
-        .onGeometryChange(for: Int.self) { [inset = sizeClass == .compact ? 32.0 : 40.0] in
-            HomeGrid.columns(Double($0.size.width) - inset)
-        } action: { columns = $0 }
         .hpArrives(session.loaded)
         .pageEditButton($editing, available: session.loaded, scope: "hp.system")
         .systemHome($home)
@@ -81,20 +77,33 @@ struct SystemPageView: View {
         let metrics = SystemPage.metrics(entities, registries, l, now: now)
         func sections(monitor: Bool) -> [String] {
             SystemPage.sections(monitor: monitor, batteries: !batteries.isEmpty,
-                                order: SystemPage.order(stored: c.strings("systemSectionOrder"), columns: typeSize.isAccessibilitySize ? 1 : columns),
+                                order: SystemPage.order(stored: c.strings("systemSectionOrder"), wide: !compact && !typeSize.isAccessibilitySize),
                                 hidden: c.strings("hiddenSystemSections"), mobileHidden: c.strings("mobileHiddenSystemSections"), compact: compact, editing: editing)
         }
         let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"), editing: editing)
         let shown = sections(monitor: !rows.isEmpty)
         let most = compact ? 5 : 10
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize) {
+        let level = !editing && !compact && !typeSize.isAccessibilitySize
+        // in a column of its own beside the other cards the list grows with them
+        let activity = ActivityCard.items(session, l, limit: level ? 20 : most)
+        let flex = shown.map { id -> CardFlex in
+            let known = batteries.count { $0.charge != nil }
+            return switch id {
+            case "activity": .rows(least: min(ActivityCard.least, activity.count), most: activity.count, spread: CardFlex.spread)
+            case "system_monitor": .stretch(CardFlex.spread * Double(rows.count))
+            case "batteries": .rows(least: min(BatteriesCard.least, known), most: min(most, known), spread: CardFlex.spread)
+            default: .fixed
+            }
+        }
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: 2, spans: shown.map { _ in 1 }, flex: level ? flex : nil,
+                            halves: shown.map(SystemPage.isHalf)) {
             ForEach(shown, id: \.self) { id in
                 PageEditCard(.system, id, shown: shown, editing: editing, scope: "hp.system") {
                     switch id {
                     case "system_hero":
                         SystemTafelCard(tafel: tafel, low: batteries.filter(\.isLow).count,
                                         out: session.unavailable(l, home)) { route = $0 }
-                    case "activity": ActivityCard(items: ActivityCard.items(session, l, limit: most), now: now, surface: .card) { route = .activity }
+                    case "activity": ActivityCard(items: activity, now: now, surface: .card) { route = .activity }
                     case "system_monitor": SystemMonitorCard(rows: rows)
                     case "batteries": BatteriesCard(batteries: batteries, limit: most, home: home, trends: trends) { route = .batteries }
                     default: EmptyView()
@@ -103,6 +112,7 @@ struct SystemPageView: View {
             }
             .reorderable()
         }
+        .environment(\.hpLevel, level)
         .pageReorder(.system, shown: shown, editing: editing, session: session)
     }
 }
@@ -361,6 +371,7 @@ private struct SystemMonitorCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+        .hpFillsRow()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

@@ -402,6 +402,7 @@ private struct OriginChart: View {
     let label: String
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpLevel) private var level
 
     @ScaledMetric(relativeTo: .caption) private var scaledAxis: CGFloat = 44
     @ScaledMetric(relativeTo: .caption) private var scaledLine: CGFloat = 14
@@ -434,34 +435,14 @@ private struct OriginChart: View {
         let avg = average && !done.isEmpty ? done.reduce(0) { $0 + $1.total } / Double(done.count) : nil
         let height: CGFloat = typeSize.isAccessibilitySize ? 200 : 150
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 0) {
-                HStack(alignment: .bottom, spacing: look.gap) {
-                    ForEach(bars.indices, id: \.self) { i in
-                        column(bars[i], top: top, height: height)
-                            .hpGrow(delay: Double(i) * look.delay)
-                            .opacity(scrubbed != nil && scrubbed != i ? 0.35 : 1)
-                            .frame(maxWidth: .infinity)
-                    }
+            Group {
+                if level {
+                    // a little higher where its column has to end on a line with the other
+                    GeometryReader { plot($0.size.height, step: step, top: top, avg: avg, w) }
+                        .frame(minHeight: height, idealHeight: height, maxHeight: height + EnergyCard.give)
+                } else {
+                    plot(height, step: step, top: top, avg: avg, w)
                 }
-                .frame(height: height, alignment: .bottom)
-                .hpGrowsInView()
-                .background(alignment: .bottom) { rules(top: top, average: avg, height: height) }
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
-                .overlay(alignment: .topLeading) {
-                    if let i = scrubbed, bars.indices.contains(i) {
-                        HPScrubPlace(x: centre(i), width: plotWidth) {
-                            HPScrubBubble(when: EnergyText(l).when(bars[i].bar, period), value: w.energy(bars[i].total) + " kWh")
-                        }
-                        .offset(y: -22)
-                    }
-                }
-                .contentShape(Rectangle())
-                .hpScrub { x in scrubbed = x.flatMap(index) }
-                .hpScrubFeedback(scrubbed)
-                .hpAnimation(.spring(duration: 0.35), value: scrubbed)
-                // a new period grows its columns anew
-                .id(period)
-                axis(step: step, top: top, average: avg, height: height, l)
             }
             // room for the top value's label, which stands centred on the top line
             .padding(.top, 10)
@@ -479,6 +460,39 @@ private struct OriginChart: View {
                     .hpText(.footnote).foregroundStyle(.glas(.label2))
                     .padding(.top, 2)
             }
+        }
+    }
+
+    private func plot(_ height: CGFloat, step: Double, top: Double, avg: Double?, _ w: EnergyPageWords) -> some View {
+        let l = model.localizer
+        return HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .bottom, spacing: look.gap) {
+                ForEach(bars.indices, id: \.self) { i in
+                    column(bars[i], top: top, height: height)
+                        .hpGrow(delay: Double(i) * look.delay)
+                        .opacity(scrubbed != nil && scrubbed != i ? 0.35 : 1)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: height, alignment: .bottom)
+            .hpGrowsInView()
+            .background(alignment: .bottom) { rules(top: top, average: avg, height: height) }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
+            .overlay(alignment: .topLeading) {
+                if let i = scrubbed, bars.indices.contains(i) {
+                    HPScrubPlace(x: centre(i), width: plotWidth) {
+                        HPScrubBubble(when: EnergyText(l).when(bars[i].bar, period), value: w.energy(bars[i].total) + " kWh")
+                    }
+                    .offset(y: -22)
+                }
+            }
+            .contentShape(Rectangle())
+            .hpScrub { x in scrubbed = x.flatMap(index) }
+            .hpScrubFeedback(scrubbed)
+            .hpAnimation(.spring(duration: 0.35), value: scrubbed)
+            // a new period grows its columns anew
+            .id(period)
+            axis(step: step, top: top, average: avg, height: height, l)
         }
     }
 
@@ -588,6 +602,7 @@ private struct Line: Shape {
 struct EnergyDevicesCard: View {
     let dashboard: EnergyDashboard
     @Environment(AppModel.self) private var model
+    @Environment(\.hpLevel) private var level
 
     var body: some View {
         let l = model.localizer
@@ -603,7 +618,7 @@ struct EnergyDevicesCard: View {
                     ForEach(dashboard.devices, id: \.id) { d in
                         GridRow {
                             Text(verbatim: d.name).hpText(.subhead).foregroundStyle(.glas(.label))
-                                .frame(minWidth: 96, maxWidth: .infinity, alignment: .leading)
+                                .frame(minWidth: 96, maxWidth: .infinity, maxHeight: level ? .infinity : nil, alignment: .leading)
                             Capsule().fill(.glas(.fill)).frame(height: 6)
                                 .overlay(alignment: .leading) {
                                     GeometryReader { g in

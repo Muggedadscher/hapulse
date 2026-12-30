@@ -33,6 +33,33 @@ public enum LevelGrid {
         }
     }
 
+    /// Two short cards side by side in one column: the heights both can take. nil: they have none in common and stand alone.
+    public static func pair(_ a: [ClosedRange<Double>], _ b: [ClosedRange<Double>]) -> [ClosedRange<Double>]? {
+        let both = a.flatMap { x in
+            b.compactMap { y in
+                let low = max(x.lowerBound, y.lowerBound), high = min(x.upperBound, y.upperBound)
+                return low <= high ? low...high : nil
+            }
+        }
+        return both.isEmpty ? nil : both.sorted { ($0.lowerBound, $0.upperBound) < ($1.lowerBound, $1.upperBound) }
+    }
+
+    /// The page's cards as the grid places them: the short ones two by two in their order, a left over one alone.
+    /// `apart`: pairs that have no height in common, by their first card.
+    public static func units(halves: [Bool], apart: Set<Int> = []) -> [[Int]] {
+        var out: [[Int]] = [], waiting: Int?
+        for (i, half) in halves.enumerated() {
+            if half, let at = waiting {
+                if apart.contains(out[at][0]) { out.append([i]) } else { out[at].append(i) }
+                waiting = nil
+            } else {
+                if half { waiting = out.count }
+                out.append([i])
+            }
+        }
+        return out
+    }
+
     public struct Slot: Equatable, Sendable {
         public var column: Int
         public var span: Int
@@ -66,8 +93,8 @@ public enum LevelGrid {
     }
 
     /// Where the cards go. `before`: the columns they had; they stay while those still end on a line, so no card changes its column
-    /// because a text got longer.
-    public static func place(_ cards: [Card], columns: Int, before: [Int]? = nil) -> Result {
+    /// because a text got longer. `wideBelow`: the wide cards of a block stand under the narrow ones instead of above them.
+    public static func place(_ cards: [Card], columns: Int, before: [Int]? = nil, wideBelow: Bool = false) -> Result {
         let columns = max(1, columns), shape = shape(cards.map(\.span), columns: columns)
         var slots = [Slot](repeating: Slot(column: 0, span: 1, y: 0, height: 0), count: cards.count)
         var y = 0.0, open = 0.0
@@ -83,7 +110,7 @@ public enum LevelGrid {
                 continue
             }
             let known = before.flatMap { b in b.count == cards.count ? block.map { b[$0] } : nil }
-            let solved = Solver(block.map { cards[$0] }, columns: shape[block[0]].columns).solve(before: known)
+            let solved = Solver(block.map { cards[$0] }, columns: shape[block[0]].columns, wideBelow: wideBelow).solve(before: known)
             for (k, i) in block.enumerated() {
                 slots[i] = solved.slots[k]
                 slots[i].y += y
@@ -113,7 +140,7 @@ public enum LevelGrid {
 
     // MARK: - One block
 
-    /// Tries which narrow card stands in which column (the wide ones stand at the top left) and takes what ends most evenly, then what
+    /// Tries which narrow card stands in which column (the wide ones stand at the top left, or below) and takes what ends most evenly, then what
     /// is lowest, shows the most rows and keeps the page's order.
     struct Solver {
         let cards: [Card]
@@ -125,8 +152,10 @@ public enum LevelGrid {
         /// The heights the wide cards take together, without and with their room to give.
         let wideHeight: Double
         let wideRange: ClosedRange<Double>
+        let wideBelow: Bool
 
-        init(_ cards: [Card], columns: Int) {
+        init(_ cards: [Card], columns: Int, wideBelow: Bool = false) {
+            self.wideBelow = wideBelow
             self.cards = cards
             let wide = cards.indices.filter { cards[$0].span > 1 }, narrow = cards.indices.filter { cards[$0].span == 1 }
             self.wide = wide
@@ -291,11 +320,13 @@ public enum LevelGrid {
                 y += slots[i].height + gap
             }
             var ends: [Double] = Set(plan.column.filter { $0 < covered }).count < covered ? [plan.top] : []
+            var above = 0.0 // the narrow cards over the wide ones
             for c in 0..<columns {
                 let mine = narrow.indices.filter { plan.column[$0] == c }.map { narrow[$0] }
                 guard !mine.isEmpty else { continue }
-                let start = c < covered ? plan.top + gap : 0
-                let heights = share(plan.line - start - gap * Double(mine.count - 1), mine.map { cards[$0] })
+                let under = c < covered && wideBelow
+                let start = c < covered && !wideBelow ? plan.top + gap : 0
+                let heights = share(plan.line - start - (under ? plan.top + gap : 0) - gap * Double(mine.count - 1), mine.map { cards[$0] })
                 var y = start
                 for (i, height) in zip(mine, heights) {
                     slots[i].column = c
@@ -303,9 +334,11 @@ public enum LevelGrid {
                     slots[i].height = height
                     y += height + gap
                 }
-                ends.append(y - gap)
+                if under { above = max(above, y) }
+                ends.append(under ? y + plan.top : y - gap)
             }
-            let bottom = max(ends.max() ?? 0, covered > 0 ? plan.top : 0)
+            if above > 0 { for i in wide { slots[i].y += above } }
+            let bottom = max(ends.max() ?? 0, covered > 0 ? above + plan.top : 0)
             return Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom))
         }
 

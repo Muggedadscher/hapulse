@@ -37,21 +37,35 @@ struct ScenesPageView: View {
                     // moved and hidden all the same
                     let sections = [ScenesPage.hero] + list.areas.map(ScenesPage.sectionId(area:))
                         + ((editing || list.items.count > 1) && !usage.activated.isEmpty ? [ScenesPage.activity] : [])
-                    let ids = ScenesPage.sections(sections, order: c.strings("sceneSectionOrder"), hidden: c.strings("hiddenSceneSections"),
+                    let ordered = ScenesPage.sections(sections, order: c.strings("sceneSectionOrder"), hidden: c.strings("hiddenSceneSections"),
                                                   mobileHidden: c.strings("mobileHiddenSceneSections"), editing: editing, compact: sizeClass == .compact)
-                    let columns = HomeGrid.columns(Double(width), narrowest: ScenesPage.minColumnWidth)
-                    let span = { (id: String) in ScenesPage.span(id, columns: columns) }
+                    let columns = min(ScenesPage.maxColumns, HomeGrid.columns(Double(width), narrowest: ScenesPage.minColumnWidth))
+                    let level = !editing && columns > 1 && !typeSize.isAccessibilitySize
+                    let wide = level ? wideRooms(ordered, list, columns: columns) : []
+                    // the wide rooms stand below the others
+                    let ids = wide.isEmpty ? ordered : ScenesPage.wideLast(ordered, wide)
+                    let span = { (id: String) in wide.contains(id) ? 2 : ScenesPage.span(id, columns: columns) }
                     let spans = ids.map(span)
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, narrowest: ScenesPage.minColumnWidth) {
+                    let recent = min(level && columns > 2 ? ScenesPage.recentBeside : ScenesPage.activityMax, usage.activated.count)
+                    let flex = ids.map { id -> CardFlex in
+                        switch id {
+                        case ScenesPage.hero: .fixed
+                        case ScenesPage.activity: .rows(least: min(3, recent), most: recent, spread: CardFlex.spread)
+                        default: .stretch(ScenesHead.give)
+                        }
+                    }
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: ScenesPage.maxColumns, spans: spans, flex: level ? flex : nil,
+                                 wideBelow: true, narrowest: ScenesPage.minColumnWidth) {
                         ForEach(ids, id: \.self) { id in
                             // the activity only opens details, and switched off its rows would turn grey
                             PageEditCard(.scenes, id, shown: ids, editing: editing, scope: "hp.scenesPage", acts: id != ScenesPage.activity,
                                          name: ScenesPage.areaId(section: id).flatMap { list.roomName($0) }) {
-                                section(id, list, usage: usage, active: active, span: span(id), columns: columns, now: now)
+                                section(id, list, usage: usage, recent: recent, active: active, span: span(id), columns: columns, now: now)
                             }
                         }
                         .cardsReorderable()
                     }
+                    .environment(\.hpLevel, level)
                     .pageReorder(.scenes, shown: ids, editing: editing, session: session)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     // a scene that ran moves up in the list, a new one slides in
@@ -66,8 +80,24 @@ struct ScenesPageView: View {
         .accessibilityIdentifier("hp.scenesPage")
     }
 
+    private func tiles(_ items: [SceneList.Item], span: Int, columns: Int) -> Int {
+        let own = ScenesPage.tileColumns(span: span, columns: columns, width: Double(width), names: items.map(\.name), letter: Double(letter))
+        return span > 1 ? ScenesPage.wideTiles(items.count, else: own) : own
+    }
+
+    /// The rooms that stand across two columns, so that the rooms' columns end on one line.
+    private func wideRooms(_ ids: [String], _ list: SceneList, columns: Int) -> Set<String> {
+        let rooms = ids.filter { ScenesPage.areaId(section: $0) != nil }
+        let items = rooms.map { id in list.items.filter { $0.area == ScenesPage.areaId(section: id) } }
+        let rows = items.map { room in
+            let side = max(1, tiles(room, span: 1, columns: columns))
+            return (room.count + side - 1) / side
+        }
+        return Set(ScenesPage.wideRooms(rows: rows, scenes: items.map(\.count)).map { rooms[$0] })
+    }
+
     @ViewBuilder
-    private func section(_ id: String, _ list: SceneList, usage: ScenesPage.Usage, active: Set<String>,
+    private func section(_ id: String, _ list: SceneList, usage: ScenesPage.Usage, recent: Int, active: Set<String>,
                          span: Int, columns: Int, now: Date) -> some View {
         switch id {
         case ScenesPage.hero:
@@ -75,15 +105,13 @@ struct ScenesPageView: View {
             ScenesTafelCard(last: last, isActive: last.map { active.contains($0.id) } ?? false, count: list.items.count, today: usage.today,
                             rooms: list.areas.filter { $0 != ScenesPage.general }.count, now: now)
         case ScenesPage.activity:
-            ScenesActivityCard(items: usage.recent.compactMap { list.item($0.entityId) }, now: now)
+            ScenesActivityCard(items: usage.activated.prefix(recent).compactMap { list.item($0.entityId) }, now: now)
         default:
             if let area = ScenesPage.areaId(section: id) {
                 let items = list.items.filter { $0.area == area }
                 ScenesRoomSection(area: area, name: list.roomName(area) ?? model.localizer.t("scenes.section.generalLabel"),
                                   items: items, active: active,
-                                  tileColumns: sizeClass == .regular
-                                      ? ScenesPage.tileColumns(span: span, columns: columns, width: Double(width), names: items.map(\.name), letter: Double(letter))
-                                      : nil)
+                                  tileColumns: sizeClass == .regular ? tiles(items, span: span, columns: columns) : nil)
             }
         }
     }
@@ -246,6 +274,9 @@ private struct ScenesHead: View {
     let title: String
     var opens = false
     var count: String?
+    /// A room's head is a little higher where its column has to end on a line with the other.
+    var gives = false
+    static let give = 12.0
 
     var body: some View {
         HStack(spacing: 8) {
@@ -257,7 +288,7 @@ private struct ScenesHead: View {
             Spacer(minLength: 8)
             if let count { Text(verbatim: count).hpText(.subhead).foregroundStyle(.glas(.label2)).hpCounting(count) }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: 44, maxHeight: gives ? 44 + Self.give : nil)
         .padding(.horizontal, 4)
         .contentShape(Rectangle())
     }
@@ -271,6 +302,7 @@ private struct ScenesRoomSection: View {
     let items: [SceneList.Item]
     let active: Set<String>
     let tileColumns: Int?
+    @Environment(\.hpLevel) private var level
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -282,7 +314,7 @@ private struct ScenesRoomSection: View {
         VStack(alignment: .leading, spacing: 6) {
             if let room = session.rooms.first(where: { $0.id == area }) {
                 Button { nav.openRoom(room.id) } label: {
-                    ScenesHead(icon: "lucide.\(RoomLook.iconName(name: room.name, icon: room.icon))", title: name, opens: true, count: count)
+                    ScenesHead(icon: "lucide.\(RoomLook.iconName(name: room.name, icon: room.icon))", title: name, opens: true, count: count, gives: level)
                 }
                 .buttonStyle(HPPressButtonStyle(pointer: .text))
                 .accessibilityLabel(spoken)
@@ -291,7 +323,7 @@ private struct ScenesRoomSection: View {
                 .hpZoomSource(zoomRoom(room.id))
                 .roomMenu(room) { nav.openRoom(room.id) }
             } else {
-                ScenesHead(icon: "lucide.sparkles", title: name, count: count)
+                ScenesHead(icon: "lucide.sparkles", title: name, count: count, gives: level)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(spoken)
                     .accessibilityAddTraits(.isHeader)
@@ -325,8 +357,10 @@ private struct ScenesActivityCard: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
             // beside the tiles: in the dark `group` is lighter than they are
-            HPListGroup(separatorInset: 60, surface: .card) {
-                ForEach(items) { row($0, l) }
+            HPRowsThatFit(least: min(3, items.count), most: items.count) { n in
+                HPListGroup(separatorInset: 60, surface: .card) {
+                    ForEach(items.prefix(n)) { row($0, l) }
+                }
             }
         }
         .accessibilityElement(children: .contain)

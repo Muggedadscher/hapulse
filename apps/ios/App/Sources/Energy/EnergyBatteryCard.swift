@@ -99,7 +99,7 @@ struct EnergyBatteryCard: View {
                 .accessibilityLabel(model.localizer.t("energy.battery.chartAria",
                                                       ["value": .text(EnergyPageWords(model.localizer).percent(Int((shown.last?.v ?? 0).rounded())))]))
         } else {
-            Color.clear.frame(height: 96 + 22)
+            Color.clear.frame(minHeight: SocChart.height, idealHeight: SocChart.height, maxHeight: SocChart.height + EnergyCard.give)
         }
     }
 }

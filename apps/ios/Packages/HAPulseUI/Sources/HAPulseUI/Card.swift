@@ -211,7 +211,7 @@ public struct HPListGroup<Content: View>: View {
                         if index > 0 {
                             HPSeparator(leading: separatorInset, grows: separatorGrows)
                         }
-                        row
+                        row.hpFillsRow()
                     }
                 }
             }

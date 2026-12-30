@@ -123,8 +123,8 @@ struct PageLayoutTests {
     }
 
     @Test func theSystemPagesFirstChangeStartsFromWhatIsShown() {
-        // three columns put the cards in another order until the user has one
-        let shown = SystemPage.order(stored: [], columns: 3)
+        // a wide screen puts the cards in another order until the user has one
+        let shown = SystemPage.order(stored: [], wide: true)
         #expect(PageLayout.system.moved("batteries", by: -1, shown: shown, stored: [])
                 == ["system_hero", "batteries", "activity", "system_monitor"])
         // without the monitor (Home Assistant has none now) it keeps its place

@@ -11,11 +11,13 @@ struct OverviewGrid: Layout {
     /// The cards' columns in their order, for a grid whose `ForEach` is `reorderable()`: there a card's `layoutValue` does
     /// not reach the grid (iOS 27.2: every card one column wide). nil: each card brings its `Span`.
     var spans: [Int]?
-    /// A narrow card closes the gap beside the wide ones before it (security, energy); otherwise none stands above the one before.
-    var fills = false
     /// What each card can give, for columns that end on one line; nil (while editing): each card its own height. The grid
     /// names the height of the cards that can give, the others keep theirs.
     var flex: [CardFlex]?
+    /// Short cards that stand side by side in one column where the page is wide enough (security, energy, system); only with `flex`.
+    var halves: [Bool]?
+    /// The wide cards of a block stand under the narrow ones (scenes); only with `flex`.
+    var wideBelow = false
     /// The narrowest column; a page whose cards need more room has fewer columns.
     var narrowest = HomeGrid.minColumnWidth
 
@@ -58,7 +60,7 @@ struct OverviewGrid: Layout {
         } else {
             let own = spans.map { min(columns, $0) }
             let heights = zip(subviews, own).map { height($0, Self.width($1, of: columns, in: width)) }
-            let placed = HomeGrid.place(zip(own, heights).map { ($0, Double($1)) }, columns: columns, fills: fills)
+            let placed = HomeGrid.place(zip(own, heights).map { ($0, Double($1)) }, columns: columns)
             cache.places = placed.slots.map { place($0.column, $0.span, columns, $0.y, width) }
             cache.height = placed.height
         }
@@ -66,27 +68,42 @@ struct OverviewGrid: Layout {
 
     /// The columns end on one line. Do they not with as many as fit, one fewer, if no card becomes a full row by it.
     private func level(_ width: CGFloat, _ subviews: Subviews, _ flex: [CardFlex], _ cache: inout Cache) {
-        func attempt(_ columns: Int) -> LevelGrid.Result {
-            let cards = zip(cache.spans, zip(LevelGrid.shape(cache.spans, columns: columns), zip(subviews, flex))).map { span, card in
-                let (shape, (view, flex)) = card
-                return LevelGrid.Card(span: span, heights: heights(view, Self.width(shape.span, of: shape.columns, in: width),
-                                                                   shape.span == shape.columns ? .fixed : flex))
+        let cards = Array(zip(subviews, flex)), spans = cache.spans, before = cache.before
+        // side by side only where each still has a column's width
+        let halves = HomeGrid.columns(width) == HomeGrid.maxColumns ? self.halves : nil
+        func attempt(_ columns: Int, apart: Set<Int> = []) -> (at: LevelGrid.Result, units: [[Int]]) {
+            let units = halves.map { LevelGrid.units(halves: $0, apart: apart) } ?? cards.indices.map { [$0] }
+            var measured: [LevelGrid.Card] = []
+            for (unit, shape) in zip(units, LevelGrid.shape(units.map { spans[$0[0]] }, columns: columns)) {
+                let own = Self.width(shape.span, of: shape.columns, in: width) / CGFloat(unit.count) - CGFloat(HomeGrid.gap / 2) * CGFloat(unit.count - 1)
+                let each = unit.map { heights(cards[$0].0, own, shape.span == shape.columns ? .fixed : cards[$0].1) }
+                guard let both = each.count == 1 ? each[0] : LevelGrid.pair(each[0], each[1]) else {
+                    return attempt(columns, apart: apart.union([unit[0]]))
+                }
+                measured.append(LevelGrid.Card(span: spans[unit[0]], heights: both))
             }
-            return LevelGrid.place(cards, columns: columns, before: cache.before?.columns == columns ? cache.before?.cards : nil)
+            return (LevelGrid.place(measured, columns: columns, before: before?.columns == columns ? before?.cards : nil, wideBelow: wideBelow), units)
         }
         var columns = cache.columns
         var best = attempt(columns)
-        if best.open > 8, columns > 2, !cache.spans.contains(columns - 1) {
+        if best.at.open > 8, columns > 2, !spans.contains(columns - 1) {
             let fewer = attempt(columns - 1)
-            if fewer.open < best.open - 8 { (best, columns) = (fewer, columns - 1) }
+            if fewer.at.open < best.at.open - 8 { (best, columns) = (fewer, columns - 1) }
         }
-        cache.before = (columns, best.slots.map(\.column))
-        cache.places = zip(best.slots, flex).map { slot, flex in
-            var at = place(slot.column, slot.span, slot.columns, slot.y, width)
-            if flex != .fixed, slot.span < slot.columns { at.height = slot.height }
-            return at
+        cache.before = (columns, best.at.slots.map(\.column))
+        cache.places = Array(repeating: Place(x: 0, y: 0, width: 0), count: cards.count)
+        for (unit, slot) in zip(best.units, best.at.slots) {
+            for (k, i) in unit.enumerated() {
+                var at = place(slot.column, slot.span, slot.columns, slot.y, width)
+                if unit.count > 1 {
+                    at.width = (at.width - CGFloat(HomeGrid.gap)) / 2
+                    at.x += CGFloat(k) * (at.width + CGFloat(HomeGrid.gap))
+                }
+                if flex[i] != .fixed, slot.span < slot.columns { at.height = slot.height }
+                cache.places[i] = at
+            }
         }
-        cache.height = best.height
+        cache.height = best.at.height
     }
 
     private func height(_ card: LayoutSubview, _ width: CGFloat, _ proposed: CGFloat? = nil) -> CGFloat {

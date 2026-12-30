@@ -21,6 +21,8 @@ struct SecurityPageView: View {
     @State private var doorRequest: DoorRequest?
     @State private var alarmPad: AlarmCodeRequest?
     @State private var editing = false
+    /// The sensor cards that show all their lines.
+    @State private var expanded: Set<String> = []
 
     var body: some View {
         let l = model.localizer
@@ -39,9 +41,11 @@ struct SecurityPageView: View {
                     let ids = SecurityPage.sections(lists, editing: editing, nvr: sentinel, alarmCard: true, nvrCard: true,
                                                     order: c.strings("securitySectionOrder"), hidden: c.strings("hiddenSecuritySections"),
                                                     mobileHidden: c.strings("mobileHiddenSecuritySections"), compact: sizeClass == .compact)
-                    let spans = ids.map { SecurityPage.span($0) }
+                    let spans = ids.map { SecurityPage.span($0, cameras: $0 == "nvr" ? NvrHomeCard.count(nvr) : lists.cameras.count) }
                     // while editing in their order, so that a card moved with an arrow is seen to move
-                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, fills: !editing) {
+                    let level = !editing && sizeClass == .regular && !typeSize.isAccessibilitySize
+                    OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: 2, spans: spans, flex: level ? ids.map { flex($0, lists) } : nil,
+                                 halves: ids.map(SecurityPage.isHalf)) {
                         ForEach(ids, id: \.self) { id in
                             PageEditCard(.security, id, shown: ids, editing: editing, scope: "hp.securityPage", acts: true) {
                                 card(id, lists, client: client, now: now)
@@ -49,6 +53,7 @@ struct SecurityPageView: View {
                         }
                         .reorderable()
                     }
+                    .environment(\.hpLevel, level)
                     .pageReorder(.security, shown: ids, editing: editing, session: session)
                 }
             }
@@ -65,6 +70,28 @@ struct SecurityPageView: View {
     /// The cards are switched off in edit mode; should one ask all the same, nothing comes of it.
     private func unlessEditing<T>(_ request: Binding<T?>) -> Binding<T?> {
         Binding { request.wrappedValue } set: { if !editing { request.wrappedValue = $0 } }
+    }
+
+    /// What each card can give so that both columns end on one line.
+    private func flex(_ id: String, _ lists: SecurityPage.Lists) -> CardFlex {
+        func rows(_ count: Int) -> CardFlex { .stretch(CardFlex.spread * Double(count)) }
+        func sensors(_ count: Int) -> CardFlex {
+            .rows(least: expanded.contains(id) ? count : min(SecurityPage.leastSensors, count), most: count, spread: CardFlex.spread)
+        }
+        return switch id {
+        case "nvr": NvrHomeCard.flex(nvr)
+        case "people": rows(lists.people.count)
+        case "locks": rows(lists.listedLocks.count)
+        case "garage": rows(lists.garages.count)
+        case "doors": sensors(lists.doors.count)
+        case "windows": sensors(lists.windows.count)
+        case "motion": sensors(lists.motion.count)
+        default: .fixed
+        }
+    }
+
+    private func isExpanded(_ kind: SecuritySensorCard.Kind) -> Binding<Bool> {
+        Binding { expanded.contains(kind.rawValue) } set: { if $0 { expanded.insert(kind.rawValue) } else { expanded.remove(kind.rawValue) } }
     }
 
     @ViewBuilder
@@ -92,9 +119,9 @@ struct SecurityPageView: View {
         case "door": if let door = session.doorController { DoorRowCard(door: door, request: unlessEditing($lockRequest)) }
         case "locks": SecurityLocksCard(locks: lists.listedLocks, request: unlessEditing($lockRequest))
         case "garage": SecurityGarageCard(garages: lists.garages, request: unlessEditing($doorRequest))
-        case "doors": SecuritySensorCard(kind: .doors, sensors: lists.doors, now: now)
-        case "windows": SecuritySensorCard(kind: .windows, sensors: lists.windows, now: now)
-        case "motion": SecuritySensorCard(kind: .motion, sensors: lists.motion, now: now)
+        case "doors": SecuritySensorCard(kind: .doors, sensors: lists.doors, now: now, expanded: isExpanded(.doors))
+        case "windows": SecuritySensorCard(kind: .windows, sensors: lists.windows, now: now, expanded: isExpanded(.windows))
+        case "motion": SecuritySensorCard(kind: .motion, sensors: lists.motion, now: now, expanded: isExpanded(.motion))
         default: EmptyView()
         }
     }
@@ -375,6 +402,8 @@ private struct SecuritySensorCard: View {
     let kind: Kind
     let sensors: [HAEntity]
     let now: Date
+    /// All lines, also where a list shows only as many as fit beside the other cards.
+    @Binding var expanded: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
 
@@ -392,8 +421,19 @@ private struct SecuritySensorCard: View {
         SecuritySection(id: kind.rawValue, head: SecurityHead(icon: icon, title: l.t("security.section.label.\(kind.rawValue)"),
                                                               count: SecurityPage.sensorCount(l, sensors, motion: kind == .motion), countStyle: countTone)) {
             let sorted = kind == .motion ? SecurityPage.onFirst(sensors) : Contacts.sorted(sensors)
-            HPListGroup(separatorInset: 66) { ForEach(sorted, id: \.entityId) { e in row(e, l) } }
-                .hpRowsMove(sorted.map(\.entityId))
+            HPRowsThatFit(least: expanded ? sorted.count : min(SecurityPage.leastSensors, sorted.count), most: sorted.count) { n in
+                // the last line leads to the rest, so it never stands for a single one
+                let shown = n < sorted.count ? Array(sorted.prefix(n - 1)) : sorted
+                HPListGroup(separatorInset: 66) {
+                    ForEach(shown, id: \.entityId) { e in row(e, l) }
+                    if shown.count < sorted.count {
+                        MoreRow(text: l.t("system.batteries.more", ["count": .number(Double(sorted.count - shown.count))]), id: "hp.securityPage.\(kind.rawValue).more") {
+                            withAnimation(HPMotion.smooth) { expanded = true }
+                        }
+                    }
+                }
+                .hpRowsMove(shown.map(\.entityId))
+            }
         }
     }
 

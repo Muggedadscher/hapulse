@@ -168,6 +168,7 @@ struct NvrSecuritySection: View {
     @Environment(SentinelOverviewStore.self) private var sentinel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpLevel) private var level
 
     var body: some View {
         let l = model.localizer
@@ -185,18 +186,29 @@ struct NvrSecuritySection: View {
                         .accessibilityIdentifier("hp.nvr.security.note")
                 }
             }
-            VStack(alignment: .leading, spacing: 26) {
+            // a single camera beside the other cards is as large as its column, its events directly below
+            VStack(alignment: .leading, spacing: level && NvrHomeCard.count(sentinel) == 1 ? 12 : 26) {
                 if failed {
                     NvrUnreachable(status: sentinel.errorStatus ?? 0)
                 } else if sentinel.phase == .ready, sentinel.cameras.isEmpty {
                     Text(l.t("nvr.cameras.none")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(.leading, 4)
+                } else if level, NvrHomeCard.count(sentinel) == 1 {
+                    NvrLevelPicture {
+                        if let camera = sentinel.cameras.first {
+                            NvrCameraTile(client: client, camera: camera, now: now, place: "security", fills: true)
+                        } else {
+                            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.glas(.fill))
+                        }
+                    }
                 } else {
                     NvrTileGrid(client: client, cameras: sentinel.cameras, now: now, place: "security", columns: columns(wide), small: true,
                                 waiting: sentinel.phase == .loading ? columns(wide) : 0)
                         .frame(maxWidth: wide && sentinel.cameras.count == 1 ? 440 : .infinity, alignment: .leading)
                 }
                 if !failed, !sentinel.recent.isEmpty {
-                    NvrEventsSection(client: client, events: sentinel.recent, several: sentinel.cameras.count > 1, now: now, place: "security")
+                    NvrEventsSection(client: client, events: sentinel.recent, several: sentinel.cameras.count > 1, now: now, place: "security",
+                                     titled: !(level && NvrHomeCard.count(sentinel) == 1))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

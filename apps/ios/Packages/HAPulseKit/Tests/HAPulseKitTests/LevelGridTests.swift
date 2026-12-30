@@ -111,4 +111,24 @@ import Testing
         }
         #expect(ContinuousClock().measure { _ = LevelGrid.place(cards, columns: 4) } < .seconds(4))
     }
+
+    @Test func wideCardsBelow() {
+        // "Szenen": two columns of rooms over a wide one, the activity beside them
+        let cards = [Card(span: 2, height: 180), Card(height: 200), Card(heights: [190...218]), Card(height: 120), Card(heights: [118...146]),
+                     Card(heights: LevelGrid.rows(3, 10, low: 200, high: 600, spread: 14))]
+        let r = LevelGrid.place(cards, columns: 3, wideBelow: true)
+        check(cards, r, "below")
+        #expect(r.open <= 1)
+        #expect(r.slots[0].column == 0 && abs(r.slots[0].y + r.slots[0].height - r.height) <= 1)
+        #expect(r.slots[1...4].allSatisfy { $0.column < 2 && $0.y + $0.height < r.slots[0].y })
+        // alone it is a row of its own, and does not begin with a gap
+        #expect(LevelGrid.place([Card(span: 2, height: 180), Card(height: 200)], columns: 3, wideBelow: true).slots[0].y == 0)
+    }
+
+    @Test func shortCardsStandSideBySide() {
+        #expect(LevelGrid.units(halves: [false, true, false, true, true]) == [[0], [1, 3], [2], [4]])
+        #expect(LevelGrid.units(halves: [false, true, false, true, true], apart: [1]) == [[0], [1], [2], [3], [4]])
+        #expect(LevelGrid.pair([100...120, 150...170], [110...155]) == [110...120, 150...155])
+        #expect(LevelGrid.pair([100...120], [130...140]) == nil)
+    }
 }

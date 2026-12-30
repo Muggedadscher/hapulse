@@ -419,10 +419,8 @@ public enum EnergyPage {
         return RoomSections.applyStoredOrder(ids, stored).filter { ids.contains($0) && !hiddenSet.contains($0) && !(compact && mobileSet.contains($0)) }
     }
 
-    /// A card's columns in the grid (web `getSpan`): two for the tafel, usage and "Now".
-    public static func span(_ id: String) -> Int {
-        ["hero", "usage", "now"].contains(id) ? 2 : 1
-    }
+    /// Cards short enough to stand side by side in one of the page's two columns (`OverviewGrid.halves`).
+    public static func isHalf(_ id: String) -> Bool { ["battery", "devices", "water", "gas"].contains(id) }
 
     /// Whole percents that add up to exactly 100 (largest remainder, the earlier among equals); all 0 for a total of 0.
     public static func percents(_ values: [Double]) -> [Int] {
