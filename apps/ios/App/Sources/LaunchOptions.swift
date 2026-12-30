@@ -43,8 +43,6 @@ struct LaunchOptions {
 
     /// `-hp-unavailable binary_sensor.bedroom_window,lock.front_door`: these devices of the demo home have no connection.
     var unavailable: [String] = []
-    /// `-hp-states sensor.demo_battery_soc=31,sensor.demo_battery_power=0`: these entities of the demo home have this state.
-    var states: [String: String] = [:]
     /// `-hp-managed on`: an admin manages the demo home's settings for everybody (star in a device's detail).
     var managed = false
     /// `-hp-network denied`: iOS keeps the app from the local network (sign-in page; the simulator never asks).
@@ -71,6 +69,8 @@ struct LaunchOptions {
     /// `-hp-mfa off|asked|on`: the demo home's user signs in with the password alone (`asked`: today's reminder is over) or
     /// with a code, too. Without it the demo offers no two-factor sign-in.
     var twoFactor: String?
+    /// `-hp-states sensor.demo_battery_soc=31,sensor.demo_battery_power=0`: these entities of the demo home have this state.
+    var states: [String: String] = [:]
 
     /// `-hp-drag off`: no card of the overview and the scenes page can be dragged (`cardsReorderable`). For the UI tests that
     /// open a context menu there, never for one that edits.
@@ -101,14 +101,14 @@ struct LaunchOptions {
                              nvr: value("-hp-nvr"), talk: value("-hp-talk"),
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
-                             states: Dictionary((value("-hp-states") ?? "").split(separator: ",").compactMap {
-                                 let pair = $0.split(separator: "=", maxSplits: 1).map(String.init)
-                                 return pair.count == 2 ? (pair[0], pair[1]) : nil
-                             }, uniquingKeysWith: { $1 }),
                              managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
                              heating: value("-hp-heating"), backup: value("-hp-backup"),
                              push: value("-hp-push").flatMap(Push.Permission.init(rawValue:)), notify: value("-hp-notify"), live: value("-hp-live"),
                              sensors: value("-hp-sensors") != nil, buttonsStay: value("-hp-buttons") == "stay", iconFollows: value("-hp-icon") == "follow",
-                             twoFactor: value("-hp-mfa"))
+                             twoFactor: value("-hp-mfa"),
+                             states: Dictionary((value("-hp-states") ?? "").split(separator: ",").compactMap {
+                                 let pair = $0.split(separator: "=", maxSplits: 1).map(String.init)
+                                 return pair.count == 2 ? (pair[0], pair[1]) : nil
+                             }, uniquingKeysWith: { $1 }))
     }
 }
