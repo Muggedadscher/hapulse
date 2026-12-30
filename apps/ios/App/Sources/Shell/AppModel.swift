@@ -352,8 +352,15 @@ final class WindowNav {
     /// Home Assistant's notifications are open, from the avatar menu: a sheet over the window on the iPhone, a popover
     /// at the avatar on the iPad.
     var notificationsOpen = false {
-        didSet { if !notificationsOpen { notificationsAnchor = nil } }
+        didSet {
+            if !notificationsOpen {
+                notificationsAnchor = nil
+                notificationsMessage = nil
+            }
+        }
     }
+    /// The message whose notification was tapped: the window goes to it.
+    var notificationsMessage: String?
     /// The avatar the popover hangs at (iPad): every page has its own avatar, only the one tapped presents. Opened
     /// without a tap (start option), the first avatar that shows takes it.
     var notificationsAnchor: UUID?

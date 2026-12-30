@@ -96,7 +96,24 @@ struct PushHost: ViewModifier {
         case .detail(let id):
             guard session.entities[id] != nil else { return }
             clear { nav.showDetail(id) }
+        case .message(let id): message(id)
         }
+    }
+
+    /// The notifications window at this message. One that is open stays and goes there.
+    private func message(_ id: String) {
+        Task { await center.load(session) } // it may have come while nobody was looking
+        func show() {
+            // a camera on the iPad has no avatar the window could hang at
+            if !nav.compact, nav.cameraInFront { nav.open(.overview, compact: false, more: session.nav.more) }
+            nav.notificationsSource = nil
+            nav.notificationsMessage = id
+            nav.notificationsOpen = true
+        }
+        guard nav.notificationsOpen else { return clear { show() } }
+        doorbell.state.close()
+        doorbell.state.historyOpen = false
+        show()
     }
 
     /// The doorbell of this entity: after a cold start it is only found once the registries are there.

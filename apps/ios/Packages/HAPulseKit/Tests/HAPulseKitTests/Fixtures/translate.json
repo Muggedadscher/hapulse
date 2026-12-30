@@ -41,78 +41,78 @@
   },
   {
     "locale": "en",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Messages"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.cancel",
-    "out": "Cancel"
+    "key": "globalSettings.favorite.remove",
+    "out": "Remove from favorites"
   },
   {
     "locale": "en",
-    "key": "hints.leak",
-    "out": "Water detected"
+    "key": "hints.empty",
+    "out": "Nothing is out of the ordinary right now."
   },
   {
     "locale": "en",
-    "key": "home.climate.lowerAria",
-    "out": "Lower setpoint"
+    "key": "home.chipmodals.weather.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.energy",
-    "out": "Show Energy on mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Show Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "manage.devices.search",
-    "out": "Search name or ID"
+    "key": "manage.devices.noRoom",
+    "out": "No room"
   },
   {
     "locale": "en",
-    "key": "music.section.show.nowPlaying",
-    "out": "Show Now Playing"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Hide Players on mobile"
   },
   {
     "locale": "en",
-    "key": "notify.person",
-    "out": "Person at a camera"
+    "key": "notify.live",
+    "out": "Live Activities"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.sub",
-    "out": "System status"
+    "key": "nvr.hero.recording",
+    "out": "Recording"
   },
   {
     "locale": "en",
-    "key": "nvr.talk.on",
-    "out": "Microphone on"
+    "key": "nvr.talk.micOff",
+    "out": "Microphone is off"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.on",
-    "out": "Schedule on"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Weekdays"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hide.activity",
-    "out": "Hide Activity"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Used today"
   },
   {
     "locale": "en",
-    "key": "security.sensor.clear",
-    "out": "Clear"
+    "key": "security.section.showMobile.nvr",
+    "out": "Show Sentinel NVR on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.page.connections",
-    "out": "Connections"
+    "key": "settings.look.title",
+    "out": "Appearance"
   },
   {
     "locale": "en",
-    "key": "twoFactor.offBody",
-    "out": "Your password alone is then enough to sign in again."
+    "key": "twoFactor.finish",
+    "out": "Done"
   },
   {
     "locale": "en",
@@ -1370,78 +1370,78 @@
   },
   {
     "locale": "de",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Nachrichten"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.cancel",
-    "out": "Abbrechen"
+    "key": "globalSettings.favorite.remove",
+    "out": "Aus Favoriten entfernen"
   },
   {
     "locale": "de",
-    "key": "hints.leak",
-    "out": "Wasser erkannt"
+    "key": "hints.empty",
+    "out": "Gerade weicht nichts ab."
   },
   {
     "locale": "de",
-    "key": "home.climate.lowerAria",
-    "out": "Sollwert senken"
+    "key": "home.chipmodals.weather.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.energy",
-    "out": "Energie auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.activity",
+    "out": "Aktivität auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "manage.devices.search",
-    "out": "Name oder ID suchen"
+    "key": "manage.devices.noRoom",
+    "out": "Ohne Raum"
   },
   {
     "locale": "de",
-    "key": "music.section.show.nowPlaying",
-    "out": "Wiedergabe einblenden"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Player auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "notify.person",
-    "out": "Person an der Kamera"
+    "key": "notify.live",
+    "out": "Live-Anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.sub",
-    "out": "Systemstatus"
+    "key": "nvr.hero.recording",
+    "out": "Aufnahme aktiv"
   },
   {
     "locale": "de",
-    "key": "nvr.talk.on",
-    "out": "Mikrofon an"
+    "key": "nvr.talk.micOff",
+    "out": "Mikrofon ist aus"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.on",
-    "out": "Zeitplan aktiv"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Wochentage"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hide.activity",
-    "out": "Aktivität ausblenden"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Heute genutzt"
   },
   {
     "locale": "de",
-    "key": "security.sensor.clear",
-    "out": "Frei"
+    "key": "security.section.showMobile.nvr",
+    "out": "Sentinel NVR auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.page.connections",
-    "out": "Verbindungen"
+    "key": "settings.look.title",
+    "out": "Erscheinungsbild"
   },
   {
     "locale": "de",
-    "key": "twoFactor.offBody",
-    "out": "Zum Anmelden reicht dann wieder dein Passwort allein."
+    "key": "twoFactor.finish",
+    "out": "Fertig"
   },
   {
     "locale": "de",
@@ -2699,78 +2699,78 @@
   },
   {
     "locale": "es",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Mensajes"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.cancel",
-    "out": "Cancelar"
+    "key": "globalSettings.favorite.remove",
+    "out": "Quitar de favoritos"
   },
   {
     "locale": "es",
-    "key": "hints.leak",
-    "out": "Agua detectada"
+    "key": "hints.empty",
+    "out": "Ahora mismo no hay nada fuera de lo normal."
   },
   {
     "locale": "es",
-    "key": "home.climate.lowerAria",
-    "out": "Bajar consigna"
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.energy",
-    "out": "Mostrar Energía en móvil"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostrar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "manage.devices.search",
-    "out": "Buscar nombre o ID"
+    "key": "manage.devices.noRoom",
+    "out": "Sin habitación"
   },
   {
     "locale": "es",
-    "key": "music.section.show.nowPlaying",
-    "out": "Mostrar Reproduciendo"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Ocultar Reproductores en móvil"
   },
   {
     "locale": "es",
-    "key": "notify.person",
-    "out": "Persona en la cámara"
+    "key": "notify.live",
+    "out": "Actividades en directo"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.sub",
-    "out": "Estado del sistema"
+    "key": "nvr.hero.recording",
+    "out": "Grabando"
   },
   {
     "locale": "es",
-    "key": "nvr.talk.on",
-    "out": "Micrófono activado"
+    "key": "nvr.talk.micOff",
+    "out": "El micrófono está desactivado"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.on",
-    "out": "Programación activa"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Días de la semana"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hide.activity",
-    "out": "Ocultar Actividad"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Usadas hoy"
   },
   {
     "locale": "es",
-    "key": "security.sensor.clear",
-    "out": "Despejado"
+    "key": "security.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR en el móvil"
   },
   {
     "locale": "es",
-    "key": "settings.page.connections",
-    "out": "Conexiones"
+    "key": "settings.look.title",
+    "out": "Aspecto"
   },
   {
     "locale": "es",
-    "key": "twoFactor.offBody",
-    "out": "Entonces volverá a bastar tu contraseña para iniciar sesión."
+    "key": "twoFactor.finish",
+    "out": "Listo"
   },
   {
     "locale": "es",
@@ -4028,78 +4028,78 @@
   },
   {
     "locale": "fr",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Messages"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.cancel",
-    "out": "Annuler"
+    "key": "globalSettings.favorite.remove",
+    "out": "Retirer des favoris"
   },
   {
     "locale": "fr",
-    "key": "hints.leak",
-    "out": "Fuite d’eau détectée"
+    "key": "hints.empty",
+    "out": "Rien d'inhabituel pour le moment."
   },
   {
     "locale": "fr",
-    "key": "home.climate.lowerAria",
-    "out": "Baisser la consigne"
+    "key": "home.chipmodals.weather.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.energy",
-    "out": "Afficher Énergie sur mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Afficher Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "manage.devices.search",
-    "out": "Rechercher un nom ou un ID"
+    "key": "manage.devices.noRoom",
+    "out": "Sans pièce"
   },
   {
     "locale": "fr",
-    "key": "music.section.show.nowPlaying",
-    "out": "Afficher Lecture en cours"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Masquer Lecteurs sur mobile"
   },
   {
     "locale": "fr",
-    "key": "notify.person",
-    "out": "Personne devant la caméra"
+    "key": "notify.live",
+    "out": "Activités en direct"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.sub",
-    "out": "État du système"
+    "key": "nvr.hero.recording",
+    "out": "Enregistrement"
   },
   {
     "locale": "fr",
-    "key": "nvr.talk.on",
-    "out": "Micro activé"
+    "key": "nvr.talk.micOff",
+    "out": "Le micro est désactivé"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.on",
-    "out": "Programmation active"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Jours de la semaine"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hide.activity",
-    "out": "Masquer Activité"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Utilisées aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.clear",
-    "out": "Libre"
+    "key": "security.section.showMobile.nvr",
+    "out": "Afficher Sentinel NVR sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.page.connections",
-    "out": "Connexions"
+    "key": "settings.look.title",
+    "out": "Apparence"
   },
   {
     "locale": "fr",
-    "key": "twoFactor.offBody",
-    "out": "Votre mot de passe seul suffira de nouveau pour vous connecter."
+    "key": "twoFactor.finish",
+    "out": "Terminé"
   },
   {
     "locale": "fr",
@@ -5357,78 +5357,78 @@
   },
   {
     "locale": "it",
-    "key": "glas.more.system.healthy",
-    "out": "Normale"
+    "key": "glas.messages.title",
+    "out": "Messaggi"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.cancel",
-    "out": "Annulla"
+    "key": "globalSettings.favorite.remove",
+    "out": "Rimuovi dai preferiti"
   },
   {
     "locale": "it",
-    "key": "hints.leak",
-    "out": "Acqua rilevata"
+    "key": "hints.empty",
+    "out": "Al momento non c’è nulla fuori dal normale."
   },
   {
     "locale": "it",
-    "key": "home.climate.lowerAria",
-    "out": "Abbassa il setpoint"
+    "key": "home.chipmodals.weather.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.energy",
-    "out": "Mostra Energia su mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostra Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "manage.devices.search",
-    "out": "Cerca nome o ID"
+    "key": "manage.devices.noRoom",
+    "out": "Senza stanza"
   },
   {
     "locale": "it",
-    "key": "music.section.show.nowPlaying",
-    "out": "Mostra In riproduzione"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Nascondi Lettori su mobile"
   },
   {
     "locale": "it",
-    "key": "notify.person",
-    "out": "Persona davanti alla telecamera"
+    "key": "notify.live",
+    "out": "Attività in tempo reale"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.sub",
-    "out": "Stato del sistema"
+    "key": "nvr.hero.recording",
+    "out": "Registrazione"
   },
   {
     "locale": "it",
-    "key": "nvr.talk.on",
-    "out": "Microfono attivo"
+    "key": "nvr.talk.micOff",
+    "out": "Il microfono è disattivato"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.on",
-    "out": "Pianificazione attiva"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Giorni della settimana"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hide.activity",
-    "out": "Nascondi Attività"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Usate oggi"
   },
   {
     "locale": "it",
-    "key": "security.sensor.clear",
-    "out": "Libero"
+    "key": "security.section.showMobile.nvr",
+    "out": "Mostra Sentinel NVR su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.page.connections",
-    "out": "Connessioni"
+    "key": "settings.look.title",
+    "out": "Aspetto"
   },
   {
     "locale": "it",
-    "key": "twoFactor.offBody",
-    "out": "Per accedere basterà di nuovo solo la password."
+    "key": "twoFactor.finish",
+    "out": "Fine"
   },
   {
     "locale": "it",
@@ -6686,78 +6686,78 @@
   },
   {
     "locale": "pt",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Mensagens"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.cancel",
-    "out": "Cancelar"
+    "key": "globalSettings.favorite.remove",
+    "out": "Remover dos favoritos"
   },
   {
     "locale": "pt",
-    "key": "hints.leak",
-    "out": "Água detetada"
+    "key": "hints.empty",
+    "out": "De momento não há nada fora do normal."
   },
   {
     "locale": "pt",
-    "key": "home.climate.lowerAria",
-    "out": "Baixar o valor definido"
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.energy",
-    "out": "Mostrar Energia em dispositivos móveis"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostrar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "manage.devices.search",
-    "out": "Procurar nome ou ID"
+    "key": "manage.devices.noRoom",
+    "out": "Sem divisão"
   },
   {
     "locale": "pt",
-    "key": "music.section.show.nowPlaying",
-    "out": "Mostrar A reproduzir"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Ocultar Leitores em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "notify.person",
-    "out": "Pessoa na câmara"
+    "key": "notify.live",
+    "out": "Atividades em direto"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.sub",
-    "out": "Estado do sistema"
+    "key": "nvr.hero.recording",
+    "out": "A gravar"
   },
   {
     "locale": "pt",
-    "key": "nvr.talk.on",
-    "out": "Microfone ligado"
+    "key": "nvr.talk.micOff",
+    "out": "O microfone está desligado"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.on",
-    "out": "Agendamento ativo"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Dias da semana"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hide.activity",
-    "out": "Ocultar Atividade"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Usadas hoje"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.clear",
-    "out": "Livre"
+    "key": "security.section.showMobile.nvr",
+    "out": "Mostrar Sentinel NVR no telemóvel"
   },
   {
     "locale": "pt",
-    "key": "settings.page.connections",
-    "out": "Ligações"
+    "key": "settings.look.title",
+    "out": "Aspeto"
   },
   {
     "locale": "pt",
-    "key": "twoFactor.offBody",
-    "out": "Para iniciar sessão volta a bastar a palavra-passe."
+    "key": "twoFactor.finish",
+    "out": "Concluído"
   },
   {
     "locale": "pt",
@@ -8015,78 +8015,78 @@
   },
   {
     "locale": "sv",
-    "key": "glas.more.system.healthy",
-    "out": "Normalt"
+    "key": "glas.messages.title",
+    "out": "Meddelanden"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.cancel",
-    "out": "Avbryt"
+    "key": "globalSettings.favorite.remove",
+    "out": "Ta bort från favoriter"
   },
   {
     "locale": "sv",
-    "key": "hints.leak",
-    "out": "Vatten upptäckt"
+    "key": "hints.empty",
+    "out": "Just nu är allt som vanligt."
   },
   {
     "locale": "sv",
-    "key": "home.climate.lowerAria",
-    "out": "Sänk börvärde"
+    "key": "home.chipmodals.weather.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.energy",
-    "out": "Visa Energi på mobil"
+    "key": "home.section.showMobile.activity",
+    "out": "Visa Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "manage.devices.search",
-    "out": "Sök namn eller ID"
+    "key": "manage.devices.noRoom",
+    "out": "Utan rum"
   },
   {
     "locale": "sv",
-    "key": "music.section.show.nowPlaying",
-    "out": "Visa Nu spelas"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Dölj Spelare på mobil"
   },
   {
     "locale": "sv",
-    "key": "notify.person",
-    "out": "Person vid kameran"
+    "key": "notify.live",
+    "out": "Liveaktiviteter"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.sub",
-    "out": "Systemstatus"
+    "key": "nvr.hero.recording",
+    "out": "Spelar in"
   },
   {
     "locale": "sv",
-    "key": "nvr.talk.on",
-    "out": "Mikrofonen på"
+    "key": "nvr.talk.micOff",
+    "out": "Mikrofonen är av"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.on",
-    "out": "Schema på"
+    "key": "pool.schedule.editor.weekdays",
+    "out": "Veckodagar"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hide.activity",
-    "out": "Dölj Aktivitet"
+    "key": "scenes.hero.statUsedToday",
+    "out": "Använda idag"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.clear",
-    "out": "Fri"
+    "key": "security.section.showMobile.nvr",
+    "out": "Visa Sentinel NVR på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.page.connections",
-    "out": "Anslutningar"
+    "key": "settings.look.title",
+    "out": "Utseende"
   },
   {
     "locale": "sv",
-    "key": "twoFactor.offBody",
-    "out": "Då räcker det med lösenordet igen för att logga in."
+    "key": "twoFactor.finish",
+    "out": "Klar"
   },
   {
     "locale": "sv",

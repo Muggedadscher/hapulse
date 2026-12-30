@@ -84,12 +84,34 @@ final class PushCenter: NSObject {
     func service(_ session: HomeSession) -> (any PushService)? {
         guard let app else { return nil }
         if app.isDemo {
-            if demo == nil { demo = DemoPush() }
+            if demo == nil { demo = DemoPush(locale: localizer.locale) }
             return demo
         }
         guard let origin = origin(session), let base = PushHTTP.base(origin: origin) else { return nil }
         let client = session.client
         return PushHTTP(base: base, token: { try await client.accessToken() })
+    }
+
+    /// Whose choices and messages the service has for this session.
+    private func owner(_ session: HomeSession) -> String {
+        guard let app else { return "" }
+        return app.isDemo ? "demo" : "\(app.address?.absoluteString ?? "")|\(session.user?.id ?? "")"
+    }
+
+    func load(_ session: HomeSession) async { await store.load(service(session), owner: owner(session)) }
+
+    // MARK: the messages
+
+    /// What the house assistant has passed on to this person, newest first.
+    func messages(_ session: HomeSession) -> [Push.Message] { store.owner == owner(session) ? store.messages : [] }
+
+    func markRead(_ shown: Set<String>, _ session: HomeSession) {
+        guard store.owner == owner(session) else { return }
+        store.markRead(service(session), shown)
+    }
+
+    func delete(_ message: Push.Message, _ session: HomeSession) {
+        Task { if await !store.delete(service(session), message.id) { session.notify("glas.messages.deleteFailed") } }
     }
 
     /// HAPulse's address, found as the assistant's is.
@@ -111,7 +133,7 @@ final class PushCenter: NSObject {
     func follow(_ session: HomeSession) async {
         guard session.loaded, let app else { return }
         let service = service(session)
-        await store.load(service)
+        await load(session)
         await refresh()
         guard let service, store.phase == .ready else { return }
         app.beforeSignOut = { [weak self] in
@@ -286,9 +308,16 @@ final class PushCenter: NSObject {
     func show(_ kind: PushNote.Kind, _ home: PushSample.Home, after seconds: TimeInterval) async -> Bool {
         if permission == .unasked || scene { await ask() }
         let allowed = await Self.settings().permission
-        guard allowed == .allowed || allowed == .quiet, let sample = PushSample.make(kind, home, prefs: store.prefs, now: Date().addingTimeInterval(seconds), localizer) else { return false }
+        guard allowed == .allowed || allowed == .quiet,
+              let sample = kind == .message ? oldestMessage : PushSample.make(kind, home, prefs: store.prefs, now: Date().addingTimeInterval(seconds), localizer)
+        else { return false }
         await post(sample, after: seconds)
         return true
+    }
+
+    /// The demo's message that a tap has to look for: it is behind "Alle N anzeigen".
+    private var oldestMessage: PushSample? {
+        store.messages.last.map { .init(title: $0.from, body: $0.text, note: PushNote(kind: .message, id: $0.id, at: $0.at), level: .active) }
     }
 
     private func answeredSample(_ note: PushNote, title: String, _ action: PushAction) async {
@@ -372,6 +401,8 @@ extension PushCenter: UNUserNotificationCenterDelegate {
     }
 
     private func presentation(_ note: PushNote?) -> UNNotificationPresentationOptions {
+        // the dot at the avatar, and the list if it is open
+        if note?.kind == .message, let session = app?.session { Task { await load(session) } }
         if let note, note.kind == .ring, note.done != true, !PushSample.isSample(note), case .connected? = app?.session?.status { return [.list] }
         return [.banner, .list, .sound]
     }

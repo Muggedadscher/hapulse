@@ -337,8 +337,9 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The avatar menu (German, light and dark): the avatar at the top right opens "Benachrichtigungen" and
-    /// "Einstellungen"; "Benachrichtigungen" opens the sheet, where × and "Alle verwerfen" dismiss (demo home) down
-    /// to the empty state; "Einstellungen" opens the settings. On iPhone and iPad.
+    /// "Einstellungen"; "Benachrichtigungen" opens the sheet, where × and "Alle verwerfen" dismiss (demo home) and leave the
+    /// messages, which count as read once the sheet was closed and go one by one down to the empty state;
+    /// "Einstellungen" opens the settings. On iPhone and iPad.
     @MainActor
     func testAvatarMenu() throws {
         for scheme in ["light", "dark"] {
@@ -357,7 +358,11 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "avatar-menu-de-\(scheme)")
             notifications.tap()
             XCTAssertTrue(any["hp.scene.notifications"].waitForExistence(timeout: 10), "notifications sheet did not open")
-            // × dismisses one row, "Alle verwerfen" the rest; then the empty state, and the avatar loses its dot
+            // the newest three of the messages, one of them unread
+            let messages = app.buttons.matching(identifier: "hp.message.delete")
+            XCTAssertTrue(messages.firstMatch.waitForExistence(timeout: 10), "no messages")
+            XCTAssertEqual(messages.count, 3, "not the newest three messages")
+            // × dismisses one row, "Alle verwerfen" the rest, but no message; then the avatar loses its dot
             let rows = app.buttons.matching(identifier: "hp.notification.dismiss")
             XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "no notification rows")
             let before = rows.count
@@ -365,14 +370,32 @@ final class ScreenshotTests: XCTestCase {
             rows.firstMatch.tap()
             XCTAssertTrue(waitFor { rows.count == before - 1 }, "× did not dismiss exactly one notification")
             app.buttons["hp.notifications.dismissAll"].firstMatch.tap()
-            XCTAssertTrue(any["hp.notifications.empty"].waitForExistence(timeout: 10), "empty state missing after Alle verwerfen")
-            XCTAssertEqual(rows.count, 0, "rows left after Alle verwerfen")
+            XCTAssertTrue(waitFor { rows.count == 0 }, "rows left after Alle verwerfen")
+            XCTAssertEqual(messages.count, 3, "Alle verwerfen took messages")
+            settle()
+            try save(app, "notifications-messages-de-\(scheme)")
+            let close = app.buttons.matching(NSPredicate(format: "label == %@", "Schließen")).firstMatch
+            close.tap()
+            XCTAssertTrue(waitFor { !any["hp.scene.notifications"].exists }, "sheet did not close")
+            XCTAssertTrue(waitFor { !avatar.label.contains("Benachrichtigung") }, "avatar still announces notifications: \(avatar.label)")
+            try save(app, "avatar-none-de-\(scheme)")
+            // read messages stay until they are deleted
+            avatar.tap()
+            XCTAssertTrue(notifications.waitForExistence(timeout: 10), "menu item Benachrichtigungen missing")
+            notifications.tap()
+            let all = app.buttons["hp.messages.all"].firstMatch
+            XCTAssertTrue(all.waitForExistence(timeout: 10), "no \"Alle 4 anzeigen\"")
+            all.tap()
+            XCTAssertTrue(waitFor { messages.count == 4 && !all.exists }, "not all messages")
+            for left in stride(from: 3, through: 0, by: -1) {
+                messages.firstMatch.tap()
+                XCTAssertTrue(waitFor { messages.count == left }, "× did not delete exactly one message")
+            }
+            XCTAssertTrue(any["hp.notifications.empty"].waitForExistence(timeout: 10), "empty state missing without messages")
             settle()
             try save(app, "notifications-empty-de-\(scheme)")
-            app.buttons.matching(NSPredicate(format: "label == %@", "Schließen")).firstMatch.tap()
+            close.tap()
             XCTAssertTrue(waitFor { !any["hp.scene.notifications"].exists }, "sheet did not close")
-            XCTAssertFalse(avatar.label.contains("Benachrichtigung"), "avatar still announces notifications: \(avatar.label)")
-            try save(app, "avatar-none-de-\(scheme)")
             // "Einstellungen" in the menu opens the settings page
             avatar.tap()
             let settings = app.buttons["hp.avatar.settings"].firstMatch
@@ -4620,6 +4643,32 @@ final class ScreenshotTests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    /// A tap on the notification of a message opens the notifications at that message, also at an old one that is behind
+    /// "Alle 4 anzeigen", from any page.
+    @MainActor
+    func testMessageNotification() throws {
+        let app = XCUIApplication()
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.launchArguments = ["-hp-scene", "scenes", "-hp-locale", "de", "-hp-scheme", "light", "-hp-notify", "message"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(app.buttons["hp.avatar"].firstMatch.waitForExistence(timeout: 20), "the page did not appear")
+        let question = board.alerts.firstMatch
+        if question.waitForExistence(timeout: 4) { question.buttons.element(boundBy: question.buttons.count - 1).tap() }
+        XCUIDevice.shared.press(.home)
+        let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", "Bob")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification")
+        banner.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "the app did not open")
+        XCTAssertTrue(any["hp.scene.notifications"].firstMatch.waitForExistence(timeout: 10), "the notifications did not open")
+        let message = any.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "hp.message", "Licht im Flur")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 10), "the message is not in the list")
+        XCTAssertTrue(waitFor { message.isHittable }, "the message is not in sight")
+        settle()
+        try save(app, "notification-message-opened-de-light")
+        app.terminate()
     }
 
     /// The cards for the oven and the garage door: in the Dynamic Island (iPhone), held, and on the Lock Screen, which lies

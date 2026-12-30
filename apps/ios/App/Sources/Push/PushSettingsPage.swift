@@ -30,7 +30,7 @@ struct PushSettingsPage: View {
             }
         }
         .hpAnimation(HPMotion.smooth, value: center.permission)
-        .task { await center.store.load(center.service(session)) }
+        .task { await center.load(session) }
         .navigationDestination(isPresented: $ring) {
             PushRingPage().pageTitle(l.t("notify.ring"), pushed: true).hpPageToolbar()
         }
@@ -48,7 +48,7 @@ struct PushSettingsPage: View {
             }
         } else if failed {
             PushStateCard(icon: "lucide.circle-alert", title: l.t("notify.failed.title"), note: l.t("notify.failed.note"), button: l.t("notify.retry"), busy: busy) {
-                run { await center.store.load(center.service(session)) }
+                run { await center.load(session) }
             }
         } else if center.permission == .unasked {
             PushStateCard(icon: "lucide.bell-ring", title: l.t("notify.unasked.title"), note: l.t("notify.unasked.note"), button: l.t("notify.unasked.allow"), busy: busy) {
