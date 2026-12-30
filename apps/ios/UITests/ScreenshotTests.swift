@@ -4676,13 +4676,18 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// The notifications themselves, shown by the demo home (draft pictures 1 and 2): the banner on the home screen, held
-    /// for the large view with its buttons, and "Öffnen", which leads into the ring window.
+    /// for the large view with its buttons (iPad: pulled down), and "Öffnen", which leads into the ring window.
     @MainActor
     func testNotifications() throws {
         let app = XCUIApplication()
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
-                                      ("smoke", "Rauch", "Ich kümmere mich")] {
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        func note(_ title: String) -> XCUIElement {
+            board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
+        }
+        func pull(_ from: XCUICoordinate) { from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350))) }
+        /// Starts the app, which hands the notification over, and leaves it for the home screen.
+        func send(_ kind: String, first: Bool) {
             app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-nvr", "busy", "-hp-notify", kind]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
@@ -4690,22 +4695,37 @@ final class ScreenshotTests: XCTestCase {
             // time until the app has handed the notification over: it comes 6 s later, and as a banner of iOS only if the
             // app is not in front.
             let question = board.alerts.firstMatch
-            if kind != "ring" {
+            if !first {
                 Thread.sleep(forTimeInterval: 3)
             } else if question.waitForExistence(timeout: 4) {
                 question.buttons.element(boundBy: question.buttons.count - 1).tap()
             }
             XCUIDevice.shared.press(.home)
-            let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
+        }
+
+        // Right after the iPad simulator has started, iOS is so slow with its first notification that the banner was gone
+        // before the finger came. One goes ahead and is not judged; each of the four below has to work at once.
+        if pad {
+            send("ring", first: true)
+            if note("Haustür").waitForExistence(timeout: 15) {
+                // a place on the screen: the banner may be gone by now
+                pull(board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)))
+                _ = board.buttons["Öffnen"].firstMatch.waitForExistence(timeout: 10)
+            }
+            app.terminate()
+        }
+        for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
+                                      ("smoke", "Rauch", "Ich kümmere mich")] {
+            send(kind, first: kind == "ring")
+            let banner = note(title)
             XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification for \(kind)")
             Thread.sleep(forTimeInterval: 0.8) // it fades in
             try save(app, "notification-\(kind)-de-light")
-            banner.press(forDuration: 2)
             let action = board.buttons[button].firstMatch
-            // on the iPad holding did not open it: pulled down it does
-            if !action.waitForExistence(timeout: 1.5), banner.exists {
-                let from = banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350)))
+            // on the iPad holding never opened it, pulling does: at once, because the banner goes after some 5 s
+            if !pad { banner.press(forDuration: 2) }
+            if pad || (!action.waitForExistence(timeout: 1.5) && banner.exists) {
+                pull(banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
             }
             XCTAssertTrue(action.waitForExistence(timeout: 10), "\(kind) has no \"\(button)\"")
             settle(5)
