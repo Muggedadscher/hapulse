@@ -37,7 +37,7 @@
 //   Since 2026-12-17 the app is always Glas: no check compares with Klassisch any more. --only runs some blocks (e.g.
 //   sheetsDrag, gesturesInspector, homeHints, pagesSwitches, nvrImmersive) or a part of one (pagesKeep:devices); a name
 //   that does not exist lists all of them. --jobs: how many run at the same time, each as a process of its own (default:
-//   one per processor; 1 = one after the other in one browser); what measures times runs afterwards and alone. stderr
+//   three for two processors, as they mostly wait; 1 = one after the other in one browser); what measures times runs afterwards and alone. stderr
 //   says what is done, stdout gets the result of all as one JSON (glas-checks-blocks.cjs). --no-media: without ffmpeg (VP9) the NVR checks are skipped and reported instead of
 //   failing the run. --engine webkit (Playwright's WebKit, Etappe 7 K112): the blocks that need CDP (touch drags, safe
 //   areas, forced hover, frame times) are skipped and listed in `skippedNoCdp`, never counted as green.
@@ -1574,7 +1574,7 @@ async function checks() {
   const found = [];
   for (const [, run] of parts) await run(null, '', {}, { list: found });
   const units = unitsOf(found, only);
-  const jobs = Number(arg('jobs', String(os.availableParallelism())));
+  const jobs = Number(arg('jobs', String(Math.ceil(os.availableParallelism() * 1.5))));
   if (!(jobs >= 1)) throw new Error('--jobs: a number from 1');
   const { srv, url } = await baseUrl(3);
   let ok = true;
