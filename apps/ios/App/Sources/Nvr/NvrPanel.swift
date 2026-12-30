@@ -243,7 +243,7 @@ struct NvrPanel: View {
 
     private func arrow(_ symbol: String, _ label: String, _ id: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
+            Image(systemName: symbol).hpSymbolFont(14, weight: .semibold).frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(NvrControlStyle())
         .accessibilityLabel(label)

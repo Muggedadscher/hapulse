@@ -170,6 +170,7 @@ private struct SecurityTafelCard: View {
     let tafel: SecurityPage.Tafel
     let people: [HAEntity]
     let base: URL?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HPCard {
@@ -188,7 +189,7 @@ private struct SecurityTafelCard: View {
             HPIcon(tafel.icon, size: 28, strokeWidth: 1.75)
                 .hpSymbolFade(tafel.icon)
                 .foregroundStyle(tafel.tone.ink)
-                .frame(width: 56, height: 56)
+                .hpSymbolFrame(56)
                 .background(tafel.tone.soft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -214,7 +215,8 @@ private struct SecurityTafelCard: View {
                 }
             }
             if let text = tafel.peopleText {
-                Text(verbatim: text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2)).lineLimit(1)
+                Text(verbatim: text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     .hpCounting(text)
             }
         }
@@ -234,16 +236,17 @@ private struct SecurityTafelCard: View {
                     .opacity(f.home ? 1 : 0.5)
             }
         }
-        .frame(width: 32, height: 32)
+        .hpSymbolFrame(32)
         .overlay(Circle().stroke(.glas(.card), lineWidth: 2))
         .hpStateFade(f.home)
         .accessibilityLabel(Text(verbatim: f.label))
     }
 
-    /// two columns (three on a wide card); an odd last one takes the row
+    /// two columns, one with the accessibility text sizes; an odd last one takes the row
     private var figures: some View {
         let items = tafel.figures
-        let rows = stride(from: 0, to: items.count, by: 2).map { Array(items[$0..<min($0 + 2, items.count)]) }
+        let perRow = typeSize.isAccessibilitySize ? 1 : 2
+        let rows = stride(from: 0, to: items.count, by: perRow).map { Array(items[$0..<min($0 + perRow, items.count)]) }
         return VStack(spacing: 0) {
             ForEach(rows.indices, id: \.self) { r in
                 HStack(spacing: 0) {
@@ -412,7 +415,7 @@ private struct SecuritySensorCard: View {
             HPIcon(icon, size: 18, strokeWidth: 1.75)
                 .hpSymbolFade(icon)
                 .foregroundStyle(ink)
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(soft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {

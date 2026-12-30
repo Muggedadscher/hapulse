@@ -75,7 +75,7 @@ public struct HPSceneCircle: View {
                 .hpSymbolFade(icon)
                 .foregroundStyle(.glas(isActive ? tone.glyph : tone.ink))
         }
-        .frame(width: size, height: size)
+        .hpSymbolFrame(size)
         .keyframeAnimator(initialValue: Sweep(), trigger: taps) { circle, sweep in
             circle
                 .scaleEffect(sweep.scale)
@@ -84,7 +84,7 @@ public struct HPSceneCircle: View {
                         .stroke(.glas(tone.full), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .opacity(isActive ? 1 : sweep.opacity)
-                        .frame(width: ring, height: ring)
+                        .padding((size - ring) / 2) // around the circle, also around a grown one
                 }
         } keyframes: { _ in
             KeyframeTrack(\.trim) {

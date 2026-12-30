@@ -200,6 +200,8 @@ private struct BatteryRow: View {
                         HPWordText(battery.name, style: .body, lineLimit: 4, smallest: typeSize.isAccessibilitySize ? 0.5 : 0.8).foregroundStyle(.glas(.label))
                         if let drop {
                             Text(verbatim: drop.text(l)).hpText(.footnote).foregroundStyle(.glas(.orangeInk))
+                                // with large text on a second line instead of cut off
+                                .fixedSize(horizontal: false, vertical: true)
                         } else if let room = battery.room {
                             Text(verbatim: room).hpText(.footnote).foregroundStyle(.glas(.label2))
                         }

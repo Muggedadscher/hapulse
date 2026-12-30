@@ -54,7 +54,7 @@ struct ConnectionDetail: View {
         return HPCard {
             HStack(spacing: 14) {
                 HPIcon(part.icon, size: 26, strokeWidth: 1.8).foregroundStyle(.glas(.label))
-                    .frame(width: 56, height: 56)
+                    .hpSymbolFrame(56)
                     .background(.glas(.fill), in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name(state, l)).hpText(.footnote).foregroundStyle(.glas(.label2))

@@ -77,6 +77,7 @@ struct ProposalCard: View {
                     HStack(spacing: 10) {
                         Button(l.t("assistant.proposal.reject")) { onDecide(false) }
                             .buttonStyle(.bordered)
+                            .foregroundStyle(.glas(.label)) // the tint on its own soft fill is below 4.5:1
                             .accessibilityIdentifier("hp.assistant.proposal.reject")
                         Button(l.t("assistant.proposal.approve")) { onDecide(true) }
                             .buttonStyle(.borderedProminent)

@@ -287,7 +287,7 @@ private struct WeatherDays: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: large ? nil : dayWidth, alignment: .leading)
             HPIcon("lucide." + Weather.icon(d.condition), size: 21, strokeWidth: 1.75)
-                .foregroundStyle(.glas(wet ? .blueInk : .label2)).frame(width: 24)
+                .foregroundStyle(.glas(wet ? .blueInk : .label2)).hpSymbolFrame(width: 24)
             if large {
                 Spacer(minLength: 4)
             } else {

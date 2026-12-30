@@ -84,7 +84,7 @@ private struct DangerCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            HPIcon(icon, size: 26, strokeWidth: 2)
+            HPIcon(icon, size: 26, strokeWidth: 2).hpSymbolsFixed()
                 .foregroundStyle(.white)
                 .frame(width: 52, height: 52)
                 .background(.glas(.red), in: Circle())
@@ -152,7 +152,7 @@ private struct RainCard: View {
                 VStack(spacing: 6) {
                     ForEach(Array(windows.enumerated()), id: \.offset) { _, name in
                         HStack(spacing: 10) {
-                            HPIcon("lucide.grid-2x2", size: 18, strokeWidth: 1.9).foregroundStyle(.glas(.label)).accessibilityHidden(true)
+                            HPIcon("lucide.grid-2x2", size: 18, strokeWidth: 1.9).hpSymbolsFixed().foregroundStyle(.glas(.label)).accessibilityHidden(true)
                             Text(name).foregroundStyle(.glas(.label2))
                             Spacer(minLength: 8)
                             Text(l.t("notify.view.open")).fontWeight(.semibold).foregroundStyle(.glas(.label))

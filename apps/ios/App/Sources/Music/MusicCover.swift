@@ -104,7 +104,7 @@ struct MusicCover: View {
                     .id(ObjectIdentifier(art))
                     .transition(.opacity)
             } else {
-                HPIcon(icon, size: iconSize, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
+                HPIcon(icon, size: iconSize, strokeWidth: 1.75).hpSymbolsFixed().foregroundStyle(.glas(.label2))
             }
         }
         .hpAnimation(.easeInOut(duration: 0.35), value: art.map(ObjectIdentifier.init))

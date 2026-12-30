@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A day from 0 to 24 o'clock with its periods (web `HeatingDayBar`): 12 high `fill` capsule, the periods in the tone's
-/// colour, a mark for now, hours below. The thin one (6, no marks) stands under the times of a group of days.
+/// colour, a mark for now, hours below (only first and last with the accessibility text sizes). The thin one (6, no marks) stands under the times of a group of days.
 public struct HPDayBar: View {
     let periods: [ClosedRange<Int>]
     let now: Int?
@@ -28,6 +28,8 @@ public struct HPDayBar: View {
         self.label = label
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
         VStack(spacing: 6) {
             GeometryReader { geo in
@@ -53,7 +55,7 @@ public struct HPDayBar: View {
             .frame(height: thin && now == nil ? 6 : 12)
             if let lastTick {
                 HStack(spacing: 0) {
-                    ForEach(["0", "6", "12", "18"], id: \.self) { t in
+                    ForEach(typeSize.isAccessibilitySize ? ["0"] : ["0", "6", "12", "18"], id: \.self) { t in
                         Text(t).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }

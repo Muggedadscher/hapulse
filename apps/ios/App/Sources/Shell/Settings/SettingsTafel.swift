@@ -13,6 +13,7 @@ struct SettingsTafelCard: View {
     @Environment(AppController.self) private var app
     @Environment(HomeSession.self) private var session
     @State private var copied = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let l = model.localizer
@@ -24,10 +25,16 @@ struct SettingsTafelCard: View {
                     .accessibilityIdentifier("hp.settings.account")
                     .accessibilityHint(l.t("settings.page.account"))
                 VStack(spacing: 0) {
-                    HStack(spacing: 0) {
+                    // one below the other with the accessibility text sizes, else the words break inside
+                    let stacked = typeSize.isAccessibilitySize
+                    let layout = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+                    layout {
                         figure(l.t("nav.rooms"), icon: "lucide.layout-grid", value: session.rooms.count, l)
                         figure(l.t("nav.devices"), icon: "lucide.cpu", value: session.deviceCount, l)
-                            .overlay(alignment: .leading) { Rectangle().fill(.glas(.sep)).frame(width: 0.5) }
+                            .overlay(alignment: stacked ? .top : .leading) {
+                                Rectangle().fill(.glas(.sep)).frame(width: stacked ? nil : 0.5, height: stacked ? 0.5 : nil)
+                                    .padding(.leading, stacked ? 12 : 0)
+                            }
                     }
                     versionCell(l)
                         .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5).padding(.leading, 12) }
@@ -46,20 +53,29 @@ struct SettingsTafelCard: View {
         let demo = app.isDemo
         let avatar = session.user.map { UserAvatar.make(user: $0, entities: session.entities.domain("person"), base: app.address) }
         let name = demo ? l.t("settings.connection.demoUser") : (avatar?.name ?? "Home Assistant")
+        // the texts below the picture with the accessibility text sizes, over the full width
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
         return HStack(spacing: 14) {
-            HPAvatar(initial: demo ? UserAvatar.initial(of: name) : (avatar?.initial ?? UserAvatar.initial(of: name)),
-                     picture: demo ? nil : avatar?.picture, size: 56)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(l.t(session.isAdmin ? "settings.tafel.asAdmin" : "settings.tafel.asUser"))
-                    .hpText(.footnote).foregroundStyle(.glas(.label2))
-                Text(name).hpText(.title3, weight: .bold).foregroundStyle(.glas(.label))
-                HStack(spacing: 6) {
-                    StatusDot(tone: dotTone, breathes: isConnected)
-                    Text(verbatim: "\(homeName(l)) · \(stateWord(l))").hpText(.subhead).foregroundStyle(.glas(.label2))
+            layout {
+                HPAvatar(initial: demo ? UserAvatar.initial(of: name) : (avatar?.initial ?? UserAvatar.initial(of: name)),
+                         picture: demo ? nil : avatar?.picture, size: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(l.t(session.isAdmin ? "settings.tafel.asAdmin" : "settings.tafel.asUser"))
+                        .hpText(.footnote).foregroundStyle(.glas(.label2))
+                    if stacked {
+                        HPWordText(name, style: .title3, weight: .bold, lineLimit: 4, smallest: 0.5).foregroundStyle(.glas(.label))
+                    } else {
+                        Text(name).hpText(.title3, weight: .bold).foregroundStyle(.glas(.label))
+                    }
+                    HStack(spacing: 6) {
+                        StatusDot(tone: dotTone, breathes: isConnected)
+                        Text(verbatim: "\(homeName(l)) · \(stateWord(l))").hpText(.subhead).foregroundStyle(.glas(.label2))
+                    }
                 }
             }
             Spacer(minLength: 8)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+            Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
         }
         .padding(8)
         .background(chosen ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.clear),
@@ -150,7 +166,7 @@ struct SettingsTafelCard: View {
                     Text(l.t("settings.version.copied")).hpText(.subhead).foregroundStyle(.glas(.label2))
                         .transition(.opacity)
                 }
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.glas(.label3))
+                Image(systemName: "chevron.right").hpSymbolFont(13, weight: .semibold).foregroundStyle(.glas(.label3))
             }
             .padding(.leading, 12)
             .padding(.vertical, 10)

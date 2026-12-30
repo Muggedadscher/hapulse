@@ -27,11 +27,14 @@ public struct IconShape: Shape {
 }
 
 /// An icon as in the web: Lucide outlines with the stroke width the web uses at that place (`strokeWidth={1.75}` …),
-/// MDI filled. Colour from `foregroundStyle`.
+/// MDI filled. Colour from `foregroundStyle`. Grows with large text (`hpSymbolFrame` around it, else on its own).
 public struct HPIcon: View {
     let name: String
     let size: CGFloat
     let strokeWidth: CGFloat
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 100
+    @Environment(\.hpSymbolFactor) private var factor
+    @Environment(\.hpSymbolsFixed) private var fixed
 
     /// - Parameters:
     ///   - name: `lucide.<name>` or `mdi.<mdiName>` (listed in apps/ios/icons.json)
@@ -44,6 +47,7 @@ public struct HPIcon: View {
 
     public var body: some View {
         let shape = IconShape(name)
+        let size = HPSymbolSize.of(size, unit: unit, factor: factor, fixed: fixed)
         Group {
             if IconLibrary.icon(name)?.kind == .fill {
                 shape.fill(.foreground)

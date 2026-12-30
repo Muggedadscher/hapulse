@@ -108,7 +108,7 @@ struct MusicPlayers: View {
                     if gone > 0 {
                         Button(action: openUnreachable) {
                             HStack(spacing: 14) {
-                                HPIcon("lucide.unplug", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 44)
+                                HPIcon("lucide.unplug", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(width: 44)
                                 Text(l.t("music.state.unreachable")).hpText(.body).foregroundStyle(.glas(.label))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(verbatim: l.number(Double(gone), maxDecimals: 0)).hpText(.body).foregroundStyle(.glas(.label2))
@@ -281,7 +281,7 @@ struct MusicPlaceSheet: View {
     private func plainRow(_ s: Music.Speaker, trailing: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                HPIcon(look.icon(s), size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).frame(width: 22)
+                HPIcon(look.icon(s), size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(width: 22)
                 Text(verbatim: s.name).hpText(.body).foregroundStyle(.glas(.label)).multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HPIcon(trailing, size: 18, strokeWidth: 2).foregroundStyle(.glas(.label2))
@@ -307,7 +307,7 @@ private struct MusicCheck: View {
             Circle().fill(.accentPart(.accentInk)).opacity(on ? 1 : 0)
             HPIcon("lucide.check", size: 15, strokeWidth: 3).foregroundStyle(.accentPart(.onAccentInk)).opacity(on ? 1 : 0)
         }
-        .frame(width: 26, height: 26)
+        .hpSymbolFrame(26)
         .hpAnimation(HPMotion.snappy, value: on)
         .accessibilityHidden(true)
     }

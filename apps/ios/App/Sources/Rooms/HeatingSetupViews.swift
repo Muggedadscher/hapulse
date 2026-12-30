@@ -31,7 +31,7 @@ struct HeatingSetupCard: View {
         HPCard {
             HStack(alignment: .top, spacing: 12) {
                 HPIcon("lucide.calendar-clock", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2))
-                    .frame(width: 36, height: 36)
+                    .hpSymbolFrame(36)
                     .background(.glas(.fill), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -256,7 +256,7 @@ struct HeatingSetupSheet: View {
                     Circle().fill(.accentPart(.accentInk)).scaleEffect(on ? 1 : 0.4).opacity(on ? 1 : 0)
                     HPIcon("lucide.check", size: 14, strokeWidth: 3).foregroundStyle(.accentPart(.onAccentInk)).opacity(on ? 1 : 0)
                 }
-                .frame(width: 24, height: 24)
+                .hpSymbolFrame(24)
                 .hpAnimation(HPMotion.snappy, value: on)
             }
             .contentShape(Rectangle())
@@ -332,7 +332,7 @@ struct HeatingSetupSheet: View {
                 case .waiting: Circle().fill(.glas(.fill))
                 }
             }
-            .frame(width: 26, height: 26)
+            .hpSymbolFrame(26)
             .id(look)
             .transition(.scale(scale: 0.5).combined(with: .opacity))
             .accessibilityHidden(true)
@@ -433,7 +433,7 @@ struct HeatingSetupSheet: View {
         let text = HeatingText(l)
         VStack(spacing: 3) {
             HPIcon("lucide.check", size: 34, strokeWidth: 2.6).foregroundStyle(.glas(.greenInk))
-                .frame(width: 64, height: 64)
+                .hpSymbolFrame(64)
                 .background(.glas(.greenSoft), in: Circle())
                 .padding(.bottom, 9)
                 .accessibilityHidden(true)

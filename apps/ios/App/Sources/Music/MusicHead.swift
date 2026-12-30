@@ -121,7 +121,7 @@ struct MusicHead: View {
         Button(action: action) {
             HPIcon(icon, size: 20, strokeWidth: 2)
                 .hpSymbolFade(icon)
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
                 .overlay(alignment: .bottom) {
                     if on { Circle().frame(width: 4, height: 4).padding(.bottom, 5) }
                 }
@@ -137,7 +137,7 @@ struct MusicHead: View {
 
     private func skip(_ symbol: String, enabled: Bool, label: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .semibold))
+            Image(systemName: symbol).hpSymbolFont(22, weight: .semibold)
                 .foregroundStyle(.glas(.label))
                 .frame(width: 48, height: 48)
                 .contentShape(Rectangle())
@@ -157,7 +157,7 @@ struct MusicHead: View {
             HStack(spacing: 14) {
                 HPIcon(MusicLook.deviceIcon(speaker), size: 26, strokeWidth: 1.75)
                     .foregroundStyle(.glas(.label2))
-                    .frame(width: 60, height: 60)
+                    .hpSymbolFrame(60)
                     .background(.glas(.fill), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
@@ -273,10 +273,10 @@ private struct MusicBigPlay: View {
             model.send(.playPause(speaker), session)
         } label: {
             Image(systemName: speaker.isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(size: size * 0.42, weight: .semibold))
+                .hpSymbolFont(size * 0.42, weight: .semibold)
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(HPTone.accent.glyph)
-                .frame(width: size, height: size)
+                .hpSymbolFrame(size)
                 .background(HPTone.accent.fill, in: Circle())
                 .contentShape(Circle())
         }

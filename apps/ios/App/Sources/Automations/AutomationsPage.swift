@@ -25,8 +25,7 @@ struct AutomationsPage: View {
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .automationsFeed()
-        // on the phone always there, under the title; on the iPad in the bar's row
-        .searchable(text: $filter.text, isPresented: $searching, placement: sizeClass == .compact ? .navigationBarDrawer(displayMode: .always) : .toolbar,
+        .searchable(text: $filter.text, isPresented: $searching, placement: .page(sizeClass, typeSize),
                     prompt: l.t("automations.toolbar.searchPlaceholder"))
         .autocorrectionDisabled()
         .toolbar {
@@ -215,7 +214,7 @@ private struct AutomationsTafelCard: View {
         HStack(spacing: 12) {
             HPIcon("lucide.workflow", size: 24, strokeWidth: 1.75)
                 .foregroundStyle(.glas(.label2))
-                .frame(width: 48, height: 48)
+                .hpSymbolFrame(48)
                 .background(.glas(.fill), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {

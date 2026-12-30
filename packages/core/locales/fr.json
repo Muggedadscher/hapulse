@@ -91,6 +91,7 @@
   "onboarding.tokenHint": "votre jeton est stocké uniquement dans ce navigateur",
   "onboarding.tokenHintApp": "Votre jeton reste sur cet appareil, dans le trousseau.",
   "onboarding.localNetworkDenied": "HAPulse n'est pas autorisé à accéder à votre réseau local et ne peut donc pas joindre Home Assistant. Activez « Réseau local » dans les réglages iOS de l'app, puis connectez-vous.",
+  "onboarding.savedSignInUnreadable": "HAPulse n'a pas pu lire la connexion enregistrée sur cet appareil. Fermez l'app et rouvrez-la. Si cela ne suffit pas, connectez-vous à nouveau.",
   "onboarding.openIOSSettings": "Ouvrir Réglages",
   "onboarding.divider": "ou",
   "onboarding.demoButton": "Découvrir la maison de démo",

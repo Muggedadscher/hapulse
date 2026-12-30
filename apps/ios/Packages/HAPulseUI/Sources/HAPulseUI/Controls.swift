@@ -206,7 +206,7 @@ public struct HPRoundButton: View {
         Button(action: action) {
             HPIcon(icon, size: iconSize, strokeWidth: 2)
                 .foregroundStyle(.glas(.label))
-                .frame(width: 44, height: 44)
+                .hpSymbolFrame(44)
                 .background(.glas(.fill), in: Circle())
                 .contentShape(Circle())
         }

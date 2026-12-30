@@ -29,7 +29,7 @@ wenn die App geschlossen ist (ab iOS 18), ändert und beendet sie. Ein Schalter 
 
 | Karte | Von | Bis | Ton |
 |---|---|---|---|
-| Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt als an | einmal, wenn er vorgeheizt ist |
+| Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt bis zu 5 Minuten als an | einmal, wenn er vorgeheizt ist |
 | Garagentor (`cover` mit `garage` oder `gate`) | seit 10 Minuten offen | zu, danach noch 2 Minuten „Geschlossen“ | keiner |
 
 - Zwei Karten stapelt iOS. Vorn liegt das offene Tor mit „Schließen“, das geschlossene hinter dem Backofen (`relevance-score`).

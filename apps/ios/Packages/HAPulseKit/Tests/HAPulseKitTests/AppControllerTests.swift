@@ -116,6 +116,19 @@ struct AppControllerTests {
         await again.signOut()
     }
 
+    /// A Keychain that cannot be read is this device's problem: the page does not blame Home Assistant, which was never asked.
+    @Test func unreadableSignInDoesNotBlameHomeAssistant() async throws {
+        struct Locked: HATokenStore {
+            struct Failure: Error {}
+            func load() async throws -> HATokens? { throw Failure() }
+            func save(_ tokens: HATokens?) async throws {}
+        }
+        let app = AppController(auth: HAAuth(http: FakeTokenServer(), store: Locked()), transport: FakeHA())
+        await app.launch(retry: .milliseconds(1))
+        #expect(app.phase == .signedOut)
+        #expect(app.problem == .storedUnreadable && app.problemWay == .page)
+    }
+
     /// iOS's question for the local network stands before the sign-in page, not after the whole sign-in.
     @Test func localNetworkIsAskedBeforeTheSignInPage() async throws {
         let ha = FakeHA()

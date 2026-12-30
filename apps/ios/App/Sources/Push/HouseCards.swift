@@ -43,6 +43,10 @@ final class HouseCards {
         Task { for await a in Activity<HouseActivity>.activityUpdates { follow(a) } }
         guard pushes else { return }
         Task {
+            if let token = Activity<HouseActivity>.pushToStartToken, start == nil {
+                start = Self.hex(token)
+                await tell()
+            }
             for await token in Activity<HouseActivity>.pushToStartTokenUpdates {
                 start = Self.hex(token)
                 await tell()
@@ -58,6 +62,7 @@ final class HouseCards {
             return end(a.id)
         }
         Task {
+            await tell()
             for await token in a.pushTokenUpdates {
                 cards[card] = Self.hex(token)
                 await tell()
@@ -87,11 +92,25 @@ final class HouseCards {
         await tell()
     }
 
+    /// Addresses that iOS has already given a card. Its updates do not repeat one that came before the app listened, as when
+    /// iOS starts the app for a card; without it the service cannot change the card (29.12.2026: for the first six minutes).
+    private func collect() {
+        for a in Activity<HouseActivity>.activities where followed.contains(a.id) && Self.stands(a) && cards[a.attributes.id] != "" {
+            if let token = a.pushToken { cards[a.attributes.id] = Self.hex(token) }
+        }
+    }
+
     /// What the service does not have yet. What does not get through is due again the next time.
     func tell() async {
+        collect()
         guard !telling else { return }
         telling = true
-        defer { telling = false }
+        // iOS may have started the app only for this and stops it soon
+        let work = BackgroundWork("Live Activity address")
+        defer {
+            telling = false
+            work.end()
+        }
         // an address that comes while another one is on its way is found in the next round
         while true {
             if let start, start != toldStart {

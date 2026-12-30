@@ -404,7 +404,7 @@ struct LockRow: View {
             HPIcon(icon, size: 18, strokeWidth: 1.75)
                 .hpSymbolFade(icon)
                 .foregroundStyle(.glas(ink))
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(.glas(soft), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -500,7 +500,7 @@ struct GarageRow: View {
                 HPIcon(ChipWindows.appIcon(mdi: Garage.mdiIcon(e)), size: 18, strokeWidth: 1.75)
                     .hpSymbolFade(ChipWindows.appIcon(mdi: Garage.mdiIcon(e)))
                     .foregroundStyle(ink)
-                    .frame(width: 40, height: 40)
+                    .hpSymbolFrame(40)
                     .background(soft, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
@@ -571,7 +571,7 @@ struct PersonRow: View {
         return HStack(spacing: 12) {
             Text(ChipWindows.initial(name)).hpText(.headline)
                 .foregroundStyle(home ? AnyShapeStyle(.accentPart(.accentInk)) : AnyShapeStyle(.glas(.label2)))
-                .frame(width: 40, height: 40)
+                .hpSymbolFrame(40)
                 .background(home ? AnyShapeStyle(.accentPart(.accentSoft)) : AnyShapeStyle(.glas(.fill)), in: Circle())
                 .overlay(alignment: .bottomTrailing) {
                     Circle().fill(home ? AnyShapeStyle(.glas(.green)) : AnyShapeStyle(.glas(.label3)))

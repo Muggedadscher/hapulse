@@ -2076,6 +2076,7 @@
   "onboarding.oauthSubmit": "logga in med home assistant",
   "onboarding.oauthSubmitLoading": "omdirigerar till Home Assistant…",
   "onboarding.openIOSSettings": "Öppna Inställningar",
+  "onboarding.savedSignInUnreadable": "HAPulse kunde inte läsa den sparade inloggningen på den här enheten. Stäng appen och öppna den igen. Hjälper det inte, logga in på nytt.",
   "onboarding.signInFailed": "Inloggning misslyckades: ogiltigt svar från Home Assistant.",
   "onboarding.tagline": "din home assistant, vackert förenklad",
   "onboarding.tokenGenericError": "Något gick fel. Kontrollera URL och token och försök igen.",
