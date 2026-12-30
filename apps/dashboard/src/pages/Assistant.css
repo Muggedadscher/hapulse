@@ -117,7 +117,8 @@
   border-bottom-left-radius: 6px;
 }
 
-.assistant-md > * + * {
+.assistant-md > * + *,
+.assistant-md blockquote > * + * {
   margin-top: 0.5rem;
 }
 
@@ -136,6 +137,23 @@
 
 .assistant-md li + li {
   margin-top: 0.2rem;
+}
+
+/* a text to pass on: a bar as high as the words beside it */
+.assistant-md blockquote {
+  position: relative;
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 0.125rem 0 0.125rem 0.8125rem;
+}
+
+.assistant-md blockquote::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .assistant-md__h {

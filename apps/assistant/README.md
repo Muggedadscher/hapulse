@@ -74,6 +74,16 @@ Stand erneut, schreibt die Sicherung und führt genau den gespeicherten Aufruf �
 | Sicherung | vor jeder Ausführung `<dataDir>/changes/<Tag>/<id>.json` (Aufruf + Stand davor, Rechte 600); scheitert sie, wird nichts ausgeführt. Zurück geht es von Hand oder per neuer Frage mit dem Inhalt der Sicherung |
 | Protokoll | `<dataDir>/changes/log.jsonl`: Vorschlag (mit Aufruf), Freigabe, Ergebnis, Verwerfen, Ablauf; im Frage-Protokoll `proposals` mit `id` und Titel |
 
+### Nachricht an Jannick
+
+Die einzige Mitteilung, die der Chat verschicken darf (nur mit `HA_MCP_WRITE_URL` und `PUSH_URL`). Claude sieht dafür das
+Werkzeug `mcp__haus__nachricht_an_jannick` (`src/message.ts`, ein MCP-Server im Dienst selbst) mit nur einem Feld, dem Text.
+Es sendet nie: Wie bei einer Änderung macht `canUseTool` daraus einen Vorschlag (`kind: "message"`, der Text in
+`call.text`), die Person liest ihn auf der Karte und tippt „Senden“. Erst dann ruft der Dienst
+`POST <PUSH_URL>/push/api/message` auf, mit der Anmeldung der Person, die getippt hat. Den Empfänger legt nur der
+Mitteilungsdienst fest (`PUSH_MESSAGE_TO`, `apps/push/README.md`), weder Claude noch die Person kann ihn ändern. Höchstens
+600 Zeichen; alle anderen Benachrichtigungen bleiben gesperrt.
+
 ## Was der Dienst schützt
 
 Das Home-Assistant-Token steht nur im Kopf der MCP-Verbindungen; aus der Umgebung des Claude-Prozesses werden es und
@@ -88,6 +98,7 @@ eigenen Verbindung ersetzen sie und das Token, bevor sie irgendwohin gehen. Haus
 | `src/tools.ts` | erlaubte und gesperrte HA-Werkzeuge, `decide()`, Sperrliste des Schreib-Servers |
 | `src/changes.ts` | Etappe 3: welche Änderungen ein Vorschlag sein darf (`checkChange`), Titel der Karte |
 | `src/proposals.ts` | Etappe 3: `ChangeDesk` = Vorschläge, Freigabe, Sicherung, Protokoll, Meldungen an das Gespräch |
+| `src/message.ts` | das Werkzeug für die Nachricht an Jannick und das Senden über den Mitteilungsdienst |
 | `src/haTools.ts` | Etappe 3: eigene ha-mcp-Verbindung des Dienstes (nur zum Ausführen freigegebener Änderungen und zum Lesen davor) |
 | `src/prompt.ts` | Systemprompt + Hausnotizen (`*.md`, max. 60 000 Zeichen), Uhrzeit und Fragender je Frage (Systemprompt bleibt cachebar) |
 | `src/agent.ts` | `Assistant.ask()`: eine Frage, Ereignisse `text`/`tool`/`denied`/`proposal`/`warning`/`done`; `canUseTool` macht Vorschläge |
@@ -137,6 +148,8 @@ Die CI (`.github/workflows/ci.yml`, Job `assistant`) macht dasselbe, Tests in Eu
    Nach geänderten Hausnotizen: `systemctl reload hapulse-assistant`.
    Änderungen mit Freigabe einschalten: `HA_MCP_WRITE_URL` = dieselbe ha-mcp-Adresse ohne `/readonly` in die env-Datei,
    `systemctl restart hapulse-assistant`; im Journal steht dann `changes with approval`.
+   Nachricht an Jannick: dazu `PUSH_URL` = Adresse des Mitteilungsdienstes, dort `PUSH_MESSAGE_TO` und die Adresse des
+   Assistenten in `PUSH_ALLOWED_PEERS` (`apps/push/README.md`).
 8. Im HAPulse-Container `deploy/proxmox-lxc/hapulse-assistant.conf.example` mit der echten Adresse nach
    `/etc/nginx/snippets/hapulse-assistant.conf`, `nginx -t && systemctl reload nginx`. Probe von dort:
    `curl -s http://127.0.0.1/assistant/api/status` muss 401 liefern.

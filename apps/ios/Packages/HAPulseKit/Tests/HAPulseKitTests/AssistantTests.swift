@@ -36,6 +36,7 @@ import Testing
         case .h(let inline): .object(["kind": "h", "inline": json(inline)])
         case .ul(let items): .object(["kind": "ul", "items": .array(items.map(json))])
         case .ol(let items, let start): .object(["kind": "ol", "items": .array(items.map(json)), "start": .number(Double(start))])
+        case .quote(let blocks): .object(["kind": "quote", "blocks": .array(blocks.map(json))])
         }
     }
 
@@ -64,6 +65,12 @@ import Testing
             let out = Assistant.merge(local, service, complete: c["complete"] == .bool(true))
             #expect(.object(out.mapValues { Self.json($0) }) == c["out"])
         }
+    }
+
+    @Test func wordsOfAMessage() {
+        let call: JSONObject = ["text": "Hallo Jannick"]
+        #expect(Assistant.Proposal(id: "p", title: "x", kind: .message, call: call, status: .pending).messageText == "Hallo Jannick")
+        #expect(Assistant.Proposal(id: "p", title: "x", kind: .service, call: call, status: .pending).messageText == nil)
     }
 
     @Test func problemsLikeTheWeb() {

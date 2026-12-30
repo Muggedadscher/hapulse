@@ -57,7 +57,8 @@ export function sanitizePrefs(raw: unknown, base: Readonly<Prefs> = DEFAULT_PREF
 }
 
 export function wants(prefs: Prefs, kind: NoteKind): boolean {
-  if (DANGER_KINDS.has(kind) || kind === 'test') return true;
+  // a message goes to one person who was chosen on the server for it: no switch
+  if (DANGER_KINDS.has(kind) || kind === 'message' || kind === 'test') return true;
   if (kind === 'fault' || kind === 'camera') return prefs.faults;
   return prefs[kind as 'ring' | 'rain' | 'waste' | 'person'];
 }

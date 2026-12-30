@@ -36,7 +36,10 @@ function InlineText({ parts }: { parts: Inline[] }) {
 }
 
 function Markdown({ text }: { text: string }) {
-  const blocks: Block[] = parseMarkdown(text);
+  return <Blocks blocks={parseMarkdown(text)} />;
+}
+
+function Blocks({ blocks }: { blocks: Block[] }) {
   return (
     <>
       {blocks.map((b, i) => {
@@ -66,6 +69,12 @@ function Markdown({ text }: { text: string }) {
                   </li>
                 ))}
               </ol>
+            );
+          case 'quote':
+            return (
+              <blockquote key={i}>
+                <Blocks blocks={b.blocks} />
+              </blockquote>
             );
           default:
             return (
