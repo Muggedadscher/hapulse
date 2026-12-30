@@ -173,6 +173,7 @@ export {
   gasDisplayUnit, // [fork]
   DEMO_ENERGY_PREFS,
   demoEnergyStatistics,
+  DEMO_BATTERY_KWH, // [fork]
 } from './energy.js';
 export type {
   EnergyPreferences,
@@ -497,8 +498,8 @@ export {
   demoBatterySoc,
 } from './energyFlow.js';
 // [fork] the battery's past in phases (history in the battery's window)
-export { batteryPhases, demoBatteryDays } from './batteryHistory.js';
-export type { BatteryPhase, BatteryPhaseKind, BatteryPhaseOptions } from './batteryHistory.js';
+export { batteryEnergy, batteryJumpSpan, batteryPhases, demoBatteryDays, demoBatteryStatistics } from './batteryHistory.js';
+export type { BatteryEnergy, BatteryPhase, BatteryPhaseKind, BatteryPhaseOptions } from './batteryHistory.js';
 export type {
   EnergyAllocation,
   EnergyPageWindow,

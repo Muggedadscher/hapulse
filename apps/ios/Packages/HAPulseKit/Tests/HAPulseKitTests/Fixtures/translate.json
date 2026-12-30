@@ -31,88 +31,88 @@
   },
   {
     "locale": "en",
-    "key": "energy.notConfigured.title",
-    "out": "Energy isn’t set up yet"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse reads your Home Assistant Energy dashboard configuration. Set up your grid, solar, battery and devices in Home Assistant, and they’ll appear here automatically."
   },
   {
     "locale": "en",
-    "key": "entityDetail.activity",
-    "out": "Activity"
+    "key": "energy.usage.title",
+    "out": "Consumption"
   },
   {
     "locale": "en",
-    "key": "glas.music.queue.locked",
-    "out": "This title is up next and can no longer be changed."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.detail.off",
-    "out": "Thermostat set by hand"
+    "key": "heatingPlan.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "hints.lockOpen.one",
-    "out": "Lock unlocked"
+    "key": "hints.leak",
+    "out": "Water detected"
   },
   {
     "locale": "en",
-    "key": "home.climate.roomsAria",
-    "out": "Room temperatures"
+    "key": "home.climate.lowerAria",
+    "out": "Lower setpoint"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.hints",
-    "out": "Show Notices on mobile"
+    "key": "home.section.showMobile.energy",
+    "out": "Show Energy on mobile"
   },
   {
     "locale": "en",
-    "key": "manage.diff.color",
-    "out": "Color"
+    "key": "manage.devices.search",
+    "out": "Search name or ID"
   },
   {
     "locale": "en",
-    "key": "music.section.show.queue",
-    "out": "Show Queue"
+    "key": "music.section.show.nowPlaying",
+    "out": "Show Now Playing"
   },
   {
     "locale": "en",
-    "key": "notify.rain",
-    "out": "Rain and windows open"
+    "key": "notify.person",
+    "out": "Person at a camera"
   },
   {
     "locale": "en",
-    "key": "nvr.histogram.sub",
-    "out": "Today, all cameras"
+    "key": "nvr.hero.sub",
+    "out": "System status"
   },
   {
     "locale": "en",
-    "key": "nvr.time.justNow",
-    "out": "just now"
+    "key": "nvr.talk.on",
+    "out": "Microphone on"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.turnsOff",
-    "out": "turns off"
+    "key": "pool.schedule.on",
+    "out": "Schedule on"
   },
   {
     "locale": "en",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Hide Activity on mobile"
+    "key": "scenes.section.hide.activity",
+    "out": "Hide Activity"
   },
   {
     "locale": "en",
-    "key": "security.sensor.motion",
-    "out": "Motion"
+    "key": "security.sensor.clear",
+    "out": "Clear"
   },
   {
     "locale": "en",
-    "key": "settings.page.pages",
-    "out": "Pages"
+    "key": "settings.page.connections",
+    "out": "Connections"
   },
   {
     "locale": "en",
-    "key": "twoFactor.on",
-    "out": "On"
+    "key": "twoFactor.offBody",
+    "out": "Your password alone is then enough to sign in again."
   },
   {
     "locale": "en",
@@ -1360,88 +1360,88 @@
   },
   {
     "locale": "de",
-    "key": "energy.notConfigured.title",
-    "out": "Energie ist noch nicht eingerichtet"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse liest die Konfiguration deines Home-Assistant-Energie-Dashboards. Richte Netz, Solar, Batterie und Geräte in Home Assistant ein — sie erscheinen dann automatisch hier."
   },
   {
     "locale": "de",
-    "key": "entityDetail.activity",
-    "out": "Aktivität"
+    "key": "energy.usage.title",
+    "out": "Verbrauch"
   },
   {
     "locale": "de",
-    "key": "glas.music.queue.locked",
-    "out": "Dieser Titel läuft gleich und lässt sich nicht mehr ändern."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.detail.off",
-    "out": "Thermostat von Hand"
+    "key": "heatingPlan.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "hints.lockOpen.one",
-    "out": "Schloss entriegelt"
+    "key": "hints.leak",
+    "out": "Wasser erkannt"
   },
   {
     "locale": "de",
-    "key": "home.climate.roomsAria",
-    "out": "Raumtemperaturen"
+    "key": "home.climate.lowerAria",
+    "out": "Sollwert senken"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.hints",
-    "out": "Hinweise auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.energy",
+    "out": "Energie auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "manage.diff.color",
-    "out": "Farbe"
+    "key": "manage.devices.search",
+    "out": "Name oder ID suchen"
   },
   {
     "locale": "de",
-    "key": "music.section.show.queue",
-    "out": "Warteschlange einblenden"
+    "key": "music.section.show.nowPlaying",
+    "out": "Wiedergabe einblenden"
   },
   {
     "locale": "de",
-    "key": "notify.rain",
-    "out": "Regen und Fenster offen"
+    "key": "notify.person",
+    "out": "Person an der Kamera"
   },
   {
     "locale": "de",
-    "key": "nvr.histogram.sub",
-    "out": "Heute, alle Kameras"
+    "key": "nvr.hero.sub",
+    "out": "Systemstatus"
   },
   {
     "locale": "de",
-    "key": "nvr.time.justNow",
-    "out": "gerade eben"
+    "key": "nvr.talk.on",
+    "out": "Mikrofon an"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.turnsOff",
-    "out": "schaltet aus"
+    "key": "pool.schedule.on",
+    "out": "Zeitplan aktiv"
   },
   {
     "locale": "de",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Aktivität auf Mobilgeräten ausblenden"
+    "key": "scenes.section.hide.activity",
+    "out": "Aktivität ausblenden"
   },
   {
     "locale": "de",
-    "key": "security.sensor.motion",
-    "out": "Bewegung"
+    "key": "security.sensor.clear",
+    "out": "Frei"
   },
   {
     "locale": "de",
-    "key": "settings.page.pages",
-    "out": "Seiten"
+    "key": "settings.page.connections",
+    "out": "Verbindungen"
   },
   {
     "locale": "de",
-    "key": "twoFactor.on",
-    "out": "Ein"
+    "key": "twoFactor.offBody",
+    "out": "Zum Anmelden reicht dann wieder dein Passwort allein."
   },
   {
     "locale": "de",
@@ -2689,88 +2689,88 @@
   },
   {
     "locale": "es",
-    "key": "energy.notConfigured.title",
-    "out": "Energía aún no está configurada"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse lee la configuración del panel de Energía de tu Home Assistant. Configura tu red, solar, batería y dispositivos en Home Assistant y aparecerán aquí automáticamente."
   },
   {
     "locale": "es",
-    "key": "entityDetail.activity",
-    "out": "Actividad"
+    "key": "energy.usage.title",
+    "out": "Consumo"
   },
   {
     "locale": "es",
-    "key": "glas.music.queue.locked",
-    "out": "Este título es el siguiente y ya no se puede cambiar."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.detail.off",
-    "out": "Termostato en manual"
+    "key": "heatingPlan.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "hints.lockOpen.one",
-    "out": "Cerradura abierta"
+    "key": "hints.leak",
+    "out": "Agua detectada"
   },
   {
     "locale": "es",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas por estancia"
+    "key": "home.climate.lowerAria",
+    "out": "Bajar consigna"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.hints",
-    "out": "Mostrar Avisos en móvil"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostrar Energía en móvil"
   },
   {
     "locale": "es",
-    "key": "manage.diff.color",
-    "out": "Color"
+    "key": "manage.devices.search",
+    "out": "Buscar nombre o ID"
   },
   {
     "locale": "es",
-    "key": "music.section.show.queue",
-    "out": "Mostrar Cola"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostrar Reproduciendo"
   },
   {
     "locale": "es",
-    "key": "notify.rain",
-    "out": "Lluvia y ventanas abiertas"
+    "key": "notify.person",
+    "out": "Persona en la cámara"
   },
   {
     "locale": "es",
-    "key": "nvr.histogram.sub",
-    "out": "Hoy, todas las cámaras"
+    "key": "nvr.hero.sub",
+    "out": "Estado del sistema"
   },
   {
     "locale": "es",
-    "key": "nvr.time.justNow",
-    "out": "ahora mismo"
+    "key": "nvr.talk.on",
+    "out": "Micrófono activado"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.turnsOff",
-    "out": "se apaga"
+    "key": "pool.schedule.on",
+    "out": "Programación activa"
   },
   {
     "locale": "es",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Actividad en móvil"
+    "key": "scenes.section.hide.activity",
+    "out": "Ocultar Actividad"
   },
   {
     "locale": "es",
-    "key": "security.sensor.motion",
-    "out": "Movimiento"
+    "key": "security.sensor.clear",
+    "out": "Despejado"
   },
   {
     "locale": "es",
-    "key": "settings.page.pages",
-    "out": "Páginas"
+    "key": "settings.page.connections",
+    "out": "Conexiones"
   },
   {
     "locale": "es",
-    "key": "twoFactor.on",
-    "out": "Activado"
+    "key": "twoFactor.offBody",
+    "out": "Entonces volverá a bastar tu contraseña para iniciar sesión."
   },
   {
     "locale": "es",
@@ -4018,88 +4018,88 @@
   },
   {
     "locale": "fr",
-    "key": "energy.notConfigured.title",
-    "out": "L’énergie n’est pas encore configurée"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse lit la configuration du tableau de bord Énergie de votre Home Assistant. Configurez-y votre réseau, votre production solaire, vos batteries et vos appareils : ils apparaîtront ici automatiquement."
   },
   {
     "locale": "fr",
-    "key": "entityDetail.activity",
-    "out": "Activité"
+    "key": "energy.usage.title",
+    "out": "Consommation"
   },
   {
     "locale": "fr",
-    "key": "glas.music.queue.locked",
-    "out": "Ce titre est le prochain et ne peut plus être modifié."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.detail.off",
-    "out": "Thermostat réglé à la main"
+    "key": "heatingPlan.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "hints.lockOpen.one",
-    "out": "Serrure déverrouillée"
+    "key": "hints.leak",
+    "out": "Fuite d’eau détectée"
   },
   {
     "locale": "fr",
-    "key": "home.climate.roomsAria",
-    "out": "Températures par pièce"
+    "key": "home.climate.lowerAria",
+    "out": "Baisser la consigne"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.hints",
-    "out": "Afficher Alertes sur mobile"
+    "key": "home.section.showMobile.energy",
+    "out": "Afficher Énergie sur mobile"
   },
   {
     "locale": "fr",
-    "key": "manage.diff.color",
-    "out": "Couleur"
+    "key": "manage.devices.search",
+    "out": "Rechercher un nom ou un ID"
   },
   {
     "locale": "fr",
-    "key": "music.section.show.queue",
-    "out": "Afficher File d'attente"
+    "key": "music.section.show.nowPlaying",
+    "out": "Afficher Lecture en cours"
   },
   {
     "locale": "fr",
-    "key": "notify.rain",
-    "out": "Pluie et fenêtres ouvertes"
+    "key": "notify.person",
+    "out": "Personne devant la caméra"
   },
   {
     "locale": "fr",
-    "key": "nvr.histogram.sub",
-    "out": "Aujourd’hui, toutes les caméras"
+    "key": "nvr.hero.sub",
+    "out": "État du système"
   },
   {
     "locale": "fr",
-    "key": "nvr.time.justNow",
-    "out": "à l’instant"
+    "key": "nvr.talk.on",
+    "out": "Micro activé"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.turnsOff",
-    "out": "s’arrête"
+    "key": "pool.schedule.on",
+    "out": "Programmation active"
   },
   {
     "locale": "fr",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Masquer Activité sur mobile"
+    "key": "scenes.section.hide.activity",
+    "out": "Masquer Activité"
   },
   {
     "locale": "fr",
-    "key": "security.sensor.motion",
-    "out": "Mouvement"
+    "key": "security.sensor.clear",
+    "out": "Libre"
   },
   {
     "locale": "fr",
-    "key": "settings.page.pages",
-    "out": "Pages"
+    "key": "settings.page.connections",
+    "out": "Connexions"
   },
   {
     "locale": "fr",
-    "key": "twoFactor.on",
-    "out": "Activée"
+    "key": "twoFactor.offBody",
+    "out": "Votre mot de passe seul suffira de nouveau pour vous connecter."
   },
   {
     "locale": "fr",
@@ -5347,88 +5347,88 @@
   },
   {
     "locale": "it",
-    "key": "energy.notConfigured.title",
-    "out": "Energia non è ancora configurata"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse legge la configurazione della dashboard Energia del tuo Home Assistant. Configura rete, solare, batteria e dispositivi in Home Assistant e appariranno qui automaticamente."
   },
   {
     "locale": "it",
-    "key": "entityDetail.activity",
-    "out": "Attività"
+    "key": "energy.usage.title",
+    "out": "Consumo"
   },
   {
     "locale": "it",
-    "key": "glas.music.queue.locked",
-    "out": "Questo brano è il prossimo e non si può più modificare."
+    "key": "glas.more.system.healthy",
+    "out": "Normale"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.detail.off",
-    "out": "Termostato regolato a mano"
+    "key": "heatingPlan.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "hints.lockOpen.one",
-    "out": "Serratura sbloccata"
+    "key": "hints.leak",
+    "out": "Acqua rilevata"
   },
   {
     "locale": "it",
-    "key": "home.climate.roomsAria",
-    "out": "Temperature delle stanze"
+    "key": "home.climate.lowerAria",
+    "out": "Abbassa il setpoint"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.hints",
-    "out": "Mostra Avvisi su mobile"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostra Energia su mobile"
   },
   {
     "locale": "it",
-    "key": "manage.diff.color",
-    "out": "Colore"
+    "key": "manage.devices.search",
+    "out": "Cerca nome o ID"
   },
   {
     "locale": "it",
-    "key": "music.section.show.queue",
-    "out": "Mostra Coda"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostra In riproduzione"
   },
   {
     "locale": "it",
-    "key": "notify.rain",
-    "out": "Pioggia e finestre aperte"
+    "key": "notify.person",
+    "out": "Persona davanti alla telecamera"
   },
   {
     "locale": "it",
-    "key": "nvr.histogram.sub",
-    "out": "Oggi, tutte le telecamere"
+    "key": "nvr.hero.sub",
+    "out": "Stato del sistema"
   },
   {
     "locale": "it",
-    "key": "nvr.time.justNow",
-    "out": "proprio ora"
+    "key": "nvr.talk.on",
+    "out": "Microfono attivo"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.turnsOff",
-    "out": "si spegne"
+    "key": "pool.schedule.on",
+    "out": "Pianificazione attiva"
   },
   {
     "locale": "it",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Nascondi Attività su mobile"
+    "key": "scenes.section.hide.activity",
+    "out": "Nascondi Attività"
   },
   {
     "locale": "it",
-    "key": "security.sensor.motion",
-    "out": "Movimento"
+    "key": "security.sensor.clear",
+    "out": "Libero"
   },
   {
     "locale": "it",
-    "key": "settings.page.pages",
-    "out": "Pagine"
+    "key": "settings.page.connections",
+    "out": "Connessioni"
   },
   {
     "locale": "it",
-    "key": "twoFactor.on",
-    "out": "Attiva"
+    "key": "twoFactor.offBody",
+    "out": "Per accedere basterà di nuovo solo la password."
   },
   {
     "locale": "it",
@@ -6676,88 +6676,88 @@
   },
   {
     "locale": "pt",
-    "key": "energy.notConfigured.title",
-    "out": "A energia ainda não está configurada"
+    "key": "energy.notConfigured.description",
+    "out": "O HAPulse lê a configuração do painel de Energia do teu Home Assistant. Configura a rede, solar, bateria e dispositivos no Home Assistant e aparecerão aqui automaticamente."
   },
   {
     "locale": "pt",
-    "key": "entityDetail.activity",
-    "out": "Atividade"
+    "key": "energy.usage.title",
+    "out": "Consumo"
   },
   {
     "locale": "pt",
-    "key": "glas.music.queue.locked",
-    "out": "Este título é o próximo e já não pode ser alterado."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.detail.off",
-    "out": "Termóstato ajustado à mão"
+    "key": "heatingPlan.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "hints.lockOpen.one",
-    "out": "Fechadura destrancada"
+    "key": "hints.leak",
+    "out": "Água detetada"
   },
   {
     "locale": "pt",
-    "key": "home.climate.roomsAria",
-    "out": "Temperaturas das divisões"
+    "key": "home.climate.lowerAria",
+    "out": "Baixar o valor definido"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.hints",
-    "out": "Mostrar Avisos em dispositivos móveis"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostrar Energia em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "manage.diff.color",
-    "out": "Cor"
+    "key": "manage.devices.search",
+    "out": "Procurar nome ou ID"
   },
   {
     "locale": "pt",
-    "key": "music.section.show.queue",
-    "out": "Mostrar Fila"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostrar A reproduzir"
   },
   {
     "locale": "pt",
-    "key": "notify.rain",
-    "out": "Chuva e janelas abertas"
+    "key": "notify.person",
+    "out": "Pessoa na câmara"
   },
   {
     "locale": "pt",
-    "key": "nvr.histogram.sub",
-    "out": "Hoje, todas as câmaras"
+    "key": "nvr.hero.sub",
+    "out": "Estado do sistema"
   },
   {
     "locale": "pt",
-    "key": "nvr.time.justNow",
-    "out": "agora mesmo"
+    "key": "nvr.talk.on",
+    "out": "Microfone ligado"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.turnsOff",
-    "out": "desliga"
+    "key": "pool.schedule.on",
+    "out": "Agendamento ativo"
   },
   {
     "locale": "pt",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Ocultar Atividade em dispositivos móveis"
+    "key": "scenes.section.hide.activity",
+    "out": "Ocultar Atividade"
   },
   {
     "locale": "pt",
-    "key": "security.sensor.motion",
-    "out": "Movimento"
+    "key": "security.sensor.clear",
+    "out": "Livre"
   },
   {
     "locale": "pt",
-    "key": "settings.page.pages",
-    "out": "Páginas"
+    "key": "settings.page.connections",
+    "out": "Ligações"
   },
   {
     "locale": "pt",
-    "key": "twoFactor.on",
-    "out": "Ativo"
+    "key": "twoFactor.offBody",
+    "out": "Para iniciar sessão volta a bastar a palavra-passe."
   },
   {
     "locale": "pt",
@@ -8005,88 +8005,88 @@
   },
   {
     "locale": "sv",
-    "key": "energy.notConfigured.title",
-    "out": "Energi är inte konfigurerat än"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse läser din Home Assistant-konfiguration för energiöversikten. Ställ in elnät, sol, batteri och enheter i Home Assistant, så dyker de upp här automatiskt."
   },
   {
     "locale": "sv",
-    "key": "entityDetail.activity",
-    "out": "Aktivitet"
+    "key": "energy.usage.title",
+    "out": "Förbrukning"
   },
   {
     "locale": "sv",
-    "key": "glas.music.queue.locked",
-    "out": "Den här låten är näst på tur och kan inte längre ändras."
+    "key": "glas.more.system.healthy",
+    "out": "Normalt"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.detail.off",
-    "out": "Termostaten ställs för hand"
+    "key": "heatingPlan.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "hints.lockOpen.one",
-    "out": "Lås olåst"
+    "key": "hints.leak",
+    "out": "Vatten upptäckt"
   },
   {
     "locale": "sv",
-    "key": "home.climate.roomsAria",
-    "out": "Rumstemperaturer"
+    "key": "home.climate.lowerAria",
+    "out": "Sänk börvärde"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.hints",
-    "out": "Visa Observera på mobil"
+    "key": "home.section.showMobile.energy",
+    "out": "Visa Energi på mobil"
   },
   {
     "locale": "sv",
-    "key": "manage.diff.color",
-    "out": "Färg"
+    "key": "manage.devices.search",
+    "out": "Sök namn eller ID"
   },
   {
     "locale": "sv",
-    "key": "music.section.show.queue",
-    "out": "Visa Kö"
+    "key": "music.section.show.nowPlaying",
+    "out": "Visa Nu spelas"
   },
   {
     "locale": "sv",
-    "key": "notify.rain",
-    "out": "Regn och öppna fönster"
+    "key": "notify.person",
+    "out": "Person vid kameran"
   },
   {
     "locale": "sv",
-    "key": "nvr.histogram.sub",
-    "out": "Idag, alla kameror"
+    "key": "nvr.hero.sub",
+    "out": "Systemstatus"
   },
   {
     "locale": "sv",
-    "key": "nvr.time.justNow",
-    "out": "just nu"
+    "key": "nvr.talk.on",
+    "out": "Mikrofonen på"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.turnsOff",
-    "out": "slås av"
+    "key": "pool.schedule.on",
+    "out": "Schema på"
   },
   {
     "locale": "sv",
-    "key": "scenes.section.hideMobile.activity",
-    "out": "Dölj Aktivitet på mobil"
+    "key": "scenes.section.hide.activity",
+    "out": "Dölj Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "security.sensor.motion",
-    "out": "Rörelse"
+    "key": "security.sensor.clear",
+    "out": "Fri"
   },
   {
     "locale": "sv",
-    "key": "settings.page.pages",
-    "out": "Sidor"
+    "key": "settings.page.connections",
+    "out": "Anslutningar"
   },
   {
     "locale": "sv",
-    "key": "twoFactor.on",
-    "out": "På"
+    "key": "twoFactor.offBody",
+    "out": "Då räcker det med lösenordet igen för att logga in."
   },
   {
     "locale": "sv",

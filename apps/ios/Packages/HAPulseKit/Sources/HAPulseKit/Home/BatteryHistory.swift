@@ -10,7 +10,20 @@ public enum BatteryHistory {
         public init(t: Int64, v: Double) { self.t = t; self.v = v }
     }
 
-    public enum Kind: String, Sendable { case charge, discharge, rest }
+    /// `correct`: the battery set its estimate of the charge right in one go, without the energy that would take
+    public enum Kind: String, Sendable { case charge, discharge, rest, correct }
+
+    /// The energy counted into and out of the batteries (kWh) per 5 minutes, by the slot's start (ms). A slot missing here
+    /// was not measured: nothing is claimed about it (core `BatteryEnergy`).
+    public struct Counted: Equatable, Sendable {
+        /// all batteries together (kWh)
+        public var capacity: Double
+        public var charged: [Int64: Double]
+        public var discharged: [Int64: Double]
+        public init(capacity: Double, charged: [Int64: Double], discharged: [Int64: Double]) {
+            self.capacity = capacity; self.charged = charged; self.discharged = discharged
+        }
+    }
 
     public struct Phase: Equatable, Identifiable, Sendable {
         public var kind: Kind
@@ -48,11 +61,94 @@ public enum BatteryHistory {
         return out
     }
 
+    /// Home Assistant's short-term statistics: a row per 5 minutes, at whole 5 minutes.
+    static let slot: Int64 = 300_000
+    /// the smallest jump that is looked at (points)
+    private static let minJump = 3.0
+
+    /// A quick move of the charge: from the step at index `a` to the one at `b`, in the slots `s0` to `s1`.
+    private struct Jump { var a: Int; var b: Int; var up: Bool; var s0: Int64; var s1: Int64 }
+
+    private static func slotOf(_ t: Int64) -> Int64 { t - ((t % slot) + slot) % slot }
+
+    /// The quick moves of `pts` (changes only) that the counted energy does not explain; without `energy` all quick moves,
+    /// as if nothing had been counted (core `jumps`, which says how).
+    private static func jumps(_ pts: [Point], _ energy: Counted?) -> [Jump] {
+        let point = energy.map { $0.capacity / 100 } ?? 1
+        guard point > 0, pts.count > 1 else { return [] }
+        func counted(_ s: Int64, _ up: Bool) -> Double? {
+            guard let energy else { return 0 }
+            return up ? energy.charged[s] : energy.discharged[s]
+        }
+        var out: [Jump] = []
+        var from = 1
+        for i in 1..<pts.count {
+            let s = slotOf(pts[i].t)
+            if i + 1 < pts.count, slotOf(pts[i + 1].t) == s { continue }
+            let a = from
+            from = i + 1
+            let d = pts[i].v - pts[a - 1].v
+            if d == 0 { continue }
+            let up = d > 0
+            guard let kwh = counted(s, up), abs(d) * point - kwh > 0.6 * point else { continue }
+            if let prev = out.last, prev.up == up, s - prev.s1 <= 2 * slot {
+                out[out.count - 1].s1 = s
+                out[out.count - 1].b = i
+            } else {
+                out.append(Jump(a: a, b: i, up: up, s0: s, s1: s))
+            }
+        }
+        let quick = out.filter { abs(pts[$0.b].v - pts[$0.a - 1].v) >= minJump }
+        guard energy != nil else { return quick }
+        return quick.filter { j in
+            // over the jump and a slot on either side: less than half of the energy that the charge says, and at least 2.5
+            // points missing
+            var kwh = 0.0
+            for s in stride(from: j.s0 - slot, through: j.s1 + slot, by: Int(slot)) {
+                guard let c = counted(s, j.up) else { return false }
+                kwh += c
+            }
+            var a = j.a - 1
+            while a > 0, pts[a].t >= j.s0 - slot { a -= 1 }
+            var b = j.b
+            while b + 1 < pts.count, pts[b + 1].t < j.s1 + 2 * slot { b += 1 }
+            let said = abs(pts[b].v - pts[a].v) * point
+            return kwh < said / 2 && said - kwh >= 2.5 * point
+        }
+    }
+
+    /// The time (ms) whose counted energy tells whether the quick moves of `points` were real, nil when there are none:
+    /// only then, and only for this time, the statistics are worth asking for (core `batteryJumpSpan`).
+    public static func jumpSpan(_ points: [Point]) -> Range<Int64>? {
+        let all = jumps(changes(points), nil)
+        guard let first = all.first, let last = all.last else { return nil }
+        return (first.s0 - slot)..<(last.s1 + 2 * slot)
+    }
+
+    /// The counted energy out of an answer of 5-minute statistics (`change` in kWh); a slot counts only when every battery
+    /// has it, and a missing `change` is no zero (core `batteryEnergy`).
+    public static func energy(_ stats: JSONValue, charged: [String], discharged: [String], capacities: [Double]?) -> Counted? {
+        guard let capacities, !capacities.isEmpty, !charged.isEmpty, !discharged.isEmpty else { return nil }
+        func sum(_ ids: [String]) -> [Int64: Double] {
+            var found: [Int64: (kwh: Double, n: Int)] = [:]
+            for id in ids {
+                for row in stats[id]?.array ?? [] {
+                    guard let start = row["start"]?.number, let kwh = row["change"]?.number, kwh.isFinite, kwh >= 0 else { continue }
+                    let e = found[Int64(start)] ?? (kwh: 0, n: 0)
+                    found[Int64(start)] = (kwh: e.kwh + kwh, n: e.n + 1)
+                }
+            }
+            return found.filter { $0.value.n == ids.count }.mapValues { $0.kwh }
+        }
+        return Counted(capacity: capacities.reduce(0, +), charged: sum(charged), discharged: sum(discharged))
+    }
+
     /// The phases of `points` (sorted by time) up to `now`, oldest first (core `batteryPhases`). A move without a step for
     /// `minPauseMs` stops there and goes on as a new phase after the rest: the sun's charging reads day by day, a discharge
-    /// past midnight stays one.
+    /// past midnight stays one. With `energy` a jump that the counters do not explain is a phase of its own (`correct`),
+    /// which never lasts: it is known only once it is over.
     public static func phases(_ points: [Point], now: Int64, minSwing: Double = 3, minRestMs: Int64 = 3_600_000,
-                              minPauseMs: Int64 = 3 * 3_600_000) -> [Phase] {
+                              minPauseMs: Int64 = 3 * 3_600_000, energy: Counted? = nil) -> [Phase] {
         let pts = changes(points)
         guard let p0 = pts.first, let end = pts.last else { return [] }
         let lastIdx = pts.count - 1
@@ -87,6 +183,7 @@ public enum BatteryHistory {
         }
         turns.append(dir > 0 ? hi : lo)
 
+        let fixes = energy.map { jumps(pts, $0) } ?? []
         var out: [Phase] = []
         func rest(_ from: Int64, _ to: Int64?, _ v: Double, cut: Bool = false) {
             if (to ?? now) - from >= minRestMs { out.append(Phase(kind: .rest, from: from, to: to, fromSoc: v, toSoc: v, cut: cut)) }
@@ -97,8 +194,7 @@ public enum BatteryHistory {
         for k in 0..<(turns.count - 1) {
             let a = turns[k], b = turns[k + 1]
             let up = b.v > a.v
-            let kind: Kind = up ? .charge : .discharge
-            // the move from a to b, a new phase after every pause
+            // the move from a to b, a new phase after every pause and where a correction begins or ends
             var phase: Phase?
             var at: Int64 = 0
             var v = a.v
@@ -106,8 +202,10 @@ public enum BatteryHistory {
                 if var p = phase { p.to = to; out.append(p) }
                 phase = nil
             }
-            for p in pts[(a.last + 1)...b.first] where up ? p.v > v : p.v < v {
-                if phase != nil, p.t - at >= minPauseMs {
+            for i in (a.last + 1)...b.first where up ? pts[i].v > v : pts[i].v < v {
+                let p = pts[i]
+                let kind: Kind = fixes.contains { $0.up == up && i >= $0.a && i <= $0.b } ? .correct : up ? .charge : .discharge
+                if let was = phase, was.kind != kind || p.t - at >= minPauseMs {
                     close(at)
                     rest(at, p.t, v)
                 }
@@ -130,7 +228,7 @@ public enum BatteryHistory {
                 close(at)
                 rest(at, nil, end.v)
             } else {
-                close(nil)
+                close(phase?.kind == .correct ? at : nil)
             }
         }
         return out
@@ -196,7 +294,8 @@ public enum BatteryHistory {
     }
 
     /// The demo's last days (core `demoBatteryDays`): each past day down overnight from 48 % to 20 % at 09:00, charged to
-    /// a peak between 88 and 95 % at 13:00, then down to 48 % at midnight; today as `demoDay`. A point every 5 min.
+    /// a peak between 88 and 95 % at 13:00, then down to 48 % at midnight; today as `demoDay`. Yesterday the last 9 points up
+    /// to the peak came as a correction, from 12:50 on. A point every 5 min.
     public static func demoDays(start: Int64, now: Int64, nowSoc: Double, calendar: Calendar = .current) -> [Point] {
         let today = localHour(now, 0, calendar)
         var out: [Point] = []
@@ -206,7 +305,10 @@ public enum BatteryHistory {
             let peak = Double(88 + (calendar.component(.day, from: date) * 5) % 8)
             func at(_ h: Int) -> Double { Double(localHour(t, h, calendar)) }
             let x = Double(t)
-            let v = x <= at(9) ? line(x, at(0), 48, at(9), 20) : x <= at(13) ? line(x, at(9), 20, at(13), peak) : line(x, at(13), peak, at(24), 48)
+            let yesterday = at(24) == Double(today)
+            let jump = yesterday ? at(13) - Double(demoJump) : at(13), before = yesterday ? peak - 9 : peak
+            let v = x <= at(9) ? line(x, at(0), 48, at(9), 20) : x <= jump ? line(x, at(9), 20, jump, before)
+                : x <= at(13) ? line(x, jump, before, at(13), peak) : line(x, at(13), peak, at(24), 48)
             out.append(Point(t: t, v: jsRound(v)))
             t += 300_000
         }
@@ -223,6 +325,32 @@ public enum BatteryHistory {
             out.append(Point(t: now, v: nowSoc))
         }
         return out
+    }
+
+    private static let demoJump: Int64 = 600_000
+
+    /// The demo battery's counters as 5-minute statistics (kWh): what `demoDays` charged and discharged; of yesterday's
+    /// correction nothing was counted (core `demoBatteryStatistics`).
+    public static func demoStatistics(_ ids: [String], start: Int64, end: Int64, now: Int64, nowSoc: Double, capacity: Double,
+                                      calendar: Calendar = .current) -> JSONValue {
+        let peak = localHour(localHour(now, 0, calendar) - 1, 13, calendar)
+        let first = slotOf(start)
+        let slots = Array(stride(from: first, to: end, by: Int(slot)).prefix(while: { $0 + slot <= now }))
+        let known = Set(slots)
+        var up: [Int64: Double] = [:], down: [Int64: Double] = [:]
+        let pts = demoDays(start: first - slot, now: now, nowSoc: nowSoc, calendar: calendar)
+        for (a, b) in zip(pts, pts.dropFirst()) {
+            let s = slotOf(b.t)
+            guard known.contains(s), !(b.t > peak - demoJump && b.t <= peak) else { continue }
+            let kwh = (b.v - a.v) * capacity / 100
+            if kwh > 0 { up[s, default: 0] += kwh } else { down[s, default: 0] -= kwh }
+        }
+        var out: JSONObject = [:]
+        for id in ids {
+            let kwh = id.hasSuffix("_in") ? up : down
+            out[id] = .array(slots.map { .object(["start": .number(Double($0)), "end": .number(Double($0 + slot)), "change": .number(kwh[$0] ?? 0)]) })
+        }
+        return .object(out)
     }
 
     /// JS `new Date(y, m, d, h).getTime()` for the local day of `ms`: hours past 23 roll into the next days, an hour the
@@ -324,6 +452,7 @@ public struct BatteryText: Sendable {
         let lasting = p.to == nil
         switch p.kind {
         case .rest: return l.t(lasting ? "energy.battery.phaseResting" : "energy.battery.phaseRested", ["value": .text(pct(p.toSoc))])
+        case .correct: return l.t("energy.battery.phaseCorrected", ["from": .text(pct(p.fromSoc)), "to": .text(pct(p.toSoc))])
         case .charge: return l.t(lasting ? "energy.battery.phaseCharging" : "energy.battery.phaseCharged", ["from": .text(pct(p.fromSoc)), "to": .text(pct(p.toSoc))])
         case .discharge: return l.t(lasting ? "energy.battery.phaseDischarging" : "energy.battery.phaseDischarged", ["from": .text(pct(p.fromSoc)), "to": .text(pct(p.toSoc))])
         }
@@ -346,6 +475,13 @@ public struct BatteryText: Sendable {
         }
         return l.t("energy.battery.historyRangeDays", ["fromDay": .text(dayName(p.from, now: now)), "from": .text(time(p.from)),
                                                       "toDay": .text(dayName(to, now: now)), "to": .text(time(to))])
+    }
+
+    /// What a correction is, for the note under the shown phases; nil without one among them.
+    public func correctedNote(_ phases: [BatteryHistory.Phase]) -> String? {
+        let fixes = phases.filter { $0.kind == .correct }
+        guard !fixes.isEmpty else { return nil }
+        return l.t(fixes.contains { $0.toSoc < $0.fromSoc } ? "energy.battery.correctedNoteDown" : "energy.battery.correctedNote")
     }
 
     /// What the end means: the reserve or the charge limit reached (within half a point).

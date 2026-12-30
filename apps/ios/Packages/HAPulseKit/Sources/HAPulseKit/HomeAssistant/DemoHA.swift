@@ -433,6 +433,12 @@ public actor DemoHA: HATransport, HAConfigHTTP {
                     states[$0]?["state"]?.string.flatMap(Double.init)
                 })
             }
+            if m["period"]?.string == "5minute" {
+                // the battery's counters, for its window's history
+                func ms(_ d: Date) -> Int64 { Int64((d.timeIntervalSince1970 * 1000).rounded()) }
+                let soc = states["sensor.demo_battery_soc"]?["state"]?.string.flatMap(Double.init) ?? 71
+                return await ok(BatteryHistory.demoStatistics(ids, start: ms(start), end: ms(end), now: ms(Date()), nowSoc: soc, capacity: 5.12))
+            }
             await ok(DemoEnergy.statistics(ids, bucket: m["period"]?.string ?? "hour", start: start, end: end))
         case "history/history_during_period":
             var out: JSONObject = [:]

@@ -1304,6 +1304,10 @@ final class ScreenshotTests: XCTestCase {
             guard scheme == "light" else { break }
             app.buttons["7 Tage"].firstMatch.tap()
             XCTAssertTrue(waitFor { any.matching(identifier: "hp.battery.phase").count > 3 }, "the week shows no more phases")
+            // yesterday's jump that the counters do not explain: a row of its own and one note under the list
+            let fixes = any.matching(NSPredicate(format: "identifier == 'hp.battery.phase' AND label BEGINSWITH 'Korrigiert von'"))
+            XCTAssertTrue(waitFor { fixes.count == 1 }, "\(fixes.count) corrected charges in the week")
+            XCTAssertTrue(any["hp.battery.correctedNote"].firstMatch.exists, "no note for the corrected charge")
             settle()
             try save(app, "battery-week-de-light")
             let range = any["hp.battery.range"].firstMatch

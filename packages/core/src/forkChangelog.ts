@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 152,
+    date: '2026-12-30',
+    title: { de: 'Batterie: Korrekturen sind kein Laden', en: 'Battery: corrections are no charging' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Springt der Ladestand, ohne dass so viel Energie geflossen ist, steht im Verlauf der Batterie „Korrigiert von … auf …“ statt „Geladen“ oder „Entladen“, mit einer kurzen Erklärung darunter',
+            en: 'When the charge jumps without that much energy having flowed, the battery\'s history says "Corrected from … to …" instead of "Charged" or "Discharged", with a short explanation below',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 151,
     date: '2026-12-30',
     title: { de: 'Die Übersicht arbeitet weniger', en: 'The overview works less' },
