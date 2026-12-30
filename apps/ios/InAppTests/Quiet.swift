@@ -33,12 +33,21 @@ enum Quiet {
     /// The test itself did something to the app without running it.
     static func changed() { turn &+= 1 }
 
+    /// To measure what the animations cost (HP_SPEED=10): Core Animation runs that much faster, as others do for their
+    /// tests. Without it everything moves as on a phone.
+    private static let speed = Float(ProcessInfo.processInfo.environment["HP_SPEED"] ?? "") ?? 1
+    private static func hurry() {
+        guard speed != 1 else { return }
+        for w in Tree.windows where w.layer.speed != speed { w.layer.speed = speed }
+    }
+
     /// What keeps the app from being at rest.
     enum Noise: String { case page, animation, work, wakes }
 
     /// Lets the app run for `seconds`; nil if it had nothing to do in that time and nothing is on its way.
     static func slice(_ seconds: TimeInterval) -> Noise? {
         listen()
+        hurry()
         let (w, b) = (wakes, busy)
         Clock.run(seconds)
         if moving { return .page }

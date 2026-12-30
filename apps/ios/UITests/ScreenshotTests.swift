@@ -3779,7 +3779,10 @@ final class ScreenshotTests: XCTestCase {
             if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }
             // a page that became shorter leaves it above, under the title: then the other way
             let frame = element.exists ? element.frame : .zero
-            if frame.height > 0, frame.midY < 130 { app.swipeDown(velocity: .slow) } else { app.swipeUp(velocity: .slow) }
+            if frame.height == 0 || frame.midY >= 130 { app.swipeUp(velocity: .slow) }
+            // near: pulled and held, since a swipe rolls on and could carry it below the tab bar again
+            else if frame.minY > -200 { pullClear(element, app) }
+            else { app.swipeDown(velocity: .slow) }
         }
         XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
     }
