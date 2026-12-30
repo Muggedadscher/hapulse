@@ -10,19 +10,20 @@ export const ROOM_TILE_GAP = 10, ROOM_GAP = 20, ROOM_HEAD_GAP = 6;
 /** The only row of a room: its tiles get no wider, there is nothing they would end beside. */
 export const ROOM_WIDEST_ALONE = 420;
 
-/** An ordinary tile; one with buttons (a blind, a thermostat); a card (heating plan, a camera); several cameras side by side. */
-export type RoomItem = 'tile' | 'wide' | 'card' | 'broad';
+/** An ordinary tile; one with buttons (a blind); one with buttons beside its name (a thermostat); a card (heating plan, a
+ *  camera); several cameras side by side. */
+export type RoomItem = 'tile' | 'wide' | 'stepper' | 'card' | 'broad';
 
 /** Narrower, its name breaks or its buttons no longer fit. */
-const NARROWEST: Record<RoomItem, number> = { tile: 200, wide: 270, card: 370, broad: 620 };
+const NARROWEST: Record<RoomItem, number> = { tile: 200, wide: 270, stepper: 300, card: 370, broad: 620 };
 /** Its share of a row. */
-const WEIGHT: Record<RoomItem, number> = { tile: 1, wide: 1, card: 2, broad: 3 };
+const WEIGHT: Record<RoomItem, number> = { tile: 1, wide: 1, stepper: 1, card: 2, broad: 3 };
 /** Wider, it looks empty. */
-const WIDEST: Record<RoomItem, number> = { tile: 440, wide: 440, card: 720, broad: 1500 };
+const WIDEST: Record<RoomItem, number> = { tile: 440, wide: 440, stepper: 440, card: 720, broad: 1500 };
 /** How much higher than its own height a tile may be. */
 const GIVE = 50;
 
-const isCard = (item: RoomItem) => item === 'card' || item === 'broad';
+export const isCard = (item: RoomItem) => item === 'card' || item === 'broad';
 const give = (item: RoomItem) => (isCard(item) ? 0 : GIVE);
 
 export interface RoomSectionBox {
@@ -293,7 +294,7 @@ class Solver {
         way = way ? below(way, line, ROOM_TILE_GAP, moveFrame) : line;
       }
       // rows of different tiles; one per row and still too narrow
-      ways.push({ ...way!, cost: way!.cost + (more > 0 ? 2 : 0) + (width < narrowest ? 20 : 0) });
+      ways.push({ ...way!, cost: way!.cost + (more > 0 ? 2 : 0) + (width < narrowest ? 200 : 0) });
     }
     return ways;
   }

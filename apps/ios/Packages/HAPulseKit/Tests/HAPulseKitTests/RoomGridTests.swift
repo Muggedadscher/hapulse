@@ -8,7 +8,7 @@ struct RoomGridTests {
     typealias Item = RoomGrid.Item
 
     static func tiles(_ n: Int, _ item: Item = .tile) -> Section { Section(head: 24, items: Array(repeating: item, count: n)) }
-    static let plan = Section(head: 24, items: [.wide, .card])
+    static let plan = Section(head: 24, items: [.stepper, .card])
 
     /// The heights on the iPad: tile 76, thermostat 76, blind 120, the heating plan 290 (to set up: 126), a camera 16:9 with its line.
     static func place(_ sections: [Section], _ width: Double, card: Double = 290, blinds: Int? = nil) -> RoomGrid.Result {
@@ -80,6 +80,15 @@ struct RoomGridTests {
     }
 
     /// Any room, on every width an iPad has: nothing overlaps, no tile gets much higher, the ends meet.
+    @Test("Nothing gets narrower than its name and buttons need")
+    func nothingTooNarrow() {
+        let r = Self.place([Self.tiles(1), Self.plan, Self.tiles(2), Self.tiles(1)], 568, card: 126)
+        Self.check(r, 568)
+        #expect(r.sections[1].items.map(\.width) == [568, 568])
+        #expect(Self.place([Self.tiles(4, .stepper)], 600).sections[0].items[0].width == 600)
+        #expect(Self.place([Self.tiles(4, .wide)], 600).sections[0].items[0].width == 295)
+    }
+
     @Test func everyRoomEndsOnOneLine() {
         var seed: UInt64 = 7
         func next(_ n: Int) -> Int { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Int((seed >> 33) % UInt64(n)) }
@@ -87,12 +96,12 @@ struct RoomGridTests {
             var room: [Section] = []
             if next(5) > 0 { room.append(Self.tiles(1 + next(6))) }
             let plan = next(2) == 0
-            if plan { room.append(Section(head: 24, items: Array(repeating: .wide, count: 1 + next(2)) + [.card])) }
+            if plan { room.append(Section(head: 24, items: Array(repeating: .stepper, count: 1 + next(2)) + [.card])) }
             var blinds: Int?
             if next(2) == 0 { blinds = room.count; room.append(Self.tiles(1 + next(5), .wide)) }
             for _ in 0..<next(4) { room.append(Self.tiles(1 + next(5))) }
             if room.count < 2 { continue }
-            for width in [700.0, 780, 870, 1000, 1120, 1430] {
+            for width in [568.0, 700, 780, 870, 1000, 1120, 1430] {
                 let note = "\(room.map { $0.items.count }) plan \(plan) at \(width)"
                 let r = Self.place(room, width, card: next(2) == 0 ? 126 : 290, blinds: blinds)
                 // a room of two tiles stays as small as they are

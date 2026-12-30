@@ -14,8 +14,10 @@ public enum RoomGrid {
     public enum Item: Equatable, Sendable {
         /// An ordinary tile.
         case tile
-        /// A tile with buttons: a blind, a thermostat.
+        /// A tile with buttons: a blind.
         case wide
+        /// A tile with buttons beside its name: a thermostat.
+        case stepper
         /// A card: the heating plan, a camera.
         case card
         /// Several cameras side by side.
@@ -26,6 +28,7 @@ public enum RoomGrid {
             switch self {
             case .tile: 200
             case .wide: 270
+            case .stepper: 300
             case .card: 370
             case .broad: 620
             }
@@ -319,7 +322,7 @@ public enum RoomGrid {
                 }
                 var out = way!
                 if more > 0 { out.cost += 2 } // rows of different tiles
-                if width < narrowest { out.cost += 20 } // one per row and still too narrow
+                if width < narrowest { out.cost += 200 } // one per row and still too narrow
                 return out
             }
         }

@@ -5,7 +5,7 @@ import type { RoomFrame, RoomGridResult, RoomItem, RoomSectionBox } from '../src
 /** Every room follows one rule: rows reach both edges, neighbours end on one line, the order stays. Same cases as the app's
  *  `RoomGridTests.swift`. */
 const tiles = (n: number, item: RoomItem = 'tile'): RoomSectionBox => ({ head: 24, items: Array.from({ length: n }, () => item) });
-const plan: RoomSectionBox = { head: 24, items: ['wide', 'card'] };
+const plan: RoomSectionBox = { head: 24, items: ['stepper', 'card'] };
 
 /** Tile and thermostat 76, blind 120, the heating plan 290 (to set up: 126). */
 const place = (room: RoomSectionBox[], width: number, { card = 290, blinds = -1 } = {}) =>
@@ -74,6 +74,14 @@ describe('a room ends on one line', () => {
     expect(new Set(row.sections.map((s) => s.head.y)).size).toBe(1);
   });
 
+  it('nothing gets narrower than its name and buttons need', () => {
+    const r = place([tiles(1), plan, tiles(2), tiles(1)], 568, { card: 126 });
+    check(r, 568);
+    expect(r.sections[1]!.items.map((f) => f.width)).toEqual([568, 568]);
+    expect(place([tiles(4, 'stepper')], 600).sections[0]!.items[0]!.width).toBe(600);
+    expect(place([tiles(4, 'wide')], 600).sections[0]!.items[0]!.width).toBe(295);
+  });
+
   it('any room on every width', () => {
     let seed = 7;
     const next = (n: number) => {
@@ -83,12 +91,12 @@ describe('a room ends on one line', () => {
     for (let k = 0; k < 150; k++) {
       const room: RoomSectionBox[] = [];
       if (next(5) > 0) room.push(tiles(1 + next(6)));
-      if (next(2) === 0) room.push({ head: 24, items: [...tiles(1 + next(2), 'wide').items, 'card'] });
+      if (next(2) === 0) room.push({ head: 24, items: [...tiles(1 + next(2), 'stepper').items, 'card'] });
       let blinds = -1;
       if (next(2) === 0) blinds = room.push(tiles(1 + next(5), 'wide')) - 1;
       for (let n = next(4); n > 0; n--) room.push(tiles(1 + next(5)));
       if (room.length < 2) continue;
-      for (const width of [700, 780, 870, 1000, 1120, 1430]) {
+      for (const width of [568, 700, 780, 870, 1000, 1120, 1430]) {
         const note = `${JSON.stringify(room.map((s) => s.items))} at ${width}`;
         const r = place(room, width, { card: next(2) === 0 ? 126 : 290, blinds });
         const small = room.flatMap((s) => s.items).length * ROOM_WIDEST_ALONE < width;

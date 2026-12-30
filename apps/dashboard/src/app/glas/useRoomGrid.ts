@@ -5,7 +5,7 @@
  * that grows still tells the ResizeObserver. On the phone and in edit mode the page's plain grids apply.
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { placeRoom } from '../../lib/roomGrid';
+import { isCard, placeRoom } from '../../lib/roomGrid';
 import type { RoomFrame, RoomItem } from '../../lib/roomGrid';
 
 const PLACE = ['left', 'top', 'width', 'min-height'] as const;
@@ -14,7 +14,7 @@ const PLACE = ['left', 'top', 'width', 'min-height'] as const;
 function itemOf(el: HTMLElement, section: string): RoomItem {
   if (el.classList.contains('nvr-room-cams')) return el.querySelectorAll('.nvr-camtile').length > 1 ? 'broad' : 'card';
   if (el.classList.contains('heating-card') || el.querySelector('.camera-card')) return 'card';
-  return section === 'climate' || section === 'cover' ? 'wide' : 'tile';
+  return section === 'climate' ? 'stepper' : section === 'cover' ? 'wide' : 'tile';
 }
 
 class RoomLayout {
@@ -86,7 +86,7 @@ class RoomLayout {
     const { sections: at, height } = placeRoom(boxes, this.width, (s, i, width) => this.heights(width)[first[s]! + i]!);
     sections.forEach((s, k) => {
       this.put(s.head, at[k]!.head);
-      s.items.forEach((el, i) => this.put(el, at[k]!.items[i]!, boxes[k]!.items[i] === 'tile' || boxes[k]!.items[i] === 'wide'));
+      s.items.forEach((el, i) => this.put(el, at[k]!.items[i]!, !isCard(boxes[k]!.items[i]!)));
       for (const box of [s.head.parentElement!, s.head.nextElementSibling]) if (box && !s.items.includes(box as HTMLElement)) this.mo.observe(box, { childList: true });
     });
     grid.style.height = `${Math.ceil(height)}px`;
@@ -124,7 +124,7 @@ export function useRoomGrid(root: RefObject<HTMLElement | null>, on: boolean, de
   useLayoutEffect(() => {
     const grid = root.current?.querySelector<HTMLElement>('.overview-grid');
     if (!on || !grid) return undefined;
-    const layout = new RoomLayout(grid, window.matchMedia('(min-width: 632px)'));
+    const layout = new RoomLayout(grid, window.matchMedia('(min-width: 600px)'));
     running.current = layout;
     return () => {
       running.current = null;

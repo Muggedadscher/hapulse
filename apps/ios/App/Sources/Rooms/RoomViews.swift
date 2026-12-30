@@ -322,13 +322,13 @@ struct RoomPage: View {
         switch section.key {
         case .climate:
             let split = RoomSections.climateOrder(ids, hasPlan: plan != nil)
-            ForEach(split.before, id: \.self) { gridTile($0, .climate, room).roomGrid(id, .wide) }
+            ForEach(split.before, id: \.self) { gridTile($0, .climate, room).roomGrid(id, .stepper) }
             if let plan {
                 HeatingPlanCard(room: room, plan: plan).roomGrid(id, .card)
             } else if let missing = session.heatingSetupRooms.first(where: { $0.areaId == room.id }) {
                 HeatingSetupCard(room: missing) { heating = .setup(missing) }.roomGrid(id, .card)
             }
-            ForEach(split.after, id: \.self) { gridTile($0, .climate, room).roomGrid(id, .wide) }
+            ForEach(split.after, id: \.self) { gridTile($0, .climate, room).roomGrid(id, .stepper) }
         case .nvrCameras:
             if let client = NvrAccess.client(session) {
                 NvrRoomCameras(client: client, ids: ids, columns: ids.count > 1 && ids.count % 3 == 0 ? 3 : min(2, ids.count))

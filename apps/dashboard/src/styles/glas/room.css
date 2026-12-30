@@ -90,6 +90,10 @@
   max-width: none;
 }
 
+:root[data-style='glas'] .room-page .overview-grid[data-g-room] .scene-tile {
+  min-height: 76px;
+}
+
 /* a tile that fills its row: its surface does too */
 :root[data-style='glas'] .room-page .overview-grid[data-g-room] :is(.entity-card-press, .entity-unavailable) {
   display: grid;
