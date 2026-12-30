@@ -19,7 +19,7 @@ public struct DemoHome: Sendable {
 
     public static func load() throws -> DemoHome {
         guard let url = Resources.url("demo.json") else { throw CocoaErrorShim.missing("demo.json") }
-        let raw = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
+        let raw = try JSONParser.parse(String(decoding: Data(contentsOf: url), as: UTF8.self))
         guard let nowText = raw["now"]?.string, let now = ISO8601.parse(nowText) else { throw CocoaErrorShim.missing("now") }
         var home = DemoHome(now: now, registries: raw["registries"] ?? .null, entities: raw["entities"]?.object ?? [:],
                             notifications: raw["notifications"]?.array ?? [])
