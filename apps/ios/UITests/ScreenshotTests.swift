@@ -256,6 +256,7 @@ final class ScreenshotTests: XCTestCase {
         other.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5), "no field for another address")
         XCTAssertTrue(other.isSelected && !home.isSelected, "the check mark did not move")
+        settle() // the check mark and the field are still moving
         try save(app, "signin-other-de-light")
         submit.tap()
         XCTAssertTrue(any["hp.signin.problem"].waitForExistence(timeout: 5), "the missing address is not reported")
@@ -276,6 +277,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(homes.count, 2)
         homes.element(boundBy: 1).tap()
         XCTAssertTrue(homes.element(boundBy: 1).isSelected, "the second home cannot be chosen")
+        settle() // the check mark and the field are still moving
         try save(app, "signin-homes-de-light")
         app.terminate()
 
