@@ -193,6 +193,7 @@ public struct HPListGroup<Content: View>: View {
     /// `card` beside cards on a page: in the dark `group` is lighter than they are
     let surface: GlasColor
     let content: Content
+    @Environment(\.hpLevel) private var level
 
     public init(separatorInset: CGFloat = 16, separatorGrows: Bool = true, surface: GlasColor = .group, @ViewBuilder content: () -> Content) {
         self.separatorInset = separatorInset
@@ -202,7 +203,7 @@ public struct HPListGroup<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
+        (level ? AnyLayout(HPSpreadRows()) : AnyLayout(VStackLayout(spacing: 0))) {
             Group(subviews: content) { rows in
                 // by the row itself, not its place: in a list that sorts anew a switch stays with its device
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in

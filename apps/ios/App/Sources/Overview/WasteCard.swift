@@ -10,8 +10,9 @@ struct WasteCard: View {
     let bins: [Waste.Bin]
     /// Opens a bin's window; the page keeps it, so it outlives the card.
     let onOpen: (OpenBin) -> Void
+    /// The title: the window with all bins.
+    let onAll: () -> Void
     @Environment(AppModel.self) private var model
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// `detectWasteBins` over the visible entities, as the web passes the hidden list.
     @MainActor static func bins(_ session: HomeSession, _ l: Localizer, now: Date) -> [Waste.Bin] {
@@ -29,29 +30,56 @@ struct WasteCard: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HPCardHead(model.localizer.t("waste.title"), icon: "lucide.trash-2", action: onAll)
+                .hpZoomSource(Self.allSource)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("hp.waste.head")
+            HPRowsThatFit(least: min(Self.least, bins.count), most: bins.count) { n in
+                WasteRows(bins: Array(bins.prefix(n)), place: "waste", onOpen: onOpen)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.waste")
+    }
+
+    /// The fewest bins, where the card ends on a line with others (`HPRowsThatFit`); its title opens them all.
+    static let least = 3
+    static let allSource = "waste.all"
+}
+
+/// The bins with their next date, the next one first and bolder; on the card and in the window with all of them.
+struct WasteRows: View {
+    let bins: [Waste.Bin]
+    /// where the row stands: a bin's window grows out of it
+    let place: String
+    let onOpen: (OpenBin) -> Void
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         let l = model.localizer
         let locale = Locale(identifier: l.locale.rawValue)
-        VStack(alignment: .leading, spacing: 6) {
-            HPCardHead(l.t("waste.title"), icon: "lucide.trash-2")
-            HPListGroup(separatorInset: 56) {
-                ForEach(Array(bins.enumerated()), id: \.element.id) { index, bin in
-                    let first = index == 0
-                    let date = bin.nextDate.map { HintsCard.wasteDate($0, locale: locale) }
-                    let countdown = Waste.countdown(bin.daysTo, l)
-                    Button {
-                        onOpen(OpenBin(bin: bin, source: "waste.\(bin.entityId)"))
-                    } label: {
-                        HStack(spacing: 0) {
-                            Circle()
-                                .fill(.glas(Self.dot(Waste.tone(name: bin.name, icon: bin.icon))))
-                                .frame(width: 14, height: 14)
-                                .overlay(Circle().strokeBorder(.glas(.sep), lineWidth: 0.5))
-                                .padding(.leading, 21)
-                                .padding(.trailing, 21)
-                            // with the accessibility text sizes the countdown stands under the name
-                            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
-                            HStack(spacing: 8) {
-                                layout {
+        HPListGroup(separatorInset: 56) {
+            ForEach(Array(bins.enumerated()), id: \.element.id) { index, bin in
+                let first = index == 0
+                let source = "\(place).\(bin.entityId)"
+                let date = bin.nextDate.map { HintsCard.wasteDate($0, locale: locale) }
+                let countdown = Waste.countdown(bin.daysTo, l)
+                Button {
+                    onOpen(OpenBin(bin: bin, source: source))
+                } label: {
+                    HStack(spacing: 0) {
+                        Circle()
+                            .fill(.glas(WasteCard.dot(Waste.tone(name: bin.name, icon: bin.icon))))
+                            .frame(width: 14, height: 14)
+                            .overlay(Circle().strokeBorder(.glas(.sep), lineWidth: 0.5))
+                            .padding(.leading, 21)
+                            .padding(.trailing, 21)
+                        // with the accessibility text sizes the countdown stands under the name
+                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+                        HStack(spacing: 8) {
+                            layout {
                                 VStack(alignment: .leading, spacing: 0) {
                                     Text(verbatim: bin.name).hpText(.body, weight: first ? .semibold : nil)
                                         .foregroundStyle(.glas(.label)).lineLimit(1)
@@ -67,24 +95,42 @@ struct WasteCard: View {
                                         .foregroundStyle(.glas(first ? .label : .label2)).lineLimit(1)
                                         .layoutPriority(1) // web `.g-waste__when`: flex none, the name shrinks
                                 }
-                                }
-                                HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
                             }
-                            .padding(.vertical, 8)
-                            .padding(.trailing, 12)
+                            HPIcon("lucide.chevron-right", size: 16, strokeWidth: 2.25).foregroundStyle(.glas(.label3))
                         }
-                        .frame(minHeight: 60)
-                        .contentShape(Rectangle())
+                        .padding(.vertical, 8)
+                        .padding(.trailing, 12)
                     }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                    .hpZoomSource("waste.\(bin.entityId)")
-                    .accessibilityIdentifier("hp.waste.\(bin.entityId)")
+                    .frame(minHeight: 60)
+                    .hpFillsRow()
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .hpPointer(.row)
+                .hpZoomSource(source)
+                .accessibilityIdentifier("hp.\(source)")
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hp.waste")
+    }
+}
+
+/// All bins with their next date (Jannick, 30.12.2026: "Müll sollte man dann aber irgendwo alle sehen können"): the card shows as
+/// many as fit, its title opens this. A bin opens its dates on top.
+struct WasteAllSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(HomeSession.self) private var session
+    @State private var open: OpenBin?
+
+    var body: some View {
+        FittedSheet(title: model.localizer.t("waste.title"), id: "hp.wasteAll") {
+            TimelineView(.everyMinute) { context in
+                WasteRows(bins: WasteCard.bins(session, model.localizer, now: max(context.date, Date.now)), place: "wasteAll") { open = $0 }
+            }
+        }
+        .sheet(item: $open) { open in
+            WasteBinSheet(bin: open.bin) { self.open = nil }
+                .hpZoomTarget(open.source)
+        }
     }
 }
 

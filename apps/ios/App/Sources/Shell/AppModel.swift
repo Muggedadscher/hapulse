@@ -328,6 +328,8 @@ final class WindowNav {
     var twoFactor: TwoFactorSheet.Phase?
     /// The bin whose window is open on the overview: here, as turning the iPad builds the page anew.
     var openBin: OpenBin?
+    /// The window with all bins, behind the card's title.
+    var allBins = false
     /// The forecast, for the weather line and the weather window.
     let forecast = WeatherForecastStore()
 

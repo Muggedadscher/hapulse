@@ -9,6 +9,8 @@ import HAPulseUI
 /// it. Data from `EnergyStore`; while another period loads, the last one stays dimmed. Not set up in Home Assistant: no
 /// card (the web shows its setup prompt). "Details" leads to the energy page.
 struct EnergyCard: View {
+    /// How much higher the bars may be, where the card ends on a line with others.
+    static let give: CGFloat = 40
     let data: EnergyStore.Loaded
     let stale: Bool
     @Binding var period: EnergyPeriod
@@ -151,6 +153,7 @@ private struct EnergyChart: View {
     let words: EnergyText
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpLevel) private var level
     @State private var picked: Int?
     @State private var hovered: Int?
     /// under the finger drawn over the bars
@@ -176,12 +179,19 @@ private struct EnergyChart: View {
         let bars = data.bars
         let step = Energy.axisStep(bars.map(\.total).max() ?? 0), top = 2 * step
         let average = Energy.average(bars)
-        let height: CGFloat = typeSize.isAccessibilitySize ? 180 : 132
+        let own: CGFloat = typeSize.isAccessibilitySize ? 180 : 132
         let lit = scrubbed ?? hovered ?? picked
-        VStack(alignment: .leading, spacing: 6) {
+        let chart = { (height: CGFloat) in
             HStack(alignment: .top, spacing: 0) {
                 plot(bars, top: top, average: average, height: height, lit: lit)
                 axis(step: step, top: top, average: average, height: height)
+            }
+        }
+        VStack(alignment: .leading, spacing: 6) {
+            if level {
+                GeometryReader { chart($0.size.height) }.frame(minHeight: own, idealHeight: own, maxHeight: own + EnergyCard.give)
+            } else {
+                chart(own)
             }
             marks(l)
         }

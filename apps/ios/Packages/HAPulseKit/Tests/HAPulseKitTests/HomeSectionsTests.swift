@@ -93,6 +93,10 @@ import Testing
         #expect(HomeSections.ids.filter { HomeGrid.span($0) == HomeGrid.maxColumns } == ["hints", "scenes", "devices"])
         #expect(HomeSections.ids.filter { HomeGrid.span($0) == 2 } == ["nvr"])
         #expect([0, 2, 3].allSatisfy { HomeGrid.span("nvr", cameras: $0) == HomeGrid.maxColumns })
+        // two columns: the camera's events stand beside it; without any it is one card among the others
+        #expect(HomeGrid.span("nvr", columns: 2, cameras: 1) == 2)
+        #expect(HomeGrid.span("nvr", columns: 2, cameras: 1, events: false) == 1)
+        #expect(HomeGrid.span("nvr", columns: 3, cameras: 1, events: false) == 2)
         #expect(["energy", "climate", "blinds", "security", "waste", "activity"].allSatisfy { HomeGrid.span($0) == 1 })
     }
 

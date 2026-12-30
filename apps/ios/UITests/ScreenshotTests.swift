@@ -324,7 +324,7 @@ final class ScreenshotTests: XCTestCase {
     func testOverviewStart() throws {
         for scheme in ["light", "dark"] {
             let app = XCUIApplication()
-            app.launchArguments = ["-hp-scene", "start", "-hp-locale", "de", "-hp-scheme", scheme, "-hp.start.room", "Wohnzimmer"]
+            app.launchArguments = ["-hp-scene", "start", "-hp-locale", "de", "-hp-scheme", scheme]
             app.launch()
             let any = app.descendants(matching: .any)
             XCTAssertTrue(any["hp.home.start"].firstMatch.waitForExistence(timeout: 20), "no placeholder")
@@ -472,7 +472,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         XCTAssertFalse(any["hp.favorites"].exists, "an empty favourites section is shown")
         XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
-        // the tile under "Badezimmer" says the whole name and the room to VoiceOver, its text is only "Spiegellicht"
+        // from its room: the overview shows no rooms
+        openRoom("Badezimmer", app)
         let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
         let add = app.buttons["Zu Favoriten"].firstMatch
         longPress(tile, until: add, app)
@@ -480,9 +481,10 @@ final class ScreenshotTests: XCTestCase {
         add.tap()
         // a tap in the very moment the minute changes can get lost (1 of 7 there, 0 of 24 otherwise); the menu stays open
         if !waitFor(timeout: 3, { !add.exists }) { add.tap() }
+        app.buttons["Übersicht"].firstMatch.tap()
         let favorites = any["hp.favorites"]
         XCTAssertTrue(favorites.waitForExistence(timeout: 10), "favourites section did not appear")
-        scrollUp(to: favorites, app) // it stands above the cards, the rooms below them
+        scrollUp(to: favorites, app)
         XCTAssertTrue(favorites.staticTexts["Badezimmer Spiegellicht"].waitForExistence(timeout: 5)
                       || favorites.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch.exists, "favourite tile missing")
         settle()
@@ -2045,15 +2047,27 @@ final class ScreenshotTests: XCTestCase {
         let bin = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.waste.'")).firstMatch
         reveal(bin, app)
         bin.tap()
-        XCTAssertTrue(app.staticTexts["Nächste Termine"].waitForExistence(timeout: 10), "the bin window did not open")
+        let dates = app.staticTexts["Nächste Termine"].firstMatch
+        XCTAssertTrue(dates.waitForExistence(timeout: 10), "the bin window did not open")
         settle()
         try save(app, "overview-bin-de-light")
+        // the title: all bins, and from there a bin's dates on top
+        app.buttons["Schließen"].firstMatch.tap()
+        XCTAssertTrue(waitFor { !dates.exists }, "the bin window stayed")
+        let head = any["hp.waste.head"].firstMatch.buttons.firstMatch
+        pullClear(head, app)
+        head.tap()
+        let all = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.wasteAll.'"))
+        XCTAssertTrue(all.firstMatch.waitForExistence(timeout: 10), "the window with all bins did not open")
+        settle()
+        try save(app, "overview-bins-de-light")
+        all.element(boundBy: all.count - 1).tap()
+        XCTAssertTrue(dates.waitForExistence(timeout: 10), "the last bin's dates did not open")
         app.terminate()
     }
 
-    /// The overview's weather, main room, climate and blinds in a home with several of each (`-hp-overview`): pictures of
-    /// the cards, then the ring's + and a room of the strip, the lights of the main room, the blind pulled down by its
-    /// grip, and both "Alle anzeigen". (German, light and dark). On iPhone and iPad.
+    /// The overview's weather, climate and blinds in a home with several of each (`-hp-overview`): pictures of
+    /// the cards, then the ring's + and a room of the strip, the blind pulled down by its grip, and both "Alle anzeigen". (German, light and dark). On iPhone and iPad.
     @MainActor
     func testOverviewClimateAndBlinds() throws {
         let app = XCUIApplication()
@@ -2118,13 +2132,6 @@ final class ScreenshotTests: XCTestCase {
         // longer than the value sent is held: Home Assistant has it too
         XCTAssertFalse(waitFor(timeout: 6) { !ring.label.hasPrefix("Küche: Soll 22,0°") }, "the target went back: \(ring.label)")
 
-        let lights = app.buttons["hp.hero.lights"].firstMatch
-        scrollUp(to: lights, app)
-        XCTAssertEqual(lights.label, "Licht ausschalten")
-        lights.tap()
-        XCTAssertTrue(waitFor { lights.label == "Licht einschalten" }, "the main room's lights stayed on, or it is another room now")
-        settle()
-        try save(app, "overview-hero-off-de-light")
         app.terminate()
     }
 
@@ -2229,7 +2236,7 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "shell"] + large
         app.launch()
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
-        for (id, name) in [("hp.hero.lights", "hero"), ("hp.climate.raise", "climate"), ("hp.blinds.state", "blinds")] {
+        for (id, name) in [("hp.climate.raise", "climate"), ("hp.blinds.state", "blinds")] {
             reveal(any[id].firstMatch, app, swipes: 24)
             settle()
             try save(app, "overview-\(name)-de-light-a11y")
@@ -2347,32 +2354,16 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         let chip = app.buttons["hp.chip.lights"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "lights chip missing")
-        // any type: with its context menu the head reports itself now as a button, now as a pop-up button
-        let bedroom = any["hp.roomhead.bedroom"].firstMatch
-        // by its place, not `isHittable`: with the type changing the iPad says no although the head stands in the middle of
-        // the screen; whether it takes the finger shows the menu below
-        func headInView() -> Bool { bedroom.exists && bedroom.frame.minY > 120 && bedroom.frame.maxY < app.frame.height - 120 }
-        // the main room's button has the same words
-        let roomOff = app.buttons.matching(NSPredicate(format: "label == 'Licht ausschalten' AND identifier != 'hp.hero.lights'")).firstMatch
-        // up to three tries: on the iPad the head was once gone for the query just when it was pressed (its type changes)
-        for _ in 0..<3 where !roomOff.exists {
-            for _ in 0..<12 where !headInView() {
-                app.swipeUp(velocity: .slow)
-            }
-            settle()
-            guard waitFor(timeout: 5, headInView) else {
-                app.swipeDown(velocity: .slow)
-                continue
-            }
-            // press the point where it stood, without looking the head up again: if it is gone for the query just then,
-            // pressing the element itself fails the test at once
-            let mid = CGVector(dx: bedroom.frame.midX, dy: bedroom.frame.midY)
-            app.coordinate(withNormalizedOffset: .zero).withOffset(mid).press(forDuration: 1.2)
-            _ = roomOff.waitForExistence(timeout: 5)
-        }
+        // a room's menu, on the page of the rooms
+        app.buttons["Räume"].firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "the rooms did not open")
+        let bedroom = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Schlafzimmer'")).firstMatch
+        let roomOff = app.buttons["Licht ausschalten"].firstMatch
+        longPress(bedroom, until: roomOff, app)
         XCTAssertTrue(roomOff.exists, "the room's menu does not turn its lights off")
         try save(app, "menu-room-de-light")
         roomOff.tap()
+        app.buttons["Übersicht"].firstMatch.tap()
         XCTAssertTrue(waitFor { chip.exists && chip.label.hasSuffix("5 an") }, "the room's light stayed on")
         scrollUp(to: chip, app)
         chip.press(forDuration: 1.2)
@@ -3139,6 +3130,18 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<12 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
     }
 
+    /// A room by its name, from the bar.
+    @MainActor
+    private func openRoom(_ name: String, _ app: XCUIApplication) {
+        let any = app.descendants(matching: .any)
+        app.buttons["Räume"].firstMatch.tap()
+        XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "the rooms did not open")
+        let room = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        reveal(room, app)
+        room.tap()
+        XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 10), "\(name) did not open")
+    }
+
     /// Editing the system page (the demo user is an admin): "Bearbeiten" shows a bar on every card; a card moves one place,
     /// another one hides and stays, faded; a tap on a card opens nothing; "Fertig" shows the new page.
     /// (German, light and dark)
@@ -3207,8 +3210,8 @@ final class ScreenshotTests: XCTestCase {
         reveal(garage, app)
         garage.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertFalse(app.buttons["Öffnen: Garagentor"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
-        // before the blinds, the climate, the favourites and the energy
-        for _ in 0..<4 {
+        // before the energy and the climate
+        for _ in 0..<2 {
             for _ in 0..<4 where !(back.exists && back.isHittable && back.frame.minY > 120) { app.swipeDown(velocity: .slow) }
             back.tap()
             settle()
@@ -3222,14 +3225,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.activity"].firstMatch.exists, "a hidden card left edit mode")
         settle()
         try save(app, "overview-edit-hidden-de-light")
-        // the rooms: one card, whose tiles do not switch
-        let bar = any["hp.home.edit.rooms"].firstMatch
-        reveal(any["hp.home.edit.rooms.back"].firstMatch, app, swipes: 16)
-        XCTAssertTrue(bar.exists, "the rooms have no bar")
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 5) && !tile.isEnabled, "a device can be switched while editing")
-        settle()
-        try save(app, "overview-edit-rooms-de-light")
+        XCTAssertFalse(any["hp.home.edit.rooms"].firstMatch.exists, "the rooms are back on the overview")
         for _ in 0..<16 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.home.edit.security"].firstMatch.exists }, "Fertig left the bars")
@@ -3267,9 +3263,8 @@ final class ScreenshotTests: XCTestCase {
         for name in ["S", "M", "L"] { XCTAssertFalse(app.buttons[name].firstMatch.exists, "there is a size \(name)") }
         XCTAssertFalse(any["hp.home.edit.energy.more"].firstMatch.exists, "there is a window for the size")
         if pad {
-            let hero = editedWidth(any["hp.hero"].firstMatch, bar: any["hp.home.edit.hero"].firstMatch)
             let energy = editedWidth(any["hp.energy"].firstMatch, bar: any["hp.home.edit.energy"].firstMatch)
-            XCTAssertGreaterThan(hero, energy * 1.5, "the main room is not wider than the energy")
+            XCTAssertLessThan(energy, app.windows.firstMatch.frame.width * 0.55, "the energy is wider than its column")
         }
         let phones = any["hp.home.edit.energy.mobile"].firstMatch
         phones.tap()

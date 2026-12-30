@@ -147,8 +147,6 @@ struct SetpointStepper: View {
     let next: (Double, Bool) -> Double
     let send: (Double) async throws -> Void
     @Environment(HomeSession.self) private var session
-    /// After each step sent (the overview's main room stays while someone acts in it).
-    var onStep: () -> Void = {}
     @State private var pending = PendingSetpoint()
     @State private var hold: Task<Void, Never>?
 
@@ -163,7 +161,6 @@ struct SetpointStepper: View {
         let value = next(from, up)
         guard value != from else { return }
         pending.sent(value)
-        onStep()
         session.feel(.tap)
         hold?.cancel()
         hold = Task {

@@ -104,10 +104,11 @@ public enum HomeGrid {
         return min(maxColumns, max(1, Int((width + gap) / (narrowest + gap))))
     }
 
-    /// Columns a section takes: hints, scenes, favourites and several cameras are full rows, a single camera is two columns
-    /// wide (with two columns that is the row).
-    public static func span(_ id: String, cameras: Int = 1) -> Int {
-        if id == "nvr" { return cameras == 1 ? 2 : maxColumns }
+    /// Columns a section takes of `columns`: hints, scenes, favourites and several cameras are full rows. A single camera is two
+    /// columns wide with its events below; with two columns that is the row, its events beside the picture, and without any
+    /// it stands among the others, so nothing stays empty beside it.
+    public static func span(_ id: String, columns: Int = maxColumns, cameras: Int = 1, events: Bool = true) -> Int {
+        if id == "nvr" { return cameras != 1 ? maxColumns : columns == 2 && !events ? 1 : 2 }
         return ["hints", "scenes", "devices"].contains(id) ? maxColumns : 1
     }
 

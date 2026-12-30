@@ -98,6 +98,8 @@ struct NvrCameraTile: View {
     var small = false
     /// seconds between two stills
     var pictures: Double = 5
+    /// as large as its place instead of 16:10
+    var fills = false
     @Environment(AppModel.self) private var model
     @Environment(WindowNav.self) private var nav
 
@@ -109,8 +111,7 @@ struct NvrCameraTile: View {
         let shape = RoundedRectangle(cornerRadius: small ? 18 : 26, style: .continuous)
         let style: HPText = small ? .footnote : .subhead
         Button { nav.openCamera(moment) } label: {
-            NvrStill(client: client, camera: camera, every: pictures)
-                .aspectRatio(16 / 10, contentMode: .fit)
+            still
                 .overlay(alignment: .top) { shade(0.35, height: small ? 52 : 76, from: .top) }
                 .overlay(alignment: .bottom) { shade(0.6, height: small ? 56 : 90, from: .bottom) }
                 .overlay(alignment: .topLeading) {
@@ -136,6 +137,11 @@ struct NvrCameraTile: View {
         .hpZoomSource(moment.zoomID)
         .accessibilityLabel([camera.name, camera.stateText(l), today].compactMap(\.self).joined(separator: ", "))
         .accessibilityIdentifier("hp.nvr.camera.\(camera.id)")
+    }
+
+    @ViewBuilder private var still: some View {
+        let still = NvrStill(client: client, camera: camera, every: pictures)
+        if fills { still } else { still.aspectRatio(16 / 10, contentMode: .fit) }
     }
 
     /// The text on the picture stays readable on any picture.
@@ -182,6 +188,36 @@ struct NvrEventsSection: View {
     }
 }
 
+/// The latest events beside a single camera, as many as fill the place without a gap: six in two rows, else fewer.
+struct NvrEventTiles: View {
+    let client: SentinelClient
+    let events: [SentinelRecentEvent]
+    let waiting: Bool
+    let now: Double
+    let place: String
+
+    var body: some View {
+        let count = waiting ? 6 : events.count
+        let (rows, columns) = count >= 6 ? (2, 3) : count >= 4 ? (2, 2) : count >= 2 ? (1, 2) : (1, 1)
+        VStack(spacing: 10) {
+            ForEach(0..<rows, id: \.self) { row in
+                HStack(spacing: 10) {
+                    ForEach(row * columns..<(row + 1) * columns, id: \.self) { i in
+                        if waiting {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.glas(.fill)).accessibilityHidden(true)
+                        } else if events.indices.contains(i) {
+                            // by the event, not by its place: a new one must not show the old one's picture
+                            NvrEventItem(client: client, event: events[i], several: false, now: now, place: place, fills: true).id(events[i].stripID)
+                        }
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.nvr.events")
+    }
+}
+
 private extension SentinelRecentEvent {
     var stripID: String { "\(camera)-\(ts)" }
 }
@@ -192,6 +228,8 @@ private struct NvrEventItem: View {
     let several: Bool
     let now: Double
     let place: String
+    /// as large as its place, the time on the picture (beside the camera)
+    var fills = false
     @Environment(AppModel.self) private var model
     @Environment(WindowNav.self) private var nav
 
@@ -202,22 +240,33 @@ private struct NvrEventItem: View {
         let day = SentinelText.dayPrefix(event.ts, now: now, locale: locale)
         let what = event.label(l) + (several ? " · \(event.cameraName)" : "")
         let moment = CameraMoment(camera: event.camera, at: event.playTs, event: event.ts, place: place)
+        let when = HStack(spacing: 4) {
+            if let day { Text(verbatim: day).foregroundStyle(fills ? .glas(.onMedia) : .glas(.label2)) }
+            Text(verbatim: time).fontWeight(.semibold).monospacedDigit().foregroundStyle(fills ? .glas(.onMedia) : .glas(.label))
+        }
         Button { nav.openCamera(moment) } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            if fills {
                 NvrEventPicture(client: client, camera: event.camera, ts: event.ts)
-                    .frame(width: 150, height: 112)
+                    .overlay(alignment: .bottom) {
+                        LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom).frame(height: 44)
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        when.hpText(.footnote).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, 10).padding(.bottom, 7)
+                    }
                     .clipShape(.rect(cornerRadius: 16, style: .continuous))
-                HStack(spacing: 4) {
-                    if let day { Text(verbatim: day).foregroundStyle(.glas(.label2)) }
-                    Text(verbatim: time).fontWeight(.semibold).monospacedDigit().foregroundStyle(.glas(.label))
+                    .contentShape(Rectangle())
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    NvrEventPicture(client: client, camera: event.camera, ts: event.ts)
+                        .frame(width: 150, height: 112)
+                        .clipShape(.rect(cornerRadius: 16, style: .continuous))
+                    when.hpText(.subhead).padding(.top, 6)
+                    Text(verbatim: what).hpText(.footnote).foregroundStyle(.glas(.label2))
                 }
-                .hpText(.subhead)
-                .padding(.top, 6)
-                Text(verbatim: what).hpText(.footnote).foregroundStyle(.glas(.label2))
+                .lineLimit(1)
+                .frame(width: 150, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .lineLimit(1)
-            .frame(width: 150, alignment: .leading)
-            .contentShape(Rectangle())
         }
         .buttonStyle(HPPressButtonStyle())
         .hpZoomSource(moment.zoomID)
