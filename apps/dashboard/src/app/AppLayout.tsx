@@ -49,8 +49,7 @@ import { ForkChangelogModal } from '../components/changelog/ForkChangelogModal';
 import { EntityDetailModal } from '../components/home/EntityDetailModal';
 import { Toaster } from '../components/ui/Toaster'; // [fork]
 import { TwoFactorWatcher } from '../account/TwoFactorWatcher'; // [fork]
-import { useConnectionStatus, useWeatherEntity, useCurrentUserAvatar, useEntitiesWhen } from '../ha/hooks';
-import type { HassEntity } from '@hapulse/core';
+import { useConnectionStatus, useWeatherEntity, useCurrentUserAvatar } from '../ha/hooks';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useEntityStore } from '../stores/entityStore';
 import { useUIStore } from '../stores/uiStore';
@@ -140,8 +139,6 @@ const NAV_MAP = new Map<string, NavConfigItem>(NAV_CONFIG.map((item) => [item.id
 
 type SystemHealth = 'healthy' | 'warning' | 'critical' | 'unknown';
 
-const isBattery = (e: HassEntity) => e.entity_id.startsWith('sensor.') && e.attributes.device_class === 'battery';
-
 function SystemStatusPill() {
   const t = useT();
   // [fork] The pill is always mounted: it subscribed to the WHOLE entity map (a re-render on every state change)
@@ -154,23 +151,20 @@ function SystemStatusPill() {
 
   const sysIndex = useMemo(() => indexSystemMonitor(registries), [registries]);
 
-  const watched = useEntitiesWhen(
-    useCallback(
-      (now: HassEntity, before: HassEntity) =>
-        sysIndex.ids.has(now.entity_id) || (now.state === 'unavailable') !== (before.state === 'unavailable') || isBattery(now) || isBattery(before),
-      [sysIndex],
-    ),
+  const sysEntities = useEntityStore(
+    useShallow((s) => Object.values(s.entities).filter((e) => sysIndex.ids.has(e.entity_id)))
   );
-  const sysEntities = useMemo(() => Object.values(watched).filter((e) => sysIndex.ids.has(e.entity_id)), [watched, sysIndex]);
-  const { lowBatteries, unavailable } = useMemo(() => {
-    let low = 0, unav = 0;
-    for (const e of Object.values(watched)) {
-      if (hiddenSet.has(e.entity_id)) continue;
-      if (e.state === 'unavailable') unav++;
-      else if (isBattery(e) && parseFloat(e.state) <= 20) low++;
-    }
-    return { lowBatteries: low, unavailable: unav };
-  }, [watched, hiddenSet]);
+  const { lowBatteries, unavailable } = useEntityStore(
+    useShallow((s) => {
+      let low = 0, unav = 0;
+      for (const e of Object.values(s.entities)) {
+        if (hiddenSet.has(e.entity_id)) continue;
+        if (e.state === 'unavailable') unav++;
+        else if (e.entity_id.startsWith('sensor.') && (e.attributes.device_class as string | undefined) === 'battery' && parseFloat(e.state) <= 20) low++;
+      }
+      return { lowBatteries: low, unavailable: unav };
+    })
+  );
 
   const metrics = useMemo(() => pickSystemMetrics(sysEntities, sysIndex), [sysEntities, sysIndex]);
 

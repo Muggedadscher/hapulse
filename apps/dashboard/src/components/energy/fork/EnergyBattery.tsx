@@ -37,7 +37,6 @@ import type {
   BatterySteer,
   EnergyBatteryIds,
   EnergyPreferences,
-  HassEntity,
   HassEntityMap,
 } from '@hapulse/core';
 import { Card } from '../../ui/Card';
@@ -127,9 +126,9 @@ const MISMATCH_MS = 45_000;
 const NO_SCHEDULES: HassEntityMap = {};
 
 /** The scheduler's schedules (`switch.schedule_*`): HAPulse's plan and other schedules that may set the setpoint. */
-function scheduleEntities(switches: readonly HassEntity[] = []): HassEntityMap {
+function scheduleEntities(entities: HassEntityMap): HassEntityMap {
   const out: HassEntityMap = {};
-  for (const e of switches) if (e.entity_id.startsWith('switch.schedule_')) out[e.entity_id] = e;
+  for (const id in entities) if (id.startsWith('switch.schedule_')) out[id] = entities[id]!;
   return out;
 }
 
@@ -164,7 +163,7 @@ export function useBatteryNow(prefs: EnergyPreferences | null): BatteryNow | nul
   const states = useEntityStore(useShallow((s) => all.map((id) => s.entities[id])));
   // [fork] E5b: the schedules only with a setpoint to steer (a shallow map: a change elsewhere renders nothing)
   const setpointId = detailIds?.setpoint ?? null;
-  const schedules = useEntityStore(useShallow((s) => (setpointId ? scheduleEntities(s.byDomain['switch']) : NO_SCHEDULES)));
+  const schedules = useEntityStore(useShallow((s) => (setpointId ? scheduleEntities(s.entities) : NO_SCHEDULES)));
   const steerMap = useMemo(() => {
     const m: HassEntityMap = { ...schedules };
     all.forEach((id, i) => {

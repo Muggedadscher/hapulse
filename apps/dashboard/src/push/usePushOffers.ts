@@ -26,7 +26,7 @@ export function usePushOffers(): PushOffers {
   const ring = useDoorbells().length > 0; // it also keeps Sentinel's camera list up to date
   const sentinel = useNvrStore((s) => s.cameras);
   const demo = useConnectionStore((s) => s.demo);
-  const count = useEntityStore((s) => s.entityCount);
+  const count = useEntityStore((s) => Object.keys(s.entities).length);
   const registries = useEntityStore((s) => s.registries);
   const hidden = useSettingsStore((s) => s.customization.hiddenEntities);
   const nameOf = useEntityName();

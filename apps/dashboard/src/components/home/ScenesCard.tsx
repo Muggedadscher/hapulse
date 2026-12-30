@@ -2,7 +2,6 @@
  * ScenesCard — favorited scenes as quick-activate tiles.
  * Shows up to 4 in a 2×2 grid; scrolls horizontally when more than 4 are favorited.
  */
-import { useNow } from '../../lib/useNow';
 import React from 'react';
 import { useNavigate } from 'react-router';
 import { Star } from 'lucide-react';
@@ -30,7 +29,7 @@ export function ScenesCard({ entities }: ScenesCardProps) {
 
   const scenes = Object.values(entities)
     .filter((e) => e.entity_id.startsWith('scene.') && favorites.includes(e.entity_id));
-  const active = activeSceneIds(Object.values(entities), entities, Math.max(useNow(60_000, true), Date.now())); // [fork]
+  const active = activeSceneIds(Object.values(entities), entities, Date.now()); // [fork]
 
   const scrollable = scenes.length > 4;
 

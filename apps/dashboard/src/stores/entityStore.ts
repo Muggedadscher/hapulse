@@ -4,16 +4,10 @@
 
 import { create } from 'zustand';
 import { buildRooms } from '@hapulse/core';
-import type { HassEntity, HassEntityMap, Registries, Room } from '@hapulse/core';
+import type { HassEntityMap, Registries, Room } from '@hapulse/core';
 
 interface EntityState {
   entities: HassEntityMap;
-  /** how many there are: so a component that waits for entities to come or go need not count them on every change */
-  entityCount: number;
-  /** the entities per domain; a list is a new one only when something in that domain changed */
-  byDomain: Readonly<Record<string, readonly HassEntity[]>>;
-  /** what the last update changed: `ids` since the map `from` (`null` = some came or went, look at all of them) */
-  change: { from: HassEntityMap; ids: readonly string[] | null };
   registries: Registries | null;
   rooms: Room[];
 }
@@ -24,14 +18,9 @@ interface EntityActions {
   reset: () => void;
 }
 
-const domainOf = (id: string): string => id.slice(0, id.indexOf('.'));
-
 // [fork] unused EMPTY_REGISTRIES removed (lint)
 const initialState: EntityState = {
   entities: {},
-  entityCount: 0,
-  byDomain: {},
-  change: { from: {}, ids: null },
   registries: null,
   rooms: [],
 };
@@ -42,32 +31,26 @@ export const useEntityStore = create<EntityState & EntityActions>()((set, get) =
   setEntities(entities) {
     const { registries, entities: prevEntities } = get();
 
-    // One pass over the ids: what changed, and did one come or go (only then the rooms are worked out anew).
-    const { byDomain: before, entityCount: prevCount } = get();
-    const ids: string[] = [];
-    let count = 0, membershipChanged = false;
-    for (const id in entities) {
-      count++;
-      const old = prevEntities[id];
-      if (old === entities[id]) continue;
-      ids.push(id);
-      if (!old) membershipChanged = true;
+    // Recompute rooms only when entity membership changes (set of ids), not every state tick.
+    // Cheap check: compare counts, then verify every next id already existed (no sort/join).
+    const prevKeys = Object.keys(prevEntities);
+    const nextKeys = Object.keys(entities);
+    let membershipChanged = prevKeys.length !== nextKeys.length;
+    if (!membershipChanged) {
+      for (const id of nextKeys) {
+        if (!(id in prevEntities)) {
+          membershipChanged = true;
+          break;
+        }
+      }
     }
-    membershipChanged ||= count !== prevCount;
 
-    let byDomain: Record<string, readonly HassEntity[]>;
-    if (membershipChanged) {
-      const lists: Record<string, HassEntity[]> = {};
-      for (const id in entities) (lists[domainOf(id)] ??= []).push(entities[id]!);
-      byDomain = lists;
+    if (membershipChanged && registries) {
+      const rooms = buildRooms(registries, entities);
+      set({ entities, rooms });
     } else {
-      byDomain = { ...before };
-      for (const domain of new Set(ids.map(domainOf))) byDomain[domain] = before[domain]!.map((e) => entities[e.entity_id]!);
+      set({ entities });
     }
-
-    const next = { entities, byDomain, entityCount: count, change: { from: prevEntities, ids: membershipChanged ? null : ids } };
-    if (membershipChanged && registries) set({ ...next, rooms: buildRooms(registries, entities) });
-    else set(next);
   },
 
   setRegistries(registries) {

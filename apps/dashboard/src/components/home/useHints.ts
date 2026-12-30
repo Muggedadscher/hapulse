@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { collectHints, detectWasteBins, doorGuests } from '@hapulse/core';
 import type { Hint } from '@hapulse/core';
 import { sentinelRecordingState } from '@sentinel-nvr/web/api';
-import { useCustomization, useOverviewEntities, useOverviewExtra } from '../../ha/hooks';
+import { useCustomization, useEntityMap } from '../../ha/hooks';
 import { useSentinelCameras } from '../../nvr/cameraSource';
 import { useHeatingSetupRooms } from '../heating/useHeatingSetup';
 import { useConnectionStore } from '../../stores/connectionStore';
@@ -28,7 +28,7 @@ export interface HomeHints {
 }
 
 export function useHints(): HomeHints {
-  const entities = useOverviewEntities(useOverviewExtra());
+  const entities = useEntityMap();
   const { hiddenEntities } = useCustomization();
   const sentinel = useSentinelCameras();
   // admins only (empty otherwise): rooms with a thermostat but no heating plan, without "Nicht nötig"

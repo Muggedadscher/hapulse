@@ -34,7 +34,7 @@ export function GarageModal({ open, onClose }: GarageModalProps) {
   const rooms = useEntityStore((s) => s.rooms);
   const garages = useEntityStore(
     useShallow((s) =>
-      (open ? Object.values(s.entities) : []).filter((e) => isGarageDoor(e) && !hiddenEntities.includes(e.entity_id)),
+      Object.values(s.entities).filter((e) => isGarageDoor(e) && !hiddenEntities.includes(e.entity_id)),
     ),
   );
 

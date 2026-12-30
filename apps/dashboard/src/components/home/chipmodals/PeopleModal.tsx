@@ -31,7 +31,7 @@ export function PeopleModal({ open, onClose }: PeopleModalProps) {
 
   const people = useEntityStore(
     useShallow((s) => {
-      return (open ? Object.values(s.entities) : []).filter(
+      return Object.values(s.entities).filter(
         (e) =>
           e.entity_id.startsWith('person.') &&
           !hiddenEntities.includes(e.entity_id)

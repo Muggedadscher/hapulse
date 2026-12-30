@@ -283,7 +283,7 @@ export function DoorbellSettings() {
   const doorbells = useDoorbells();
   const found = useFoundDoorbells();
   const openRing = useDoorbellUi((s) => s.openRing);
-  const count = useEntityStore((s) => s.entityCount);
+  const count = useEntityStore((s) => Object.keys(s.entities).length);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const locks = useMemo(() => lockCandidates(Object.values(useEntityStore.getState().entities)), [count]);
   if (!canEdit) return null; // after all hooks

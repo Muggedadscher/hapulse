@@ -6,7 +6,6 @@
 import React, { useCallback } from 'react';
 import { Lightbulb } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import type { HassEntityMap } from '@hapulse/core';
 import { Modal } from '../../ui/Modal';
 import { EmptyState } from '../../ui/EmptyState';
 import { useEntityStore } from '../../../stores/entityStore';
@@ -24,14 +23,14 @@ interface LightsModalProps {
   onClose: () => void;
 }
 
-const NO_ENTITIES: HassEntityMap = {};
-
 export function LightsModal({ open, onClose }: LightsModalProps) {
   const t = useT();
   const nameOf = useEntityName(); // [fork]
   const subtitle = useChipWindow('lights', open); // [fork]
   const rooms = useEntityStore((s) => s.rooms);
-  const entities = useEntityStore((s) => (open ? s.entities : NO_ENTITIES));
+  const entities = useEntityStore(
+    useShallow((s) => s.entities)
+  );
   const hiddenEntities = useSettingsStore(
     useShallow((s) => s.customization.hiddenEntities)
   );

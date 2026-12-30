@@ -35,7 +35,7 @@ export function LocksModal({ open, onClose }: LocksModalProps) {
   const rooms = useEntityStore((s) => s.rooms);
   const locks = useEntityStore(
     useShallow((s) =>
-      (open ? Object.values(s.entities) : []).filter((e) => e.entity_id.startsWith('lock.') && !hiddenEntities.includes(e.entity_id)),
+      Object.values(s.entities).filter((e) => e.entity_id.startsWith('lock.') && !hiddenEntities.includes(e.entity_id)),
     ),
   );
 
