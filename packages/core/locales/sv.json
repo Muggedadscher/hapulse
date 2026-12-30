@@ -79,6 +79,8 @@
   "onboarding.tagline": "din home assistant, vackert förenklad",
   "onboarding.urlLabel": "Home Assistant-URL",
   "onboarding.urlPlaceholder": "http://homeassistant.local:8123",
+  "onboarding.homesLabel": "Ditt hem",
+  "onboarding.otherAddress": "Annan adress",
   "onboarding.mixedContentWarning": "Denna sida levereras via HTTPS — din webbläsare kommer blockera anslutningar till vanlig HTTP. Använd din Nabu Casa-URL eller en HTTPS-adress via reverse proxy.",
   "onboarding.oauthSubmitLoading": "omdirigerar till Home Assistant…",
   "onboarding.oauthSubmit": "logga in med home assistant",

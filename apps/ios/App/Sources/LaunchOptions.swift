@@ -47,6 +47,8 @@ struct LaunchOptions {
     var managed = false
     /// `-hp-network denied`: iOS keeps the app from the local network (sign-in page; the simulator never asks).
     var networkDenied = false
+    /// `-hp-homes one|many|slow`: the homes the sign-in page offers; a screenshot scene without it has none.
+    var homes: String?
     /// `-hp-wall on`: this device is a Wand-Display.
     var wall = false
     /// `-hp-heating open|blocked|fails|slow`: how setting up the bedroom's heating plan goes in the demo home
@@ -99,7 +101,7 @@ struct LaunchOptions {
                              nvr: value("-hp-nvr"), talk: value("-hp-talk"),
                              airFilter: value("-hp-airfilter"), overview: value("-hp-overview") != nil, alarm: value("-hp-alarm"), door: value("-hp-door"), system: value("-hp-system"),
                              unavailable: value("-hp-unavailable")?.split(separator: ",").map(String.init) ?? [],
-                             managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", wall: value("-hp-wall") != nil,
+                             managed: value("-hp-managed") != nil, networkDenied: value("-hp-network") == "denied", homes: value("-hp-homes"), wall: value("-hp-wall") != nil,
                              heating: value("-hp-heating"), backup: value("-hp-backup"),
                              push: value("-hp-push").flatMap(Push.Permission.init(rawValue:)), notify: value("-hp-notify"), live: value("-hp-live"),
                              sensors: value("-hp-sensors") != nil, buttonsStay: value("-hp-buttons") == "stay", iconFollows: value("-hp-icon") == "follow",

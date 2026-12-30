@@ -4,6 +4,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { SignInHomes, useSignInHomes } from '../components/onboarding/SignInHomes'; // [fork]
 import { useShallow } from 'zustand/react/shallow';
 import { AlertTriangle, Lock, ChevronDown } from 'lucide-react';
 import { PulseLogo } from '../components/ui/PulseLogo';
@@ -52,6 +53,12 @@ export function Onboarding() {
   const [oauthLoading, setOauthLoading] = useState(false);
   const [oauthError, setOauthError] = useState<string | null>(null);
 
+  // [fork] the homes of the HAPulse server; null = being asked, a chosen one signs in without its address being typed
+  const homes = useSignInHomes();
+  const [picked, setPicked] = useState<string | null | undefined>(undefined); // null = "another address"
+  const home = picked === null ? undefined : (homes?.find((h) => h.url === picked) ?? homes?.[0]);
+  const asked = home?.url ?? oauthUrl;
+
   // ---- Advanced token form ----
   const [tokenUrl, setTokenUrl] = useState('');
   const [token, setToken] = useState('');
@@ -60,7 +67,7 @@ export function Onboarding() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   // ---- Mixed-content warnings ----
-  const oauthMixedContent = oauthUrl.length > 0 && detectMixedContent(oauthUrl);
+  const oauthMixedContent = asked.length > 0 && detectMixedContent(asked); // [fork] or the chosen home's
   const tokenMixedContent = tokenUrl.length > 0 && detectMixedContent(tokenUrl);
 
   // ---- Callback leg: store error (from init()) is shown on the form ----
@@ -71,7 +78,7 @@ export function Onboarding() {
     e.preventDefault();
     setOauthError(null);
 
-    const trimmedUrl = oauthUrl.trim().replace(/\/+$/, '');
+    const trimmedUrl = asked.trim().replace(/\/+$/, '');
     if (!trimmedUrl) {
       setOauthError(t('onboarding.errorMissingUrl'));
       return;
@@ -164,12 +171,24 @@ export function Onboarding() {
 
         {/* ---- Primary: OAuth sign-in ---- */}
         <form className="onboarding__form" onSubmit={handleOAuthSignIn} noValidate>
-          <div className="onboarding__field">
-            <label htmlFor="ha-url-oauth" className="onboarding__label">
+          {/* [fork] the homes to choose from; the address only without them or for another one */}
+          <SignInHomes
+            homes={homes}
+            home={home}
+            disabled={oauthLoading}
+            onPick={(url) => {
+              setPicked(url);
+              setOauthError(null);
+            }}
+          />
+          {homes && !home && <div className="onboarding__field">
+            {/* below the list the row "another address" names it */}
+            {!homes.length && <label htmlFor="ha-url-oauth" className="onboarding__label">
               {t('onboarding.urlLabel')}
-            </label>
+            </label>}
             <input
               id="ha-url-oauth"
+              aria-label={homes.length ? t('onboarding.urlLabel') : undefined}
               type="url"
               className="onboarding__input"
               placeholder={t('onboarding.urlPlaceholder')}
@@ -182,7 +201,7 @@ export function Onboarding() {
               spellCheck={false}
               disabled={oauthLoading}
             />
-          </div>
+          </div>}
 
           {oauthMixedContent && (
             <div className="onboarding__warning" role="alert">
@@ -201,7 +220,7 @@ export function Onboarding() {
           <button
             type="submit"
             className="onboarding__connect-btn"
-            disabled={oauthLoading}
+            disabled={oauthLoading || !homes /* [fork] */}
           >
             {oauthLoading ? (
               <>
@@ -225,7 +244,10 @@ export function Onboarding() {
             type="button"
             className="onboarding__advanced-toggle"
             aria-expanded={showAdvanced}
-            onClick={() => setShowAdvanced((v) => !v)}
+            onClick={() => {
+              if (!tokenUrl && home) setTokenUrl(home.url); // [fork] nobody types the address of a chosen home
+              setShowAdvanced((v) => !v);
+            }}
           >
             <ChevronDown
               size={15}

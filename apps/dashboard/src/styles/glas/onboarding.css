@@ -117,3 +117,33 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* The homes to choose from: a list on `fill` like the fields, the check in the accent ink */
+:root[data-style='glas'] .sign-in-homes {
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .sign-in-homes__row {
+  color: var(--g-label);
+  font-family: var(--g-font);
+}
+
+:root[data-style='glas'] .sign-in-homes__row + .sign-in-homes__row::before {
+  background: var(--g-sep);
+}
+
+:root[data-style='glas'] .sign-in-homes__icon {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .sign-in-homes__row:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .sign-in-homes__row:hover:not(:disabled) {
+    background: var(--g-hover);
+  }
+}

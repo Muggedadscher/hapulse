@@ -396,6 +396,9 @@ export {
   twoFactorState,
 } from './twoFactor.js';
 export type { RawTwoFactorUser, TwoFactorAnswer, TwoFactorSetup, TwoFactorState } from './twoFactor.js';
+// [fork] The homes the sign-in page offers
+export { SIGN_IN_HOMES_FILE, SIGN_IN_HOMES_MAX, readSignInHomes } from './signInHomes.js';
+export type { SignInHome } from './signInHomes.js';
 export { formatNumber } from './numberFormat.js'; // [fork]
 export type { NumberFormatOptions } from './numberFormat.js'; // [fork]
 

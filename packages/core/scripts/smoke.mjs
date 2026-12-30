@@ -3567,3 +3567,16 @@ console.log('\n── heating plan: set up ──');
   assertEqual([...byRoom].map(([id, list]) => `${id}: ${list.join(' ')}`).join(), 'bad: light.a light.desk_lamp', 'overview: a room has its own devices, a room without any is left out');
   assertEqual(rest.join(' '), 'fan.x light.gone media_player.box media_player.tv switch.lost switch.pump', 'overview: without a room, no configuration entity');
 }
+
+// ---- [fork] The homes the sign-in page offers (signInHomes.ts) --------------------------------------------------------
+{
+  const { readSignInHomes, SIGN_IN_HOMES_MAX } = await import('../dist/index.js');
+  const read = (...homes) => readSignInHomes(JSON.stringify({ homes })).map((h) => `${h.name}=${h.url}`).join(' ');
+  const url = 'https://ha.example.org';
+  assertEqual(readSignInHomes('<!doctype html><title>HAPulse</title>').length, 0, 'sign-in homes: the page a server sends for a missing file is no list');
+  assertEqual(readSignInHomes('null').length + readSignInHomes('{"homes":{}}').length, 0, 'sign-in homes: other JSON is no list');
+  assertEqual(read({ name: ' Zuhause ', url: `${url}/ ` }), `Zuhause=${url}`, 'sign-in homes: trimmed');
+  assertEqual(read({ name: '', url }, null, { name: 'A' }, { name: 'B', url }, { name: 'C', url: `${url}/` }), `B=${url}`, 'sign-in homes: unusable and repeated entries are left out');
+  assertEqual(read(...['ha.example.org', 'javascript:alert(1)', 'https://u:p@ha.example.org', `${url}?x=1`, `${url}#x`].map((u) => ({ name: 'A', url: u }))), '', 'sign-in homes: only plain http(s) addresses');
+  assertEqual(readSignInHomes(JSON.stringify({ homes: Array.from({ length: 20 }, (_, i) => ({ name: `H${i}`, url: `https://h${i}.example.org` })) })).length, SIGN_IN_HOMES_MAX, 'sign-in homes: capped');
+}

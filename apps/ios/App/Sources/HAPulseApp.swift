@@ -27,7 +27,7 @@ struct HAPulseApp: App {
         let store: any HATokenStore = options.scene == nil ? KeychainTokenStore() : MemoryTokenStore()
         let secrets: any DeviceSecretStore = options.scene == nil ? KeychainSecretStore() : MemorySecretStore()
         let app = AppController(auth: HAAuth(store: store), secrets: secrets, transport: URLSessionHATransport(),
-                                                  mayReach: Self.mayReach(options),
+                                                  mayReach: Self.mayReach(options), findHomes: Self.findHomes(options),
                                                   makeDemo: { try HomeSession.demo(model.localizer.locale, doorbell: options.doorbell != nil || options.scene == nil,
                                                                                     ringAfter: options.doorbell == "ring" ? 3 : nil,
                                                                                     keepsRinging: options.doorbell == "stuck",
@@ -80,6 +80,18 @@ struct HAPulseApp: App {
         let gate = LocalNetworkGate(attempt: { await LocalNetworkGate.connect($0) },
                                     active: { UIApplication.shared.applicationState == .active })
         return { await gate.mayReach($0) }
+    }
+
+    /// The homes on the HAPulse server. A screenshot scene asks nobody.
+    private static func findHomes(_ options: LaunchOptions) -> @Sendable () async -> [SignInHome] {
+        guard options.scene != nil else { return { await SignInHomes.load() } }
+        let home = SignInHome(name: "Zuhause", url: "https://ha.example.org")
+        switch options.homes {
+        case "one": return { [home] }
+        case "many": return { [home, SignInHome(name: "Ferienwohnung der Großeltern am Bodensee", url: "https://ha2.example.org")] }
+        case "slow": return { try? await Task.sleep(for: .seconds(60)); return [] }
+        default: return { [] }
+        }
     }
 
     /// Only an iPad can be a Wand-Display. A screenshot scene has its own store, empty at every start, and `-hp-wall on`.

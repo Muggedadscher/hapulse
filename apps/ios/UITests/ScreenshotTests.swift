@@ -235,6 +235,58 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// The homes of the HAPulse server on the sign-in page: the first one is chosen, a long name, "Andere Adresse" brings the
+    /// field back, the token way starts with the chosen home's address.
+    @MainActor
+    func testSignInHomes() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hp-scene", "signin", "-hp-locale", "de", "-hp-scheme", "light", "-hp-homes", "one"]
+        app.launch()
+        let any = app.descendants(matching: .any)
+        let home = app.buttons["hp.signin.home"].firstMatch, other = app.buttons["hp.signin.other"].firstMatch
+        let field = app.textFields["hp.signin.url"].firstMatch, submit = app.buttons["hp.signin.submit"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 20), "the home is not offered")
+        XCTAssertTrue(home.isSelected && !other.isSelected, "the only home is not chosen")
+        XCTAssertFalse(field.exists, "an address is asked for although a home is chosen")
+        try save(app, "signin-home-de-light")
+        switchScheme(to: "dark")
+        try save(app, "signin-home-de-dark")
+        switchScheme(to: "light")
+
+        other.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "no field for another address")
+        XCTAssertTrue(other.isSelected && !home.isSelected, "the check mark did not move")
+        try save(app, "signin-other-de-light")
+        submit.tap()
+        XCTAssertTrue(any["hp.signin.problem"].waitForExistence(timeout: 5), "the missing address is not reported")
+        home.tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5), "the field stayed")
+        XCTAssertFalse(any["hp.signin.problem"].exists, "the problem stands beside the chosen home")
+
+        app.buttons["hp.signin.tokenopen"].firstMatch.tap()
+        let second = app.textFields["hp.signin.tokenurl"].firstMatch
+        XCTAssertTrue(second.waitForExistence(timeout: 5), "the token way did not open")
+        XCTAssertEqual(second.value as? String, "https://ha.example.org", "the home's address has to be typed")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "signin", "-hp-locale", "de", "-hp-scheme", "light", "-hp-homes", "many"]
+        app.launch()
+        XCTAssertTrue(home.waitForExistence(timeout: 20), "the homes are not offered")
+        let homes = app.buttons.matching(identifier: "hp.signin.home")
+        XCTAssertEqual(homes.count, 2)
+        homes.element(boundBy: 1).tap()
+        XCTAssertTrue(homes.element(boundBy: 1).isSelected, "the second home cannot be chosen")
+        try save(app, "signin-homes-de-light")
+        app.terminate()
+
+        app.launchArguments = ["-hp-scene", "signin", "-hp-locale", "de", "-hp-scheme", "light", "-hp-homes", "slow"]
+        app.launch()
+        XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "sign-in page did not appear")
+        XCTAssertFalse(submit.isEnabled, "nothing to sign in to yet")
+        try save(app, "signin-homes-loading-de-light")
+        app.terminate()
+    }
+
     /// The frame and the building blocks with the largest accessibility text size (Dynamic Type), German, light:
     /// layouts must stay usable (one tile column, nothing cut mid-word). The segment is the system's: its text does
     /// not grow past the system's limit (iOS 27.2).
