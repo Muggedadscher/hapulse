@@ -113,10 +113,14 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   gibt es die Seitenleiste ab 900 px, den Inspector ab 1100 px und von 600 bis 899 px (iPad hochkant, Wandtablet) seit F136
   dieselbe Leiste oben (`app/glas/GlasTopTabs.tsx`, GLAS-DESIGN §7.1).
 - **Desktop sieht aus wie das Handy, nur breiter** (F46). Eine eigene Desktop-Gestalt gibt es nur mit Grund.
-- **Übersicht:** jede Karte so hoch wie ihr Inhalt (Masonry, F81). Ein gleich hohes Raster ist abgelehnt (12.10.). Leere
-  Bereiche sind ausgeblendet, im Bearbeiten-Modus sichtbar.
-- **Kopf-Tafeln** nach Entwurf A (E18), die Pool-Karte bleibt wie sie ist. Der Hauptraum hat weder Verlauf noch Raumbild
-  (E8). Die Kameraseite ist immer dunkel und randlos (E13, F49).
+- **Alles endet auf einer Linie** (30.12.2026, F155, alle Seiten und Räume ab zwei Spalten): Die Karten sehen aus wie immer und
+  sind so hoch wie ihr Inhalt, HAPulse wählt die Spalte so, dass alle Spalten eines Blocks unten gemeinsam enden. Den Rest
+  gleichen Listen (so viele Zeilen, wie passen), Bilder und Diagramme aus, eine Zeile wird höchstens 14 px höher. Nie Karten
+  strecken oder für ein Raster neu zeichnen; ein gleich hohes Raster ist abgelehnt (12.10.). Beim Verschieben legt man nur die
+  Reihenfolge fest. Regeln: GLAS-DESIGN §5.4.
+- **Übersicht:** keine Räume (30.12.2026, „ich kann doch über Räume“), auch kein Hauptraum; Kameras direkt unter den Hinweisen.
+  Leere Bereiche sind ausgeblendet, im Bearbeiten-Modus sichtbar.
+- **Kopf-Tafeln** nach Entwurf A (E18), die Pool-Karte bleibt wie sie ist. Die Kameraseite ist immer dunkel und randlos (E13, F49).
 - **Farbe zeigt nur Zustände:** Licht Gelb, Heizen Orange, Kühlen Blau, Pool Türkis, OK Grün, Alarm Rot. Der Akzent ist
   für Auswahl und eine einzige Primäraktion da. Rot gibt es nur für Löschen und Ausschalten mit Folgen. Schalter sind
   iOS-Grün. Es gilt nur die Systemschrift.
@@ -328,16 +332,21 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   in beiden Stilen die Karte „Hinweise“ (Sektion `'hints'`, nur mit Abweichung, im Bearbeiten-Modus leer; Regeln in
   Core `hints.ts`, Fenster `HintWindows` außerhalb des Rasters), „Aktiv“ an Szenen (Core `activeScene.ts`, Heuristik:
   aktiv, bis sich ein Mitglied ändert) und Netz/Solar gestapelt in der Energie-Karte. Nur Glas: eigene Körper der Karten
-  in `components/glas/home/` (Hauptraum mit Lichtkreisen, Geräte als Kachel/Zeile, Klima und Rollläden mit Raumauswahl,
+  in `components/glas/home/` (Geräte als Kachel/Zeile, Klima und Rollläden mit Raumauswahl,
   `EnergyGlas` mit Tag/Woche/Monat über `ha/useEnergyWindow.ts`), Detail mit `LightBrightnessControl` und `Segment`,
   Bearbeiten ab 900 px mit `EditBar` (ordnen, ausblenden, auf Telefonen ausblenden; `components/glas/edit/`, Hook
   `useGlasSectionEdit`; **keine Größen**, seit F148 fest: `DEFAULT_SPANS` je Seite im Web, `PageLayout.swift` in der App;
   `*SectionSpans`, `*SectionHeights` und `tallSections` bleiben gespeichert, ohne Wirkung), Kontextmenü auch an Szenen und Geräten (`GlasMenuTarget`). CSS in
   `styles/glas/{home,home-cards,home-lists,controls,detail,edit,nvr}.css`. Prüfungen `checks --part home`
-  (`scripts/glas-checks-home.cjs`, steuert die Demo über `window.__hapulseDemo` aus `ha/demoControl.ts`). Seit F81
-  (25.11.2026, User: „zu viel Leerraum“) ist die Übersicht ab 900 px außerhalb von Bearbeiten ein Masonry: kleine
-  Grid-Zeilen (`--g-mas-row` 4 px, `styles/glas/home.css`), `app/glas/useGlasMasonry.ts` setzt je Zelle `grid-row-end:
-  span n` aus ihrer gemessenen Höhe (ResizeObserver auf den Zellen, sofort im Rückruf, damit keine gewachsene Karte einen Frame lang die nächste überdeckt; dabei hält das Raster bis zum nächsten Frame seine Höhe, sonst ändern sich die Vorfahren im Rückruf und `GlasRuntime` meldet „ResizeObserver loop“), Reihenfolge und Breiten wie vorher, Platzierung ohne `dense` (keine Karte rutscht über eine frühere); leere Szenen/Geräte sind
+  (`scripts/glas-checks-home.cjs`, steuert die Demo über `window.__hapulseDemo` aus `ha/demoControl.ts`). Seit F155
+  (30.12.2026) enden auf jeder Seite alle Spalten eines Blocks auf einer Linie (GLAS-DESIGN §5.4): Regeln rein in
+  `lib/levelGrid.ts`, der Hook `app/glas/useLevelGrid.ts` misst die Karten und stellt die Zellen absolut in den Prozenten des
+  Rasters (`data-g-level`, CSS `styles/glas/level.css`); was eine Karte hergeben kann, steht an ihrem eigenen Element
+  (`data-level="rows|spread|area"`, Kopf des Hooks), eine neue Karte mit Liste, Bild oder Diagramm bekommt diese Marke. Seiten
+  ohne Bearbeiten (Geräte, Pool, Musik) legen ihre Karten mit `components/glas/LevelCards.tsx`. Räume folgen `lib/roomGrid.ts`
+  mit `app/glas/useRoomGrid.ts` (`data-g-room`): jede Kachelreihe reicht von Rand zu Rand. Im Bearbeiten-Modus und auf dem
+  Handy gilt das einfache Raster. Dieselben Regeln stehen in der App (`LevelGrid.swift`, `RoomGrid.swift`), beide mit denselben
+  Prüffällen: Wer eine Seite ändert, ändert beide; leere Szenen/Geräte sind
   in Glas ausgeblendet (CSS `:has(…__empty)`, nicht im Bearbeiten-Modus). Gleich hohe Karten hat der User am 12.10.
   abgelehnt, nicht wieder einführen. **Übrige
   Seiten (Etappe 5, `docs/glas/PLAN-ETAPPE-5.md`):** nur Glas, fast nur CSS an den klassischen Klassen: Kartentitel über

@@ -52,6 +52,40 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 155,
+    date: '2026-12-31',
+    title: { de: 'Alles endet auf einer Linie', en: 'Everything ends on one line' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Computer und Tablet: Auf jeder Seite und in jedem Raum schließen die Karten unten gemeinsam ab, die Lücken dazwischen sind weg',
+            en: 'Computer and tablet: on every page and in every room the cards end on one line, the gaps between them are gone',
+          },
+          {
+            de: 'Listen zeigen so viele Zeilen, wie neben den anderen Karten Platz haben, der Rest steht hinter „Weitere anzeigen“ oder dem Titel',
+            en: 'Lists show as many rows as fit beside the other cards, the rest is behind “Show more” or the title',
+          },
+          {
+            de: 'Die Übersicht kommt ohne Räume aus, sie stehen unter „Räume“. Die Kameras stehen direkt unter den Hinweisen',
+            en: 'The overview no longer lists the rooms, they are under “Rooms”. The cameras come right after the notices',
+          },
+        ],
+      },
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Ein Tipp auf den Titel „Müllabholung“ zeigt alle Tonnen mit ihrem nächsten Termin',
+            en: 'A tap on the title “Waste collection” shows all bins with their next date',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 153,
     date: '2026-12-30',
     title: { de: 'Anmelden: Zuhause auswählen', en: 'Sign-in: choose your home' },

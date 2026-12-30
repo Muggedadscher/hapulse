@@ -246,13 +246,15 @@ class LevelLayout {
       return;
     }
     // Inside a ResizeObserver callback nothing that is observed may change its size (the cells here, GlasRuntime's
-    // .app-content above): that would end in a "ResizeObserver loop" error. What is seen is already right; the boxes follow
-    // in the next frame.
+    // .app-content above): that would end in a "ResizeObserver loop" error. What is seen is already right (level.css: a card does not fill a pinned
+    // cell); the boxes follow in the next frame.
     let moved = grid.style.height !== height;
     for (const cell of cells) {
       const before = shown.get(cell);
       if (!before || getComputedStyle(cell).height === before) continue;
-      cell.style.height = before;
+      // Chromium counts in 1/64 px and rounds down: written as read, the cell would lose one each time
+      cell.style.height = `${px(before) + 0.005}px`;
+      cell.toggleAttribute('data-g-pinned', true);
       moved = true;
     }
     if (!moved) return;
@@ -284,7 +286,11 @@ class LevelLayout {
   private unpin(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    for (const cell of this.cells()) if (cell.style.height) cell.style.height = '';
+    for (const cell of this.cells()) {
+      if (!cell.style.height) continue;
+      cell.style.height = '';
+      cell.removeAttribute('data-g-pinned');
+    }
   }
 
   private clear(): void {
@@ -294,6 +300,7 @@ class LevelLayout {
     for (const cell of this.cells()) {
       for (const name of ['left', 'top', 'width', 'height']) cell.style.removeProperty(name);
       cell.removeAttribute('data-g-full');
+      cell.removeAttribute('data-g-pinned');
       const mark = marked(cell);
       mark?.style.removeProperty('--g-give');
       if (mark) delete mark.dataset.gRows;

@@ -6,6 +6,24 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F155 — 2026-12-31
+
+**Alles endet auf einer Linie** · _Everything ends on one line_
+
+### Neu / Added
+
+- Ein Tipp auf den Titel „Müllabholung“ zeigt alle Tonnen mit ihrem nächsten Termin  
+  _A tap on the title “Waste collection” shows all bins with their next date_
+
+### Geändert / Changed
+
+- Computer und Tablet: Auf jeder Seite und in jedem Raum schließen die Karten unten gemeinsam ab, die Lücken dazwischen sind weg  
+  _Computer and tablet: on every page and in every room the cards end on one line, the gaps between them are gone_
+- Listen zeigen so viele Zeilen, wie neben den anderen Karten Platz haben, der Rest steht hinter „Weitere anzeigen“ oder dem Titel  
+  _Lists show as many rows as fit beside the other cards, the rest is behind “Show more” or the title_
+- Die Übersicht kommt ohne Räume aus, sie stehen unter „Räume“. Die Kameras stehen direkt unter den Hinweisen  
+  _The overview no longer lists the rooms, they are under “Rooms”. The cameras come right after the notices_
+
 ## F153 — 2026-12-30
 
 **Anmelden: Zuhause auswählen** · _Sign-in: choose your home_

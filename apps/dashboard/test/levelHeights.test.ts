@@ -19,4 +19,10 @@ describe('levelHeights', () => {
     expect(levelHeights(110, 'rows', [50], 3)).toEqual({ heights: [[110, 124]], rows: [1] });
     expect(levelHeights(60, 'rows', [], 3)).toEqual({ heights: [[60, 60]], rows: [] });
   });
+  it('with a line for the rest it counts that line, and never for a single row', () => {
+    expect(levelHeights(260, 'rows', [50, 60, 50, 50], 1, 0, 0, 30)).toEqual({ heights: [[130, 144], [190, 218], [260, 316]], rows: [1, 2, 4] });
+  });
+  it('rows can say how much higher they may be', () => {
+    expect(levelHeights(200, 'spread', [50, 50], 0, 0, 20)).toEqual({ heights: [[200, 240]], rows: [] });
+  });
 });

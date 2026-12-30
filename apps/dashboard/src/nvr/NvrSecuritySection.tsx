@@ -40,8 +40,9 @@ export function NvrSecuritySection() {
           <span className="nvr-home__title">{t('nvr.home.title')}</span>
           {stats && (
             <span className="nvr-sec__meta">
-              {t('nvr.hero.eventsToday')}: <b className="data-font">{stats.eventsToday}</b>
-              {problem && <> · <span className="nvr-home__meta--danger">{problem}</span></>}
+              {/* in a narrow column only the problem stays (styles/glas/nvr.css) */}
+              <span className="nvr-sec__count">{t('nvr.hero.eventsToday')}: <b className="data-font">{stats.eventsToday}</b>{problem && ' · '}</span>
+              {problem && <span className="nvr-home__meta--danger">{problem}</span>}
             </span>
           )}
         </div>

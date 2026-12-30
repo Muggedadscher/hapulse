@@ -152,7 +152,7 @@ export interface CustomizationSettings {
   nvrSectionMigrated: boolean;
   /** Same one-time placement for the home hints (first). */
   hintsSectionMigrated: boolean;
-  /** Same one-time placement of the Sentinel card right below the hints (F154, all columns end on one line). */
+  /** Same one-time placement of the Sentinel card right below the hints (F155, all columns end on one line). */
   nvrOnTopMigrated: boolean;
   /** [fork] Cards once set to L, as `<page>:<section>`. No effect since F148: sizes are fixed. */
   tallSections: string[];

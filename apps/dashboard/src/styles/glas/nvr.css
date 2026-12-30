@@ -346,8 +346,20 @@
 }
 
 :root[data-style='glas'] .security-page .nvr-sec > .nvr-sec__head {
+  container: g-nvrhead / inline-size;
   min-height: 44px;
   gap: 8px;
+}
+
+/* a narrow column: the name stays whole, the count goes first */
+@container g-nvrhead (max-width: 440px) {
+  :root[data-style='glas'] .security-page .nvr-sec .nvr-sec__count {
+    display: none;
+  }
+
+  :root[data-style='glas'] .security-page .nvr-sec .nvr-home__title {
+    flex: none;
+  }
 }
 
 :root[data-style='glas'] .security-page .nvr-sec .nvr-home__title-row {

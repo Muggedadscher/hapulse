@@ -186,13 +186,14 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
   - Titel stehen in der Zeile des Avatars (`pageTitle`, `.inlineLarge`), keine Zeile nur für den Avatar. Aufgeschobene
     Seiten (Raum, aus „Mehr“) haben dort Zurück und den kleinen Titel (`pushed: true`). Auf der Übersicht ist
     der Name des Zuhauses der Titel (siehe Geschmack).
-  - Übersicht wie Apple Home: „Favoriten“ (Bereich `devices` des Webs, auch ausgeschaltete), dann je Raum ein Abschnitt
-    (Bereich `rooms`) mit Überschrift, die den Raum öffnet, und seinen schaltbaren Geräten; Geräte ohne Raum zuletzt.
+  - Übersicht wie Apple Home: „Favoriten“ (Bereich `devices` des Webs, auch ausgeschaltete), Räume stehen seit
+    F155 nicht mehr dort (Jannick, 30.12.2026).
     Leere Bereiche erscheinen nicht. Reihenfolge und Ausblenden kommen weiter aus den Web-Einstellungen.
   - Karten der Übersicht (Abgleich mit dem Web: `docs/uebersicht-abgleich.md`): auf dem iPad in Spalten
     (`OverviewGrid`, Regeln in `HomeGrid`: 290 pt Mindestbreite, höchstens 4 Spalten; feste Breite je Karte in
-    `HomeGrid.span`, die Höhe folgt dem Inhalt), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander; die Räume immer als
-    eigene Zeile. Ein neuer Bereich wird in `OverviewPage.sections` herausgefiltert, solange er nichts zeigt, sonst bleibt
+    `HomeGrid.span`, die Höhe folgt dem Inhalt), auf dem iPhone und mit den Bedienungshilfe-Schriftgrößen untereinander. Seit F155 enden alle
+    Spalten eines Blocks auf einer Linie (`LevelGrid` im Kit, dieselben Prüffälle wie `lib/levelGrid.ts` im Web; was eine Karte
+    hergeben kann, sagt sie mit `CardFlex`), Regeln in GLAS-DESIGN §5.4. Ein neuer Bereich wird in `OverviewPage.sections` herausgefiltert, solange er nichts zeigt, sonst bleibt
     im Raster ein leerer Platz. Das Tonnen-Fenster gehört der Seite: es bleibt offen, auch wenn der Hinweis verschwindet.
   - Energie-Karte (`Overview/EnergyCard.swift`): die Regeln in `Home/Energy.swift` (Zeitfenster, Balken, Vergleich, Achse,
     Ø, Batterie jetzt) mit Prüffällen aus dem Web (`Fixtures/energy.json`: sechs Zeitzonen, Tage mit 23 und 25 Stunden,
@@ -283,17 +284,15 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     (`acts: true` schaltet Karten, die etwas auslösen, auch für VoiceOver ab; die Menüs der Zeilen sind leer). Regeln je Seite in `Home/PageLayout.swift`
     (`.home`, `.energy`, `.system`, `.security`, `.scenes`, `.automations`, `.music`; **eine neue Seite kommt dazu und in `all`**, sonst speichert nichts).
     Auf der Musikseite haben die Karten wie im Web feste Plätze (`hidesOnly`): dort nur Ausblenden, ohne Pfeile und Ziehen.
-    Die Übersicht zeigt im Modus auch Karten ohne Inhalt (mit einem Satz) und ist dann ein einziges Raster, damit eine Karte
-    an den Räumen vorbei kann.
+    Die Übersicht zeigt im Modus auch Karten ohne Inhalt (mit einem Satz) und steht dann im einfachen Raster.
     Eine Karte ohne festen Text (Raum, Kategorie) gibt ihren Namen mit (`PageEditCard(name:)`).
     `HomeSession.updateLayout` schreibt nur Felder EINER Seite: mit globaler
     Verwaltung in `hapulse:global` (frisch gelesen, nur die Felder darübergelegt, `rev` + 1, wie `writeDoc` im Web;
     `frontend/set_system_data` darf nur ein Admin), sonst in den Schnappschuss `hapulse:settings`. Schlägt das Schreiben
     fehl, zeigt die App wieder das Dokument von Home Assistant. Karten, die das Web kennt und die App nicht zeigt
     („Jetzt“, Sentinel, die Haustür ohne ihren Controller), behalten beim Verschieben ihren Platz. Die Breiten bekommt
-    das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. Auf
-    Sicherheit und Energie füllen schmale Karten die Lücke neben den breiten (`OverviewGrid(fills:)`, wie `row dense` im Web), nur
-    nicht beim Bearbeiten: dort steht jede Karte in ihrer Reihenfolge, damit man eine verschobene auch wandern sieht. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
+    das Raster als Liste (`OverviewGrid(spans:)`): durch `reorderable()` kommt `layoutValue` einer Karte nicht bis zum Raster. Beim
+    Bearbeiten steht jede Karte in ihrer Reihenfolge (`flex: nil`), damit man eine verschobene auch wandern sieht. Dazu lassen sich Karten auf iPhone und iPad an ihren Platz
     **ziehen** (iOS 27 `reorderable`/`reorderContainer`, nur im Modus): `PageLayout.dragged` setzt den Zug aus den
     Einzelschritten der Pfeile zusammen, er endet also dort, wo ebenso viele ‹ › hinführen. Die Pfeile bleiben für
     VoiceOver und Tastatur.
@@ -461,8 +460,8 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
   - Blätter mit Speichern: × links (`role: .close`), Titel in der Mitte, ✓ rechts (`SheetConfirmButton`, nicht `role: .confirm`: dessen Haken ist im Dunkeln blass) in einer
     `NavigationStack`-Leiste (Heizplan, Batterie). Rot (`.destructive`) nur für Löschen, Verwerfen und Ausschalten mit
     Folgen, nicht für eine Moduswahl.
-  - iPad: die Raumseite stellt ihre Abschnitte in die Spalten der Übersicht (`OverviewGrid`), jeder so breit wie seine
-    Kacheln (`HPTileGrid(columns:)`); Einstellungen und Assistent bleiben in Lesebreite (700 pt, `PageScroll(readableWidth:)`).
+  - iPad: auf der Raumseite reicht jede Kachelreihe von Rand zu Rand (`RoomGrid` im Kit, `RoomGridLayout`, GLAS-DESIGN §5.4);
+    Einstellungen und Assistent bleiben in Lesebreite (700 pt, `PageScroll(readableWidth:)`).
 - iPad: im Hochformat stehen die Seiten selbst in der Leiste oben (Übersicht, Räume, …), im Querformat die Seitenleiste
   mit den Gruppen „Zuhause“, „Bereiche“, „System“ (`AppShell`, Hoch-/Querformat über `onGeometryChange`).
 - Dienstaufrufe nur über `HomeSession.call`/`send`: ein Fehler erscheint so als Meldung (`hpFeedback()`), nie nur im Log.

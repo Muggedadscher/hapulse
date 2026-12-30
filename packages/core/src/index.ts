@@ -94,7 +94,7 @@ export type {
 } from './automationsPage.js';
 // [fork] the devices page and a device's window
 export {
-  deviceColumns, deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
+  deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
   deviceUnavailable, hideEntities, numberStep, stepNumber,
 } from './devicesPage.js';
 export type { DeviceFilter, DeviceLook, DeviceOption, DeviceRowControl, DeviceSection, DeviceTone, NumberStep } from './devicesPage.js';

@@ -1,4 +1,4 @@
-/* [fork] Glas — the pages' columns end on one line (app/glas/useLevelGrid.ts, lib/levelGrid.ts; GLAS-DESIGN §5.1). The hook
+/* [fork] Glas — the pages' columns end on one line (app/glas/useLevelGrid.ts, lib/levelGrid.ts; GLAS-DESIGN §5.4). The hook
    places the cells and says in `--g-give` how much more (or less) height a row, a chart or a picture gets, and in
    `data-g-rows` how many rows a list shows. Without the hook (phone, edit mode) nothing here applies: `--g-give` is not set. */
 
@@ -9,6 +9,12 @@
 
 :root[data-style='glas'] .overview-grid[data-g-level] > .overview-grid__cell {
   position: absolute;
+}
+
+/* for one frame a cell keeps the height it had (useLevelGrid): the card in it already has its new one */
+:root[data-style='glas'] .overview-grid[data-g-level] > .overview-grid__cell[data-g-pinned] > * {
+  flex: none;
+  height: auto;
 }
 
 /* every card as high as its content, none cut */
