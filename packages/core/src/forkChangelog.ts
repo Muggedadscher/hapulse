@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 151,
+    version: 152,
     date: '2026-12-30',
     title: { de: 'Batterie: Korrekturen sind kein Laden', en: 'Battery: corrections are no charging' },
     app: 'same',
@@ -63,6 +63,23 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Springt der Ladestand, ohne dass so viel Energie geflossen ist, steht im Verlauf der Batterie „Korrigiert von … auf …“ statt „Geladen“ oder „Entladen“, mit einer kurzen Erklärung darunter',
             en: 'When the charge jumps without that much energy having flowed, the battery\'s history says "Corrected from … to …" instead of "Charged" or "Discharged", with a short explanation below',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 151,
+    date: '2026-12-30',
+    title: { de: 'Die Übersicht arbeitet weniger', en: 'The overview works less' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Meldungen aus Home Assistant, die auf der Übersicht nicht zu sehen sind, zum Beispiel von Ortungsgeräten und Messwerten, lösen dort keine Arbeit mehr aus. Das entlastet vor allem schwache Geräte wie das Wandtablet',
+            en: 'Reports from Home Assistant that the overview does not show, such as trackers and readings, no longer cause work there. This relieves slow devices like the wall tablet most',
           },
         ],
       },

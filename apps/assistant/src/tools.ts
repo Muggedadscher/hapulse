@@ -51,6 +51,7 @@ export const READ_TOOLS = [
 export const BLOCKED_TOOLS = [
   // changes
   'ha_bulk_control',
+  'ha_call_assist', // a sentence to Home Assistant's own assistant, which can switch things
   'ha_call_event',
   'ha_call_service',
   'ha_config_delete_dashboard',

@@ -18,7 +18,7 @@ import {
   LocksModal, // [fork]
   ClimateAllModal, // [fork]
 } from './chipmodals';
-import { useEntityMap, useCustomization, useRooms } from '../../ha/hooks';
+import { useOverviewEntities, useOverviewExtra, useCustomization, useRooms } from '../../ha/hooks';
 import { useSettingsStore } from '../../stores/settingsStore';
 
 const ALL_CHIPS = ['people', 'lights', 'doors', 'alarm', 'media', 'pool', 'garage', 'locks'] as const; // [fork] pool + garage + locks chips
@@ -32,7 +32,7 @@ interface SummaryChipsBarProps {
 }
 
 export function SummaryChipsBar({ className, editMode = false }: SummaryChipsBarProps) {
-  const entities = useEntityMap();
+  const entities = useOverviewEntities(useOverviewExtra());
   const rooms = useRooms(); // [fork]
   const customization = useCustomization();
   const { homeChips, entityOrder, hiddenEntities } = customization;
