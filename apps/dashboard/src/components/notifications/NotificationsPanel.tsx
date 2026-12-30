@@ -6,6 +6,8 @@ import { callService, subscribeNotifications } from '../../ha/service';
 import { useT } from '../../i18n/useT';
 import { SwipeRow } from '../glas/SwipeRow'; // [fork] Glas: swipe a row to dismiss it (docs/glas/PLAN-ETAPPE-3.md K59)
 import { RowsMotion } from '../glas/RowsMotion'; // [fork]
+import { MessagesSection } from '../glas/MessagesSection'; // [fork]
+import { useMessagesWindow } from '../../push/pushStore'; // [fork]
 import './NotificationsPanel.css';
 
 // ---------------------------------------------------------------------------
@@ -94,11 +96,25 @@ interface PanelProps {
   notifications: HANotification[];
   onDismiss: (id: string) => void;
   onDismissAll: () => void;
+  inWindow: ReturnType<typeof useMessagesWindow>; // [fork] the messages above them
 }
 
-function Panel({ panelRef, style, notifications, onDismiss, onDismissAll }: PanelProps) {
+function Panel({ panelRef, style, notifications, onDismiss, onDismissAll, inWindow }: PanelProps) {
   const t = useT();
   const count = notifications.length;
+  const { messages, visible, showAll } = inWindow; // [fork]
+  const withMessages = messages.length > 0; // [fork] "Dismiss all" then stands with Home Assistant's own
+  const dismissAll = count > 0 && (
+    <button
+      type="button"
+      className="notifications-panel__dismiss-all"
+      onClick={onDismissAll}
+      aria-label={t('notifications.dismissAll')}
+    >
+      <CheckCheck size={14} strokeWidth={2} />
+      {t('notifications.dismissAllButton')}
+    </button>
+  );
   return ReactDOM.createPortal(
     <div
       ref={panelRef}
@@ -110,21 +126,19 @@ function Panel({ panelRef, style, notifications, onDismiss, onDismissAll }: Pane
     >
       <div className="notifications-panel__header">
         <span className="notifications-panel__title">{t('notifications.title')}</span>
-        {count > 0 && (
-          <button
-            type="button"
-            className="notifications-panel__dismiss-all"
-            onClick={onDismissAll}
-            aria-label={t('notifications.dismissAll')}
-          >
-            <CheckCheck size={14} strokeWidth={2} />
-            {t('notifications.dismissAllButton')}
-          </button>
-        )}
+        {!withMessages && dismissAll}
       </div>
 
       <div className="notifications-panel__body">
-        {count === 0 ? (
+        {/* [fork] */}
+        <MessagesSection rootRef={panelRef} messages={visible} total={messages.length} onAll={showAll} />
+        {withMessages && count > 0 && (
+          <div className="g-msgs-ha">
+            <h3 className="g-msgs-ha__title">Home Assistant</h3>
+            {dismissAll}
+          </div>
+        )}
+        {count === 0 && withMessages ? null : count === 0 ? (
           <div className="notifications-empty">
             <BellOff size={28} strokeWidth={1.5} />
             <p>{t('notifications.empty')}</p>
@@ -156,9 +170,10 @@ export function NotificationsPanel() {
   const t = useT();
   const bell = 44; // [fork] Glas: 44 inside the 48 glass capsule
   const notifications = useNotifications();
-  const count = notifications.length;
 
   const [open, setOpen] = useState(false);
+  const inWindow = useMessagesWindow(open); // [fork]
+  const count = notifications.length + inWindow.messages.filter((m) => !m.read).length; // [fork] and the messages
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -241,6 +256,7 @@ export function NotificationsPanel() {
           notifications={notifications}
           onDismiss={handleDismiss}
           onDismissAll={handleDismissAll}
+          inWindow={inWindow}
         />
       )}
     </div>

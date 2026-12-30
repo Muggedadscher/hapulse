@@ -1552,7 +1552,7 @@
   "glas.notifications.dismissOne": "Effacer : {title}",
   "glas.notifications.emptyHint": "Les nouveaux messages de Home Assistant apparaissent ici.",
   "glas.messages.title": "Messages",
-  "glas.messages.all": "Voir les {count}",
+  "glas.messages.all": "Voir les {total}",
   "glas.messages.unread": "Non lu",
   "glas.messages.deleteOne": "Supprimer le message de {name}",
   "glas.messages.deleteFailed": "Le message n’a pas pu être supprimé.",

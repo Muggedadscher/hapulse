@@ -298,7 +298,7 @@ private struct MessagesSection: View {
                     }
                     if total > messages.count {
                         Button(action: showAll) {
-                            Text(l.t("glas.messages.all", ["count": .number(Double(total))]))
+                            Text(l.t("glas.messages.all", ["total": .number(Double(total))]))
                                 .hpText(.subhead, weight: .semibold)
                                 .foregroundStyle(.accentPart(.accentInk))
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

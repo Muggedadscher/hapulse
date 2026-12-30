@@ -178,6 +178,10 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
   - Werte (Helligkeit) mit dem `Slider` von iOS und der Zahl daneben, ohne `step` (iOS 27 zeichnet sonst Striche).
   - `HPSegment` ist der `Picker` von iOS im Segment-Stil; Symbole darin sind Apple-Symbole (`systemImage`).
   - Benachrichtigungen: auf dem iPhone ein Blatt, auf dem iPad ein Popover am angetippten Avatar (`notificationsAnchor`).
+    Oben darin „Nachrichten“ (`MessagesSection`, Daten `PushStore.messages`): was der Haus-Assistent weitergibt. Gelesen ist,
+    was beim Schließen in der Liste stand. Ein Tipp auf die Mitteilung öffnet das Fenster dort (`notificationsMessage`; auf dem
+    iPad nimmt es der Avatar der sichtbaren Seite). UI-Tests `testAvatarMenu`, `testMessageNotification`
+    (`-hp-notify message` meldet die älteste Nachricht des Demo-Hauses).
 - Aufbau nach Apple (Paket 3 des Apple-Abgleichs):
   - Titel stehen in der Zeile des Avatars (`pageTitle`, `.inlineLarge`), keine Zeile nur für den Avatar. Aufgeschobene
     Seiten (Raum, aus „Mehr“) haben dort Zurück und den kleinen Titel (`pushed: true`). Auf der Übersicht ist

@@ -1552,7 +1552,7 @@
   "glas.notifications.dismissOne": "Avfärda: {title}",
   "glas.notifications.emptyHint": "Nya meddelanden från Home Assistant visas här.",
   "glas.messages.title": "Meddelanden",
-  "glas.messages.all": "Visa alla {count}",
+  "glas.messages.all": "Visa alla {total}",
   "glas.messages.unread": "Oläst",
   "glas.messages.deleteOne": "Ta bort meddelandet från {name}",
   "glas.messages.deleteFailed": "Meddelandet kunde inte tas bort.",

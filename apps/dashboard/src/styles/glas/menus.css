@@ -302,7 +302,7 @@
 }
 
 :root[data-style='glas'] .notifications-panel__body {
-  max-height: min(420px, calc(100dvh - 180px));
+  max-height: min(600px, calc(100dvh - 180px));
   scrollbar-color: var(--g-sep-strong) transparent;
 }
 

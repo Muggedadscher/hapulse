@@ -5,7 +5,8 @@
  * Subtitle "N unread" (HA has no read state: a notification counts until it is dismissed, like the avatar's dot), a
  * row "N notifications" + "Dismiss all", rows newest first with title, text and time, × per row. "Dismiss all" keeps
  * the sheet open and shows the empty state once HA reports the empty list. A row swipes to the left to "Dismiss"
- * (stage 3b, K59; the × is its twin for keyboards and screen readers).
+ * (stage 3b, K59; the × is its twin for keyboards and screen readers). Above them the messages the house assistant has
+ * passed on (`MessagesSection`), which stay until they are deleted; "Dismiss all" does not touch them.
  */
 
 import { useEffect, useMemo, useRef } from 'react';
@@ -15,8 +16,10 @@ import { EmptyState } from '../ui/EmptyState';
 import type { HANotification } from '../notifications/NotificationsPanel';
 import { relativeTime } from '../security/roomUtils';
 import { callService } from '../../ha/service';
+import { useMessagesWindow } from '../../push/pushStore';
 import { useT } from '../../i18n/useT';
 import { createdMs, newestFirst } from './notificationOrder';
+import { MessagesSection } from './MessagesSection';
 import { RowsMotion } from './RowsMotion';
 import { SwipeRow } from './SwipeRow';
 
@@ -32,9 +35,13 @@ export function NotificationsSheet({ open, onClose, notifications, returnFocus }
   const t = useT();
   const rows = useMemo(() => newestFirst(notifications), [notifications]);
   const count = rows.length;
+  const { messages, visible, showAll } = useMessagesWindow(open);
+  const unread = count + messages.filter((m) => !m.read).length;
   const rootRef = useRef<HTMLDivElement>(null);
   /** The focus sat on a button that a dismiss takes away: that row's index, or -1 for "Dismiss all". */
   const lostFocus = useRef<number | null>(null);
+  /** the × of the list it sat in */
+  const lostIn = useRef('.g-notes__dismiss');
 
   // Once HA has removed it, the focus moves to the × of the row now in its place (or the last one), and to the window
   // when the list is empty — instead of falling back to the page under the sheet.
@@ -48,13 +55,13 @@ export function NotificationsSheet({ open, onClose, notifications, returnFocus }
       return; // still there: HA has not removed it yet
     }
     lostFocus.current = null;
-    const buttons = root.querySelectorAll<HTMLElement>('.g-notes__dismiss');
+    const buttons = root.querySelectorAll<HTMLElement>(lostIn.current);
     const next = at >= 0 ? buttons[Math.min(at, buttons.length - 1)] : undefined;
     (next ?? root.closest<HTMLElement>('[role="dialog"]'))?.focus();
-  }, [rows]);
+  }, [rows, messages]);
 
   const dismiss = (id: string, index: number, button: HTMLElement | null) => {
-    if (button && document.activeElement === button) lostFocus.current = index;
+    if (button && document.activeElement === button) [lostFocus.current, lostIn.current] = [index, '.g-notes__dismiss'];
     void callService('persistent_notification', 'dismiss', { notification_id: id });
   };
 
@@ -68,12 +75,22 @@ export function NotificationsSheet({ open, onClose, notifications, returnFocus }
       open={open}
       onClose={onClose}
       title={t('notifications.title')}
-      subtitle={count > 0 ? t('glas.notifications.unread', { count }) : t('glas.notifications.none')}
+      subtitle={unread > 0 ? t('glas.notifications.unread', { count: unread }) : t('glas.notifications.none')}
       icon={<Bell size={18} strokeWidth={1.75} />}
       returnFocus={returnFocus}
     >
       <div className="g-notes" ref={rootRef}>
-        {count === 0 ? (
+        <MessagesSection
+          rootRef={rootRef}
+          messages={visible}
+          total={messages.length}
+          onAll={showAll}
+          onDelete={(index) => {
+            [lostFocus.current, lostIn.current] = [index, '.g-msgs__delete'];
+          }}
+          sheet
+        />
+        {count === 0 && messages.length > 0 ? null : count === 0 ? (
           <EmptyState
             icon={<BellOff size={28} strokeWidth={1.75} />}
             title={t('notifications.empty')}

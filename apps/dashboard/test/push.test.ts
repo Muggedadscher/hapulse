@@ -5,7 +5,7 @@ import type { HassEntity, Registries } from '@hapulse/core';
 import de from '../../../packages/core/locales/de.json';
 import { PUSH_DEFAULTS, PushError, demoPush, pushService, readMine, readOverview, readPrefs } from '../src/push/client';
 import type { PushDeviceState, PushPrefs, PushService } from '../src/push/client';
-import { changePush, loadPush, resetPush, usePushStore } from '../src/push/pushStore';
+import { changePush, deletePushMessage, loadPush, markPushRead, resetPush, usePushStore } from '../src/push/pushStore';
 import { dangersText, isParcel, personText, pushDangers, pushHasLive, pushHasRain, pushReplies, pushSilence, ringText, setPushReply } from '../src/push/pushText';
 import { pushDeviceOf } from '../src/push/PushConnection';
 import type { TFunction } from '../src/i18n/useT';
@@ -108,6 +108,10 @@ describe('the service', () => {
     expect(readPrefs({ person: true, ringSound: 'loud', ringRepliesOff: ['a', 1] })).toEqual({ ...PUSH_DEFAULTS, person: true, ringRepliesOff: ['a'] });
     expect(readMine({ prefs: {}, devices: [{ id: 'a', name: 'iPad', model: 'ipad', user: 'Bob', state: 'new', seenAt: 5 }, { name: 'x' }] }).devices)
       .toEqual([{ id: 'a', name: 'iPad', pad: true, user: 'Bob', state: 'lost', seenAt: 5 }]);
+    const m = { id: 'm1', from: 'Bob', text: 'Hallo', at: 5, read: true };
+    expect(readMine({ prefs: {}, messages: [m, { id: 'm2', text: 'x' }, { id: 'm3' }, 'x'] }).messages)
+      .toEqual([m, { id: 'm2', from: '', text: 'x', at: 0, read: false }]);
+    expect(readMine({ prefs: {} }).messages).toEqual([]); // an older service
     expect(readOverview({ state: { home: 'off' }, key: { production: false, sandbox: true }, last: { at: 7 }, problem: { reason: 'x' }, devices: [] }))
       .toEqual({ homeConnected: false, hasKey: true, lastAt: 7, problem: true, devices: [] });
     expect(readOverview({ key: { production: false, sandbox: false }, last: null, problem: null, devices: [] }))
@@ -122,6 +126,12 @@ describe('the service', () => {
     expect(init).toMatchObject({ method: 'PUT', body: '{"rain":false}', headers: { Authorization: 'Bearer abc' } });
     answer(204, '');
     await expect(pushService().forget('a')).resolves.toBeUndefined();
+    const message = answer(204, '');
+    await pushService().readMessages(['m1']);
+    await pushService().deleteMessage('m1');
+    expect(message.mock.calls.map(([to, i]) => [to, i.method, i.body])).toEqual([
+      ['/push/api/message', 'PUT', '{"read":["m1"]}'], ['/push/api/message', 'DELETE', '{"id":"m1"}'],
+    ]);
   });
 
   it('tells a home without the service from one whose service does not work', async () => {
@@ -199,10 +209,57 @@ describe('a choice', () => {
 
   it('an answer for the last person is dropped', async () => {
     let go: () => void = () => undefined;
-    const slow = loadPush(service({ mine: () => new Promise((r) => (go = () => r({ prefs: PUSH_DEFAULTS, devices: [] }))) }));
+    const slow = loadPush(service({ mine: () => new Promise((r) => (go = () => r({ prefs: PUSH_DEFAULTS, devices: [], messages: [] }))) }));
     resetPush();
     go();
     await slow;
     expect(store.getState().phase).toBe('unknown');
+  });
+});
+
+describe('the messages', () => {
+  afterEach(resetPush);
+  const list = () => usePushStore.getState().messages;
+  const ids = () => list().map((m) => m.id.at(-1)).join('');
+  const failing = (s: PushService, over: Partial<PushService>): PushService => ({ ...s, ...over });
+  const failed = () => Promise.reject(new PushError('failed'));
+
+  it('those that were on screen count as read, the others do not', async () => {
+    const s = demoPush();
+    await loadPush(failing(s, { mine: async () => ({ ...(await s.mine()), messages: (await s.mine()).messages.map((m) => ({ ...m, read: false })) }) }));
+    const told: string[][] = [];
+    await markPushRead(new Set(['message-demo-0', 'message-demo-1', 'x']), failing(s, { readMessages: async (r) => void told.push(r) }));
+    expect(told).toEqual([['message-demo-0', 'message-demo-1']]);
+    expect(list().map((m) => m.read)).toEqual([true, true, false, false]);
+    await markPushRead(new Set(['message-demo-0']), failing(s, { readMessages: async (r) => void told.push(r) }));
+    expect(told).toHaveLength(1);
+  });
+
+  it('are unread again when the service was not told', async () => {
+    const s = demoPush();
+    await loadPush(s);
+    const done = markPushRead(new Set(['message-demo-0']), failing(s, { readMessages: failed }));
+    expect(list()[0]!.read).toBe(true);
+    await done;
+    expect(list()[0]!.read).toBe(false);
+  });
+
+  it('a deleted one goes at once, stays away from a late answer, and comes back when it was not deleted', async () => {
+    const s = demoPush();
+    const old = await s.mine();
+    await loadPush(s);
+    const done = deletePushMessage('message-demo-1', s);
+    expect(ids()).toBe('023');
+    expect(await done).toBe(true);
+    await loadPush(failing(s, { mine: async () => old }));
+    expect(ids()).toBe('023');
+    expect(await deletePushMessage('message-demo-2', failing(s, { deleteMessage: failed }))).toBe(false);
+    expect(ids()).toBe('023');
+  });
+
+  it('go with the person', async () => {
+    await loadPush(demoPush());
+    resetPush();
+    expect(list()).toEqual([]);
   });
 });

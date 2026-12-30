@@ -985,7 +985,7 @@
   "glas.home.detailAria": "{name}: {state}, detaljer",
   "glas.light.offSince": "Av sedan {time}",
   "glas.light.onSince": "På sedan {time}",
-  "glas.messages.all": "Visa alla {count}",
+  "glas.messages.all": "Visa alla {total}",
   "glas.messages.deleteFailed": "Meddelandet kunde inte tas bort.",
   "glas.messages.deleteOne": "Ta bort meddelandet från {name}",
   "glas.messages.title": "Meddelanden",

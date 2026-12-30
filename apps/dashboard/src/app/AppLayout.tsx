@@ -45,6 +45,7 @@ import { SortableItem } from '../components/ui/SortableItem';
 import { EditBadge } from '../components/ui/EditBadge';
 import { WeatherModal } from '../components/home/chipmodals';
 import { NotificationsPanel } from '../components/notifications/NotificationsPanel';
+import { usePushLoad, useReturns } from '../push/pushStore'; // [fork]
 import { ForkChangelogModal } from '../components/changelog/ForkChangelogModal'; // [fork] upstream + fork releases
 import { EntityDetailModal } from '../components/home/EntityDetailModal';
 import { Toaster } from '../components/ui/Toaster'; // [fork]
@@ -314,6 +315,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { status } = useConnectionStatus();
   const showBanner = status === 'reconnecting' || status === 'disconnected';
   const location = useLocation();
+  usePushLoad(useReturns()); // [fork] the messages for the dot at the bell and the avatar
   const navigate = useNavigate(); // [fork] Glas: page changes as view transitions (docs/glas/PLAN-ETAPPE-7.md K107)
 
   // Separate selectors — no object/array literal that would need useShallow

@@ -1,0 +1,210 @@
+/* [fork] Glas: the messages from people in the house on top of the notifications (components/glas/MessagesSection.tsx),
+   in the phone's sheet and in the popover under the bell. The rows are like the notifications' (sheet-content.css,
+   menus.css), with the whole text in `label` and a place for the red dot before it. */
+
+:root[data-style='glas'] .g-msgs {
+  margin: 0 0 20px;
+}
+
+:root[data-style='glas'] .g-msgs__title {
+  margin: 0 4px 8px;
+  color: var(--g-label-2);
+  font-family: var(--g-font);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-msgs__list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--g-group);
+  list-style: none;
+}
+
+/* the text begins at 26, the hairline with it */
+:root[data-style='glas'] .g-msgs__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 6px 12px 26px;
+  background: no-repeat 26px 0 / calc(100% - 42px) 0.5px;
+}
+
+:root[data-style='glas'] .g-msgs__row + .g-msgs__row {
+  background-image: linear-gradient(var(--g-sep), var(--g-sep));
+}
+
+:root[data-style='glas'] .g-msgs__body {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-style='glas'] :is(.g-msgs__from, .g-msgs__text, .g-msgs__time) {
+  margin: 0;
+  color: var(--g-label);
+  font-family: var(--g-font);
+  overflow-wrap: break-word;
+}
+
+:root[data-style='glas'] .g-msgs__from {
+  position: relative;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .g-msgs__dot {
+  position: absolute;
+  top: 6px;
+  left: -16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--g-badge);
+  forced-color-adjust: none;
+}
+
+:root[data-style='glas'] .g-msgs__text {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: pre-line;
+  user-select: text;
+}
+
+:root[data-style='glas'] .g-msgs__time {
+  margin-top: 4px;
+  color: var(--g-label-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root[data-style='glas'] .g-msgs__delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--g-label-2);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .g-msgs__delete:hover {
+    background: var(--g-hover);
+  }
+}
+
+:root[data-style='glas'] .g-msgs__more {
+  padding: 0 16px 0 26px;
+}
+
+:root[data-style='glas'] .g-msgs__all {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--g-accent-ink);
+  font-family: var(--g-font);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+:root[data-style='glas'] :is(.g-msgs__delete, .g-msgs__all):focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -2px;
+}
+
+/* ---- The popover under the bell: straight on the glass, in the sizes of its rows ---- */
+:root[data-style='glas'] .notifications-panel .g-msgs {
+  margin: 0 0 8px;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__title,
+:root[data-style='glas'] .g-msgs-ha__title {
+  margin: 4px 12px 2px 14px;
+  color: var(--g-label-2);
+  font-family: var(--g-font);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__list {
+  border-radius: 18px;
+  background: none;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__row {
+  gap: 4px;
+  padding: 8px 0 8px 14px;
+  background-position: 14px 0;
+  background-size: calc(100% - 28px) 0.5px;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__from {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__dot {
+  left: -13px;
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__text {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* × : hit area 44, visible circle 26, as in the rows below (K40) */
+:root[data-style='glas'] .notifications-panel .g-msgs__delete {
+  margin-top: -6px;
+  background: radial-gradient(circle, var(--g-fill) 12.5px, transparent 13px);
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .notifications-panel .g-msgs__delete:hover {
+    background: radial-gradient(circle, var(--g-red-soft) 12.5px, transparent 13px);
+    color: var(--g-red-ink);
+  }
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__delete:focus-visible {
+  outline-offset: -6px;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__more {
+  padding: 0 14px;
+}
+
+:root[data-style='glas'] .notifications-panel .g-msgs__all {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root[data-style='glas'] .g-msgs-ha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Forced colours take the fill away: the group keeps a frame, as the others in a window (K108). */
+@media (forced-colors: active) {
+  :root[data-style='glas'] .modal-body .g-msgs__list {
+    border: 1px solid CanvasText;
+  }
+}

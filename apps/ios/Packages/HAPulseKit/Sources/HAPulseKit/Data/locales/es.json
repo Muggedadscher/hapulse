@@ -985,7 +985,7 @@
   "glas.home.detailAria": "{name}: {state}, detalles",
   "glas.light.offSince": "Apagada desde {time}",
   "glas.light.onSince": "Encendida desde {time}",
-  "glas.messages.all": "Ver los {count}",
+  "glas.messages.all": "Ver los {total}",
   "glas.messages.deleteFailed": "No se pudo eliminar el mensaje.",
   "glas.messages.deleteOne": "Eliminar el mensaje de {name}",
   "glas.messages.title": "Mensajes",
