@@ -131,6 +131,7 @@ final class ScreenshotTests: XCTestCase {
         for _ in 0..<8 where !signOut.isHittable { app.swipeUp() }
         signOut.tap()
         XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "sign-in page did not come back after signing out")
+        settle() // the settings are still leaving, the homes are being asked for
         try save(app, "flow-signout-de-light")
         app.terminate()
     }

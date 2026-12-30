@@ -72,7 +72,7 @@ struct SignInView: View {
                 if !pinned { actions }
             }
             .hpRowsMove(app.problemWay == .page ? app.problem : nil)
-            .hpRowsMove(home?.url ?? (app.homes == nil ? "loading" : ""))
+            .hpRowsMove(other) // the found homes (or the field) take the loader's place at once, a fade would lay one over the other
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
             .frame(maxWidth: 440)
