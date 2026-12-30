@@ -11,7 +11,7 @@ import { Pictures } from '../src/pictures.js';
 import { Post } from '../src/post.js';
 import { Rules } from '../src/rules.js';
 import { MAX_BODY, MAX_MESSAGE, MESSAGES_PER_HOUR, createPushServer, type ServerDeps } from '../src/server.js';
-import { Store } from '../src/store.js';
+import { MAX_MESSAGES, Store } from '../src/store.js';
 import { FakeApns, MIN, NOW, device, entity, house, map } from './helpers.js';
 
 const users: Record<string, HaUser> = { anna: { id: 'u-anna', name: 'Anna', isAdmin: false }, boss: { id: 'u-boss', name: 'Boss', isAdmin: true } };
@@ -49,7 +49,7 @@ async function call(who: string | null, method: string, path: string, body?: unk
 describe('who may', () => {
   it('nobody without a valid sign-in, only from the known address', async () => {
     await start();
-    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['PUT', 'live'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'message'], ['POST', 'action'], ['GET', 'admin']] as const) {
+    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['PUT', 'live'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'message'], ['PUT', 'message'], ['DELETE', 'message'], ['POST', 'action'], ['GET', 'admin']] as const) {
       expect((await call(null, m, p)).status).toBe(401);
       expect((await call('stranger', m, p)).status).toBe(401);
     }
@@ -214,6 +214,66 @@ describe('message to the one who looks after the house', () => {
     expect((await call('boss', 'POST', 'message', { text: 'x' })).status).toBe(200);
     clock += 61 * MIN;
     expect((await call('anna', 'POST', 'message', { text: 'x' })).status).toBe(200);
+  });
+});
+
+describe('messages to read again', () => {
+  const boss = () => device({ id: 'boss-00001', userId: 'u-boss', userName: 'Boss' });
+  const mine = async (who = 'boss') => (await call(who, 'GET', 'me')).body.messages;
+
+  it('are kept for that person only, newest first, with the id of the notification', async () => {
+    await start();
+    store.data.devices = [boss(), device()];
+    await call('anna', 'POST', 'message', { text: 'eins' });
+    clock += MIN;
+    await call('boss', 'POST', 'message', { text: 'zwei\nZeilen' });
+    const id = JSON.parse(apns.sent[0]!.payload).hp.id;
+    expect(await mine()).toEqual([
+      { id: expect.any(String), from: 'Boss', text: 'zwei\nZeilen', at: NOW + MIN, read: false },
+      { id, from: 'Anna S.', text: 'eins', at: NOW, read: false },
+    ]);
+    // the sender does not see them, neither can she mark or delete them
+    expect(await mine('anna')).toEqual([]);
+    expect((await call('anna', 'PUT', 'message', { read: [id] })).status).toBe(204);
+    expect((await call('anna', 'DELETE', 'message', { id })).status).toBe(204);
+    expect((await mine()).map((m: { read: boolean }) => m.read)).toEqual([false, false]);
+  });
+
+  it('are marked as read and deleted by that person, also on disk', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hp-push-'));
+    await start();
+    server!.close();
+    const kept = new Store(dir);
+    await start({ store: kept });
+    kept.data.messages = ['a', 'b'].map((id, i) => ({ id, to: 'u-boss', from: 'Anna', text: id, at: i, read: false }));
+    expect((await call('boss', 'PUT', 'message', { read: ['a', 'x', 5] })).status).toBe(204);
+    expect((await call('boss', 'PUT', 'message', { read: 'a' })).status).toBe(400);
+    expect(new Store(dir).messages('u-boss').map((m) => [m.id, m.read])).toEqual([['b', false], ['a', true]]);
+    expect((await call('boss', 'DELETE', 'message', { id: 'a' })).status).toBe(204);
+    expect((await call('boss', 'DELETE', 'message', { id: 'a' })).status).toBe(204);
+    expect((await call('boss', 'DELETE', 'message', {})).status).toBe(204);
+    expect(new Store(dir).messages('u-boss').map((m) => m.id)).toEqual(['b']);
+  });
+
+  it('are not kept when no device got them', async () => {
+    await start();
+    store.data.devices = [boss()];
+    apns.answers = [{ state: 'failed', reason: 'TopicDisallowed' }];
+    expect((await call('anna', 'POST', 'message', { text: 'a' })).body.ok).toBe(false);
+    expect(store.data.messages).toEqual([]);
+  });
+
+  it('only the newest stay, and a failed one costs no old one', async () => {
+    await start();
+    store.data.devices = [boss()];
+    const old = (to: string, i: number) => ({ id: `${to}-${i}`, to, from: 'Anna', text: 'x', at: i, read: true });
+    store.data.messages = [old('u-paul', 0), ...Array.from({ length: MAX_MESSAGES }, (_, i) => old('u-boss', i))];
+    apns.answers = [{ state: 'failed', reason: 'TopicDisallowed' }];
+    await call('anna', 'POST', 'message', { text: 'a' });
+    expect(store.messages('u-boss').at(-1)!.id).toBe('u-boss-0');
+    await call('anna', 'POST', 'message', { text: 'b' });
+    expect(store.messages('u-boss')).toHaveLength(MAX_MESSAGES);
+    expect([store.messages('u-boss')[0]!.text, store.messages('u-boss').at(-1)!.id, store.messages('u-paul').length]).toEqual(['b', 'u-boss-1', 1]);
   });
 });
 
