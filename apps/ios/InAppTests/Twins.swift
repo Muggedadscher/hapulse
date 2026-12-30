@@ -313,11 +313,20 @@ final class XCUIApplication: XCUIElement {
     func launch() {
         Tree.wake()
         Cost.of("start") {
+            textSize()
             TestRestart.start(launchArguments)
             Quiet.changed()
             Clock.run(0.05)
         }
         Still.wait()
+    }
+    /// iOS reads this option when a process starts; the app goes on in the same one, so it is set here, and taken back.
+    private func textSize() {
+        let at = launchArguments.firstIndex(of: "-UIPreferredContentSizeCategoryName").map { $0 + 1 }
+        let size = at.flatMap { launchArguments.indices.contains($0) ? UIContentSizeCategory(rawValue: launchArguments[$0]) : nil }
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            if let size { scene.traitOverrides.preferredContentSizeCategory = size } else { scene.traitOverrides.remove(UITraitPreferredContentSizeCategory.self) }
+        }
     }
     func terminate() {}
     func activate() {}
@@ -482,6 +491,8 @@ private enum Kind {
         var up: Node.Up? = Node.Up(n.object, n.up)
         while let u = up, !(u.object is UIWindow) { up = u.next }
         guard let window = up?.object as? UIWindow, Touch.hit(p) === window else { return false }
+        // iOS keeps a tap on the status bar
+        if let bar = window.windowScene?.statusBarManager, !bar.isStatusBarHidden, bar.statusBarFrame.contains(p) { return false }
         // what lies there for VoiceOver: this element, something in it or what holds it
         let there = Tree.at(p, window)
         guard let there else { return true }
@@ -515,11 +526,12 @@ extension NSObject {
 @MainActor
 enum Keys {
     static var responder: (any UIKeyInput)? {
-        for w in Tree.windows.reversed() { if let r = first(w) as? any UIKeyInput { return r } }
+        for w in Tree.windows.reversed() { if let r = first(w) { return r } }
         return nil
     }
-    private static func first(_ v: UIView) -> UIView? {
-        if v.isFirstResponder { return v }
+    /// A search bar says it has the keyboard as well, but takes no letters: its field inside does.
+    private static func first(_ v: UIView) -> (any UIKeyInput)? {
+        if v.isFirstResponder, let input = v as? any UIKeyInput { return input }
         for s in v.subviews { if let f = first(s) { return f } }
         return nil
     }

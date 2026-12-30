@@ -42,9 +42,17 @@ final class Node {
             node.grow(&seen)
             children.append(node)
         }
-        // a window or sheet that covers all others hides its siblings from VoiceOver; the dimmed ground beside a sheet says
-        // the same of itself, but the sheet is its sibling and stays
-        if let modal = children.last(where: { $0.object.accessibilityViewIsModal && $0.identifier != "PopoverDismissRegion" }) { children = [modal] }
+        // a sheet that covers all others hides its siblings from VoiceOver; the dimmed ground beside a sheet says the same of
+        // itself, but the sheet is its sibling and stays. What lies behind an alert or a popover XCUITest still finds.
+        if let modal = children.last(where: { $0.object.accessibilityViewIsModal && !$0.kind.contains("DimmingView") }), !modal.floats {
+            children = [modal]
+        }
+    }
+
+    private var kind: String { String(describing: type(of: object)) }
+    /// An alert, an action sheet or a popover lies in here.
+    private var floats: Bool {
+        kind.contains("AlertController") || kind.contains("PopoverDimmingView") || children.contains { $0.floats }
     }
 
     /// This element and everything in it, in the order of the tree.
