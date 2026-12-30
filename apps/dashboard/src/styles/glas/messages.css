@@ -134,7 +134,7 @@
 
 :root[data-style='glas'] .notifications-panel .g-msgs__title,
 :root[data-style='glas'] .g-msgs-ha__title {
-  margin: 4px 12px 2px 14px;
+  margin: 4px 12px 2px;
   color: var(--g-label-2);
   font-family: var(--g-font);
   font-size: 13px;
@@ -149,9 +149,9 @@
 
 :root[data-style='glas'] .notifications-panel .g-msgs__row {
   gap: 4px;
-  padding: 8px 0 8px 14px;
-  background-position: 14px 0;
-  background-size: calc(100% - 28px) 0.5px;
+  padding: 8px 0 8px 12px;
+  background-position: 12px 0;
+  background-size: calc(100% - 24px) 0.5px;
 }
 
 :root[data-style='glas'] .notifications-panel .g-msgs__from {
@@ -160,7 +160,7 @@
 }
 
 :root[data-style='glas'] .notifications-panel .g-msgs__dot {
-  left: -13px;
+  left: -12px;
   width: 8px;
   height: 8px;
 }
@@ -188,7 +188,7 @@
 }
 
 :root[data-style='glas'] .notifications-panel .g-msgs__more {
-  padding: 0 14px;
+  padding: 0 12px;
 }
 
 :root[data-style='glas'] .notifications-panel .g-msgs__all {
