@@ -802,6 +802,178 @@
         }
       ],
       "src": "**fett über\nzwei Zeilen**"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "So geht es:"
+              }
+            ]
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "p",
+              "lines": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "Hallo "
+                  },
+                  {
+                    "kind": "strong",
+                    "text": "Papa"
+                  },
+                  {
+                    "kind": "text",
+                    "text": ","
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "der Akku läuft."
+                  }
+                ]
+              ]
+            },
+            {
+              "items": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "eins"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "zwei"
+                  }
+                ]
+              ],
+              "kind": "ul"
+            }
+          ],
+          "kind": "quote"
+        },
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "Passt das?"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "So geht es:\n\n> Hallo **Papa**,\n> der Akku läuft.\n>\n> - eins\n> - zwei\n\nPasst das?"
+    },
+    {
+      "blocks": [
+        {
+          "blocks": [
+            {
+              "kind": "p",
+              "lines": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "ohne Leerzeichen"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "eingerückt"
+                  }
+                ],
+                [
+                  {
+                    "kind": "text",
+                    "text": "doppelt"
+                  }
+                ]
+              ]
+            }
+          ],
+          "kind": "quote"
+        },
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "nicht mehr dabei"
+              }
+            ]
+          ]
+        },
+        {
+          "blocks": [],
+          "kind": "quote"
+        },
+        {
+          "items": [
+            [
+              {
+                "kind": "text",
+                "text": "a"
+              }
+            ]
+          ],
+          "kind": "ol",
+          "start": 1
+        },
+        {
+          "blocks": [
+            {
+              "kind": "p",
+              "lines": [
+                [
+                  {
+                    "kind": "text",
+                    "text": "b"
+                  }
+                ]
+              ]
+            }
+          ],
+          "kind": "quote"
+        }
+      ],
+      "src": ">ohne Leerzeichen\n   > eingerückt\n>> doppelt\nnicht mehr dabei\n>\n1. a\n> b"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "p",
+          "lines": [
+            [
+              {
+                "kind": "text",
+                "text": "a > b"
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "> vier Leerzeichen"
+              }
+            ]
+          ]
+        }
+      ],
+      "src": "a > b\n    > vier Leerzeichen"
     }
   ],
   "merges": [
@@ -1092,6 +1264,30 @@
         "status": "done",
         "title": "x",
         "tool": ""
+      }
+    },
+    {
+      "input": {
+        "call": {
+          "text": "Hallo\nJannick"
+        },
+        "id": "p6",
+        "kind": "message",
+        "status": "pending",
+        "title": "Nachricht an Jannick",
+        "tool": "nachricht_an_jannick"
+      },
+      "out": {
+        "before": null,
+        "call": {
+          "text": "Hallo\nJannick"
+        },
+        "expiresAt": "",
+        "id": "p6",
+        "kind": "message",
+        "status": "pending",
+        "title": "Nachricht an Jannick",
+        "tool": "nachricht_an_jannick"
       }
     },
     {

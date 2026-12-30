@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { agentEnv, type Config } from './config.js';
 import { WRITE_TOOLS, isWriteTool } from './changes.js';
 import { ConversationLog } from './log.js';
+import { HOUSE_SERVER, MESSAGE_TOOL_NAME, messageServer } from './message.js';
 import { buildSystemPrompt, loadNotes, questionWithTime, withNews } from './prompt.js';
 import { viewOf, type ChangeDesk, type ProposalView } from './proposals.js';
 import { BLOCKED_TOOLS, HA_SERVER, READ_TOOLS, WRITE_SERVER, allowedTools, disallowedTools, mcpName, writeServerDisallowed } from './tools.js';
@@ -58,7 +59,7 @@ const WRITE_SET = new Set<string>(WRITE_TOOLS.map((t) => `${WRITE_PREFIX}${t}`))
 const WRITE_BLOCKED_SET = new Set<string>(writeServerDisallowed());
 
 /** Tool name without the server prefix, for events and the log. */
-const bare = (name: string): string => name.replace(/^mcp__haw?__/, '');
+const bare = (name: string): string => name.replace(/^mcp__(?:haw?|haus)__/, '');
 
 /** Most proposals one question may make. */
 export const MAX_PROPOSALS_PER_QUESTION = 3;
@@ -67,7 +68,7 @@ export const MAX_PROPOSALS_PER_QUESTION = 3;
  * Checks the `init` message: the key must come from ANTHROPIC_API_KEY (never a subscription login), the Home Assistant
  * server must be connected, and no tool outside the Home Assistant servers may be loaded. With `writes`, the permission
  * mode is `default` (calls outside the allow-list go to `canUseTool`) and of the write server only the four changing
- * tools may be in the context. Returns an error text or null, plus warnings (unknown tools, write server missing).
+ * tools may be in the context; with `messages` also the one tool for a message to Jannick. Returns an error text or null, plus warnings (unknown tools, write server missing).
  */
 export function checkInit(
   msg: {
@@ -77,6 +78,7 @@ export function checkInit(
     mcp_servers?: { name: string; status: string }[];
   },
   writes = false,
+  messages = false,
 ): {
   error: string | null;
   warnings: string[];
@@ -99,11 +101,12 @@ export function checkInit(
     if (!haw || haw.status !== 'connected') warnings.push(`Schreib-Server nicht verbunden (${haw?.status ?? 'fehlt'}): keine Vorschläge möglich`);
   }
   const tools = msg.tools ?? [];
-  const foreign = tools.filter((t) => !t.startsWith(HA_PREFIX) && !(writes && t.startsWith(WRITE_PREFIX)));
+  const foreign = tools.filter((t) => !t.startsWith(HA_PREFIX) && !(writes && t.startsWith(WRITE_PREFIX)) && !(messages && t === MESSAGE_TOOL_NAME));
   if (foreign.length) return { error: `Unerwartete Werkzeuge geladen: ${foreign.join(', ')}`, warnings: [] };
   const exposedBlocked = tools.filter((t) => BLOCKED_SET.has(t) || WRITE_BLOCKED_SET.has(t));
   if (exposedBlocked.length) return { error: `Gesperrte Werkzeuge im Kontext: ${exposedBlocked.join(', ')}`, warnings: [] };
-  const unknown = tools.filter((t) => !READ_SET.has(t) && !WRITE_SET.has(t));
+  const unknown = tools.filter((t) => !READ_SET.has(t) && !WRITE_SET.has(t) && t !== MESSAGE_TOOL_NAME);
+  if (messages && !tools.includes(MESSAGE_TOOL_NAME)) warnings.push('Werkzeug für Nachrichten an Jannick nicht geladen');
   if (unknown.length) warnings.push(`Unbekannte Home-Assistant-Werkzeuge (werden abgelehnt): ${unknown.join(', ')}`);
   return { error: null, warnings };
 }
@@ -119,6 +122,7 @@ export function buildOptions(
   resume: string | undefined,
   abortController: AbortController,
   canUseTool?: CanUseTool,
+  messages = false,
 ): Options {
   const writes = Boolean(canUseTool && cfg.haMcpWriteUrl);
   return {
@@ -145,6 +149,7 @@ export function buildOptions(
             },
           }
         : {}),
+      ...(writes && messages ? { [HOUSE_SERVER]: messageServer() } : {}),
     },
     strictMcpConfig: true,
     settingSources: [],
@@ -189,11 +194,16 @@ export class Assistant {
     return this.desk !== null && this.cfg.haMcpWriteUrl !== null;
   }
 
+  /** Whether it may prepare messages to Jannick (only together with proposals). */
+  get messages(): boolean {
+    return this.writes && this.desk!.messenger !== null;
+  }
+
   /** Reads the house notes once; call `reloadNotes()` after changing them. */
   private async prompt(): Promise<string> {
     if (this.systemPrompt === null) {
       const notes = await loadNotes(this.cfg.notesDir);
-      this.systemPrompt = buildSystemPrompt(notes.text, this.writes);
+      this.systemPrompt = buildSystemPrompt(notes.text, this.writes, this.messages);
     }
     return this.systemPrompt;
   }
@@ -292,7 +302,8 @@ export class Assistant {
             deny(name);
             return { behavior: 'deny', message };
           };
-          if (!toolName.startsWith(WRITE_PREFIX) || !isWriteTool(name)) {
+          const message = this.messages && toolName === MESSAGE_TOOL_NAME;
+          if (!message && (!toolName.startsWith(WRITE_PREFIX) || !isWriteTool(name))) {
             return refuse('Dieses Werkzeug ist für den Familien-Chat nicht freigegeben.');
           }
           if (!input.userId) return refuse('Änderungen gibt es nur im Chat von HAPulse, nicht hier.');
@@ -314,6 +325,14 @@ export class Assistant {
           proposals.push(view);
           proposalCalls.add(opts.toolUseID);
           queued.push({ type: 'proposal', proposal: view });
+          if (message) {
+            return {
+              behavior: 'deny',
+              message:
+                'Noch nicht gesendet: Der Text liegt jetzt als Karte vor der Person. Rufe das Werkzeug nicht erneut auf. ' +
+                'Wiederhole den Text nicht, sondern sag in einem Satz, dass man ihn unten mit „Senden“ abschicken kann.',
+            };
+          }
           return {
             behavior: 'deny',
             message:
@@ -330,13 +349,13 @@ export class Assistant {
       const news = desk && input.resume ? desk.takeNews(input.resume) : [];
       q = this.queryFn({
         prompt: questionWithTime(withNews(input.question, news), input.user, started, this.cfg.timeZone),
-        options: buildOptions(this.cfg, await this.prompt(), budget, input.resume, abort, canUseTool),
+        options: buildOptions(this.cfg, await this.prompt(), budget, input.resume, abort, canUseTool, this.messages),
       });
       for await (const msg of q as AsyncIterable<SDKMessage>) {
         while (queued.length) yield queued.shift()!;
         if ('session_id' in msg && typeof msg.session_id === 'string' && msg.session_id) sessionId = msg.session_id;
         if (msg.type === 'system' && msg.subtype === 'init') {
-          const check = checkInit(msg, desk !== null);
+          const check = checkInit(msg, desk !== null, this.messages);
           for (const w of check.warnings) yield { type: 'warning', message: w };
           if (check.error) {
             abort.abort();

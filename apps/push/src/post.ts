@@ -60,13 +60,17 @@ export class Post {
     this.#log(`${note.kind} (${note.level}): ${sent} of ${devices.length} device(s)`);
   }
 
-  /** One note to one device, with its tries. The result of the last one. */
-  async deliver(note: Note, device: Device, pictureId: string | null = null): Promise<ApnsResult> {
+  /**
+   * One note to one device, with its tries. The result of the last one. `tryForMs`: how long to try again while Apple is
+   * not reached, where somebody waits for the answer; Apple itself keeps the note for its whole `ttlSec`.
+   */
+  async deliver(note: Note, device: Device, pictureId: string | null = null, tryForMs = note.ttlSec * 1000): Promise<ApnsResult> {
     const { store, apns, timeZone } = this.deps;
     const url = pictureId && device.origin ? `${device.origin}${PICTURE_PATH}${pictureId}` : null;
     const payload = JSON.stringify(buildPayload(note, device, store.prefs(device.userId), url, timeZone));
     const key = `${device.id}|${note.id}`;
     const until = this.#now() + note.ttlSec * 1000;
+    const giveUp = Math.min(until, this.#now() + tryForMs);
     this.#newest.set(key, note);
     let result: ApnsResult;
     let wait = 0;
@@ -83,7 +87,7 @@ export class Post {
       if (result.state !== 'retry') break;
       // each lost try waits longer, up to a minute; a danger is not given up for a day
       wait = Math.max(result.afterMs, Math.min(wait * 2, 60_000));
-      if (this.#now() + wait >= until) break;
+      if (this.#now() + wait >= giveUp) break;
       if (tries++ === 0) this.#log(`${note.kind}: Apple not reached (${result.reason}), trying again`);
       await this.#wait(wait);
       if (this.#newest.get(key) !== note || !store.data.devices.includes(device)) break;

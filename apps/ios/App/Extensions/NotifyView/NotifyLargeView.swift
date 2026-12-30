@@ -26,7 +26,7 @@ struct NotifyLargeView: View {
         case .ring: DoorPicture(image: model.picture, takenAt: model.takenAt, l: l)
         case .smoke, .gas, .leak, .alarm: DangerCard(note: note, l: l).padding(12)
         case .rain: RainCard(note: note, l: l).padding(12)
-        case .waste, .person, .fault, .camera, .test: Color.clear.frame(height: 1)
+        case .waste, .person, .fault, .camera, .message, .test: Color.clear.frame(height: 1)
         }
     }
 }

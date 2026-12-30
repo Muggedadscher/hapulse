@@ -1,6 +1,6 @@
 /**
- * [fork] Haus-Assistent: the little Markdown the answers use (paragraphs, lists, bold, italics, code, headings),
- * parsed into plain data. The chat renders it with React elements only, never as HTML, so nothing in an answer
+ * [fork] Haus-Assistent: the little Markdown the answers use (paragraphs, lists, quotes, bold, italics, code,
+ * headings), parsed into plain data. The chat renders it with React elements only, never as HTML, so nothing in an answer
  * (which can quote entity names or log entries) can inject markup.
  */
 
@@ -14,11 +14,14 @@ export type Block =
   | { kind: 'p'; lines: Inline[][] }
   | { kind: 'h'; inline: Inline[] }
   | { kind: 'ul'; items: Inline[][] }
-  | { kind: 'ol'; items: Inline[][]; start: number };
+  | { kind: 'ol'; items: Inline[][]; start: number }
+  /** `> …`: a text to pass on, with its own paragraphs and lists; a quote in a quote is part of the same one. */
+  | { kind: 'quote'; blocks: Block[] };
 
 const UL = /^\s{0,3}[-*•]\s+(.*)$/;
 const OL = /^\s{0,3}(\d{1,3})[.)]\s+(.*)$/;
 const H = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/;
+const QUOTE = /^(?:\s{0,3}>)+\s?(.*)$/;
 const RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
 
 /**
@@ -42,17 +45,35 @@ export function parseInline(src: string): Inline[] {
 }
 
 export function parseMarkdown(src: string): Block[] {
+  return parse(src, false);
+}
+
+function parse(src: string, quoted: boolean): Block[] {
   const blocks: Block[] = [];
   let para: Inline[][] | null = null;
   let list: Extract<Block, { kind: 'ul' | 'ol' }> | null = null;
+  /** the lines of the open quote, without their marks */
+  let quote: string[] | null = null;
   const close = () => {
     if (para) blocks.push({ kind: 'p', lines: para });
     if (list) blocks.push(list);
+    if (quote) blocks.push({ kind: 'quote', blocks: parse(quote.join('\n'), true) });
     para = null;
     list = null;
+    quote = null;
   };
   for (const raw of src.replace(/\r\n?/g, '\n').split('\n')) {
     const line = raw.trimEnd();
+    const q = quoted ? null : QUOTE.exec(line);
+    if (q) {
+      if (!quote) {
+        close();
+        quote = [];
+      }
+      quote.push(q[1]!);
+      continue;
+    }
+    if (quote) close();
     if (!line.trim() || RULE.test(line)) {
       close();
       continue;

@@ -365,9 +365,9 @@ describe('stage 3: decisions', () => {
     return {
       decided,
       forUser: (userId: string) => (userId === PAPA.id ? [view('pending')] : []),
-      async approve(id: string, userId: string) {
+      async approve(id: string, userId: string, token: string) {
         if (userId !== PAPA.id) throw new DecisionError(404, 'Diesen Vorschlag gibt es nicht (mehr).');
-        decided.push(`approve ${id}`);
+        decided.push(`approve ${id} ${token}`);
         return view('done');
       },
       async reject(id: string, userId: string) {
@@ -392,7 +392,7 @@ describe('stage 3: decisions', () => {
     expect(await ok.json()).toEqual({ proposal: view('done') });
     expect((await change(base, { id: 'abcdefghijkl', decision: 'approve' }, 'tok-jannick')).status).toBe(404);
     expect((await change(base, { id: 'abcdefghijkl', decision: 'reject' })).status).toBe(200);
-    expect(desk.decided).toEqual(['approve abcdefghijkl', 'reject abcdefghijkl u-papa']);
+    expect(desk.decided).toEqual(['approve abcdefghijkl tok-papa', 'reject abcdefghijkl u-papa']);
     expect((await change(base, { id: 'abcdefghijkl', decision: 'approve' }, 'tok-nobody')).status).toBe(401);
   });
 

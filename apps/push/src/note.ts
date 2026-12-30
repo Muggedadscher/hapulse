@@ -2,7 +2,7 @@
 
 import type { Text } from './text.js';
 
-export const NOTE_KINDS = ['ring', 'smoke', 'gas', 'leak', 'alarm', 'rain', 'waste', 'person', 'fault', 'camera', 'test'] as const;
+export const NOTE_KINDS = ['ring', 'smoke', 'gas', 'leak', 'alarm', 'rain', 'waste', 'person', 'fault', 'camera', 'message', 'test'] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 
 /** Rauch, Gas, Wasser und Alarm: nobody can switch these off. */
@@ -50,5 +50,6 @@ export interface Note {
   ttlSec: number;
 }
 
-/** Danger keeps waking people even if the phone was off for a while; a ring is worthless after two minutes. */
-export const TTL = { ring: 120, danger: 24 * 3600, day: 6 * 3600 } as const;
+/** Danger keeps waking people even if the phone was off for a while; a ring is worthless after two minutes; a
+ *  message of the family can wait a day for a phone that is off. */
+export const TTL = { ring: 120, danger: 24 * 3600, day: 6 * 3600, message: 24 * 3600 } as const;

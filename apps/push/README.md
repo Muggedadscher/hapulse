@@ -70,6 +70,7 @@ Anmeldung mit dem Home-Assistant-Token der HAPulse-Sitzung (`Authorization: Bear
 | `PUT live` `{id, start}` oder `{id, card, token}` | 204; Apples Adressen für Live-Anzeigen: `start` zum Starten, `token` zum Ändern der Karte `card` (leer = weggewischt) |
 | `DELETE device` `{id}` | 204; ein Admin darf jedes Gerät entfernen |
 | `POST test` `{id}` | `ok` oder `reason`: `denied`, `unasked`, `lost`, `key`, `apple` |
+| `POST message` `{text}` | eine Nachricht aus dem Haus-Assistenten an die eine Person aus `PUSH_MESSAGE_TO`, mit dem Namen der angemeldeten Person als Absender. `ok` oder `reason`: `no_device`, `denied`, `unasked`, `lost`, `key`, `apple`. 404 `no_recipient` ohne Empfänger, 400 bei leerem Text oder über 600 Zeichen, 429 nach zehn Nachrichten einer Person in einer Stunde. Wer schreibt und was, steht nicht im Protokoll |
 | `POST action` | `{action:"take", note}` = „Ich kümmere mich“; `{action:"rain-off-today"}` |
 | `GET admin` | nur Admins: `state`, `key`, `last`, `problem`, alle `devices` |
 | `GET picture/<id>`, `…/live` | JPEG, Aufnahmezeit in `X-Taken-At`; `live` nur zwei Minuten nach dem Klingeln. Ohne Anmeldung: Die Erweiterung der App, die das Bild lädt, hat keine; die Adresse ist der Schlüssel. |
@@ -107,6 +108,8 @@ Im bezahlten Entwicklerkonto, als Inhaber oder Admin: Certificates, Identifiers 
 6. Läuft der Dienst nicht im HAPulse-Container: `PUSH_LISTEN=0.0.0.0` und `PUSH_ALLOWED_PEERS=<Adresse des HAPulse-Containers>`.
    Dort `deploy/proxmox-lxc/hapulse-push.conf.example` mit der echten Adresse nach `/etc/nginx/snippets/hapulse-push.conf`,
    `nginx -t && systemctl reload nginx`. Probe: `curl -s http://127.0.0.1/push/api/me` muss 401 liefern.
+7. Nachrichten aus dem Haus-Assistenten: `PUSH_MESSAGE_TO=<Benutzer-ID in Home Assistant>` (Einstellungen → Personen →
+   Benutzer, 32 Zeichen) und die Adresse des Assistenten zusätzlich in `PUSH_ALLOWED_PEERS`; beim Assistenten `PUSH_URL`.
 
 ## Grenzen
 

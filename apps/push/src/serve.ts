@@ -59,6 +59,7 @@ async function main(): Promise<void> {
   const server = createServer(
     createPushServer({
       allowedPeers: cfg.allowedPeers,
+      messageTo: cfg.messageTo,
       validate: cachedValidator((token) => fetchCurrentUser(cfg.haUrl, token)),
       store,
       post,
@@ -72,7 +73,7 @@ async function main(): Promise<void> {
   server.requestTimeout = 30_000;
   server.listen(cfg.port, cfg.listenHost, () => {
     const keys = Object.keys(cfg.keys);
-    log(`listening on ${cfg.listenHost}:${cfg.port}, peers ${cfg.allowedPeers.join(',')}, Apple key ${keys.join(' + ') || 'missing (nothing is sent)'}`);
+    log(`listening on ${cfg.listenHost}:${cfg.port}, peers ${cfg.allowedPeers.join(',')}, Apple key ${keys.join(' + ') || 'missing (nothing is sent)'}, messages ${cfg.messageTo ? 'on' : 'off'}`);
   });
 
   const stop = () => {

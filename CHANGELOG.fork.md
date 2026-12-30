@@ -6,6 +6,27 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F150 — 2026-12-30
+
+**Der Assistent hilft besser weiter** · _The assistant helps you further_
+
+### Neu / Added
+
+- Der Assistent kann Jannick eine Nachricht schreiben. Du siehst den Text und schickst ihn mit „Senden“ ab, er kommt als Mitteilung aufs iPhone  
+  _The assistant can write Jannick a message. You see the words and send them with “Send”; they arrive as a notification on the iPhone_
+
+### Geändert / Changed
+
+- Bei einer Störung sucht der Assistent zuerst die Ursache und nennt dann einen nächsten Schritt  
+  _When something is wrong, the assistant looks for the cause first and then names a next step_
+
+### Behoben / Fixed
+
+- Assistent: Der Text läuft nicht mehr unter dem Eingabefeld durch und über den Hinweis darunter  
+  _Assistant: the text no longer runs through below the input and over the line under it_
+- Assistent: Zitate haben einen Balken am Rand statt eines „>“ vor jeder Zeile  
+  _Assistant: quotes have a bar at their side instead of a “>” before every line_
+
 ## F149 — 2026-12-30
 
 **Weichere Bewegungen wie in der App** · _Smoother movements, as in the app_
