@@ -6,6 +6,7 @@
 import { useNavigate } from 'react-router';
 import { ChevronRight, DoorOpen, Lock, LockOpen } from 'lucide-react';
 import type { DoorController, HassEntity } from '@hapulse/core';
+import { StateSpan } from '../components/glas/StateSpan';
 import { Card } from '../components/ui/Card';
 import { useT } from '../i18n/useT';
 import { openDoorPage } from './doorNav';
@@ -24,13 +25,13 @@ export function DoorRow({ controller, lock }: { controller: DoorController; lock
       <div className="locks-list">
         <div className="locks-row">
           <button type="button" className="g-door-one__go" aria-label={`${controller.name}, ${text}`} onClick={() => openDoorPage(navigate)} />
-          <span className={`locks-row__icon locks-row__icon--${look}`} aria-hidden="true">
+          <StateSpan on={state} icon className={`locks-row__icon locks-row__icon--${look}`} aria-hidden="true">
             {state === 'buzzing' ? <LockOpen size={18} strokeWidth={1.75} /> : state === 'open' ? <DoorOpen size={18} strokeWidth={1.75} /> : <Lock size={18} strokeWidth={1.75} />}
-          </span>
+          </StateSpan>
           <div className="locks-row__name-col" aria-hidden="true">
             <span className="locks-row__name">{controller.name}</span>
           </div>
-          <span className={`locks-row__state locks-row__state--${look}`} aria-hidden="true">{text}</span>
+          <StateSpan on={state} className={`locks-row__state locks-row__state--${look}`} aria-hidden="true">{text}</StateSpan>
           <div className="locks-row__actions">
             <button
               type="button"

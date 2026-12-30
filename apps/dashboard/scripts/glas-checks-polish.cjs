@@ -1747,12 +1747,14 @@ module.exports = function polish(h) {
       const want = (ok, msg) => {
         if (!ok) bad.push(msg);
       };
-      /** Runs `[id, patch]` on the demo and returns per frame top, opacity and text of the marked elements. */
-      const film = (page, patches) => ev(page, (list) => new Promise((done) => {
+      /** Runs `[id, patch]` on the demo and returns per frame top, opacity and text of the marked elements; `extra` is a
+       *  selector looked up anew in every frame, for an element the change replaces. */
+      const film = (page, patches, extra = null) => ev(page, ([list, sel]) => new Promise((done) => {
         const frames = [];
         const marked = [...document.querySelectorAll('[data-chk]')];
-        const shot = () => frames.push(Object.fromEntries(marked.map((el) => [el.dataset.chk,
-          { top: Math.round(el.getBoundingClientRect().top), opacity: +getComputedStyle(el).opacity, text: el.textContent.trim() }])));
+        const look = (el) => ({ top: Math.round(el.getBoundingClientRect().top), opacity: +getComputedStyle(el).opacity, text: el.textContent.trim() });
+        const shot = () => frames.push({ ...Object.fromEntries(marked.map((el) => [el.dataset.chk, look(el)])),
+          ...(sel ? { extra: look(document.querySelector(sel)) } : {}) });
         const t0 = performance.now();
         shot();
         for (const [id, p] of list) window.__hapulseDemo.patch(id, p);
@@ -1761,7 +1763,7 @@ module.exports = function polish(h) {
           if (performance.now() - t0 < 1000) requestAnimationFrame(step);
           else done(frames);
         })();
-      }), patches);
+      }), [patches, extra]);
       const between = (frames, key) => {
         const a = frames[0][key].top, b = frames[frames.length - 1][key].top;
         return frames.filter((f) => f[key].top > Math.min(a, b) + 2 && f[key].top < Math.max(a, b) - 2).length;
@@ -1789,6 +1791,22 @@ module.exports = function polish(h) {
             want(end.row.top < f[0].row.top && end.first.top > f[0].first.top, `${name}: the open one is not on top ${JSON.stringify(res[name])}`);
             want(reduce ? res[name].between === 0 : res[name].between >= 3, `${name}: rows ${JSON.stringify(res[name])}`);
             want(reduce ? res[name].pill === 1 : res[name].pill < 0.6 && end.pill.opacity === 1, `${name}: pill ${JSON.stringify(res[name])}`);
+          }
+          // the front door's row: word and symbol fade like those of the locks
+          const door = await ev(o.page, () => {
+            const row = document.querySelector('.g-door-one');
+            if (!row) return false;
+            row.querySelector('.locks-row__state').dataset.chk = 'word';
+            return true;
+          });
+          want(door, `${name}: no front door`);
+          if (door) {
+            const f = await film(o.page, [['lock.garden_gate', { state: 'unlocked' }]], '.g-door-one .locks-row__icon > svg');
+            const end = f[f.length - 1];
+            const low = (key) => Math.min(...f.slice(1).map((x) => x[key].opacity));
+            res[`${name} door`] = { word: [f[0].word.text, end.word.text], low: [low('word'), low('extra')] };
+            want(f[0].word.text !== end.word.text && end.word.opacity === 1 && end.extra.opacity === 1, `${name}: door ${JSON.stringify(res[`${name} door`])}`);
+            want(res[`${name} door`].low.every((v) => (reduce ? v === 1 : v < 0.6)), `${name}: door ${JSON.stringify(res[`${name} door`])}`);
           }
         } finally {
           await o.close();
