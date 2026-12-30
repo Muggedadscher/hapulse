@@ -9,6 +9,8 @@
 
 /* global __h -- the overview checks' helpers in the page (homeHelpers below) */
 
+const { blocks } = require('./glas-checks-blocks.cjs');
+
 module.exports = function home(h) {
   const { DE, DEVICES, ABORTED, run, settleAnimations, seedScript } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -166,24 +168,7 @@ module.exports = function home(h) {
   // ---- checks --part home ----
 
   async function homeChecks(browser, url, out, opts = {}) {
-    const pageErrors = [];
-    const ran = [];
-    const block = async (name, fn) => {
-      if (opts.only && opts.only.length && !opts.only.includes(name)) return;
-      ran.push(name);
-      try {
-        await fn();
-      } catch (e) {
-        // WebKit has no CDP (Etappe 7, K112): a block that needs it is skipped and listed, never counted as green
-        if (/CDP session is only available in Chromium/.test(String(e && e.message))) {
-          ran.splice(ran.indexOf(name), 1);
-          (out.skippedNoCdp = out.skippedNoCdp || []).push(name);
-          return;
-        }
-        out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-        out[name + 'Ok'] = false;
-      }
-    };
+    const { block, pageErrors, done } = blocks('home', out, opts);
     const ev = (page, fn, a) => page.evaluate(fn, a);
     const until = (page, fn, a, timeout = 4000) => page.waitForFunction(fn, a, { timeout }).then(() => true, () => false);
     const entity = (page, id) => ev(page, (i) => window.__hapulseDemo.entity(i), id);
@@ -1213,8 +1198,7 @@ module.exports = function home(h) {
       out.homeMasonryOk = Object.values(res).every((r) => r.ok);
     });
 
-    out.homePageErrors = pageErrors;
-    return ran.every((k) => out[k + 'Ok']) && pageErrors.length === 0;
+    return done();
   }
 
   /** Helpers for the overview checks in the page (`window.__h`). */

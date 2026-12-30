@@ -17,6 +17,8 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+const { blocks } = require('./glas-checks-blocks.cjs');
+
 module.exports = function nvr(h) {
   const { DE, DEVICES, ABORTED, run, settleAnimations, seedScript, FIXED, pageHelpers, textsOf } = h;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,6 +57,14 @@ module.exports = function nvr(h) {
   function media() {
     if (MEDIA) return MEDIA;
     MEDIA = {};
+    // checks that run at the same time share the pictures their run has made (`shareMedia`)
+    const shared = process.env.GLAS_NVR_MEDIA;
+    if (shared) {
+      for (const name of Object.keys(STILLS)) {
+        MEDIA[name] = Object.fromEntries(['jpg', 'thumb', 'webm'].map((k) => [k, fs.readFileSync(path.join(shared, `${name}.${k}`))]));
+      }
+      return MEDIA;
+    }
     let dir = '';
     try {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glas-nvr-'));
@@ -81,6 +91,14 @@ module.exports = function nvr(h) {
     return MEDIA;
   }
   const haveMedia = () => !media().error;
+  /** Makes the pictures and leaves them in `dir`; returns the environment for the processes that use them. */
+  function shareMedia(dir) {
+    if (!haveMedia()) return {};
+    for (const [name, files] of Object.entries(media())) {
+      for (const [k, data] of Object.entries(files)) fs.writeFileSync(path.join(dir, `${name}.${k}`), data);
+    }
+    return { GLAS_NVR_MEDIA: dir };
+  }
 
   // ---- data, relative to `now` ----
 
@@ -502,31 +520,13 @@ module.exports = function nvr(h) {
   }
 
   async function nvrChecks(browser, url, out, opts = {}) {
-    if (!haveMedia()) {
+    if (!opts.list && !haveMedia()) {
       // the stand-in has no pictures and no recordings, so no block could run: red, unless skipping was asked for
       out.nvrMedia = (opts.noMedia ? 'skipped (--no-media): ' : 'needs ffmpeg with libvpx-vp9 (--no-media skips): ')
         + media().error;
       return opts.noMedia === true;
     }
-    const pageErrors = [];
-    const ran = [];
-    const only = opts.only || [];
-    const block = async (name, fn) => {
-      if (only.length && !only.includes(name)) return;
-      ran.push(name);
-      try {
-        await fn();
-      } catch (e) {
-        // WebKit has no CDP (Etappe 7, K112): a block that needs it is skipped and listed, never counted as green
-        if (/CDP session is only available in Chromium/.test(String(e && e.message))) {
-          ran.splice(ran.indexOf(name), 1);
-          (out.skippedNoCdp = out.skippedNoCdp || []).push(name);
-          return;
-        }
-        out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-        out[name + 'Ok'] = false;
-      }
-    };
+    const { block, pageErrors, done } = blocks('nvr', out, opts);
     const ev = (page, fn, a) => page.evaluate(fn, a);
     const until = (page, fn, a, timeout = 8000) => page.waitForFunction(fn, a, { timeout, polling: 50 }).then(() => true, () => false);
 
@@ -2007,9 +2007,8 @@ module.exports = function nvr(h) {
       out.nvrClipOk = bad.length === 0 && Object.keys(res).length === 6;
     });
 
-    out.nvrPageErrors = pageErrors;
-    return ran.every((k) => out[k + 'Ok']) && pageErrors.length === 0;
+    return done();
   }
 
-  return { scenes, mockSentinel, sentinelData, media, haveMedia, NVR, BASE, liveShown, recordingShown, tab, nvrChecks };
+  return { scenes, mockSentinel, sentinelData, media, haveMedia, shareMedia, NVR, BASE, liveShown, recordingShown, tab, nvrChecks };
 };
