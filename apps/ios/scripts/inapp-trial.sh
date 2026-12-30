@@ -6,6 +6,7 @@
 #   scripts/inapp-trial.sh probe            read, touch and photograph the app once
 #   scripts/inapp-trial.sh inapp [a,b|all]  the tests inside the app
 #   scripts/inapp-trial.sh xcui  [a,b|all]  the same tests from outside, to compare
+#   HP_SPEED=10 ... inapp                   animations ten times as fast, only to measure what they cost
 #   SIM="iPad Pro 13-inch (M5)" ...         another simulator (default iPhone 17 Pro)
 #
 # Refuses to start while another xcodebuild runs. Touches only the simulator it uses and shuts it down only if it
@@ -43,7 +44,7 @@ run() { # scheme, target, folder
   rm -rf "$OUT/$3.xcresult"
   local args=()
   [ "$1" = HAPulseProbe ] || args=($(picked "$2"))
-  TEST_RUNNER_SCREENSHOT_DIR="$OUT/$3" caffeinate -i xcodebuild test-without-building "${BASE[@]}" -scheme "$1" \
+  TEST_RUNNER_HP_SPEED="${HP_SPEED:-1}" TEST_RUNNER_SCREENSHOT_DIR="$OUT/$3" caffeinate -i xcodebuild test-without-building "${BASE[@]}" -scheme "$1" \
     "${args[@]}" -resultBundlePath "$OUT/$3.xcresult" > "$OUT/$3.log" 2>&1 &
   local job=$!
   # stops only this run when the disk gets tight
