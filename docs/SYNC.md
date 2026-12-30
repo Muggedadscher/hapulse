@@ -142,7 +142,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/ha/demoControl.ts`, `{demoCalls,demoEnergy}.ts` | Nur im Demo-Modus `window.__hapulseDemo` (`patch`, `patchArea`, `placeEntity`, `openDetail`, `entity`; seit Etappe 5 `calls`/`clearCalls` = Protokoll der Dienstaufrufe, `energyConfigured`, `energyHold`, `energyLoads` = Energie nicht eingerichtet, zurückgehalten, gezählte Abrufe, `setUrl`; seit Etappe 7 `admin` = die Einstellungen, wie ein Nicht-Admin sie sieht) für die Prüfungen |
 | `apps/dashboard/src/stores/keptOffStore.ts` | Glas: in der Geräte-Karte ausgeschaltete Geräte bleiben bis zum Neuladen als „Aus“ stehen |
 | `apps/dashboard/src/components/glas/{Segment,RollingValue,GlasMenuTarget}.tsx`, `useGlasContextMenu.ts` | Glas-Bausteine (Etappe 4): Segment mit Linse (`role="radiogroup"`), rollende Zahl, Kontextmenü an beliebigen Elementen (Szenen, Geräte) |
-| `apps/dashboard/src/components/glas/home/*` | Glas-Übersicht: `EnergyGlas` (Zahl `energyFigure.ts`, auch im Mehr-Menü), Hauptraum (`HeroLights`, `HeroGlance`), Geräte (`GlasDeviceItem`), Klima/Rollläden (`SetpointDial`, `BlindPicture`, `BlindButtons`, `RoomStrip`), Räume (`GlasRoomTile`), Szenen (`SceneRing`; Symbol und Farbe je Name in Core `sceneLook.ts`) |
+| `apps/dashboard/src/components/glas/home/*` | Glas-Übersicht: `EnergyGlas` (Zahl `energyFigure.ts`, auch im Mehr-Menü), Geräte (`GlasDeviceItem`), Klima/Rollläden (`SetpointDial`, `BlindPicture`, `BlindButtons`, `RoomStrip`), Szenen (`SceneRing`; Symbol und Farbe je Name in Core `sceneLook.ts`) |
 | `apps/dashboard/src/components/glas/edit/*` | Glas-Bearbeiten (Etappe 4, ab Etappe 5 für alle Seiten mit Raster): Leiste `EditBar` (‹ ›, Auge, Handy; keine Größen seit F148), `noDrag.ts`, Hook `useGlasSectionEdit` (die klassischen Handler bleiben in den Seiten) |
 | `apps/dashboard/src/components/glas/detail/{GlasDetailHead,LightBrightnessControl}.tsx`, `lightLevel.ts`, `apps/dashboard/test/lightLevel.test.ts` | Glas-Detail: Zustands-Kachel, Zustandszeile, Diagrammfarbe, senkrechter Helligkeitsregler (gesendet beim Loslassen) |
 | `apps/dashboard/scripts/glas-checks-home.cjs` | Übersichts-Szenen (`home-hints`, `home-edit`, `energy-bubble`, `detail-light`) und `checks --part home` für `glas-shots.cjs` |
@@ -173,7 +173,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/vite.config.ts` | `define` `__HAPULSE_BUILD__` (Build-Kennung `hapulse-<sha7>` in der Sentinel-Telemetrie, `NvrCameraPage.tsx`) |
 | `packages/core/src/connection.ts` | `fetchSensorHistory()` + Import (Upstreams eigenes `fetchHistory` bleibt daneben); `getSystemDataStrict`/`setSystemData`/`subscribeSystemData`; `subscribeConfig` (HA-Konfiguration, für die Temperatureinheit) |
 | `apps/dashboard/src/stores/connectionStore.ts` | Globale Verwaltung vor dem Settings-Sync starten, beim Teardown stoppen; Temperatureinheit abonnieren (Demo: °C), beim Teardown stoppen |
-| `apps/dashboard/src/components/{cards,home}/ClimateCard.tsx`, `components/home/HeroRoomCard.tsx` | Temperatureinheit von HA (`useTemperatureUnit`) statt geraten aus `max_temp`; Glas-Klima schreibt die Einheit des Raumsensors bzw. von HA |
+| `apps/dashboard/src/components/{cards,home}/ClimateCard.tsx` | Temperatureinheit von HA (`useTemperatureUnit`) statt geraten aus `max_temp`; Glas-Klima schreibt die Einheit des Raumsensors bzw. von HA |
 | `apps/dashboard/src/ha/settingsSync.ts` | Verwalteter Modus → nur `userSettingsSync`; gemeinsamer Anwende-Schutz |
 | `apps/dashboard/src/app/DashboardApp.tsx`, `main.tsx` | Hell/Dunkel pro Gerät (`modeOverride`) auch im First Paint |
 | `apps/dashboard/src/app/DashboardApp.tsx`, `main.tsx` | Stil Glas: `applyAppearance` statt `applyTheme` (auch im First Paint aus `hapulse:settings`), `watchAppearance` statt `watchSystemMode`; `DashboardApp.tsx` importiert `styles/glas/index.css` als letztes Stylesheet (so hat auch ein Host, der `<DashboardApp />` rendert, das Glas-CSS) |
@@ -206,7 +206,7 @@ Damit bei einem Upstream-Merge klar ist, wo Konflikte entstehen können.
 | `apps/dashboard/src/pages/Home.tsx` | Etappe 4: Sektion `'hints'` (vorn, volle Zeile, nur mit Abweichung oder im Bearbeiten-Modus, `HintWindows` außerhalb des Rasters); Glas: `EnergyGlas` statt Upstreams `EnergyWidget` (in F124 gelöscht), Chips nach der Begrüßung (K86), Bearbeiten-Leiste `EditBar` statt der Abzeichen (über `useGlasSectionEdit`), feste Spalten je Karte statt Upstreams Griffen und Höhen (F148) |
 | `apps/dashboard/src/components/home/ScenesCard.{tsx,css}` | Aktive Szene (`data-active`, Untertitel „Aktiv“ bzw. „N Geräte“, beide Stile); Glas: Ring, Farbton je Szene, Kontextmenü |
 | `apps/dashboard/src/components/home/EnergyWidget.{tsx,css}` | gelöscht (F124); die Übersicht zeigt `EnergyGlas`, ohne eingerichtete Energie die Hinweis-Karte `components/energy/EnergyNotConfigured.tsx` (aus `EnergyCards.tsx` herausgelöst, auch für die Energie-Seite) |
-| `apps/dashboard/src/components/home/{HeroRoomCard,DevicesCard,ClimateCard,BlindsCard,ActivityCard,RoomsQuickAccess,SecurityCard,SummaryChips}.tsx` | Stil Glas (Etappe 4): eigene Körper (Lichtkreise, Geräte-Kacheln/-Zeilen, Klima- und Rollladen-Ring mit Raumauswahl, Raumkacheln), Hauptraum hält in Glas seinen Raum 1 min nach einer Aktion, Töne der Sicherheitszeilen (`data-g-tone`), Chip-Farbe (`data-chip`); Klassisch unverändert |
+| `apps/dashboard/src/components/home/{DevicesCard,ClimateCard,BlindsCard,ActivityCard,SecurityCard,SummaryChips}.tsx` | Stil Glas (Etappe 4): eigene Körper (Geräte-Kacheln/-Zeilen, Klima- und Rollladen-Ring mit Raumauswahl), Töne der Sicherheitszeilen (`data-g-tone`), Chip-Farbe (`data-chip`); Klassisch unverändert |
 | `apps/dashboard/src/components/home/EntityDetailModal.tsx` | Stil Glas (Etappe 4): Kopf im Fensterkopf (`lead`, `trailing`, Raum als `subtitle`), Licht mit `LightBrightnessControl`, Verlauf mit `Segment` |
 | `apps/dashboard/src/components/cards/LightCard.tsx` | Prop `colorOnly` (Glas-Detail: nur Farbtemperatur und Farbe, ohne Kopf, nicht klickbar) |
 | `apps/dashboard/src/components/ui/Modal.tsx` | Stil Glas (Etappe 4): Props `lead`, `trailing` für den Fensterkopf |
@@ -386,9 +386,10 @@ Nach jedem Upstream-Merge:
    der Seite neben dem Inspector (Glocke, Avatar, Räume-Menü) erkennt `sheetHost.ts` an seinem Auslöser
    (`aria-haspopup` und `aria-expanded="true"`) und lässt ihm das Esc; ein neues Upstream-Popup ohne diese Attribute
    schlösse mit demselben Esc auch den Inspector.
-9. Seit Etappe 4 (Übersicht): Glas rendert eigene Körper für Hauptraum, Geräte, Klima, Rollläden, Räume und Energie
-   (`components/glas/home/`); Upstream-Änderungen an `HeroRoomCard`, `DevicesCard`, `ClimateCard`, `BlindsCard`,
-   `RoomsQuickAccess` (und Upstreams gelöschtem `EnergyWidget`) erreichen Glas deshalb nicht von selbst: neue Funktionen dort mit dem
+9. Seit Etappe 4 (Übersicht): Glas rendert eigene Körper für Geräte, Klima, Rollläden und Energie
+   (`components/glas/home/`); Upstream-Änderungen an `DevicesCard`, `ClimateCard`, `BlindsCard`,
+   (und Upstreams gelöschtem `EnergyWidget`) erreichen Glas deshalb nicht von selbst (`HeroRoomCard` und `RoomsQuickAccess` sind
+   seit F155 entfernt: keine Räume auf der Übersicht): neue Funktionen dort mit dem
    Glas-Körper abgleichen (Klima: Schritt, Grenzen und schnelle Tipps bleiben in `ClimateCard`, der Körper bekommt sie als
    Props). Eine neue Home-Sektion bekommt in Glas die Bearbeiten-Leiste von selbst; ist sie breiter als eine Spalte, gehört sie in
    `DEFAULT_SPANS` (`pages/Home.tsx`). Upstream-Änderungen an `components/ui/SortableItem.tsx` (Listener) mit

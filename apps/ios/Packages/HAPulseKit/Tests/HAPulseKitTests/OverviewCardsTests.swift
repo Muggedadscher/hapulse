@@ -52,7 +52,7 @@ import Testing
     @Test func activityRows() throws {
         for (i, h) in try #require(g["homes"]?.array).enumerated() {
             let list = (h["entities"]?.array ?? []).map(SecurityTests.entity)
-            let got = RecentActivity.list(list, l, states)
+            let got = RecentActivity.list(list, l, states, limit: 8)
             let want = h["activity"]?.array ?? []
             #expect(got.map(\.name) == want.map { $0["name"]?.string ?? "" }, "home \(i)")
             #expect(got.map(\.text) == want.map { $0["text"]?.string ?? "" }, "home \(i)")

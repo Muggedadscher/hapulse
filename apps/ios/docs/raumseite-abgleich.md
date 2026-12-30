@@ -27,3 +27,8 @@ Nicht in Schritt 4:
 - **Heizplan einrichten** (nur Admins): braucht die REST-Schnittstelle und die Blueprint-Suche, beides fehlt im Kit.
 - **Kamerabilder** (Sentinel und Home Assistant): es gibt noch keine Kameraseite, zu der ein Tipp führt, und im Demo-Haus
   kein Bild zum Prüfen.
+
+## Nachtrag 30.12.2026 (F155)
+
+Ab zwei Spalten reicht jede Kachelreihe von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe (GLAS-DESIGN §5.4,
+`RoomGrid.swift`, im Web `roomGrid.ts`).

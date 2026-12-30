@@ -637,7 +637,7 @@ module.exports = function pages(h) {
       // columns: how many at which width, all ending on one line
       // where cards begin: security, energy and system have two columns (short cards side by side in one), the scenes at most three
       const TWO = { 1920: 2, 1440: 2, 1100: 2, 900: 2 };
-      const WANT = { all: { 1920: 4, 1440: 3, 1100: 2, 900: 2 }, '/scenes': { 1920: 3, 1440: 3, 1100: 2, 900: 2 },
+      const WANT = { all: { 1920: 4, 1440: 3, 1100: 2, 900: 2 }, '/scenes': { 1920: 3, 1440: 3, 1100: 2, 900: 0 },
         '/security': TWO, '/energy': TWO, '/system': TWO };
       for (const w of [1920, 1440, 1100, 900]) {
         for (const p of GRID) {
@@ -648,7 +648,9 @@ module.exports = function pages(h) {
             // the page's head has no title: it begins on the line of the titles beside it
             got.head = await ev(page, () => [...document.querySelectorAll('.page :is(.security-hero-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card)')]
               .map((h) => Math.round(h.getBoundingClientRect().top - (h.closest('.overview-grid__cell') || h).getBoundingClientRect().top)));
-            const ok = levelOk(got) && (WANT[p] || WANT.all)[w] === got.cols && !got.overflow && got.head.every((d) => d === 0);
+            // 0: one column of full rows, a plain grid (the scenes' names would break in two)
+            const want = (WANT[p] || WANT.all)[w];
+            const ok = levelOk({ ...got, level: got.level || want === 0 }) && want === got.cols && !got.overflow && got.head.every((d) => d === 0);
             res[`cols-${w}${p}`] = { ok, cols: got.cols, ...(ok ? {} : got) };
           } catch (e) {
             res[`cols-${w}${p}`] = { ok: false, error: String(e.message).slice(0, 160) };

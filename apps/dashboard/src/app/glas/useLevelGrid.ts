@@ -168,10 +168,13 @@ class LevelLayout {
     all.set(width, now);
   }
 
-  private measure(cell: HTMLElement, width: string, full: boolean): Measured {
+  private size(cell: HTMLElement, width: string, full: boolean): void {
     if (cell.style.width !== width) cell.style.width = width;
     // a card can look different with the row for itself (the camera with its events beside it)
     if (cell.hasAttribute('data-g-full') !== full) cell.toggleAttribute('data-g-full', full);
+  }
+
+  private measure(cell: HTMLElement): Measured {
     const wide = cell.offsetWidth;
     let all = this.known.get(cell);
     if (!all) this.known.set(cell, (all = new Map()));
@@ -191,9 +194,14 @@ class LevelLayout {
     const shape = levelShape(spans, columns);
     const measured: Measured[] = [];
     const heights: HeightRange[][] = [];
+    // all widths first, then all heights: one layout instead of one per card
     for (const [k, unit] of units.entries()) {
       const { span: wide, columns: of } = shape[k]!;
-      const each = unit.map((i) => (measured[i] = this.measure(cells[i]!, cellWidth(wide, of, unit.length), wide === of)));
+      for (const i of unit) this.size(cells[i]!, cellWidth(wide, of, unit.length), wide === of);
+    }
+    for (const [k, unit] of units.entries()) {
+      const { span: wide, columns: of } = shape[k]!;
+      const each = unit.map((i) => (measured[i] = this.measure(cells[i]!)));
       const ranges = each.map((m): HeightRange[] => (wide === of ? [[m.own, m.own]] : m.heights));
       const both = ranges.length === 1 ? ranges[0]! : levelPair(ranges[0]!, ranges[1]!);
       if (!both) return this.solve(cells, columns, total, new Set([...apart, unit[0]!]));
@@ -235,8 +243,7 @@ class LevelLayout {
         const left = cellLeft(slot.column, slot.columns, part, unit.length, slot.span);
         const width = cellWidth(slot.span, slot.columns, unit.length);
         if (style.left !== left) style.left = left;
-        if (style.width !== width) style.width = width;
-        if (cell.hasAttribute('data-g-full') !== full) cell.toggleAttribute('data-g-full', full);
+        this.size(cell, width, full);
         const top = `${Math.round(slot.y * 100) / 100}px`;
         if (style.top !== top) style.top = top;
         this.give(cell, own, full ? own.own : slot.height);

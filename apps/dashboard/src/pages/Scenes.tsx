@@ -131,7 +131,7 @@ export function Scenes() {
   // [fork] two columns of rooms that end on one line, a third for the activity
   const pageRef = useRef<HTMLDivElement>(null);
   const width = useWidth(pageRef, scenes.length > 0);
-  const level = !editMode && width >= 480; // as wide as the hook wants for two columns
+  const level = !editMode && levelColumns(width, SCENE_COLUMN) > 1; // narrower, the names would break: one column (pages.css)
   const beside = levelColumns(width, SCENE_COLUMN, SCENE_COLUMNS) > 2;
   const isRoom = (id: string) => id.startsWith('room_');
   const scenesIn = (id: string) => items.filter((i) => i.area === sectionIdToAreaId(id));

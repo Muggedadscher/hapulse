@@ -282,6 +282,11 @@
   height: calc(118px + var(--g-give, 0px));
 }
 
+/* three cameras share the row, as on the overview: two and one would leave a hole */
+:root[data-style='glas'] .security-page [data-g-level] .nvr-sec .nvr-camgrid:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* ---- The security page's single camera: as large as its column, as on the overview ---- */
 :root[data-style='glas'] .security-page [data-g-level] .nvr-sec__cams[data-level] .nvr-camgrid {
   display: block;
