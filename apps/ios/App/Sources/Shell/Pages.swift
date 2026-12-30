@@ -336,7 +336,8 @@ struct OverviewPage: View {
     private func sections(_ l: Localizer, now: Date) -> some View {
         let doors = doorbell.doorbells(session, locale: Locale(identifier: l.locale.rawValue))
         let cameras = NvrAccess.client(session)
-        let hints = HintsSection.hints(session, l, now: now, cameras: cameras == nil ? [] : sentinel.cameras,
+        let bins = WasteCard.bins(session, l, now: now)
+        let hints = HintsSection.hints(session, l, now: now, waste: bins, cameras: cameras == nil ? [] : sentinel.cameras,
                                        doorbellMissed: doorbell.missedForHints(doors),
                                        // nobody signs in on a Wand-Display
                                        twoFactorMissing: session.user?.twoFactor == .off && !device.wallDisplay)
@@ -346,7 +347,6 @@ struct OverviewPage: View {
         let scenes = ScenesCard.scenes(session)
         let climate = ClimateOverviewCard.Content(session, rooms)
         let blinds = BlindsOverviewCard.rooms(session, rooms)
-        let bins = WasteCard.bins(session, l, now: now)
         let c = session.settings
         let security = SecurityCard.card(session, l, cameras: cameras == nil ? nil : sentinel.cameras)
         let activity = ActivityCard.items(session, l, limit: 5)

@@ -41,6 +41,11 @@ public final class HomeSession {
     /// Grows when an entity comes, goes or gets another name or kind, or the registries change, not with a state.
     /// For what depends on nothing else (the doorbells of the home).
     public private(set) var inventory = 0
+    /// Grows when something `summary` holds has changed, so a view that asks for it is left alone by the rest.
+    private var summaryChanges = 0
+    @ObservationIgnored private var summaryOnce: (changes: Int, hidden: [String], summary: HomeSummary)?
+    /// All ids in order, kept with `idsByDomain`.
+    @ObservationIgnored private var idsSorted: [String] = []
     @ObservationIgnored private var visibleOnce: (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?)?
     public private(set) var user: HAUser?
     func setTwoFactor(_ state: TwoFactor.State) { if user?.twoFactor != state { user?.twoFactor = state } }
@@ -1519,7 +1524,10 @@ public final class HomeSession {
         let now = ContinuousClock.now
         guard let due = feed.take(ev, now: now) else { return }
         if due <= now { showEntities() } else { showEntities(at: due) }
-        if ev["a"] != nil || ev["r"] != nil { idsByDomain = Dictionary(grouping: store.entities.keys.sorted(), by: Rooms.domainOf) }
+        if ev["a"] != nil || ev["r"] != nil {
+            idsSorted = store.entities.keys.sorted()
+            idsByDomain = Dictionary(grouping: idsSorted, by: Rooms.domainOf)
+        }
         // added or removed entities can change the rooms; a plain state change cannot
         if registries != nil, ev["a"] != nil || ev["r"] != nil { rebuildRooms() }
         if !loaded, ev["a"] != nil {
@@ -1540,6 +1548,7 @@ public final class HomeSession {
         shownStore = feed.store
         store = shownStore
         if feed.waiting.contains(where: { Self.isAnother(before[$0], shownStore[$0]) }) { inventory += 1 }
+        if feed.waiting.contains(where: { HomeSummary.holds(before[$0]) || HomeSummary.holds(shownStore[$0]) }) { summaryChanges += 1 }
         for id in feed.waiting {
             guard let box = boxes[id], box.entity != shownStore[id] else { continue }
             box.entity = shownStore[id]
@@ -1582,9 +1591,20 @@ public final class HomeSession {
     public var visibleSorted: [HAEntity] {
         let v = visible()
         if let sorted = v.sorted { return sorted }
-        let sorted = v.byId.values.sorted { $0.entityId < $1.entityId }
+        let sorted = idsSorted.compactMap { v.byId[$0] }
         visibleOnce?.sorted = sorted
         return sorted
+    }
+
+    /// What the overview's chips, notices, cards and tiles are worked out from. In a real home most reports are none of
+    /// it (trackers, readings); a view that asks is then not drawn anew.
+    public var summary: HomeSummary {
+        // read first, as in `visible`
+        let changes = summaryChanges, hidden = settings.hiddenEntities
+        if let s = summaryOnce, s.changes == changes, s.hidden == hidden { return s.summary }
+        let summary = HomeSummary(idsByDomain: idsByDomain, hidden: Set(hidden)) { shownStore[$0] }
+        summaryOnce = (changes, hidden, summary)
+        return summary
     }
 
     private func visible() -> (shown: Int, hidden: [String], byId: [String: HAEntity], sorted: [HAEntity]?) {
@@ -1601,7 +1621,7 @@ public final class HomeSession {
     /// asks follows `inventory` and is not drawn anew when just a state changes.
     public var inventorySorted: [HAEntity] {
         _ = inventory
-        return shownStore.entities.values.sorted { $0.entityId < $1.entityId }
+        return idsSorted.compactMap { shownStore[$0] }
     }
 
     /// The registry's entries by entity id; empty until the registries have arrived.
