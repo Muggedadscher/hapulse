@@ -7,7 +7,7 @@ import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useEntityStore } from '../stores/entityStore';
 import { useConnectionStore } from '../stores/connectionStore';
-import { findMusicAssistant } from '@hapulse/core';
+import { findMusicAssistant, sceneMembers } from '@hapulse/core';
 import type { HassEntity, Room, MusicAssistantInfo } from '@hapulse/core';
 import type { StoreStatus } from '../stores/connectionStore';
 
@@ -165,23 +165,20 @@ export function useEntitiesWhen(matters: (now: HassEntity, before: HassEntity) =
   return useEntityStore(select);
 }
 
+/** Whether a change of this entity can change anything on the overview (`extra`: ids that matter whatever they are). */
+export function showsOnOverview(now: HassEntity, before: HassEntity, extra: ReadonlySet<string>): boolean {
+  const id = now.entity_id, domain = id.slice(0, id.indexOf('.'));
+  if (OVERVIEW_DOMAINS.has(domain) || extra.has(id)) return true;
+  return domain === 'sensor' && [now.attributes, before.attributes].some((a) =>
+    OVERVIEW_SENSORS.has(a.device_class as string) || 'upcoming' in a || 'types' in a);
+}
+
 /**
  * The entity map for the overview. A real home reports all the time (Heimbach: 1620 entities, nearly all of it sensors
- * and device trackers), and the overview worked everything out anew each time. `extra`: ids that matter whatever they
- * are (favourites, the rooms' chosen temperature sensors).
+ * and device trackers), and the overview worked everything out anew each time. `extra`: see `useOverviewExtra`.
  */
 export function useOverviewEntities(extra: ReadonlySet<string>): Record<string, HassEntity> {
-  return useEntitiesWhen(
-    useCallback(
-      (now: HassEntity, before: HassEntity) => {
-        const id = now.entity_id, domain = id.slice(0, id.indexOf('.'));
-        if (OVERVIEW_DOMAINS.has(domain) || extra.has(id)) return true;
-        return domain === 'sensor' && [now.attributes, before.attributes].some((a) =>
-          OVERVIEW_SENSORS.has(a.device_class as string) || 'upcoming' in a || 'types' in a);
-      },
-      [extra],
-    ),
-  );
+  return useEntitiesWhen(useCallback((now: HassEntity, before: HassEntity) => showsOnOverview(now, before, extra), [extra]));
 }
 
 // ---------------------------------------------------------------------------
@@ -278,12 +275,17 @@ export function useMusicAssistant(): MusicAssistantInfo | null {
   }, [demo, registries]);
 }
 
-/** What the overview follows besides its domains: the favourites and the rooms' chosen temperature sensors. */
+/** What the overview follows besides its domains: the favourites, what the favourite scenes set ("Aktiv" goes when a
+ *  member moves, whatever kind it is) and the rooms' chosen temperature sensors. */
 export function useOverviewExtra(): ReadonlySet<string> {
   const favorites = useSettingsStore(useShallow((s) => s.customization.favorites));
   const sources = useSettingsStore((s) => s.customization.roomTemperatureSource);
+  const members = useEntityStore(useShallow((s) => favorites.flatMap((id) => {
+    const scene = id.startsWith('scene.') ? s.entities[id] : undefined;
+    return scene ? sceneMembers(scene) : [];
+  })));
   return useMemo(
-    () => new Set([...favorites, ...Object.values(sources ?? {}).filter((x): x is string => typeof x === 'string')]),
-    [favorites, sources],
+    () => new Set([...favorites, ...members, ...Object.values(sources ?? {}).filter((x): x is string => typeof x === 'string')]),
+    [favorites, members, sources],
   );
 }
