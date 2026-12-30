@@ -693,9 +693,12 @@ module.exports = function pages(h) {
       // symbol `label2`, warn and danger in their ink at symbol and value, solar yellowInk; no value cut. Security by
       // alarm state (disarmed `label`, armed green, triggered red), system healthy green; the camera section has
       // neither head nor surface.
-      const tafel = (page) => ev(page, () => {
+      const tafelNow = (page) => ev(page, () => {
         const card = document.querySelector('.page .card.g-tafel');
         if (!card) return null;
+        const moving = card.getAnimations({ subtree: true })
+          .some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity);
+        if (moving) return 'moving';
         // energy has no head: the period segment and the home's consumption instead
         const badge = card.querySelector('.g-tafel__badge');
         const br = badge && badge.getBoundingClientRect();
@@ -721,6 +724,14 @@ module.exports = function pages(h) {
           cells,
         };
       });
+      /** The head at rest: the demo's own steps (a motion sensor going quiet) may have a colour gliding just now. */
+      const tafel = async (page) => {
+        for (const end = Date.now() + 5000; Date.now() < end; await sleep(50)) {
+          const t = await tafelNow(page);
+          if (t !== 'moving') return t;
+        }
+        return null;
+      };
       const tafelOk = (t, tk) => !!t && t.grad === 'none' && t.before === 'none'
         && (t.badge ? t.badge.round && Math.abs(t.badge.w - 56) <= 1 && t.title.size === '22px' && t.title.weight === '700'
           : t.seg && t.total === '600 34px/41px')
@@ -1687,6 +1698,7 @@ module.exports = function pages(h) {
               ['armed_vacation', green], ['arming', label], ['pending', red], ['triggered', red]]) {
               await patch(ALARM, { state: st });
               await sleep(450); // the colour glides (state.css)
+              await settleAnimations(page);
               hero[st] = (await ev(page, () => {
                 const e = document.querySelector('.security-page .security-hero-card .g-tafel__title');
                 return e && getComputedStyle(e).color;
