@@ -97,6 +97,7 @@ Ob eine Funktion in der App wirklich dasselbe tut, prüft der Test nicht; das bl
 |---|---|---|---|---|
 | Leiste oben: Pfeil verdeckt keinen Seitennamen | nur Web | Fehler im Browser des Wandtablets, in der App zeichnet iOS die Leiste | F139 | – |
 | Offene Seiten holen sich neue Versionen selbst, auf dem Wand-Display ohne „Was ist neu“ | nur Web | die App wird über iOS installiert | F138 | – |
+| Übersicht rechnet nur neu, wenn sich etwas Gezeigtes ändert | gleich | zuerst in der App (PR 350); die Zeit bei „Letzte Aktivität“ wechselt in beiden mit der Minute | F151 | – |
 | Wandtablet: Geschwindigkeit im Browser, Fully Kiosk wecken | nur Web | betrifft nur den Browser | F90, F91 | – |
 | Installierbare Webseite mit dem gewählten Symbol | nur Web | die App hat ihr eigenes App-Icon, siehe „Darstellung“. Das Symbol im Browser und beim Ablegen auf dem Startbildschirm folgt Symbol und Akzentfarbe, ein schon abgelegtes behält sein Bild | – | – |
 | Karten beim Bearbeiten ziehen | nur App | Bedienung von iOS 27; im Web sortieren die Pfeile | – | F97 |
