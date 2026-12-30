@@ -6,113 +6,113 @@
   },
   {
     "locale": "en",
-    "key": "cameraSource.detail.open",
-    "out": "Open NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Other trigger"
   },
   {
     "locale": "en",
-    "key": "connections.throughHome",
-    "out": "Automatically through Home Assistant"
+    "key": "connections.rest",
+    "out": "The rest runs by itself."
   },
   {
     "locale": "en",
-    "key": "door.buzzer",
-    "out": "Buzzer"
+    "key": "door.activityOnlyOpenings",
+    "out": "Showing rings and openings. Wrong fingers and lockouts join them once an admin sets up the activity with names under “Technical”."
   },
   {
     "locale": "en",
-    "key": "door.name.taken",
-    "out": "This name already exists."
+    "key": "door.lightDark",
+    "out": "When it is dark"
   },
   {
     "locale": "en",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Discharge"
+    "key": "editToggle.doneTitle",
+    "out": "Done editing"
   },
   {
     "locale": "en",
-    "key": "energy.now.imports",
-    "out": "Importing"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse reads your Home Assistant Energy dashboard configuration. Set up your grid, solar, battery and devices in Home Assistant, and they’ll appear here automatically."
   },
   {
     "locale": "en",
-    "key": "entityDetail.range7d",
-    "out": "7 days"
+    "key": "energy.usage.title",
+    "out": "Consumption"
   },
   {
     "locale": "en",
-    "key": "glas.notifications.emptyHint",
-    "out": "New messages from Home Assistant appear here."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Turn off the heating plan?"
+    "key": "heatingPlan.cancel",
+    "out": "Cancel"
   },
   {
     "locale": "en",
-    "key": "history.empty",
-    "out": "No history recorded for this range."
+    "key": "hints.leak",
+    "out": "Water detected"
   },
   {
     "locale": "en",
-    "key": "home.devices.emptyTitle",
-    "out": "No active devices"
+    "key": "home.climate.lowerAria",
+    "out": "Lower setpoint"
   },
   {
     "locale": "en",
-    "key": "home.security.allClosed",
-    "out": "All closed"
+    "key": "home.section.showMobile.energy",
+    "out": "Show Energy on mobile"
   },
   {
     "locale": "en",
-    "key": "manage.diff.rest",
-    "out": "Other"
+    "key": "manage.devices.search",
+    "out": "Search name or ID"
   },
   {
     "locale": "en",
-    "key": "music.state.loading",
-    "out": "Loading…"
+    "key": "music.section.show.nowPlaying",
+    "out": "Show Now Playing"
   },
   {
     "locale": "en",
-    "key": "notify.ring.replies",
-    "out": "Replies in the notification"
+    "key": "notify.person",
+    "out": "Person at a camera"
   },
   {
     "locale": "en",
-    "key": "nvr.player.back15",
-    "out": "15 s back"
+    "key": "nvr.hero.sub",
+    "out": "System status"
   },
   {
     "locale": "en",
-    "key": "onboarding.demoButton",
-    "out": "Explore the demo home"
+    "key": "nvr.talk.on",
+    "out": "Microphone on"
   },
   {
     "locale": "en",
-    "key": "pool.target.none",
-    "out": "No target"
+    "key": "pool.schedule.on",
+    "out": "Schedule on"
   },
   {
     "locale": "en",
-    "key": "scenes.time.never",
-    "out": "Never"
+    "key": "scenes.section.hide.activity",
+    "out": "Hide Activity"
   },
   {
     "locale": "en",
-    "key": "settings.accent.custom",
-    "out": "Custom colour"
+    "key": "security.sensor.clear",
+    "out": "Clear"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Drag the handle to sort. The eye hides a room."
+    "key": "settings.page.connections",
+    "out": "Connections"
   },
   {
     "locale": "en",
-    "key": "twoFactor.scanApp",
-    "out": "Scan it with the app that should show the code"
+    "key": "twoFactor.offBody",
+    "out": "Your password alone is then enough to sign in again."
   },
   {
     "locale": "en",
@@ -129,6 +129,22 @@
       "name": 2.5
     },
     "out": "Hello 2.5!"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Not sent: 2.5"
+  },
+  {
+    "locale": "en",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Can be sent until 2.5"
   },
   {
     "locale": "en",
@@ -300,22 +316,6 @@
       "name": 2.5
     },
     "out": "Hide 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lock 2.5"
-  },
-  {
-    "locale": "en",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Show 2.5"
   },
   {
     "locale": "en",
@@ -1335,113 +1335,113 @@
   },
   {
     "locale": "de",
-    "key": "cameraSource.detail.open",
-    "out": "Zum NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Anderer Auslöser"
   },
   {
     "locale": "de",
-    "key": "connections.throughHome",
-    "out": "Automatisch über Home Assistant"
+    "key": "connections.rest",
+    "out": "Der Rest läuft von selbst."
   },
   {
     "locale": "de",
-    "key": "door.buzzer",
-    "out": "Summer"
+    "key": "door.activityOnlyOpenings",
+    "out": "Zu sehen sind Klingeln und Öffnungen. Falsche Finger und Sperren kommen dazu, sobald ein Admin unter „Technik“ die Aktivität mit Namen einrichtet."
   },
   {
     "locale": "de",
-    "key": "door.name.taken",
-    "out": "Diesen Namen gibt es schon."
+    "key": "door.lightDark",
+    "out": "Bei Dunkelheit"
   },
   {
     "locale": "de",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Entladen"
+    "key": "editToggle.doneTitle",
+    "out": "Bearbeitung beenden"
   },
   {
     "locale": "de",
-    "key": "energy.now.imports",
-    "out": "Bezogen"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse liest die Konfiguration deines Home-Assistant-Energie-Dashboards. Richte Netz, Solar, Batterie und Geräte in Home Assistant ein — sie erscheinen dann automatisch hier."
   },
   {
     "locale": "de",
-    "key": "entityDetail.range7d",
-    "out": "7 Tage"
+    "key": "energy.usage.title",
+    "out": "Verbrauch"
   },
   {
     "locale": "de",
-    "key": "glas.notifications.emptyHint",
-    "out": "Neue Meldungen von Home Assistant erscheinen hier."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Heizplan ausschalten?"
+    "key": "heatingPlan.cancel",
+    "out": "Abbrechen"
   },
   {
     "locale": "de",
-    "key": "history.empty",
-    "out": "Für diesen Zeitraum ist kein Verlauf aufgezeichnet."
+    "key": "hints.leak",
+    "out": "Wasser erkannt"
   },
   {
     "locale": "de",
-    "key": "home.devices.emptyTitle",
-    "out": "Keine aktiven Geräte"
+    "key": "home.climate.lowerAria",
+    "out": "Sollwert senken"
   },
   {
     "locale": "de",
-    "key": "home.security.allClosed",
-    "out": "Alle geschlossen"
+    "key": "home.section.showMobile.energy",
+    "out": "Energie auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "manage.diff.rest",
-    "out": "Weiteres"
+    "key": "manage.devices.search",
+    "out": "Name oder ID suchen"
   },
   {
     "locale": "de",
-    "key": "music.state.loading",
-    "out": "Lädt …"
+    "key": "music.section.show.nowPlaying",
+    "out": "Wiedergabe einblenden"
   },
   {
     "locale": "de",
-    "key": "notify.ring.replies",
-    "out": "Antworten in der Mitteilung"
+    "key": "notify.person",
+    "out": "Person an der Kamera"
   },
   {
     "locale": "de",
-    "key": "nvr.player.back15",
-    "out": "15 s zurück"
+    "key": "nvr.hero.sub",
+    "out": "Systemstatus"
   },
   {
     "locale": "de",
-    "key": "onboarding.demoButton",
-    "out": "Das Demo-Zuhause erkunden"
+    "key": "nvr.talk.on",
+    "out": "Mikrofon an"
   },
   {
     "locale": "de",
-    "key": "pool.target.none",
-    "out": "Kein Ziel"
+    "key": "pool.schedule.on",
+    "out": "Zeitplan aktiv"
   },
   {
     "locale": "de",
-    "key": "scenes.time.never",
-    "out": "Nie"
+    "key": "scenes.section.hide.activity",
+    "out": "Aktivität ausblenden"
   },
   {
     "locale": "de",
-    "key": "settings.accent.custom",
-    "out": "Eigene Farbe"
+    "key": "security.sensor.clear",
+    "out": "Frei"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
+    "key": "settings.page.connections",
+    "out": "Verbindungen"
   },
   {
     "locale": "de",
-    "key": "twoFactor.scanApp",
-    "out": "Mit der App scannen, die den Code zeigen soll"
+    "key": "twoFactor.offBody",
+    "out": "Zum Anmelden reicht dann wieder dein Passwort allein."
   },
   {
     "locale": "de",
@@ -1458,6 +1458,22 @@
       "name": 2.5
     },
     "out": "Hallo 2,5!"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Nicht gesendet: 2,5"
+  },
+  {
+    "locale": "de",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Senden bis 2,5 Uhr möglich"
   },
   {
     "locale": "de",
@@ -1629,22 +1645,6 @@
       "name": 2.5
     },
     "out": "2,5 ausblenden"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 verriegeln"
-  },
-  {
-    "locale": "de",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "2,5 einblenden"
   },
   {
     "locale": "de",
@@ -2664,113 +2664,113 @@
   },
   {
     "locale": "es",
-    "key": "cameraSource.detail.open",
-    "out": "Abrir NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Otro desencadenante"
   },
   {
     "locale": "es",
-    "key": "connections.throughHome",
-    "out": "Automáticamente a través de Home Assistant"
+    "key": "connections.rest",
+    "out": "El resto funciona solo."
   },
   {
     "locale": "es",
-    "key": "door.buzzer",
-    "out": "Abrepuertas"
+    "key": "door.activityOnlyOpenings",
+    "out": "Se muestran timbres y aperturas. Los dedos incorrectos y los bloqueos aparecen cuando un administrador configura la actividad con nombres en «Técnica»."
   },
   {
     "locale": "es",
-    "key": "door.name.taken",
-    "out": "Este nombre ya existe."
+    "key": "door.lightDark",
+    "out": "En la oscuridad"
   },
   {
     "locale": "es",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Descargar"
+    "key": "editToggle.doneTitle",
+    "out": "Terminar edición"
   },
   {
     "locale": "es",
-    "key": "energy.now.imports",
-    "out": "Importando"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse lee la configuración del panel de Energía de tu Home Assistant. Configura tu red, solar, batería y dispositivos en Home Assistant y aparecerán aquí automáticamente."
   },
   {
     "locale": "es",
-    "key": "entityDetail.range7d",
-    "out": "7 días"
+    "key": "energy.usage.title",
+    "out": "Consumo"
   },
   {
     "locale": "es",
-    "key": "glas.notifications.emptyHint",
-    "out": "Los nuevos mensajes de Home Assistant aparecen aquí."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "¿Apagar el plan de calefacción?"
+    "key": "heatingPlan.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "es",
-    "key": "history.empty",
-    "out": "No hay historial registrado para este período."
+    "key": "hints.leak",
+    "out": "Agua detectada"
   },
   {
     "locale": "es",
-    "key": "home.devices.emptyTitle",
-    "out": "Sin dispositivos activos"
+    "key": "home.climate.lowerAria",
+    "out": "Bajar consigna"
   },
   {
     "locale": "es",
-    "key": "home.security.allClosed",
-    "out": "Todas cerradas"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostrar Energía en móvil"
   },
   {
     "locale": "es",
-    "key": "manage.diff.rest",
-    "out": "Otros"
+    "key": "manage.devices.search",
+    "out": "Buscar nombre o ID"
   },
   {
     "locale": "es",
-    "key": "music.state.loading",
-    "out": "Cargando…"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostrar Reproduciendo"
   },
   {
     "locale": "es",
-    "key": "notify.ring.replies",
-    "out": "Respuestas en la notificación"
+    "key": "notify.person",
+    "out": "Persona en la cámara"
   },
   {
     "locale": "es",
-    "key": "nvr.player.back15",
-    "out": "15 s atrás"
+    "key": "nvr.hero.sub",
+    "out": "Estado del sistema"
   },
   {
     "locale": "es",
-    "key": "onboarding.demoButton",
-    "out": "Explorar el hogar de demostración"
+    "key": "nvr.talk.on",
+    "out": "Micrófono activado"
   },
   {
     "locale": "es",
-    "key": "pool.target.none",
-    "out": "Sin objetivo"
+    "key": "pool.schedule.on",
+    "out": "Programación activa"
   },
   {
     "locale": "es",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.hide.activity",
+    "out": "Ocultar Actividad"
   },
   {
     "locale": "es",
-    "key": "settings.accent.custom",
-    "out": "Color propio"
+    "key": "security.sensor.clear",
+    "out": "Despejado"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
+    "key": "settings.page.connections",
+    "out": "Conexiones"
   },
   {
     "locale": "es",
-    "key": "twoFactor.scanApp",
-    "out": "Escanéalo con la app que deba mostrar el código"
+    "key": "twoFactor.offBody",
+    "out": "Entonces volverá a bastar tu contraseña para iniciar sesión."
   },
   {
     "locale": "es",
@@ -2787,6 +2787,22 @@
       "name": 2.5
     },
     "out": "¡Hola, 2,5!"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "No se envió: 2,5"
+  },
+  {
+    "locale": "es",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Se puede enviar hasta las 2,5"
   },
   {
     "locale": "es",
@@ -2958,22 +2974,6 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Bloquear 2,5"
-  },
-  {
-    "locale": "es",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Mostrar 2,5"
   },
   {
     "locale": "es",
@@ -3993,113 +3993,113 @@
   },
   {
     "locale": "fr",
-    "key": "cameraSource.detail.open",
-    "out": "Ouvrir le NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Autre déclencheur"
   },
   {
     "locale": "fr",
-    "key": "connections.throughHome",
-    "out": "Automatiquement via Home Assistant"
+    "key": "connections.rest",
+    "out": "Le reste fonctionne tout seul."
   },
   {
     "locale": "fr",
-    "key": "door.buzzer",
-    "out": "Gâche"
+    "key": "door.activityOnlyOpenings",
+    "out": "Coups de sonnette et ouvertures sont affichés. Les mauvais doigts et les blocages s’ajoutent dès qu’un administrateur configure l’activité avec les noms sous « Technique »."
   },
   {
     "locale": "fr",
-    "key": "door.name.taken",
-    "out": "Ce nom existe déjà."
+    "key": "door.lightDark",
+    "out": "Dans l’obscurité"
   },
   {
     "locale": "fr",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Décharger"
+    "key": "editToggle.doneTitle",
+    "out": "Terminer l’édition"
   },
   {
     "locale": "fr",
-    "key": "energy.now.imports",
-    "out": "Soutiré"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse lit la configuration du tableau de bord Énergie de votre Home Assistant. Configurez-y votre réseau, votre production solaire, vos batteries et vos appareils : ils apparaîtront ici automatiquement."
   },
   {
     "locale": "fr",
-    "key": "entityDetail.range7d",
-    "out": "7 jours"
+    "key": "energy.usage.title",
+    "out": "Consommation"
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.emptyHint",
-    "out": "Les nouveaux messages de Home Assistant apparaissent ici."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Désactiver le planning de chauffage ?"
+    "key": "heatingPlan.cancel",
+    "out": "Annuler"
   },
   {
     "locale": "fr",
-    "key": "history.empty",
-    "out": "Aucun historique enregistré pour cette période."
+    "key": "hints.leak",
+    "out": "Fuite d’eau détectée"
   },
   {
     "locale": "fr",
-    "key": "home.devices.emptyTitle",
-    "out": "Aucun appareil actif"
+    "key": "home.climate.lowerAria",
+    "out": "Baisser la consigne"
   },
   {
     "locale": "fr",
-    "key": "home.security.allClosed",
-    "out": "Tout fermé"
+    "key": "home.section.showMobile.energy",
+    "out": "Afficher Énergie sur mobile"
   },
   {
     "locale": "fr",
-    "key": "manage.diff.rest",
-    "out": "Autres"
+    "key": "manage.devices.search",
+    "out": "Rechercher un nom ou un ID"
   },
   {
     "locale": "fr",
-    "key": "music.state.loading",
-    "out": "Chargement…"
+    "key": "music.section.show.nowPlaying",
+    "out": "Afficher Lecture en cours"
   },
   {
     "locale": "fr",
-    "key": "notify.ring.replies",
-    "out": "Réponses dans la notification"
+    "key": "notify.person",
+    "out": "Personne devant la caméra"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.back15",
-    "out": "15 s en arrière"
+    "key": "nvr.hero.sub",
+    "out": "État du système"
   },
   {
     "locale": "fr",
-    "key": "onboarding.demoButton",
-    "out": "Découvrir la maison de démo"
+    "key": "nvr.talk.on",
+    "out": "Micro activé"
   },
   {
     "locale": "fr",
-    "key": "pool.target.none",
-    "out": "Aucun objectif"
+    "key": "pool.schedule.on",
+    "out": "Programmation active"
   },
   {
     "locale": "fr",
-    "key": "scenes.time.never",
-    "out": "Jamais"
+    "key": "scenes.section.hide.activity",
+    "out": "Masquer Activité"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.custom",
-    "out": "Couleur personnalisée"
+    "key": "security.sensor.clear",
+    "out": "Libre"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
+    "key": "settings.page.connections",
+    "out": "Connexions"
   },
   {
     "locale": "fr",
-    "key": "twoFactor.scanApp",
-    "out": "Scannez-le avec l’app qui doit afficher le code"
+    "key": "twoFactor.offBody",
+    "out": "Votre mot de passe seul suffira de nouveau pour vous connecter."
   },
   {
     "locale": "fr",
@@ -4116,6 +4116,22 @@
       "name": 2.5
     },
     "out": "Bonjour 2,5 !"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Non envoyé : 2,5"
+  },
+  {
+    "locale": "fr",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Peut être envoyé jusqu’à 2,5"
   },
   {
     "locale": "fr",
@@ -4287,22 +4303,6 @@
       "name": 2.5
     },
     "out": "Masquer 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Verrouiller 2,5"
-  },
-  {
-    "locale": "fr",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Afficher 2,5"
   },
   {
     "locale": "fr",
@@ -5322,113 +5322,113 @@
   },
   {
     "locale": "it",
-    "key": "cameraSource.detail.open",
-    "out": "Apri NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Altra attivazione"
   },
   {
     "locale": "it",
-    "key": "connections.throughHome",
-    "out": "Automaticamente tramite Home Assistant"
+    "key": "connections.rest",
+    "out": "Il resto funziona da solo."
   },
   {
     "locale": "it",
-    "key": "door.buzzer",
-    "out": "Apriporta"
+    "key": "door.activityOnlyOpenings",
+    "out": "Sono mostrati squilli e aperture. Dita sbagliate e blocchi si aggiungono quando un amministratore configura l’attività con i nomi in «Tecnica»."
   },
   {
     "locale": "it",
-    "key": "door.name.taken",
-    "out": "Questo nome esiste già."
+    "key": "door.lightDark",
+    "out": "Al buio"
   },
   {
     "locale": "it",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Scarica"
+    "key": "editToggle.doneTitle",
+    "out": "Termina modifica"
   },
   {
     "locale": "it",
-    "key": "energy.now.imports",
-    "out": "Prelievo"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse legge la configurazione della dashboard Energia del tuo Home Assistant. Configura rete, solare, batteria e dispositivi in Home Assistant e appariranno qui automaticamente."
   },
   {
     "locale": "it",
-    "key": "entityDetail.range7d",
-    "out": "7 giorni"
+    "key": "energy.usage.title",
+    "out": "Consumo"
   },
   {
     "locale": "it",
-    "key": "glas.notifications.emptyHint",
-    "out": "I nuovi messaggi di Home Assistant compaiono qui."
+    "key": "glas.more.system.healthy",
+    "out": "Normale"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Disattivare il programma riscaldamento?"
+    "key": "heatingPlan.cancel",
+    "out": "Annulla"
   },
   {
     "locale": "it",
-    "key": "history.empty",
-    "out": "Nessuna cronologia registrata per questo intervallo."
+    "key": "hints.leak",
+    "out": "Acqua rilevata"
   },
   {
     "locale": "it",
-    "key": "home.devices.emptyTitle",
-    "out": "Nessun dispositivo attivo"
+    "key": "home.climate.lowerAria",
+    "out": "Abbassa il setpoint"
   },
   {
     "locale": "it",
-    "key": "home.security.allClosed",
-    "out": "Tutte chiuse"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostra Energia su mobile"
   },
   {
     "locale": "it",
-    "key": "manage.diff.rest",
-    "out": "Altro"
+    "key": "manage.devices.search",
+    "out": "Cerca nome o ID"
   },
   {
     "locale": "it",
-    "key": "music.state.loading",
-    "out": "Caricamento…"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostra In riproduzione"
   },
   {
     "locale": "it",
-    "key": "notify.ring.replies",
-    "out": "Risposte nella notifica"
+    "key": "notify.person",
+    "out": "Persona davanti alla telecamera"
   },
   {
     "locale": "it",
-    "key": "nvr.player.back15",
-    "out": "15 s indietro"
+    "key": "nvr.hero.sub",
+    "out": "Stato del sistema"
   },
   {
     "locale": "it",
-    "key": "onboarding.demoButton",
-    "out": "Esplora la casa dimostrativa"
+    "key": "nvr.talk.on",
+    "out": "Microfono attivo"
   },
   {
     "locale": "it",
-    "key": "pool.target.none",
-    "out": "Nessun obiettivo"
+    "key": "pool.schedule.on",
+    "out": "Pianificazione attiva"
   },
   {
     "locale": "it",
-    "key": "scenes.time.never",
-    "out": "Mai"
+    "key": "scenes.section.hide.activity",
+    "out": "Nascondi Attività"
   },
   {
     "locale": "it",
-    "key": "settings.accent.custom",
-    "out": "Colore personale"
+    "key": "security.sensor.clear",
+    "out": "Libero"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
+    "key": "settings.page.connections",
+    "out": "Connessioni"
   },
   {
     "locale": "it",
-    "key": "twoFactor.scanApp",
-    "out": "Scansionalo con l’app che deve mostrare il codice"
+    "key": "twoFactor.offBody",
+    "out": "Per accedere basterà di nuovo solo la password."
   },
   {
     "locale": "it",
@@ -5445,6 +5445,22 @@
       "name": 2.5
     },
     "out": "Ciao 2,5!"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Non inviato: 2,5"
+  },
+  {
+    "locale": "it",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Inviabile fino alle 2,5"
   },
   {
     "locale": "it",
@@ -5616,22 +5632,6 @@
       "name": 2.5
     },
     "out": "Nascondi 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Blocca 2,5"
-  },
-  {
-    "locale": "it",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Mostra 2,5"
   },
   {
     "locale": "it",
@@ -6651,113 +6651,113 @@
   },
   {
     "locale": "pt",
-    "key": "cameraSource.detail.open",
-    "out": "Abrir NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Outro acionador"
   },
   {
     "locale": "pt",
-    "key": "connections.throughHome",
-    "out": "Automaticamente através do Home Assistant"
+    "key": "connections.rest",
+    "out": "O resto funciona sozinho."
   },
   {
     "locale": "pt",
-    "key": "door.buzzer",
-    "out": "Trinco"
+    "key": "door.activityOnlyOpenings",
+    "out": "São mostrados toques e aberturas. Dedos errados e bloqueios aparecem quando um administrador configura a atividade com nomes em «Técnica»."
   },
   {
     "locale": "pt",
-    "key": "door.name.taken",
-    "out": "Este nome já existe."
+    "key": "door.lightDark",
+    "out": "No escuro"
   },
   {
     "locale": "pt",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Descarregar"
+    "key": "editToggle.doneTitle",
+    "out": "Terminar edição"
   },
   {
     "locale": "pt",
-    "key": "energy.now.imports",
-    "out": "A importar"
+    "key": "energy.notConfigured.description",
+    "out": "O HAPulse lê a configuração do painel de Energia do teu Home Assistant. Configura a rede, solar, bateria e dispositivos no Home Assistant e aparecerão aqui automaticamente."
   },
   {
     "locale": "pt",
-    "key": "entityDetail.range7d",
-    "out": "7 dias"
+    "key": "energy.usage.title",
+    "out": "Consumo"
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.emptyHint",
-    "out": "As novas mensagens do Home Assistant aparecem aqui."
+    "key": "glas.more.system.healthy",
+    "out": "Normal"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Desligar o plano de aquecimento?"
+    "key": "heatingPlan.cancel",
+    "out": "Cancelar"
   },
   {
     "locale": "pt",
-    "key": "history.empty",
-    "out": "Sem histórico registado para este período."
+    "key": "hints.leak",
+    "out": "Água detetada"
   },
   {
     "locale": "pt",
-    "key": "home.devices.emptyTitle",
-    "out": "Sem dispositivos ativos"
+    "key": "home.climate.lowerAria",
+    "out": "Baixar o valor definido"
   },
   {
     "locale": "pt",
-    "key": "home.security.allClosed",
-    "out": "Todas fechadas"
+    "key": "home.section.showMobile.energy",
+    "out": "Mostrar Energia em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "manage.diff.rest",
-    "out": "Outros"
+    "key": "manage.devices.search",
+    "out": "Procurar nome ou ID"
   },
   {
     "locale": "pt",
-    "key": "music.state.loading",
-    "out": "A carregar…"
+    "key": "music.section.show.nowPlaying",
+    "out": "Mostrar A reproduzir"
   },
   {
     "locale": "pt",
-    "key": "notify.ring.replies",
-    "out": "Respostas na notificação"
+    "key": "notify.person",
+    "out": "Pessoa na câmara"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.back15",
-    "out": "15 s atrás"
+    "key": "nvr.hero.sub",
+    "out": "Estado do sistema"
   },
   {
     "locale": "pt",
-    "key": "onboarding.demoButton",
-    "out": "Explorar a casa de demonstração"
+    "key": "nvr.talk.on",
+    "out": "Microfone ligado"
   },
   {
     "locale": "pt",
-    "key": "pool.target.none",
-    "out": "Sem objetivo"
+    "key": "pool.schedule.on",
+    "out": "Agendamento ativo"
   },
   {
     "locale": "pt",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.hide.activity",
+    "out": "Ocultar Atividade"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.custom",
-    "out": "Cor personalizada"
+    "key": "security.sensor.clear",
+    "out": "Livre"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
+    "key": "settings.page.connections",
+    "out": "Ligações"
   },
   {
     "locale": "pt",
-    "key": "twoFactor.scanApp",
-    "out": "Lê-o com a app que deve mostrar o código"
+    "key": "twoFactor.offBody",
+    "out": "Para iniciar sessão volta a bastar a palavra-passe."
   },
   {
     "locale": "pt",
@@ -6774,6 +6774,22 @@
       "name": 2.5
     },
     "out": "Olá, 2,5!"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Não enviada: 2,5"
+  },
+  {
+    "locale": "pt",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Pode ser enviada até às 2,5"
   },
   {
     "locale": "pt",
@@ -6945,22 +6961,6 @@
       "name": 2.5
     },
     "out": "Ocultar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Trancar 2,5"
-  },
-  {
-    "locale": "pt",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Mostrar 2,5"
   },
   {
     "locale": "pt",
@@ -7980,113 +7980,113 @@
   },
   {
     "locale": "sv",
-    "key": "cameraSource.detail.open",
-    "out": "Öppna NVR"
+    "key": "automations.trigger.unknown",
+    "out": "Annan utlösare"
   },
   {
     "locale": "sv",
-    "key": "connections.throughHome",
-    "out": "Automatiskt via Home Assistant"
+    "key": "connections.rest",
+    "out": "Resten sköter sig själv."
   },
   {
     "locale": "sv",
-    "key": "door.buzzer",
-    "out": "Dörröppnare"
+    "key": "door.activityOnlyOpenings",
+    "out": "Här syns ringningar och öppningar. Fel fingrar och spärrar tillkommer när en administratör har ställt in aktivitet med namn under ”Teknik”."
   },
   {
     "locale": "sv",
-    "key": "door.name.taken",
-    "out": "Namnet finns redan."
+    "key": "door.lightDark",
+    "out": "När det är mörkt"
   },
   {
     "locale": "sv",
-    "key": "energy.battery.cmdDischarge",
-    "out": "Ladda ur"
+    "key": "editToggle.doneTitle",
+    "out": "Klar med redigering"
   },
   {
     "locale": "sv",
-    "key": "energy.now.imports",
-    "out": "Köper"
+    "key": "energy.notConfigured.description",
+    "out": "HAPulse läser din Home Assistant-konfiguration för energiöversikten. Ställ in elnät, sol, batteri och enheter i Home Assistant, så dyker de upp här automatiskt."
   },
   {
     "locale": "sv",
-    "key": "entityDetail.range7d",
-    "out": "7 dagar"
+    "key": "energy.usage.title",
+    "out": "Förbrukning"
   },
   {
     "locale": "sv",
-    "key": "glas.notifications.emptyHint",
-    "out": "Nya meddelanden från Home Assistant visas här."
+    "key": "glas.more.system.healthy",
+    "out": "Normalt"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Stäng av värmeschemat?"
+    "key": "heatingPlan.cancel",
+    "out": "Avbryt"
   },
   {
     "locale": "sv",
-    "key": "history.empty",
-    "out": "Ingen historik registrerad för det här intervallet."
+    "key": "hints.leak",
+    "out": "Vatten upptäckt"
   },
   {
     "locale": "sv",
-    "key": "home.devices.emptyTitle",
-    "out": "Inga aktiva enheter"
+    "key": "home.climate.lowerAria",
+    "out": "Sänk börvärde"
   },
   {
     "locale": "sv",
-    "key": "home.security.allClosed",
-    "out": "Allt stängt"
+    "key": "home.section.showMobile.energy",
+    "out": "Visa Energi på mobil"
   },
   {
     "locale": "sv",
-    "key": "manage.diff.rest",
-    "out": "Övrigt"
+    "key": "manage.devices.search",
+    "out": "Sök namn eller ID"
   },
   {
     "locale": "sv",
-    "key": "music.state.loading",
-    "out": "Laddar…"
+    "key": "music.section.show.nowPlaying",
+    "out": "Visa Nu spelas"
   },
   {
     "locale": "sv",
-    "key": "notify.ring.replies",
-    "out": "Svar i notisen"
+    "key": "notify.person",
+    "out": "Person vid kameran"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.back15",
-    "out": "15 s bakåt"
+    "key": "nvr.hero.sub",
+    "out": "Systemstatus"
   },
   {
     "locale": "sv",
-    "key": "onboarding.demoButton",
-    "out": "Utforska demohemmet"
+    "key": "nvr.talk.on",
+    "out": "Mikrofonen på"
   },
   {
     "locale": "sv",
-    "key": "pool.target.none",
-    "out": "Inget mål"
+    "key": "pool.schedule.on",
+    "out": "Schema på"
   },
   {
     "locale": "sv",
-    "key": "scenes.time.never",
-    "out": "Aldrig"
+    "key": "scenes.section.hide.activity",
+    "out": "Dölj Aktivitet"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.custom",
-    "out": "Egen färg"
+    "key": "security.sensor.clear",
+    "out": "Fri"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
+    "key": "settings.page.connections",
+    "out": "Anslutningar"
   },
   {
     "locale": "sv",
-    "key": "twoFactor.scanApp",
-    "out": "Skanna med appen som ska visa koden"
+    "key": "twoFactor.offBody",
+    "out": "Då räcker det med lösenordet igen för att logga in."
   },
   {
     "locale": "sv",
@@ -8103,6 +8103,22 @@
       "name": 2.5
     },
     "out": "Hej 2,5!"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.message.failed",
+    "vars": {
+      "error": 2.5
+    },
+    "out": "Inte skickat: 2,5"
+  },
+  {
+    "locale": "sv",
+    "key": "assistant.message.until",
+    "vars": {
+      "time": 2.5
+    },
+    "out": "Kan skickas till 2,5"
   },
   {
     "locale": "sv",
@@ -8274,22 +8290,6 @@
       "name": 2.5
     },
     "out": "Dölj 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.lockLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Lås 2,5"
-  },
-  {
-    "locale": "sv",
-    "key": "devices.row.showLabel",
-    "vars": {
-      "name": 2.5
-    },
-    "out": "Visa 2,5"
   },
   {
     "locale": "sv",

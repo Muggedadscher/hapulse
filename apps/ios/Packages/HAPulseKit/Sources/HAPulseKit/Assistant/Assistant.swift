@@ -53,6 +53,8 @@ public enum Assistant {
 
     public enum ProposalKind: String, Sendable, Codable {
         case service, automation, script, helper
+        /// a message to the person who looks after the house: its words are `call.text`
+        case message
     }
 
     /// A change the assistant proposed; the service runs it only after the person approves it.
@@ -91,6 +93,9 @@ public enum Assistant {
                             tool: p["tool"]?.string ?? "", call: p["call"]?.object ?? [:], before: p["before"] ?? .null,
                             status: status, expiresAt: p["expiresAt"]?.string ?? "", error: p["error"]?.string)
         }
+
+        /// The words of a message; nil for a change in Home Assistant.
+        public var messageText: String? { kind == .message ? call["text"]?.string : nil }
 
         static func list(_ v: JSONValue?) -> [Proposal] { (v?.array ?? []).compactMap(read) }
     }

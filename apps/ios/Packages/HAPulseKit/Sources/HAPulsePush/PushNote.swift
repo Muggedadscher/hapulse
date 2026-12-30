@@ -5,7 +5,7 @@ import Foundation
 /// anything else, because the extension that loads the picture may use only little memory.
 public struct PushNote: Codable, Equatable, Sendable {
     public enum Kind: String, Codable, CaseIterable, Sendable {
-        case ring, smoke, gas, leak, alarm, rain, waste, person, fault, camera, test
+        case ring, smoke, gas, leak, alarm, rain, waste, person, fault, camera, message, test
 
         /// Smoke, gas, water and alarm: nobody can switch these off.
         public var isDanger: Bool { [.smoke, .gas, .leak, .alarm].contains(self) }
@@ -143,7 +143,7 @@ public enum PushAction: Hashable, Sendable {
         case .smoke, .gas, .leak: return [.take] + (note.areaId == nil ? [] : [.show])
         case .alarm: return [.take]
         case .rain: return [.show, .notToday]
-        case .waste, .person, .fault, .camera, .test: return []
+        case .waste, .person, .fault, .camera, .message, .test: return []
         }
     }
 }

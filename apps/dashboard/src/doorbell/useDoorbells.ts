@@ -28,7 +28,7 @@ function useCameraNames(): { id: string; name: string }[] {
 
 /** Every doorbell HAPulse finds, switched off or not (the admin's list). Recomputed when entities come or go. */
 export function useFoundDoorbells(): FoundDoorbell[] {
-  const count = useEntityStore((s) => Object.keys(s.entities).length);
+  const count = useEntityStore((s) => s.entityCount);
   const registries = useEntityStore((s) => s.registries);
   const cameras = useCameraNames();
   return useMemo(

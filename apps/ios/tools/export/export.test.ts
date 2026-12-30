@@ -1619,9 +1619,47 @@ describe('iOS export', () => {
       });
       parse.push({ raw, out: core.parseNumericHistory(raw as never) });
     }
+    // jumps that the energy counters do not explain: random charges with counters that follow, fall short or are missing
+    const SLOT = 300_000;
+    const corrections: unknown[] = [];
+    for (let k = 0; k < 80; k++) {
+      const points: { t: number; v: number }[] = [];
+      let t = Date.parse(FIXED_NOW) - 2 * 86_400_000, v = 20 + r(60);
+      const way = pick([1, -1]);
+      const slow = r(6) === 0;
+      for (let i = 0; i < 10 + r(20); i++) {
+        t += 60_000 * (slow ? 20 : pick([1, 2, 3, 5, 9, 20]));
+        v = Math.max(0, Math.min(100, v + way * (slow ? 1 : pick([1, 1, 1, 2, 3, 6, -1, -4]))));
+        points.push({ t, v });
+      }
+      const count = 1 + r(2);
+      const capacities = r(10) ? [...Array(count)].map(() => pick([5.12, 10])) : null;
+      const ids = { charged: [...Array(count)].map((_, b) => `in${b}`), discharged: r(12) ? [...Array(count)].map((_, b) => `out${b}`) : [] };
+      const size = (capacities ?? [5]).reduce((a, b) => a + b, 0);
+      const stats: Record<string, { start: number; change: number | null }[]> = {};
+      const honest = r(3);
+      for (const [list, dir] of [[ids.charged, 1], [ids.discharged, -1]] as const) {
+        for (const id of list) {
+          const rows: { start: number; change: number | null }[] = [];
+          for (let s = Math.floor(points[0]!.t / SLOT) * SLOT - 2 * SLOT; s <= t + 3 * SLOT; s += SLOT) {
+            const at = (ms: number) => points.reduce((x, p) => (p.t <= ms ? p.v : x), points[0]!.v);
+            const real = (Math.max(0, dir * (at(s + SLOT - 1) - at(s - 1))) * size) / 100 / count;
+            // rows without energy are the many: only a missing one says something
+            if (r(60) === 0) { if (r(2)) rows.push({ start: s, change: null }); continue; }
+            rows.push({ start: s, change: Math.round(real * (honest === 0 ? 1 : pick([0, 0, 0.1, 0.4, 1])) * 1e4) / 1e4 });
+          }
+          stats[id] = rows;
+        }
+      }
+      const energy = core.batteryEnergy(stats as never, ids, capacities);
+      corrections.push({ points, stats, ids, capacities, now: t + 60_000, span: core.batteryJumpSpan(points), phases: core.batteryPhases(points, t + 60_000, { energy }) });
+    }
+    const demoAt = Date.parse('2026-12-16T09:41:00.000Z');
+    const counters = [[demoAt - 86_400_000, demoAt], [demoAt - 8 * 86_400_000 + 12_345, demoAt - 6 * 86_400_000]].map(([start, end]) =>
+      ({ start, end, now: demoAt, out: core.demoBatteryStatistics(['x_in', 'x_out'], start!, end!, demoAt, 71, 5.12) }));
     if (before === undefined) delete process.env.TZ;
     else process.env.TZ = before;
-    writeText(join(FIX, 'battery.json'), `{"now": [\n${now.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"phases": [\n${phases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"combined": ${JSON.stringify(combined)},\n"demo": ${JSON.stringify(demo)},\n"parse": ${JSON.stringify(parse)}}\n`);
+    writeText(join(FIX, 'battery.json'), `{"now": [\n${now.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"phases": [\n${phases.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"corrections": [\n${corrections.map((c) => JSON.stringify(sortKeys(c))).join(',\n')}\n],\n"counters": ${JSON.stringify(counters)},\n"combined": ${JSON.stringify(combined)},\n"demo": ${JSON.stringify(demo)},\n"parse": ${JSON.stringify(parse)}}\n`);
   });
 
   it('golden: battery control', () => {
@@ -2674,12 +2712,16 @@ describe('iOS export', () => {
       '---\nText\r\n***\r\n• Punkt\n3. drei\nnach der Liste',
       '  ## Zwischen  \n\n\n   - eingerückt\n      tiefer\n``doppelt``  und ` leer`',
       '**fett über\nzwei Zeilen**',
+      'So geht es:\n\n> Hallo **Papa**,\n> der Akku läuft.\n>\n> - eins\n> - zwei\n\nPasst das?',
+      '>ohne Leerzeichen\n   > eingerückt\n>> doppelt\nnicht mehr dabei\n>\n1. a\n> b',
+      'a > b\n    > vier Leerzeichen',
     ].map((src) => ({ src, blocks: parseMarkdown(src) }));
 
     const proposalInputs: unknown[] = [
       { id: 'p1', title: 'Licht aus', kind: 'service', tool: 'call_service', call: { domain: 'light' }, before: { state: 'on' }, status: 'pending', expiresAt: '2026-06-15T10:11:00.000Z' },
       { id: 'p2', title: 'Automation', kind: 'automation', status: 'failed', error: 'nein' },
       { id: 'p3', title: 'x', kind: 'weird', call: [1, 2], status: 'done', before: null },
+      { id: 'p6', title: 'Nachricht an Jannick', kind: 'message', tool: 'nachricht_an_jannick', call: { text: 'Hallo\nJannick' }, status: 'pending' },
       { id: 'p4', title: 'x', status: 'unknown' },
       { id: 5, title: 'x', status: 'done' },
       { title: 'x', status: 'done' },

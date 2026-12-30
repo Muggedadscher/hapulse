@@ -8,6 +8,7 @@ import { Assistant } from './agent.js';
 import { loadConfig } from './config.js';
 import { cachedValidator, fetchCurrentUser } from './haAuth.js';
 import { mcpHaTools } from './haTools.js';
+import { pushMessenger } from './message.js';
 import { ChangeDesk } from './proposals.js';
 import { createChatServer } from './server.js';
 
@@ -16,7 +17,7 @@ const log = (line: string) => process.stdout.write(`${line}\n`);
 function main(): void {
   const cfg = loadConfig();
   const desk = cfg.haMcpWriteUrl
-    ? new ChangeDesk(mcpHaTools(cfg.haMcpWriteUrl, cfg.haMcpToken), cfg.dataDir, cfg.timeZone, Date.now, log)
+    ? new ChangeDesk(mcpHaTools(cfg.haMcpWriteUrl, cfg.haMcpToken), cfg.dataDir, cfg.timeZone, Date.now, log, cfg.pushUrl ? pushMessenger(cfg.pushUrl) : null)
     : null;
   const assistant = new Assistant(cfg, query, () => new Date(), desk);
   const chat = createChatServer({
@@ -33,7 +34,7 @@ function main(): void {
   server.listen(cfg.port, cfg.listenHost, () => {
     log(
       `listening on ${cfg.listenHost}:${cfg.port}, model ${cfg.model}, peers ${cfg.allowedPeers.join(',')}, ` +
-        `changes ${desk ? 'with approval' : 'off (read only)'}`,
+        `changes ${desk ? 'with approval' : 'off (read only)'}, messages ${desk?.messenger ? 'on' : 'off'}`,
     );
   });
 

@@ -283,6 +283,7 @@ private actor FakeService: PushService {
         #expect(PushRoute.of(note(.waste), now: now) == .overview)
         #expect(PushRoute.of(note(.fault) { $0.entityId = "binary_sensor.f" }, now: now) == .detail("binary_sensor.f"))
         #expect(PushRoute.of(note(.person), now: now) == nil && PushRoute.of(note(.test), now: now) == nil)
+        #expect(PushRoute.of(note(.message), now: now) == nil && PushAction.of(note(.message)).isEmpty)
     }
 
     @Test func buttonsWithoutTheApp() async {

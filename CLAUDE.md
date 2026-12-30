@@ -423,7 +423,9 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   HA-Werkzeuge erlaubt oder gesperrt sind, steht allein in `apps/assistant/src/tools.ts` (neue ha-mcp-Werkzeuge
   werden abgelehnt, bis sie dort eingeordnet sind); welche Änderungen ein Vorschlag sein darf, in `src/changes.ts`.
   Claude führt nie selbst etwas aus: der Dienst führt einen freigegebenen Vorschlag nach einer Sicherung aus
-  (`src/proposals.ts`, nur mit `HA_MCP_WRITE_URL`). Kosten je Frage und je Tag begrenzt. Sicherheitsmodell, Aufbau und
+  (`src/proposals.ts`, nur mit `HA_MCP_WRITE_URL`). Seit F150 kann er eine Nachricht an Jannick vorschlagen
+  (`src/message.ts`, Karte mit „Senden“, `PUSH_URL`); sie geht über `POST /push/api/message` in `apps/push`, der Empfänger
+  steht nur dort (`PUSH_MESSAGE_TO`). Kosten je Frage und je Tag begrenzt. Sicherheitsmodell, Aufbau und
   Einrichtung: `apps/assistant/README.md`.
 
 ## Optionales Folge-Feature — HA-Kameras live

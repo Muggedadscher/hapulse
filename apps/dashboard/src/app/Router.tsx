@@ -59,7 +59,7 @@ function ScrollToTop() {
 function StartGate({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const link = useConnectionStore((s) => (s.demo ? 'demo' : s.status === 'connected' ? 'on' : s.booted ? 'off' : 'starting'));
-  const empty = useEntityStore((s) => s.registries === null || Object.keys(s.entities).length === 0);
+  const empty = useEntityStore((s) => s.registries === null || s.entityCount === 0);
   const waiting = link === 'starting' || (link === 'on' && empty);
   return waiting && pathname !== '/' ? <PageFallback /> : children;
 }

@@ -112,7 +112,7 @@ public struct PushSample: Equatable, Sendable {
             guard let f = home.fault else { return nil }
             note.entityId = f.entity
             return sample(.active, l.t("push.fault.title", ["name": .text(f.name)]), l.t("push.fault.since", ["time": .text(clock(now, l))]))
-        case .camera, .test: return nil
+        case .camera, .message, .test: return nil
         }
     }
 }

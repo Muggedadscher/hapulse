@@ -490,6 +490,9 @@ export interface EnergyBatteryIds {
   power: string[];
   /** usable capacities (kWh), one per battery, or null when one battery has none */
   capacities: number[] | null;
+  /** energy counters into and out of the batteries (statistics), one per battery; empty when one battery has none */
+  charged: string[];
+  discharged: string[];
 }
 
 export function energyBatteryIds(prefs: EnergyPreferences | null | undefined): EnergyBatteryIds | null {
@@ -502,6 +505,8 @@ export function energyBatteryIds(prefs: EnergyPreferences | null | undefined): E
     soc: batteries.map((b) => b.stat_soc!),
     power,
     capacities: caps.every((c) => typeof c === 'number' && c > 0) ? (caps as number[]) : null,
+    charged: batteries.every((b) => !!b.stat_energy_to) ? batteries.map((b) => b.stat_energy_to) : [],
+    discharged: batteries.every((b) => !!b.stat_energy_from) ? batteries.map((b) => b.stat_energy_from) : [],
   };
 }
 

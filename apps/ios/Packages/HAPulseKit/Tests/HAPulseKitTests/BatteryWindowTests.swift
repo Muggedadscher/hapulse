@@ -63,13 +63,70 @@ import Testing
             let got = BatteryHistory.phases(pts(c["points"]), now: Int64(c["now"]?.number ?? 0),
                                             minSwing: o?["minSwing"]?.number ?? 3, minRestMs: Int64(o?["minRestMs"]?.number ?? 3_600_000),
                                             minPauseMs: Int64(o?["minPauseMs"]?.number ?? 10_800_000))
-            let want = (c["phases"]?.array ?? []).map { p in
-                BatteryHistory.Phase(kind: .init(rawValue: p["kind"]?.string ?? "")!, from: Int64(p["from"]?.number ?? 0),
-                                     to: p["to"]?.number.map { Int64($0) }, fromSoc: p["fromSoc"]?.number ?? 0,
-                                     toSoc: p["toSoc"]?.number ?? 0, cut: p["cut"]?.bool ?? false)
-            }
-            #expect(got == want, "case \(i)")
+            #expect(got == phases(c["phases"]), "case \(i)")
         }
+    }
+
+    private func phases(_ v: JSONValue?) -> [BatteryHistory.Phase] {
+        (v?.array ?? []).map { p in
+            BatteryHistory.Phase(kind: .init(rawValue: p["kind"]?.string ?? "")!, from: Int64(p["from"]?.number ?? 0),
+                                 to: p["to"]?.number.map { Int64($0) }, fromSoc: p["fromSoc"]?.number ?? 0,
+                                 toSoc: p["toSoc"]?.number ?? 0, cut: p["cut"]?.bool ?? false)
+        }
+    }
+
+    @Test func corrections() throws {
+        let cases = try #require(g["corrections"]?.array)
+        #expect(cases.count == 80)
+        var found = 0
+        for (i, c) in cases.enumerated() {
+            func ids(_ key: String) -> [String] { c["ids"]?[key]?.array?.compactMap(\.string) ?? [] }
+            let points = pts(c["points"])
+            let energy = BatteryHistory.energy(try #require(c["stats"]), charged: ids("charged"), discharged: ids("discharged"),
+                                               capacities: c["capacities"]?.array?.compactMap(\.number))
+            let span = BatteryHistory.jumpSpan(points)
+            #expect(span.map { Double($0.lowerBound) } == c["span"]?["start"]?.number, "case \(i)")
+            #expect(span.map { Double($0.upperBound) } == c["span"]?["end"]?.number, "case \(i)")
+            let got = BatteryHistory.phases(points, now: Int64(c["now"]?.number ?? 0), energy: energy)
+            #expect(got == phases(c["phases"]), "case \(i)")
+            found += got.filter { $0.kind == .correct }.count
+        }
+        #expect(found > 20)
+        for c in g["counters"]?.array ?? [] {
+            func ms(_ key: String) -> Int64 { Int64(c[key]?.number ?? 0) }
+            let got = BatteryHistory.demoStatistics(["x_in", "x_out"], start: ms("start"), end: ms("end"), now: ms("now"), nowSoc: 71,
+                                                    capacity: 5.12, calendar: calendar("Europe/Berlin"))
+            for id in ["x_in", "x_out"] {
+                let a = got[id]?.array ?? [], b = c["out"]?[id]?.array ?? []
+                #expect(a.count == b.count && !a.isEmpty)
+                for (x, y) in zip(a, b) {
+                    #expect(x["start"]?.number == y["start"]?.number && abs((x["change"]?.number ?? 9) - (y["change"]?.number ?? 0)) < 1e-9)
+                }
+            }
+        }
+    }
+
+    /// The demo's window end to end: the store asks for the counters and finds yesterday's jump, the card's store (without
+    /// counters) does not.
+    @MainActor @Test func theDemoShowsItsCorrection() async throws {
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: DemoHA(home: try DemoHome.load()),
+                                                 token: { DemoHA.token }, options: o))
+        await s.start()
+        try await eventuallyMain("loaded") { s.loaded }
+        let prefs = try #require(try await s.energyPrefs())
+        let d = try #require(EnergyBattery.detail(prefs, s.entities.entities, s.registries))
+        #expect(d.chargedIds == ["sensor.demo_battery_in"] && d.dischargedIds == ["sensor.demo_battery_out"])
+        let store = BatteryHistoryStore()
+        await store.load(s, ids: d.socIds, capacities: d.capacities, charged: d.chargedIds, discharged: d.dischargedIds)
+        let phases = BatteryHistory.phases(try #require(store.points), now: store.at, energy: store.energy)
+        #expect(phases.filter { $0.kind == .correct }.count == 1)
+        let words = BatteryText(Localizer(locale: .de))
+        #expect(words.correctedNote(phases)?.hasSuffix("Geladen wurde dabei kaum etwas.") == true)
+        let card = BatteryHistoryStore()
+        await card.load(s, ids: d.socIds, capacities: d.capacities)
+        #expect(card.points != nil && card.energy == nil)
     }
 
     @Test func combinedAndDemo() throws {
@@ -115,6 +172,13 @@ import Testing
         #expect(de.what(p) == "Entladen von 48 % auf 20 %")
         #expect(de.when(p, start: now - BatteryHistory.day, now: now) == "Heute 04:41 – 09:41")
         #expect(de.tag(p, reserve: 20, chargeLimit: nil) == "Reserve erreicht")
+        let c = BatteryHistory.Phase(kind: .correct, from: p.from, to: p.to, fromSoc: 88, toSoc: 96, cut: false)
+        #expect(de.what(c) == "Korrigiert von 88 % auf 96 %")
+        #expect(de.tag(c, reserve: 96, chargeLimit: 96) == nil)
+        #expect(de.correctedNote([p]) == nil)
+        #expect(de.correctedNote([p, c]) == "Korrigiert: Der Akku hat seinen Ladestand neu eingeschätzt. Geladen wurde dabei kaum etwas.")
+        let down = BatteryHistory.Phase(kind: .correct, from: p.from, to: p.to, fromSoc: 40, toSoc: 30, cut: false)
+        #expect(de.correctedNote([c, down])?.contains("Geladen oder entladen") == true)
         let y = BatteryHistory.Phase(kind: .rest, from: now - 30 * 3_600_000, to: nil, fromSoc: 50, toSoc: 50, cut: false)
         #expect(de.when(y, start: now - BatteryHistory.day, now: now) == "Gestern seit 04:41")
     }

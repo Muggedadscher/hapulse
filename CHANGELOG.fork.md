@@ -6,6 +6,45 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F152 — 2026-12-30
+
+**Batterie: Korrekturen sind kein Laden** · _Battery: corrections are no charging_
+
+### Geändert / Changed
+
+- Springt der Ladestand, ohne dass so viel Energie geflossen ist, steht im Verlauf der Batterie „Korrigiert von … auf …“ statt „Geladen“ oder „Entladen“, mit einer kurzen Erklärung darunter  
+  _When the charge jumps without that much energy having flowed, the battery's history says "Corrected from … to …" instead of "Charged" or "Discharged", with a short explanation below_
+
+## F151 — 2026-12-30
+
+**Die Übersicht arbeitet weniger** · _The overview works less_
+
+### Geändert / Changed
+
+- Meldungen aus Home Assistant, die auf der Übersicht nicht zu sehen sind, zum Beispiel von Ortungsgeräten und Messwerten, lösen dort keine Arbeit mehr aus. Das entlastet vor allem schwache Geräte wie das Wandtablet  
+  _Reports from Home Assistant that the overview does not show, such as trackers and readings, no longer cause work there. This relieves slow devices like the wall tablet most_
+
+## F150 — 2026-12-30
+
+**Der Assistent hilft besser weiter** · _The assistant helps you further_
+
+### Neu / Added
+
+- Der Assistent kann Jannick eine Nachricht schreiben. Du siehst den Text und schickst ihn mit „Senden“ ab, er kommt als Mitteilung aufs iPhone  
+  _The assistant can write Jannick a message. You see the words and send them with “Send”; they arrive as a notification on the iPhone_
+
+### Geändert / Changed
+
+- Bei einer Störung sucht der Assistent zuerst die Ursache und nennt dann einen nächsten Schritt  
+  _When something is wrong, the assistant looks for the cause first and then names a next step_
+
+### Behoben / Fixed
+
+- Assistent: Der Text läuft nicht mehr unter dem Eingabefeld durch und über den Hinweis darunter  
+  _Assistant: the text no longer runs through below the input and over the line under it_
+- Assistent: Zitate haben einen Balken am Rand statt eines „>“ vor jeder Zeile  
+  _Assistant: quotes have a bar at their side instead of a “>” before every line_
+
 ## F149 — 2026-12-30
 
 **Weichere Bewegungen wie in der App** · _Smoother movements, as in the app_

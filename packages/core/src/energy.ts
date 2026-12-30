@@ -522,6 +522,9 @@ export function computeEnergyDashboard(
 // Demo data
 // ---------------------------------------------------------------------------
 
+/** [fork] the demo battery's usable capacity (kWh) */
+export const DEMO_BATTERY_KWH = 5.12;
+
 export const DEMO_ENERGY_PREFS: EnergyPreferences = {
   energy_sources: [
     {
@@ -553,7 +556,7 @@ export const DEMO_ENERGY_PREFS: EnergyPreferences = {
       // [fork] power, charge and usable capacity
       stat_rate: 'sensor.demo_battery_power',
       stat_soc: 'sensor.demo_battery_soc',
-      capacity: 5.12,
+      capacity: DEMO_BATTERY_KWH,
     },
     { type: 'water', stat_energy_from: 'sensor.demo_water', number_energy_price: 0.004 },
   ],

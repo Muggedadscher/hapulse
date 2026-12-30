@@ -21,7 +21,7 @@ export interface AssistantLike {
 /** Stage 3: the proposals of the assistant (proposals.ts `ChangeDesk`). */
 export interface DeskLike {
   forUser(userId: string): ProposalView[];
-  approve(id: string, userId: string): Promise<ProposalView>;
+  approve(id: string, userId: string, token: string): Promise<ProposalView>;
   reject(id: string, userId: string): Promise<ProposalView>;
 }
 
@@ -286,7 +286,7 @@ export function createChatServer(deps: ServerDeps): ChatServer {
     if (body.decision !== 'approve' && body.decision !== 'reject') throw new HttpError(400, 'Entscheidung fehlt.');
     log(`change ${body.decision} user=${user.id}`);
     try {
-      const proposal = body.decision === 'approve' ? await deps.desk.approve(body.id, user.id) : await deps.desk.reject(body.id, user.id);
+      const proposal = body.decision === 'approve' ? await deps.desk.approve(body.id, user.id, bearer(req) ?? '') : await deps.desk.reject(body.id, user.id);
       sendJson(res, 200, { proposal });
     } catch (e) {
       if (e instanceof DecisionError) throw new HttpError(e.status, e.message);

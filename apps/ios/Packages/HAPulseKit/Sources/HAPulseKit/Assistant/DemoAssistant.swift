@@ -2,7 +2,8 @@ import Foundation
 
 /// A scripted assistant for screenshots and UI tests (`-hp-assistant on`): the web's demo has none and shows
 /// "unavailable", so the demo home only gets this one on request. It answers the page's three example questions, and
-/// one about the living-room light with a proposal; anything else gets a short note. Nothing it says comes from Home
+/// one about the living-room light with a proposal, and one about Jannick with a quote and a message to send; anything
+/// else gets a short note. Nothing it says comes from Home
 /// Assistant, and approving the proposal changes nothing.
 public actor DemoAssistant: AssistantService {
     private let locale: AppLocale
@@ -40,6 +41,14 @@ public actor DemoAssistant: AssistantService {
             made = Assistant.Proposal(id: "demo-1", title: de ? "Wohnzimmer Deckenlicht ausschalten" : "Turn off living room ceiling light",
                                       tool: "call_service", call: ["domain": "light", "service": "turn_off", "entity_id": "light.living_room_ceiling"],
                                       before: .object(["state": "on", "brightness": 180]), status: .pending,
+                                      expiresAt: ISO8601DateFormatter().string(from: Date().addingTimeInterval(30 * 60)))
+        } else if q.contains("jannick") {
+            answer = de ? "Der Hausakku meldet seit 11:41 Uhr nichts mehr. Im Protokoll steht:\n\n> Keine Antwort vom Akku.\n> Neuer Versuch in 30 Sekunden.\n\nDie Nachricht an Jannick liegt bereit."
+                : "The house battery has reported nothing since 11:41. The log says:\n\n> No answer from the battery.\n> Next try in 30 seconds.\n\nThe message to Jannick is ready."
+            let words = de ? "Hallo Jannick,\nder Hausakku meldet seit 11:41 Uhr nichts mehr. Kannst du bitte nachsehen?"
+                : "Hi Jannick,\nthe house battery has reported nothing since 11:41. Could you have a look, please?"
+            made = Assistant.Proposal(id: "demo-2", title: de ? "Nachricht an Jannick" : "Message to Jannick", kind: .message,
+                                      tool: "nachricht_an_jannick", call: ["text": .string(words)], status: .pending,
                                       expiresAt: ISO8601DateFormatter().string(from: Date().addingTimeInterval(30 * 60)))
         } else {
             answer = de ? "Das ist eine Demo: Ich beantworte hier nur die Beispielfragen." : "This is a demo: I only answer the example questions here."

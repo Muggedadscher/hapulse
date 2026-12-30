@@ -52,6 +52,79 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 152,
+    date: '2026-12-30',
+    title: { de: 'Batterie: Korrekturen sind kein Laden', en: 'Battery: corrections are no charging' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Springt der Ladestand, ohne dass so viel Energie geflossen ist, steht im Verlauf der Batterie „Korrigiert von … auf …“ statt „Geladen“ oder „Entladen“, mit einer kurzen Erklärung darunter',
+            en: 'When the charge jumps without that much energy having flowed, the battery\'s history says "Corrected from … to …" instead of "Charged" or "Discharged", with a short explanation below',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 151,
+    date: '2026-12-30',
+    title: { de: 'Die Übersicht arbeitet weniger', en: 'The overview works less' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Meldungen aus Home Assistant, die auf der Übersicht nicht zu sehen sind, zum Beispiel von Ortungsgeräten und Messwerten, lösen dort keine Arbeit mehr aus. Das entlastet vor allem schwache Geräte wie das Wandtablet',
+            en: 'Reports from Home Assistant that the overview does not show, such as trackers and readings, no longer cause work there. This relieves slow devices like the wall tablet most',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 150,
+    date: '2026-12-30',
+    title: { de: 'Der Assistent hilft besser weiter', en: 'The assistant helps you further' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Der Assistent kann Jannick eine Nachricht schreiben. Du siehst den Text und schickst ihn mit „Senden“ ab, er kommt als Mitteilung aufs iPhone',
+            en: 'The assistant can write Jannick a message. You see the words and send them with “Send”; they arrive as a notification on the iPhone',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Bei einer Störung sucht der Assistent zuerst die Ursache und nennt dann einen nächsten Schritt',
+            en: 'When something is wrong, the assistant looks for the cause first and then names a next step',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Assistent: Der Text läuft nicht mehr unter dem Eingabefeld durch und über den Hinweis darunter',
+            en: 'Assistant: the text no longer runs through below the input and over the line under it',
+          },
+          {
+            de: 'Assistent: Zitate haben einen Balken am Rand statt eines „>“ vor jeder Zeile',
+            en: 'Assistant: quotes have a bar at their side instead of a “>” before every line',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 149,
     date: '2026-12-30',
     title: { de: 'Weichere Bewegungen wie in der App', en: 'Smoother movements, as in the app' },

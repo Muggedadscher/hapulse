@@ -9,6 +9,9 @@ public struct EnergyPrefs: Equatable, Sendable {
         public var soc: String?
         public var power: String?
         public var capacity: Double?
+        /// Its energy counters: into it and out of it.
+        public var charged: String?
+        public var discharged: String?
     }
 
     public var gridFrom: [String] = [], gridTo: [String] = [], solar: [String] = []
@@ -35,7 +38,8 @@ public struct EnergyPrefs: Equatable, Sendable {
                 hasBattery = true
                 if let out = id(s, "stat_energy_from") { batteryOut.append(out) }
                 if let into = id(s, "stat_energy_to") { batteryIn.append(into) }
-                batteries.append(Battery(soc: id(s, "stat_soc"), power: id(s, "stat_rate"), capacity: s["capacity"]?.number))
+                batteries.append(Battery(soc: id(s, "stat_soc"), power: id(s, "stat_rate"), capacity: s["capacity"]?.number,
+                                         charged: id(s, "stat_energy_to"), discharged: id(s, "stat_energy_from")))
             default: break
             }
         }
@@ -268,6 +272,9 @@ public enum EnergyBattery {
         /// The charge sensors and their capacities (when every one has one), for the history.
         public var socIds: [String]
         public var capacities: [Double]?
+        /// Their energy counters, one per battery; empty when one battery has none.
+        public var chargedIds: [String]
+        public var dischargedIds: [String]
     }
 
     /// The modes HAPulse names, per integration (`BATTERY_PROFILES.modes`), and the mode's `unique_id` ending.
@@ -289,10 +296,12 @@ public enum EnergyBattery {
         let power: Double? = powers.isEmpty || powers.contains(nil) ? nil : powers.reduce(0) { $0 + ($1 ?? 0) }
         let capacity = capacities.map { $0.reduce(0, +) }
         let socIds = list.compactMap(\.soc)
+        let charged = list.compactMap(\.charged), discharged = list.compactMap(\.discharged)
         let limits = limits(registries, soc: socIds, power: everyPower, entity: { entities[$0] })
         let mode = mode(registries, soc: socIds, power: everyPower, entities)
         var d = Detail(now: Now(soc: soc, state: nil), power: power, capacity: capacity, chargeLimit: limits.full,
-                       reserve: limits.reserve, modeKey: mode?.key, modeRaw: mode?.raw, socIds: socIds, capacities: capacities)
+                       reserve: limits.reserve, modeKey: mode?.key, modeRaw: mode?.raw, socIds: socIds, capacities: capacities,
+                       chargedIds: charged.count == list.count ? charged : [], dischargedIds: discharged.count == list.count ? discharged : [])
         guard let soc else { return d }
         let st = status(soc, power, capacity: capacity, now: date, full: limits.full, reserve: limits.reserve)
         d.now.state = power != nil || st.state == .full || st.state == .reserve ? st.state : nil
