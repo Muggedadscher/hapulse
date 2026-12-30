@@ -93,6 +93,14 @@ async function main(): Promise<void> {
   await watch.start(ha);
 }
 
+// Nothing should get here. If it does, start again (systemd), but say what it was: Home Assistant's refusals are plain
+// objects, of which Node's own message only says "#<Object>".
+process.on('unhandledRejection', (e: unknown) => {
+  const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown };
+  process.stderr.write(`unhandled rejection: ${(e as Error)?.stack ?? `${String(code ?? e)} ${String(message ?? '')}`}\n`);
+  process.exit(1);
+});
+
 main().catch((e: unknown) => {
   process.stderr.write(`${(e as Error)?.stack ?? e}\n`);
   process.exit(1);
