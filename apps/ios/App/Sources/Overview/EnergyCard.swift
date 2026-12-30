@@ -425,37 +425,62 @@ private struct EnergyBatteryLine: View {
     }
 
     private func line(_ now: EnergyBattery.Now) -> some View {
-        let l = model.localizer
-        return HStack(spacing: 10) {
-                ZStack {
-                    Circle().stroke(.glas(.fill), lineWidth: 3)
-                    Circle().trim(from: 0, to: max(0, min(100, now.soc ?? 0)) / 100)
-                        .stroke(.glas(.chartBattery), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .hpAnimation(HPMotion.smooth, value: now.soc)
+        // one line with the charge on the right; where it does not fit (large text), name and charge stand one under the other
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                ring(now)
+                name.fixedSize()
+                Spacer(minLength: 0)
+                value(now).fixedSize()
+            }
+            HStack(spacing: 10) {
+                ring(now)
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                    value(now)
                 }
-                .padding(1.5)
-                .frame(width: 20, height: 20)
-                .accessibilityHidden(true)
-                Text(l.t("energy.battery.title")).foregroundStyle(.glas(.label))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let soc = now.soc {
-                    let state = now.state
-                    (Text(verbatim: l.number(soc, maxDecimals: 0) + "\u{00A0}%").fontWeight(.semibold).foregroundStyle(.glas(.label))
-                     + Text(verbatim: state == nil ? "" : " · ").foregroundStyle(.glas(.label2))
-                     + Text(state.map { l.t("energy.battery.\($0.rawValue)") } ?? "")
-                        .fontWeight(state == .charging || state == .full || state == .reserve ? .semibold : .regular)
-                        .foregroundStyle(.glas(state == .reserve ? .warnInk : state == .charging || state == .full ? .greenInk : .label2)))
-                        .monospacedDigit()
-                        .hpCounting(l.number(soc, maxDecimals: 0))
-                } else {
-                    Text(l.t("energy.battery.unavailable")).foregroundStyle(.glas(.label2))
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 8)
         }
         .hpText(.subhead)
         .frame(minHeight: 48)
         .contentShape(Rectangle())
         .overlay(alignment: .top) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
         .accessibilityElement(children: .combine)
+    }
+
+    private func ring(_ now: EnergyBattery.Now) -> some View {
+        ZStack {
+            Circle().stroke(.glas(.fill), lineWidth: 3)
+            Circle().trim(from: 0, to: max(0, min(100, now.soc ?? 0)) / 100)
+                .stroke(.glas(.chartBattery), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .hpAnimation(HPMotion.smooth, value: now.soc)
+        }
+        .padding(1.5)
+        .frame(width: 20, height: 20)
+        .accessibilityHidden(true)
+    }
+
+    private var name: some View {
+        Text(model.localizer.t("energy.battery.title")).foregroundStyle(.glas(.label))
+    }
+
+    @ViewBuilder
+    private func value(_ now: EnergyBattery.Now) -> some View {
+        let l = model.localizer
+        if let soc = now.soc {
+            let state = now.state
+            (Text(verbatim: l.number(soc, maxDecimals: 0) + "\u{00A0}%").fontWeight(.semibold).foregroundStyle(.glas(.label))
+             + Text(verbatim: state == nil ? "" : " · ").foregroundStyle(.glas(.label2))
+             + Text(state.map { l.t("energy.battery.\($0.rawValue)") } ?? "")
+                .fontWeight(state == .charging || state == .full || state == .reserve ? .semibold : .regular)
+                .foregroundStyle(.glas(state == .reserve ? .warnInk : state == .charging || state == .full ? .greenInk : .label2)))
+                .monospacedDigit()
+                .hpCounting(l.number(soc, maxDecimals: 0))
+        } else {
+            Text(l.t("energy.battery.unavailable")).foregroundStyle(.glas(.label2))
+        }
     }
 }

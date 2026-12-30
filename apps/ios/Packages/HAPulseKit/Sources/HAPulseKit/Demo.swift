@@ -280,10 +280,15 @@ public struct DemoHome: Sendable {
     /// The same home with these entities without a connection, for screenshots and UI tests (`-hp-unavailable`): the
     /// web's demo has none. Unknown ids do nothing.
     public func unavailable(_ ids: [String]) -> DemoHome {
+        states(Dictionary(ids.map { ($0, "unavailable") }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    /// The same home with these states, for screenshots and UI tests (`-hp-states`). Unknown ids do nothing.
+    public func states(_ states: [String: String]) -> DemoHome {
         var home = self
-        for id in ids {
+        for (id, state) in states {
             guard var o = home.entities[id]?.object else { continue }
-            o["state"] = "unavailable"
+            o["state"] = .string(state)
             home.entities[id] = .object(o)
         }
         return home
