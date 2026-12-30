@@ -6,6 +6,7 @@
 #   scripts/inapp-trial.sh probe            read, touch and photograph the app once
 #   scripts/inapp-trial.sh inapp [a,b|all]  the tests inside the app
 #   scripts/inapp-trial.sh xcui  [a,b|all]  the same tests from outside, to compare
+#   HP_QUICK=test|all ... xcui              from outside, scenes follow without a new process (UITests/QuickStart.swift)
 #   HP_SPEED=10 ... inapp                   animations ten times as fast, only to measure what they cost
 #   OPT=1 ... build, then OPT=1 ... inapp   compiled with optimisation, in build/dd-inapp-o
 #   SIM="iPad Pro 13-inch (M5)" ...         another simulator (default iPhone 17 Pro)
@@ -47,7 +48,7 @@ run() { # scheme, target, folder
   rm -rf "$OUT/$3.xcresult"
   local args=()
   [ "$1" = HAPulseProbe ] || args=($(picked "$2"))
-  TEST_RUNNER_HP_SPEED="${HP_SPEED:-1}" TEST_RUNNER_SCREENSHOT_DIR="$OUT/$3" caffeinate -i xcodebuild test-without-building "${BASE[@]}" -scheme "$1" \
+  TEST_RUNNER_HP_QUICK="${HP_QUICK:-}" TEST_RUNNER_HP_SPEED="${HP_SPEED:-1}" TEST_RUNNER_SCREENSHOT_DIR="$OUT/$3" caffeinate -i xcodebuild test-without-building "${BASE[@]}" -scheme "$1" \
     "${args[@]}" -resultBundlePath "$OUT/$3.xcresult" > "$OUT/$3.log" 2>&1 &
   local job=$!
   # stops only this run when the disk gets tight
@@ -60,6 +61,7 @@ run() { # scheme, target, folder
   wait $job
   local rc=$?
   grep -E "^Test Case .*(passed|failed)|error:|encountered an error|^COST" "$OUT/$3.log" | cut -c1-600
+  [ -n "${HP_QUICK:-}" ] && echo "starts without a new process: $(grep -c '^QUICKSTART$' "$OUT/$3.log"), no answer: $(grep -c 'QUICKSTART no answer' "$OUT/$3.log")"
   echo "$3: exit $rc, $(( $(date +%s) - t0 )) s"
   return $rc
 }

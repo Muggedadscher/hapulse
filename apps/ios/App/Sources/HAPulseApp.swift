@@ -16,7 +16,10 @@ struct HAPulseApp: App {
                 // a tap on a card of the Lock Screen
                 .onOpenURL { PushCenter.shared.opened($0) }
                 #if DEBUG
-                .onAppear { TestRestart.replace = { start = AppStart() } }
+                .onAppear {
+                    TestRestart.replace = { start = AppStart() }
+                    TestRestart.listen()
+                }
                 #endif
         }
         .commands { PageCommands(localizer: start.model.localizer) }
