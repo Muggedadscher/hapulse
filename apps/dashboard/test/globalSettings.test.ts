@@ -108,7 +108,7 @@ describe('scope table', () => {
       'mobileHiddenEnergySections', 'scryptedUrl', 'poolChipMigrated', 'wasteSectionMigrated', 'nvrSectionMigrated', 'navOrderV2Migrated',
       'nvrCameraRooms', 'garageChipMigrated', 'locksChipMigrated',
       'uiStyle', 'glassStrength', 'reduceTransparency', // Glas: the admin sets the style for everybody (E1/E2)
-      'hintsSectionMigrated', 'tallSections', // Etappe 4: home hints placed once; the card sizes have no effect since F148
+      'hintsSectionMigrated', 'nvrOnTopMigrated', 'tallSections', // Etappe 4: home hints placed once; the card sizes have no effect since F148
       'roomTemperatureSource', // the room's temperature source, chosen by the admin for everybody
       'doorbells', // the doorbells, set up by the admin for everybody
       'doorContacts', // the front door's contact, chosen by the admin for everybody
@@ -657,6 +657,19 @@ describe('locks chip migration', () => {
 });
 
 // [fork] Home hints section (Glas Etappe 4, K76): placed first once, a later move is kept
+describe('cameras below the hints', () => {
+  it('moves the card once, keeps a later move and an order without it', async () => {
+    const { migrateNvrOnTop } = await import('../src/stores/settingsStore');
+    const run = (homeSectionOrder: string[], nvrOnTopMigrated = false) =>
+      migrateNvrOnTop({ ...INITIAL.customization, homeSectionOrder, nvrOnTopMigrated }).homeSectionOrder;
+    expect(run(['hints', 'hero', 'energy', 'nvr', 'rooms'])).toEqual(['hints', 'nvr', 'hero', 'energy', 'rooms']);
+    expect(run(['energy', 'nvr'])).toEqual(['nvr', 'energy']);
+    expect(run([])).toEqual([]);
+    expect(run(['energy'])).toEqual(['energy']);
+    expect(run(['energy', 'nvr'], true)).toEqual(['energy', 'nvr']);
+  });
+});
+
 describe('hints section migration', () => {
   const OLD_ORDER = ['scenes', 'hero', 'energy', 'devices', 'security', 'rooms'];
   function oldDoc(homeSectionOrder: string[]) {

@@ -823,7 +823,10 @@ public final class HomeSession {
     /// the one shown, and with global management again the one just read from Home Assistant.
     private func saveAdmin(_ change: @escaping @Sendable (JSONObject) -> JSONObject) -> Bool {
         editShared { s in
-            s = SettingsRules.mergeGlobal(s, ["customization": .object(change(s["customization"]?.object ?? [:]))])
+            var patch = change(s["customization"]?.object ?? [:])
+            // a new order of the overview is not migrated again when it is read
+            if patch["homeSectionOrder"] != nil { patch.merge(SettingsRules.homeMarks) { $1 } }
+            s = SettingsRules.mergeGlobal(s, ["customization": .object(patch)])
         }
         return true
     }

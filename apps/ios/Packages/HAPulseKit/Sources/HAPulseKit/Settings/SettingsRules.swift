@@ -120,6 +120,19 @@ public enum SettingsRules {
         return out
     }
 
+    /// The cameras right below the hints, once (`migrateNvrOnTop`).
+    static func migrateNvrOnTop(_ c: JSONObject) -> JSONObject {
+        if marker(c, "nvrOnTopMigrated") { return c }
+        var out = c
+        if case .array(var order)? = c["homeSectionOrder"], order.contains("nvr") {
+            order.removeAll { $0 == "nvr" }
+            order.insert("nvr", at: order.firstIndex(of: "hints").map { $0 + 1 } ?? 0)
+            out["homeSectionOrder"] = .array(order)
+        }
+        out["nvrOnTopMigrated"] = true
+        return out
+    }
+
     /// The chips added since the first list ("pool", "garage", "locks").
     static func migrateChips(_ c: JSONObject) -> JSONObject {
         var x = addChip(c, "pool", marker: "poolChipMigrated")
@@ -130,6 +143,8 @@ public enum SettingsRules {
     /// What says that `migrateChips` and `migrateNavOrderV2` are done: written along with a changed `homeChips` or `navOrder`,
     /// so the next reading does not migrate the new list again.
     static let chipMarks: JSONObject = ["poolChipMigrated": true, "garageChipMigrated": true, "locksChipMigrated": true]
+    /// The same for `homeSectionOrder`, written along with every order the app saves (`PageLayout.isValid`).
+    static let homeMarks: JSONObject = ["hintsSectionMigrated": true, "nvrOnTopMigrated": true]
     static let navMarks: JSONObject = ["navOrderV2Migrated": true]
 
     static func migrateNavOrderV2(_ c: JSONObject) -> JSONObject {
@@ -148,7 +163,7 @@ public enum SettingsRules {
         var x = migrateChips(c)
         x = insertSection(x, "waste", after: ["security"], marker: "wasteSectionMigrated")
         x = insertSection(x, "nvr", after: ["waste", "security"], marker: "nvrSectionMigrated")
-        x = migrateHintsSection(x)
+        x = migrateNvrOnTop(migrateHintsSection(x))
         if urlToken { x = SettingsSecrets.migrateUrlToken(x) }
         return migrateNavOrderV2(x)
     }
@@ -195,7 +210,10 @@ public enum SettingsRules {
             fill("garageChipMigrated", false)
             fill("locksChipMigrated", false)
         }
-        if incoming["homeSectionOrder"] != nil { fill("hintsSectionMigrated", false) }
+        if incoming["homeSectionOrder"] != nil {
+            fill("hintsSectionMigrated", false)
+            fill("nvrOnTopMigrated", false)
+        }
         for k in ["uiStyle", "glassStrength", "reduceTransparency"] { fill(k, tables.customization[k] ?? .null) }
         var out: JSONObject = [:]
         out["theme"] = migrateTheme(payload["theme"]).map { .string($0.theme) } ?? cur["theme"]

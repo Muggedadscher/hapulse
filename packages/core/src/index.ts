@@ -730,6 +730,7 @@ export {
   migrateLocksChip,
   migrateWasteSection,
   migrateHintsSection,
+  migrateNvrOnTop,
   migrateNvrSection,
   NAV_ORDER_V2_HEAD,
   migrateNavOrderV2,

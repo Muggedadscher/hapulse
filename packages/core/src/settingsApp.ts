@@ -96,6 +96,7 @@ export const APP_CUSTOMIZATION: Record<keyof CustomizationSettings, AppUse> = {
   wasteSectionMigrated: 'migration',
   nvrSectionMigrated: 'migration',
   hintsSectionMigrated: 'migration',
+  nvrOnTopMigrated: 'migration',
   tallSections: SIZE_FIXED,
   navOrderV2Migrated: 'migration',
   nvrCameraRooms: 'read',

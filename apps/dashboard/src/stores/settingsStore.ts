@@ -27,7 +27,7 @@ import {
 } from '@hapulse/core';
 import type { CustomizationSettings, GlobalSettingsPayload, SharedSecrets, UserSettingsPayload } from '@hapulse/core';
 export type { CustomizationSettings } from '@hapulse/core';
-export { migrateGarageChip, migrateLocksChip, migrateHintsSection } from '@hapulse/core';
+export { migrateGarageChip, migrateLocksChip, migrateHintsSection, migrateNvrOnTop } from '@hapulse/core';
 
 interface SettingsState {
   /** Color identity (aurora/sunset/ocean/forest). */

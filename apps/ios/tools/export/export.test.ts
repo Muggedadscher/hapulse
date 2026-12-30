@@ -2854,13 +2854,15 @@ describe('iOS export', () => {
     };
     const synced = { ...D, scryptedUrl: 'https://nvr.example.com', scryptedToken: 'tok-device', maServerUrl: 'http://ma.local:8095', maToken: 'ma-device' };
     const migrated = { ...D, poolChipMigrated: true, garageChipMigrated: true, locksChipMigrated: true, wasteSectionMigrated: true,
-      nvrSectionMigrated: true, hintsSectionMigrated: true, navOrderV2Migrated: true };
+      nvrSectionMigrated: true, hintsSectionMigrated: true, nvrOnTopMigrated: true, navOrderV2Migrated: true };
 
     const hydrate = [
       undefined,
       {},
       { homeChips: OLD_CHIPS, homeSectionOrder: OLD_ORDER, navOrder: ['energy', 'pool', 'overview', 'music'] },
       { homeChips: [], homeSectionOrder: [], navOrder: [] },
+      { homeSectionOrder: ['scenes', 'hints', 'energy', 'nvr', 'rooms'] },
+      { homeSectionOrder: ['scenes', 'nvr', 'hints'], nvrOnTopMigrated: true },
       { scryptedUrl: 'https://nvr.example.com/endpoint/x/public/?token=abc&x=1', scryptedToken: '' },
       { ...migrated, homeChips: ['people'], homeSectionOrder: ['rooms'] },
       { favorites: ['light.a'], uiStyle: 'glas', unknownKey: 5 },
