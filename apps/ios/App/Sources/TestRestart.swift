@@ -37,9 +37,14 @@ enum TestRestart {
             MainActor.assumeIsolated {
                 guard let data = try? Data(contentsOf: file), let next = try? JSONDecoder().decode([String].self, from: data),
                       let id = next.first else { return }
+                let before = presented()
                 start([args[0]] + next.dropFirst())
                 Task {
-                    try? await Task.sleep(for: .milliseconds(100))
+                    // SwiftUI takes the sheets of the old start away only later: until then a test would find the old scene
+                    // in them and be content with it. If one stays there is no answer, and the test starts the app for real.
+                    let end = Date().addingTimeInterval(4)
+                    repeat { try? await Task.sleep(for: .milliseconds(50)) } while before.contains { $0.viewIfLoaded?.window != nil } && Date() < end
+                    guard !before.contains(where: { $0.viewIfLoaded?.window != nil }) else { return }
                     try? id.write(to: file.appendingPathExtension("done"), atomically: true, encoding: .utf8)
                 }
             }
@@ -47,5 +52,17 @@ enum TestRestart {
         token = made
     }
     private static var token: Int32?
+
+    /// Everything that lies over the windows' own pages: sheets, alerts, menus.
+    private static func presented() -> [UIViewController] {
+        var all: [UIViewController] = []
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                var next = window.rootViewController?.presentedViewController
+                while let controller = next { all.append(controller); next = controller.presentedViewController }
+            }
+        }
+        return all
+    }
 }
 #endif

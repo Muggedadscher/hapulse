@@ -70,6 +70,7 @@ enum QuickStart {
         let end = Date().addingTimeInterval(5)
         while Date() < end {
             if (try? String(contentsOf: done, encoding: .utf8)) == id {
+                rest()
                 print("QUICKSTART")
                 return true
             }
@@ -78,6 +79,20 @@ enum QuickStart {
         print("QUICKSTART no answer, real start")
         ready = false
         return false
+    }
+
+    /// A real start returns once the app is idle; so does this: the screen looks the same for half a second (as `settle`
+    /// in ScreenshotTests), else a picture shows cards still loading and charts half drawn.
+    private static func rest(_ limit: TimeInterval = 5) {
+        func look() -> Data? { XCUIScreen.main.screenshot().image.cgImage?.dataProvider?.data as Data? }
+        let end = Date().addingTimeInterval(limit)
+        var last = look(), still = 0
+        while still < 2, Date() < end {
+            Thread.sleep(forTimeInterval: 0.25)
+            let now = look()
+            still = now == last ? still + 1 : 0
+            last = now
+        }
     }
 
     private static var watching = false
