@@ -341,7 +341,7 @@ export function EnergyBatteryWindow({ open, battery, onClose }: EnergyBatteryWin
       </section>
 
       {/* [fork] what the battery did: the charge over 24 hours or 7 days and its phases (16.12.2026) */}
-      <BatteryHistorySection ids={battery.ids.soc} capacities={battery.ids.capacities} nowSoc={soc} reserve={battery.details.reserve} chargeLimit={battery.details.chargeLimit} />
+      <BatteryHistorySection ids={battery.ids} nowSoc={soc} reserve={battery.details.reserve} chargeLimit={battery.details.chargeLimit} />
 
       {mode && (
         <>

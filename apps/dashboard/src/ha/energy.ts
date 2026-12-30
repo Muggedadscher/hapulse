@@ -7,7 +7,9 @@
  */
 
 import {
+  DEMO_BATTERY_KWH,
   DEMO_ENERGY_PREFS,
+  demoBatteryStatistics,
   demoEnergyStatistics,
 } from '@hapulse/core';
 import type {
@@ -16,6 +18,7 @@ import type {
   StatisticsPeriod,
 } from '@hapulse/core';
 import { useConnectionStore, getLiveConnection } from '../stores/connectionStore';
+import { useEntityStore } from '../stores/entityStore';
 import { demoEnergyPrefs, demoEnergyWait } from './demoEnergy'; // [fork] lab checks: energy off, a held load
 
 /** Fetch the Energy dashboard preferences (demo or live). */
@@ -40,6 +43,19 @@ export async function getStatistics(
   }
   const conn = getLiveConnection();
   return conn ? conn.fetchStatistics(statisticIds, period, start, end) : {};
+}
+
+/**
+ * [fork] The batteries' energy counters per 5 minutes (kWh, ms; Home Assistant keeps these rows as long as its states):
+ * what tells a corrected charge from a real one in the battery's history.
+ */
+export async function getBatteryStatistics(ids: string[], start: number, end: number): Promise<StatisticsMap> {
+  if (useConnectionStore.getState().demo) {
+    const soc = parseFloat(useEntityStore.getState().entities['sensor.demo_battery_soc']?.state ?? '');
+    return demoBatteryStatistics(ids, start, end, Date.now(), Number.isNaN(soc) ? 71 : soc, DEMO_BATTERY_KWH);
+  }
+  const conn = getLiveConnection();
+  return conn ? conn.fetchStatistics(ids, '5minute', new Date(start).toISOString(), new Date(end).toISOString(), ['change']) : {};
 }
 
 /** Fetch the configured currency (demo returns EUR). */

@@ -188,7 +188,8 @@ export class HAConnection {
     statisticIds: string[],
     period: StatisticsPeriod,
     start: string,
-    end?: string
+    end?: string,
+    types: ('change' | 'sum' | 'state')[] = ['change', 'sum', 'state'] // [fork] only what is used of many rows
   ): Promise<StatisticsMap> {
     if (statisticIds.length === 0) return {};
     return this.#conn.sendMessagePromise<StatisticsMap>({
@@ -197,7 +198,7 @@ export class HAConnection {
       ...(end != null ? { end_time: end } : {}),
       statistic_ids: statisticIds,
       period,
-      types: ['change', 'sum', 'state'],
+      types,
       // [fork] energy always in kWh, as Home Assistant's own energy dashboard asks for it: without this, a meter that
       // records Wh came back in Wh and every card showed it 1000 times too large (prices are per kWh, too)
       units: { energy: 'kWh' },

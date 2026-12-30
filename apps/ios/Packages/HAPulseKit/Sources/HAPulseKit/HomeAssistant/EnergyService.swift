@@ -20,6 +20,17 @@ extension HomeSession {
             "period": .string(bucket), "types": .array([.string("change")]), "units": .object(["energy": "kWh"]),
         ]))
     }
+
+    /// The same per 5 minutes (Home Assistant keeps these as long as its states), as answered: a missing `change` must not
+    /// read as zero.
+    func shortStatistics(_ ids: [String], _ span: Range<Int64>) async throws -> JSONValue {
+        func iso(_ ms: Int64) -> JSONValue { .string(ISO8601.string(Date(timeIntervalSince1970: Double(ms) / 1000))) }
+        return try await client.command([
+            "type": "recorder/statistics_during_period", "start_time": iso(span.lowerBound), "end_time": iso(span.upperBound),
+            "statistic_ids": .array(ids.map(JSONValue.string)), "period": "5minute", "types": .array([.string("change")]),
+            "units": .object(["energy": "kWh"]),
+        ])
+    }
 }
 
 /// The data of the overview's energy card (web `useEnergyWindow`). One period at a time, kept until Home Assistant has

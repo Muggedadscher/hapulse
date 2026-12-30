@@ -212,7 +212,10 @@ import {
   simplifyLine,
   demoBatterySoc,
   batteryPhases,
+  batteryJumpSpan,
+  batteryEnergy,
   demoBatteryDays,
+  demoBatteryStatistics,
   computeEnergyDashboard,
   energyStatisticIds,
   gasDisplayUnit,
@@ -2903,6 +2906,59 @@ console.log('\n── energy origins, power, battery ──');
       assertEqual(demo[demo.length - 1].v, 35, 'demo battery days: ends at the battery now');
       assert(batteryPhases(demo, now).filter((p) => p.kind === 'discharge').length >= 7, 'demo battery days: a discharge every day');
     }
+    // a jump of the charge that the energy counters do not explain: the household's 28.–30.12.2026 (minutes from 00:00 on
+    // the 28th, German time; 88 to 96 % in 7 minutes on the 29th, a real discharge on the 30th)
+    {
+      const m = (day, h, min) => (((day - 28) * 24 + h) * 60 + min) * 60_000;
+      const S = 300_000;
+      const soc = [[m(28, 0, 0), 87], [m(28, 13, 12), 88], [m(29, 6, 36), 87], [m(29, 10, 54), 88], [m(29, 11, 36) + 28_000, 90], [m(29, 11, 36) + 49_000, 91], [m(29, 11, 37) + 50_000, 92],
+        [m(29, 11, 38) + 27_000, 93], [m(29, 11, 39) + 20_000, 94], [m(29, 11, 40) + 13_000, 95], [m(29, 11, 43) + 6_000, 96],
+        ...Array.from({ length: 33 }, (_, i) => [m(30, 5, 41) + i * 564_000, 95 - i])].map(([t, v]) => ({ t, v }));
+      const now = m(30, 10, 45);
+      const row = (t0, values) => values.map((change, i) => ({ start: t0 + i * S, end: t0 + (i + 1) * S, change }));
+      // charged 29.12. from 11:20 and discharged 30.12. from 5:00, kWh per 5 minutes as Home Assistant kept them
+      const stats = {
+        in: [...row(m(29, 11, 20), [0.001, 0.003, 0.006, 0.01, 0.011, 0.008, 0.007, 0.004]), ...row(m(30, 5, 0), Array(69).fill(0))],
+        out: [...row(m(29, 11, 20), Array(8).fill(0)), ...row(m(30, 5, 0), [0, 0, 0, 0, 0, 0, 0, 0.005, ...Array(61).fill(0.0247)])],
+      };
+      const ids = { charged: ['in'], discharged: ['out'] };
+      const text = (list) => list.filter((p) => p.kind !== 'rest').map((p) => `${p.kind}:${p.fromSoc}-${p.toSoc}`).join(' ');
+      // read a point a minute, as the window does
+      const series = combinedSocSeries([soc], [5.12], soc[0].t, now, 60_000);
+      const energy = batteryEnergy(stats, ids, [5.12]);
+      assertEqual(text(batteryPhases(series, now)), 'charge:87-96 discharge:96-63', 'battery correction: without the counters a jump reads as charging');
+      const ph = batteryPhases(series, now, { energy });
+      assertEqual(text(ph), 'charge:87-88 correct:88-96 discharge:96-63', 'battery correction: 0.035 kWh counted where 8 points are 0.41 kWh; the real discharge stays one');
+      const jump = ph.find((p) => p.kind === 'correct');
+      assertEqual([jump.from, jump.to].join(), [m(29, 11, 37), m(29, 11, 44)].join(), 'battery correction: from the first to the last step of the jump');
+      const span = batteryJumpSpan(series);
+      assert(span.start <= m(29, 11, 30) && span.end >= m(29, 11, 50), 'battery correction: the time to ask for holds the jump and a slot on either side');
+      assertEqual(batteryJumpSpan(series.filter((p) => p.t < m(29, 11, 36))), null, 'battery correction: no quick move, nothing to ask for');
+      const gap = batteryEnergy({ ...stats, in: stats.in.filter((r) => r.start !== m(29, 11, 45)) }, ids, [5.12]);
+      assertEqual(text(batteryPhases(series, now, { energy: gap })), 'charge:87-96 discharge:96-63', 'battery correction: a missing value next to the jump = no claim');
+      assertEqual(text(batteryPhases(series, now, { energy: batteryEnergy({ ...stats, in: stats.in.map((r) => ({ ...r, change: null })) }, ids, [5.12]) })),
+        'charge:87-96 discharge:96-63', 'battery correction: a value that is null is a missing one, not zero');
+      assertEqual(batteryEnergy(stats, ids, null), null, 'battery correction: no capacity, no check');
+      assertEqual(batteryEnergy(stats, { charged: [], discharged: ['out'] }, [5.12]), null, 'battery correction: no counter, no check');
+      assertEqual(batteryEnergy({ a: row(0, [1, 2]), b: row(0, [3]) }, { charged: ['a', 'b'], discharged: ['a'] }, [5, 5]).charged.size, 1, 'battery correction: several batteries need a value each');
+      // downwards, and in the middle of a charging: before and after it stay charging
+      const zero = (from, to, inn, out) => batteryEnergy({ in: row(from, Array((to - from) / S).fill(inn)), out: row(from, Array((to - from) / S).fill(out)) }, ids, [5]);
+      const steps = (list) => list.map(([min, v]) => ({ t: min * 60_000, v }));
+      assertEqual(text(batteryPhases(steps([[0, 80], [100, 74], [102, 70]]), 120 * 60_000, { energy: zero(0, 180 * 60_000, 0, 0) })), 'correct:80-70', 'battery correction: a jump down');
+      const mid = steps([[0, 50], [30, 51], [60, 52], [75, 53], [91, 58], [92, 62], [120, 63], [150, 64], [180, 65]]);
+      assertEqual(text(batteryPhases(mid, 190 * 60_000, { energy: zero(0, 240 * 60_000, 0.009, 0) })), 'charge:50-53 correct:53-62 charge:62-65', 'battery correction: within a charging');
+      // it never lasts: known only once it is over
+      assertEqual(batteryPhases(mid.slice(0, 6), 105 * 60_000, { energy: zero(0, 240 * 60_000, 0.009, 0) }).at(-1).to, 92 * 60_000, 'battery correction: ended, also when it is the newest');
+      // the demo: yesterday's jump is found at any time of the day, nothing else
+      for (const h of [1, 9.7, 13.5, 23.9]) {
+        const at = new Date(2026, 11, 16).getTime() + h * 3_600_000;
+        const days = combinedSocSeries([demoBatteryDays(at - 8 * 86_400_000, at, 71)], [5.12], at - 8 * 86_400_000, at, 60_000);
+        const s = batteryJumpSpan(days);
+        const e = batteryEnergy(demoBatteryStatistics(['x_in', 'x_out'], s.start, s.end, at, 71, 5.12), { charged: ['x_in'], discharged: ['x_out'] }, [5.12]);
+        const found = batteryPhases(days, at, { energy: e }).filter((p) => p.kind === 'correct');
+        assertEqual(found.map((p) => `${p.toSoc}:${new Date(p.to).getDate()}`).join(), `91:15`, `demo battery days: yesterday's correction (at ${h} h)`);
+      }
+    }
     // the drawn line: whole-percent steps of a steady charge go, corners and the ends stay
     const steps = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3].map((v, i) => ({ t: i, v }));
     assertEqual(simplifyLine(steps, 1.5).map((p) => p.t).join(), '0,9', 'simplified line: steps within the tolerance become one straight line');
@@ -2917,7 +2973,7 @@ console.log('\n── energy origins, power, battery ──');
       { type: 'battery', stat_energy_from: 'c', stat_energy_to: 'd', stat_soc: 'sensor.soc2' },
       { type: 'battery', stat_energy_from: 'e', stat_energy_to: 'f' },
     ], device_consumption: [] });
-    assertEqual(JSON.stringify(ids), JSON.stringify({ soc: ['sensor.soc1', 'sensor.soc2'], power: [], capacities: null }),
+    assertEqual(JSON.stringify(ids), JSON.stringify({ soc: ['sensor.soc1', 'sensor.soc2'], power: [], capacities: null, charged: ['b', 'd'], discharged: ['a', 'c'] }),
       'battery ids: only batteries with a charge sensor; power and capacity only when every one has them');
     assertEqual(energyBatteryIds({ energy_sources: [{ type: 'battery', stat_energy_from: 'a', stat_energy_to: 'b' }], device_consumption: [] }), null,
       'battery ids: no charge sensor → no battery card');

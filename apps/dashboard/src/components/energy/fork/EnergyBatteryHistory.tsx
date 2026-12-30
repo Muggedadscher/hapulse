@@ -2,7 +2,8 @@
  * [fork] The battery's history in its window (Papa, 16.12.2026: "Kann man den Zeitpunkt sehen, zu welcher Zeit sich die
  * Batterie entladen hat?"): the charge over the last 24 hours or 7 days, and under it what the battery did, newest first
  * ("Discharged from 95 to 30 % · Yesterday 11:01 – 23:12", "Reserve reached"). The phases come from core
- * batteryPhases; they are found over 8 days, so a phase that began before the shown span keeps its real start.
+ * batteryPhases; they are found over 8 days, so a phase that began before the shown span keeps its real start. A jump of
+ * the charge that the battery's energy counters do not explain is "Corrected from … to …", with a note under the list.
  *
  * Home Assistant keeps the state history 10 days by default; the readings are loaded only while the window is open,
  * once and then every 5 minutes. Several batteries count as one, as on the card (core combinedSocSeries). The look in
@@ -10,10 +11,11 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
-import { batteryPhases, combinedSocSeries, formatNumber } from '@hapulse/core';
-import type { BatteryPhase } from '@hapulse/core';
+import { ArrowDownRight, ArrowUpRight, Gauge, Minus } from 'lucide-react';
+import { batteryEnergy, batteryJumpSpan, batteryPhases, combinedSocSeries, formatNumber } from '@hapulse/core';
+import type { BatteryEnergy, BatteryPhase, EnergyBatteryIds } from '@hapulse/core';
 import { useConnectionStore } from '../../../stores/connectionStore';
+import { getBatteryStatistics } from '../../../ha/energy';
 import { getHistory } from '../../../ha/history';
 import { useLocale, useT } from '../../../i18n/useT';
 import type { TKey } from '../../../i18n/useT';
@@ -32,23 +34,48 @@ export type BatteryHistorySpan = 'day' | 'week';
 
 type Point = { t: number; v: number };
 
-/** The readings of the last 8 days, combined; null until loaded, 'error' when Home Assistant gave none. */
-function useSocHistory(ids: string[], capacities: number[] | null): { points: Point[] | null; failed: boolean; at: number } {
+interface SocHistory {
+  /** null until loaded */
+  points: Point[] | null;
+  /** what the counters measured around the quick moves of `points`; null without such moves or without counters */
+  energy: BatteryEnergy | null;
+  failed: boolean;
+  at: number;
+}
+
+async function loadHistory({ soc, capacities, charged, discharged }: EnergyBatteryIds, now: number, before: BatteryEnergy | null) {
+  const raw: Point[][] = await Promise.all(soc.map((id) => getHistory(id, now - LOAD_DAYS * DAY, now)));
+  const first = Math.min(...raw.map((r) => r[0]?.t ?? Infinity));
+  const points = Number.isFinite(first) ? combinedSocSeries(raw, capacities, first, now, PHASE_STEP) : [];
+  const span = capacities && charged.length > 0 && discharged.length > 0 ? batteryJumpSpan(points) : null;
+  if (!span) return { points, energy: null };
+  try {
+    const stats = await getBatteryStatistics([...charged, ...discharged], span.start, span.end);
+    return { points, energy: batteryEnergy(stats, { charged, discharged }, capacities) };
+  } catch (err: unknown) {
+    // the history goes on without them; what was known stays
+    console.warn('[HAPulse] battery counters failed:', err);
+    return { points, energy: before };
+  }
+}
+
+/** The readings of the last 8 days, combined, again every 5 minutes. */
+function useSocHistory(ids: EnergyBatteryIds): SocHistory {
   const status = useConnectionStore((s) => s.status);
-  const [state, setState] = useState<{ raw: Point[][] | null; failed: boolean; at: number }>({ raw: null, failed: false, at: Date.now() });
+  const [state, setState] = useState<SocHistory>({ points: null, energy: null, failed: false, at: Date.now() });
   const [tick, setTick] = useState(0);
-  const key = ids.join(',');
+  const key = JSON.stringify([ids.soc, ids.capacities, ids.charged, ids.discharged]);
   useEffect(() => {
-    if (status !== 'connected' || ids.length === 0) return undefined;
+    if (status !== 'connected' || ids.soc.length === 0) return undefined;
     let cancelled = false;
     const now = Date.now();
-    Promise.all(ids.map((id) => getHistory(id, now - LOAD_DAYS * DAY, now))).then(
-      (raw) => {
-        if (!cancelled) setState({ raw, failed: false, at: now });
+    loadHistory(ids, now, state.energy).then(
+      (loaded) => {
+        if (!cancelled) setState({ ...loaded, failed: false, at: now });
       },
       (err: unknown) => {
         console.warn('[HAPulse] battery history failed:', err);
-        if (!cancelled) setState((s) => ({ ...s, failed: s.raw === null }));
+        if (!cancelled) setState((s) => ({ ...s, failed: s.points === null }));
       },
     );
     const timer = window.setTimeout(() => setTick((n) => n + 1), RELOAD);
@@ -59,13 +86,7 @@ function useSocHistory(ids: string[], capacities: number[] | null): { points: Po
     // the ids by value
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, key, tick]);
-  const points = useMemo(() => {
-    if (!state.raw) return null;
-    const first = Math.min(...state.raw.map((r) => r[0]?.t ?? Infinity));
-    if (!Number.isFinite(first)) return [];
-    return combinedSocSeries(state.raw, capacities, first, state.at, PHASE_STEP);
-  }, [state, capacities]);
-  return { points, failed: state.failed, at: state.at };
+  return state;
 }
 
 /** Local midnight of `ms`. */
@@ -78,17 +99,17 @@ const PHASE_KEY: Record<BatteryPhase['kind'], { done: TKey; now: TKey }> = {
   charge: { done: 'energy.battery.phaseCharged', now: 'energy.battery.phaseCharging' },
   discharge: { done: 'energy.battery.phaseDischarged', now: 'energy.battery.phaseDischarging' },
   rest: { done: 'energy.battery.phaseRested', now: 'energy.battery.phaseResting' },
+  // it never lasts (core batteryPhases)
+  correct: { done: 'energy.battery.phaseCorrected', now: 'energy.battery.phaseCorrected' },
 };
 
 export function BatteryHistorySection({
   ids,
-  capacities,
   nowSoc,
   reserve,
   chargeLimit,
 }: {
-  ids: string[];
-  capacities: number[] | null;
+  ids: EnergyBatteryIds;
   nowSoc: number | null;
   reserve: number | null;
   chargeLimit: number | null;
@@ -96,7 +117,7 @@ export function BatteryHistorySection({
   const t = useT();
   const locale = useLocale();
   const [span, setSpan] = useState<BatteryHistorySpan>('day');
-  const { points, failed, at } = useSocHistory(ids, capacities);
+  const { points, energy, failed, at } = useSocHistory(ids);
   const now = at;
   const start = span === 'day' ? now - DAY : midnight(now - 6 * DAY);
 
@@ -145,10 +166,11 @@ export function BatteryHistorySection({
 
   const phases = useMemo(() => {
     if (!points) return [];
-    return batteryPhases(points, now)
+    return batteryPhases(points, now, { energy })
       .filter((p) => p.to === null || p.to > start)
       .reverse();
-  }, [points, now, start]);
+  }, [points, energy, now, start]);
+  const fixes = phases.filter((p) => p.kind === 'correct');
 
   return (
     <>
@@ -213,6 +235,8 @@ export function BatteryHistorySection({
                           <ArrowUpRight size={17} strokeWidth={2} />
                         ) : p.kind === 'discharge' ? (
                           <ArrowDownRight size={17} strokeWidth={2} />
+                        ) : p.kind === 'correct' ? (
+                          <Gauge size={17} strokeWidth={2} />
                         ) : (
                           <Minus size={17} strokeWidth={2} />
                         )}
@@ -232,6 +256,11 @@ export function BatteryHistorySection({
           </>
         )}
       </div>
+      {fixes.length > 0 && (
+        <p className="en-bat-win__note">
+          {t(fixes.some((p) => p.toSoc < p.fromSoc) ? 'energy.battery.correctedNoteDown' : 'energy.battery.correctedNote')}
+        </p>
+      )}
     </>
   );
 }

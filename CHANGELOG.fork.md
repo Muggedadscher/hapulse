@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F150 — 2026-12-30
+
+**Batterie: Korrekturen sind kein Laden** · _Battery: corrections are no charging_
+
+### Geändert / Changed
+
+- Springt der Ladestand, ohne dass so viel Energie geflossen ist, steht im Verlauf der Batterie „Korrigiert von … auf …“ statt „Geladen“ oder „Entladen“, mit einer kurzen Erklärung darunter  
+  _When the charge jumps without that much energy having flowed, the battery's history says "Corrected from … to …" instead of "Charged" or "Discharged", with a short explanation below_
+
 ## F149 — 2026-12-30
 
 **Weichere Bewegungen wie in der App** · _Smoother movements, as in the app_

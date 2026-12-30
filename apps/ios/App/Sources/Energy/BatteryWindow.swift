@@ -97,7 +97,8 @@ struct BatteryWindow: View {
                             // anew for other batteries or a new connection, like the energy card's statistics
                             .task(id: HistoryRequest(ids: detail.socIds, connected: connected)) {
                                 guard connected else { return }
-                                await history.run(session, ids: detail.socIds, capacities: detail.capacities)
+                                await history.run(session, ids: detail.socIds, capacities: detail.capacities,
+                                                  charged: detail.chargedIds, discharged: detail.dischargedIds)
                             }
                         }
                     }
@@ -420,13 +421,26 @@ private struct BatteryHistoryGroup: View {
 
     var body: some View {
         let l = model.localizer
+        let now = store.at
+        let start = span == .day ? now - BatteryHistory.day : BatteryText(l).midnight(now - 6 * BatteryHistory.day)
+        let phases = Array(BatteryHistory.phases(store.points ?? [], now: now, energy: store.energy).filter { $0.to == nil || $0.to! > start }.reversed())
+        group(l, start: start, now: now, phases: phases)
+        // only while a corrected charge is among the rows
+        if let note = BatteryText(l).correctedNote(phases) {
+            Text(note).hpText(.footnote).foregroundStyle(.glas(.label2))
+                .padding(.horizontal, 16).padding(.top, 7)
+                .accessibilityIdentifier("hp.battery.correctedNote")
+        }
+    }
+
+    private func group(_ l: Localizer, start: Int64, now: Int64, phases: [BatteryHistory.Phase]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HPSegment([HPSegmentOption(BatteryWindow.Span.day, title: l.t("energy.battery.history24h")),
                        HPSegmentOption(BatteryWindow.Span.week, title: l.t("energy.battery.history7d"))],
                       selection: $span, label: l.t("energy.battery.historySpan"))
                 .accessibilityIdentifier("hp.battery.span")
                 .padding(.bottom, 12)
-            content(l)
+            content(l, start: start, now: now, phases: phases)
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
@@ -435,10 +449,8 @@ private struct BatteryHistoryGroup: View {
         .accessibilityIdentifier("hp.battery.history")
     }
 
-    @ViewBuilder private func content(_ l: Localizer) -> some View {
+    @ViewBuilder private func content(_ l: Localizer, start: Int64, now: Int64, phases: [BatteryHistory.Phase]) -> some View {
         if let points = store.points {
-            let now = store.at
-            let start = span == .day ? now - BatteryHistory.day : BatteryText(l).midnight(now - 6 * BatteryHistory.day)
             let step = span == .day ? 5 : 20
             let chart = points.enumerated().filter { $0.element.t >= start && ($0.offset % step == 0 || $0.offset == points.count - 1) }
                 .map(\.element)
@@ -449,7 +461,6 @@ private struct BatteryHistoryGroup: View {
                 SocChart(points: shown, start: start, end: now, reserve: reserve, span: span)
                     .accessibilityLabel(l.t(span == .day ? "energy.battery.historyAriaDay" : "energy.battery.historyAriaWeek"))
                     .padding(.bottom, 8)
-                let phases = Array(BatteryHistory.phases(points, now: now).filter { $0.to == nil || $0.to! > start }.reversed())
                 if !phases.isEmpty {
                     VStack(spacing: 0) {
                         ForEach(phases) { p in PhaseRow(phase: p, start: start, now: now, reserve: reserve, chargeLimit: chargeLimit) }
@@ -478,13 +489,21 @@ private struct PhaseRow: View {
     let chargeLimit: Double?
     @Environment(AppModel.self) private var model
 
+    private var icon: String {
+        switch phase.kind {
+        case .charge: "lucide.arrow-up-right"
+        case .discharge: "lucide.arrow-down-right"
+        case .rest: "lucide.minus"
+        case .correct: "lucide.gauge"
+        }
+    }
+
     var body: some View {
         let words = BatteryText(model.localizer)
         let tag = words.tag(phase, reserve: reserve, chargeLimit: chargeLimit)
         HStack(spacing: 12) {
-            HPIcon(phase.kind == .charge ? "lucide.arrow-up-right" : phase.kind == .discharge ? "lucide.arrow-down-right" : "lucide.minus",
-                   size: 17, strokeWidth: 2)
-                .foregroundStyle(.glas(phase.kind == .rest ? .label : .glyphDark))
+            HPIcon(icon, size: 17, strokeWidth: 2)
+                .foregroundStyle(.glas(phase.kind == .charge || phase.kind == .discharge ? .glyphDark : .label))
                 .hpSymbolFrame(30)
                 .background(.glas(phase.kind == .charge ? .green : phase.kind == .discharge ? .orange : .fill2),
                             in: RoundedRectangle(cornerRadius: 9, style: .continuous))

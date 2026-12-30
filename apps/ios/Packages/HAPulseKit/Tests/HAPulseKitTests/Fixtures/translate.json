@@ -31,88 +31,88 @@
   },
   {
     "locale": "en",
-    "key": "energy.now.imports",
-    "out": "Importing"
+    "key": "energy.now.grid",
+    "out": "Grid"
   },
   {
     "locale": "en",
-    "key": "entityDetail.range7d",
-    "out": "7 days"
+    "key": "entityDetail.members",
+    "out": "Grouped entities"
   },
   {
     "locale": "en",
-    "key": "glas.notifications.emptyHint",
-    "out": "New messages from Home Assistant appear here."
+    "key": "glas.nav.group.system",
+    "out": "System"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Turn off the heating plan?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Schedule unavailable"
   },
   {
     "locale": "en",
-    "key": "history.empty",
-    "out": "No history recorded for this range."
+    "key": "hints.title",
+    "out": "Notices"
   },
   {
     "locale": "en",
-    "key": "home.devices.emptyTitle",
-    "out": "No active devices"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "All your favorites are off right now."
   },
   {
     "locale": "en",
-    "key": "home.security.allClosed",
-    "out": "All closed"
+    "key": "home.section.showMobile.waste",
+    "out": "Show Waste collection on mobile"
   },
   {
     "locale": "en",
-    "key": "manage.diff.rest",
-    "out": "Other"
+    "key": "manage.diff.names",
+    "out": "Own names"
   },
   {
     "locale": "en",
-    "key": "music.state.loading",
-    "out": "Loading…"
+    "key": "music.section.showMobile.queue",
+    "out": "Show Queue on mobile"
   },
   {
     "locale": "en",
-    "key": "notify.ring.replies",
-    "out": "Replies in the notification"
+    "key": "notify.ring.on",
+    "out": "Notification"
   },
   {
     "locale": "en",
-    "key": "nvr.player.back15",
-    "out": "15 s back"
+    "key": "nvr.loading",
+    "out": "Loading NVR data …"
   },
   {
     "locale": "en",
-    "key": "onboarding.demoButton",
-    "out": "Explore the demo home"
+    "key": "onboarding.advancedToggle",
+    "out": "Advanced: connect with an access token"
   },
   {
     "locale": "en",
-    "key": "pool.target.none",
-    "out": "No target"
+    "key": "pool.target.goal",
+    "out": "Target per day"
   },
   {
     "locale": "en",
-    "key": "scenes.time.never",
-    "out": "Never"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Show Overview on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.accent.custom",
-    "out": "Custom colour"
+    "key": "settings.about.whatsNew",
+    "out": "What's new"
   },
   {
     "locale": "en",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Drag the handle to sort. The eye hides a room."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Hidden rooms do not appear anywhere in HAPulse."
   },
   {
     "locale": "en",
-    "key": "twoFactor.scanApp",
-    "out": "Scan it with the app that should show the code"
+    "key": "twoFactor.save",
+    "out": "Save in “Passwords”"
   },
   {
     "locale": "en",
@@ -1360,88 +1360,88 @@
   },
   {
     "locale": "de",
-    "key": "energy.now.imports",
-    "out": "Bezogen"
+    "key": "energy.now.grid",
+    "out": "Netz"
   },
   {
     "locale": "de",
-    "key": "entityDetail.range7d",
-    "out": "7 Tage"
+    "key": "entityDetail.members",
+    "out": "Gruppierte Entitäten"
   },
   {
     "locale": "de",
-    "key": "glas.notifications.emptyHint",
-    "out": "Neue Meldungen von Home Assistant erscheinen hier."
+    "key": "glas.nav.group.system",
+    "out": "System"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Heizplan ausschalten?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Zeitplan nicht verfügbar"
   },
   {
     "locale": "de",
-    "key": "history.empty",
-    "out": "Für diesen Zeitraum ist kein Verlauf aufgezeichnet."
+    "key": "hints.title",
+    "out": "Hinweise"
   },
   {
     "locale": "de",
-    "key": "home.devices.emptyTitle",
-    "out": "Keine aktiven Geräte"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "Alle deine Favoriten sind gerade aus."
   },
   {
     "locale": "de",
-    "key": "home.security.allClosed",
-    "out": "Alle geschlossen"
+    "key": "home.section.showMobile.waste",
+    "out": "Müllabholung auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "manage.diff.rest",
-    "out": "Weiteres"
+    "key": "manage.diff.names",
+    "out": "Eigene Namen"
   },
   {
     "locale": "de",
-    "key": "music.state.loading",
-    "out": "Lädt …"
+    "key": "music.section.showMobile.queue",
+    "out": "Warteschlange auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "notify.ring.replies",
-    "out": "Antworten in der Mitteilung"
+    "key": "notify.ring.on",
+    "out": "Mitteilung"
   },
   {
     "locale": "de",
-    "key": "nvr.player.back15",
-    "out": "15 s zurück"
+    "key": "nvr.loading",
+    "out": "NVR-Daten werden geladen …"
   },
   {
     "locale": "de",
-    "key": "onboarding.demoButton",
-    "out": "Das Demo-Zuhause erkunden"
+    "key": "onboarding.advancedToggle",
+    "out": "Erweitert: mit Zugriffstoken verbinden"
   },
   {
     "locale": "de",
-    "key": "pool.target.none",
-    "out": "Kein Ziel"
+    "key": "pool.target.goal",
+    "out": "Ziel pro Tag"
   },
   {
     "locale": "de",
-    "key": "scenes.time.never",
-    "out": "Nie"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Übersicht auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.accent.custom",
-    "out": "Eigene Farbe"
+    "key": "settings.about.whatsNew",
+    "out": "Neuerungen"
   },
   {
     "locale": "de",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Zum Sortieren am Griff ziehen. Das Auge blendet einen Raum aus."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Ausgeblendete Räume erscheinen nirgends in HAPulse."
   },
   {
     "locale": "de",
-    "key": "twoFactor.scanApp",
-    "out": "Mit der App scannen, die den Code zeigen soll"
+    "key": "twoFactor.save",
+    "out": "In „Passwörter“ sichern"
   },
   {
     "locale": "de",
@@ -2689,88 +2689,88 @@
   },
   {
     "locale": "es",
-    "key": "energy.now.imports",
-    "out": "Importando"
+    "key": "energy.now.grid",
+    "out": "Red"
   },
   {
     "locale": "es",
-    "key": "entityDetail.range7d",
-    "out": "7 días"
+    "key": "entityDetail.members",
+    "out": "Entidades agrupadas"
   },
   {
     "locale": "es",
-    "key": "glas.notifications.emptyHint",
-    "out": "Los nuevos mensajes de Home Assistant aparecen aquí."
+    "key": "glas.nav.group.system",
+    "out": "Sistema"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "¿Apagar el plan de calefacción?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Horario no disponible"
   },
   {
     "locale": "es",
-    "key": "history.empty",
-    "out": "No hay historial registrado para este período."
+    "key": "hints.title",
+    "out": "Avisos"
   },
   {
     "locale": "es",
-    "key": "home.devices.emptyTitle",
-    "out": "Sin dispositivos activos"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "Todos tus favoritos están apagados ahora mismo."
   },
   {
     "locale": "es",
-    "key": "home.security.allClosed",
-    "out": "Todas cerradas"
+    "key": "home.section.showMobile.waste",
+    "out": "Mostrar Recogida de residuos en móvil"
   },
   {
     "locale": "es",
-    "key": "manage.diff.rest",
-    "out": "Otros"
+    "key": "manage.diff.names",
+    "out": "Nombres propios"
   },
   {
     "locale": "es",
-    "key": "music.state.loading",
-    "out": "Cargando…"
+    "key": "music.section.showMobile.queue",
+    "out": "Mostrar Cola en móvil"
   },
   {
     "locale": "es",
-    "key": "notify.ring.replies",
-    "out": "Respuestas en la notificación"
+    "key": "notify.ring.on",
+    "out": "Notificación"
   },
   {
     "locale": "es",
-    "key": "nvr.player.back15",
-    "out": "15 s atrás"
+    "key": "nvr.loading",
+    "out": "Cargando datos del NVR …"
   },
   {
     "locale": "es",
-    "key": "onboarding.demoButton",
-    "out": "Explorar el hogar de demostración"
+    "key": "onboarding.advancedToggle",
+    "out": "Avanzado: conectar con un token de acceso"
   },
   {
     "locale": "es",
-    "key": "pool.target.none",
-    "out": "Sin objetivo"
+    "key": "pool.target.goal",
+    "out": "Objetivo diario"
   },
   {
     "locale": "es",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Mostrar Resumen en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.accent.custom",
-    "out": "Color propio"
+    "key": "settings.about.whatsNew",
+    "out": "Novedades"
   },
   {
     "locale": "es",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arrastra el tirador para ordenar. El ojo oculta una habitación."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Las habitaciones ocultas no aparecen en ningún sitio de HAPulse."
   },
   {
     "locale": "es",
-    "key": "twoFactor.scanApp",
-    "out": "Escanéalo con la app que deba mostrar el código"
+    "key": "twoFactor.save",
+    "out": "Guardar en «Contraseñas»"
   },
   {
     "locale": "es",
@@ -4018,88 +4018,88 @@
   },
   {
     "locale": "fr",
-    "key": "energy.now.imports",
-    "out": "Soutiré"
+    "key": "energy.now.grid",
+    "out": "Réseau"
   },
   {
     "locale": "fr",
-    "key": "entityDetail.range7d",
-    "out": "7 jours"
+    "key": "entityDetail.members",
+    "out": "Entités groupées"
   },
   {
     "locale": "fr",
-    "key": "glas.notifications.emptyHint",
-    "out": "Les nouveaux messages de Home Assistant apparaissent ici."
+    "key": "glas.nav.group.system",
+    "out": "Système"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Désactiver le planning de chauffage ?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Planning indisponible"
   },
   {
     "locale": "fr",
-    "key": "history.empty",
-    "out": "Aucun historique enregistré pour cette période."
+    "key": "hints.title",
+    "out": "Alertes"
   },
   {
     "locale": "fr",
-    "key": "home.devices.emptyTitle",
-    "out": "Aucun appareil actif"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "Tous vos favoris sont éteints pour le moment."
   },
   {
     "locale": "fr",
-    "key": "home.security.allClosed",
-    "out": "Tout fermé"
+    "key": "home.section.showMobile.waste",
+    "out": "Afficher Collecte des déchets sur mobile"
   },
   {
     "locale": "fr",
-    "key": "manage.diff.rest",
-    "out": "Autres"
+    "key": "manage.diff.names",
+    "out": "Noms personnalisés"
   },
   {
     "locale": "fr",
-    "key": "music.state.loading",
-    "out": "Chargement…"
+    "key": "music.section.showMobile.queue",
+    "out": "Afficher File d'attente sur mobile"
   },
   {
     "locale": "fr",
-    "key": "notify.ring.replies",
-    "out": "Réponses dans la notification"
+    "key": "notify.ring.on",
+    "out": "Notification"
   },
   {
     "locale": "fr",
-    "key": "nvr.player.back15",
-    "out": "15 s en arrière"
+    "key": "nvr.loading",
+    "out": "Chargement des données NVR …"
   },
   {
     "locale": "fr",
-    "key": "onboarding.demoButton",
-    "out": "Découvrir la maison de démo"
+    "key": "onboarding.advancedToggle",
+    "out": "Avancé : se connecter avec un jeton d’accès"
   },
   {
     "locale": "fr",
-    "key": "pool.target.none",
-    "out": "Aucun objectif"
+    "key": "pool.target.goal",
+    "out": "Objectif par jour"
   },
   {
     "locale": "fr",
-    "key": "scenes.time.never",
-    "out": "Jamais"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Afficher Aperçu sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.accent.custom",
-    "out": "Couleur personnalisée"
+    "key": "settings.about.whatsNew",
+    "out": "Nouveautés"
   },
   {
     "locale": "fr",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Faites glisser la poignée pour trier. L’œil masque une pièce."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Les pièces masquées n’apparaissent nulle part dans HAPulse."
   },
   {
     "locale": "fr",
-    "key": "twoFactor.scanApp",
-    "out": "Scannez-le avec l’app qui doit afficher le code"
+    "key": "twoFactor.save",
+    "out": "Enregistrer dans « Mots de passe »"
   },
   {
     "locale": "fr",
@@ -5347,88 +5347,88 @@
   },
   {
     "locale": "it",
-    "key": "energy.now.imports",
-    "out": "Prelievo"
+    "key": "energy.now.grid",
+    "out": "Rete"
   },
   {
     "locale": "it",
-    "key": "entityDetail.range7d",
-    "out": "7 giorni"
+    "key": "entityDetail.members",
+    "out": "Entità raggruppate"
   },
   {
     "locale": "it",
-    "key": "glas.notifications.emptyHint",
-    "out": "I nuovi messaggi di Home Assistant compaiono qui."
+    "key": "glas.nav.group.system",
+    "out": "Sistema"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Disattivare il programma riscaldamento?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Programma non disponibile"
   },
   {
     "locale": "it",
-    "key": "history.empty",
-    "out": "Nessuna cronologia registrata per questo intervallo."
+    "key": "hints.title",
+    "out": "Avvisi"
   },
   {
     "locale": "it",
-    "key": "home.devices.emptyTitle",
-    "out": "Nessun dispositivo attivo"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "Tutti i tuoi preferiti sono spenti in questo momento."
   },
   {
     "locale": "it",
-    "key": "home.security.allClosed",
-    "out": "Tutte chiuse"
+    "key": "home.section.showMobile.waste",
+    "out": "Mostra Raccolta rifiuti su mobile"
   },
   {
     "locale": "it",
-    "key": "manage.diff.rest",
-    "out": "Altro"
+    "key": "manage.diff.names",
+    "out": "Nomi personalizzati"
   },
   {
     "locale": "it",
-    "key": "music.state.loading",
-    "out": "Caricamento…"
+    "key": "music.section.showMobile.queue",
+    "out": "Mostra Coda su mobile"
   },
   {
     "locale": "it",
-    "key": "notify.ring.replies",
-    "out": "Risposte nella notifica"
+    "key": "notify.ring.on",
+    "out": "Notifica"
   },
   {
     "locale": "it",
-    "key": "nvr.player.back15",
-    "out": "15 s indietro"
+    "key": "nvr.loading",
+    "out": "Caricamento dati NVR …"
   },
   {
     "locale": "it",
-    "key": "onboarding.demoButton",
-    "out": "Esplora la casa dimostrativa"
+    "key": "onboarding.advancedToggle",
+    "out": "Avanzate: connetti con un token di accesso"
   },
   {
     "locale": "it",
-    "key": "pool.target.none",
-    "out": "Nessun obiettivo"
+    "key": "pool.target.goal",
+    "out": "Obiettivo al giorno"
   },
   {
     "locale": "it",
-    "key": "scenes.time.never",
-    "out": "Mai"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Mostra Panoramica su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.accent.custom",
-    "out": "Colore personale"
+    "key": "settings.about.whatsNew",
+    "out": "Novità"
   },
   {
     "locale": "it",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Trascina la maniglia per ordinare. L’occhio nasconde una stanza."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Le stanze nascoste non compaiono da nessuna parte in HAPulse."
   },
   {
     "locale": "it",
-    "key": "twoFactor.scanApp",
-    "out": "Scansionalo con l’app che deve mostrare il codice"
+    "key": "twoFactor.save",
+    "out": "Salva in “Password”"
   },
   {
     "locale": "it",
@@ -6676,88 +6676,88 @@
   },
   {
     "locale": "pt",
-    "key": "energy.now.imports",
-    "out": "A importar"
+    "key": "energy.now.grid",
+    "out": "Rede"
   },
   {
     "locale": "pt",
-    "key": "entityDetail.range7d",
-    "out": "7 dias"
+    "key": "entityDetail.members",
+    "out": "Entidades agrupadas"
   },
   {
     "locale": "pt",
-    "key": "glas.notifications.emptyHint",
-    "out": "As novas mensagens do Home Assistant aparecem aqui."
+    "key": "glas.nav.group.system",
+    "out": "Sistema"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Desligar o plano de aquecimento?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Horário indisponível"
   },
   {
     "locale": "pt",
-    "key": "history.empty",
-    "out": "Sem histórico registado para este período."
+    "key": "hints.title",
+    "out": "Avisos"
   },
   {
     "locale": "pt",
-    "key": "home.devices.emptyTitle",
-    "out": "Sem dispositivos ativos"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "Todos os teus favoritos estão desligados neste momento."
   },
   {
     "locale": "pt",
-    "key": "home.security.allClosed",
-    "out": "Todas fechadas"
+    "key": "home.section.showMobile.waste",
+    "out": "Mostrar Recolha de lixo em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "manage.diff.rest",
-    "out": "Outros"
+    "key": "manage.diff.names",
+    "out": "Nomes próprios"
   },
   {
     "locale": "pt",
-    "key": "music.state.loading",
-    "out": "A carregar…"
+    "key": "music.section.showMobile.queue",
+    "out": "Mostrar Fila em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "notify.ring.replies",
-    "out": "Respostas na notificação"
+    "key": "notify.ring.on",
+    "out": "Notificação"
   },
   {
     "locale": "pt",
-    "key": "nvr.player.back15",
-    "out": "15 s atrás"
+    "key": "nvr.loading",
+    "out": "A carregar dados do NVR …"
   },
   {
     "locale": "pt",
-    "key": "onboarding.demoButton",
-    "out": "Explorar a casa de demonstração"
+    "key": "onboarding.advancedToggle",
+    "out": "Avançado: ligar com um token de acesso"
   },
   {
     "locale": "pt",
-    "key": "pool.target.none",
-    "out": "Sem objetivo"
+    "key": "pool.target.goal",
+    "out": "Objetivo por dia"
   },
   {
     "locale": "pt",
-    "key": "scenes.time.never",
-    "out": "Nunca"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Mostrar Visão geral em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.accent.custom",
-    "out": "Cor personalizada"
+    "key": "settings.about.whatsNew",
+    "out": "Novidades"
   },
   {
     "locale": "pt",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Arraste a pega para ordenar. O olho oculta uma divisão."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "As divisões ocultas não aparecem em nenhum lugar do HAPulse."
   },
   {
     "locale": "pt",
-    "key": "twoFactor.scanApp",
-    "out": "Lê-o com a app que deve mostrar o código"
+    "key": "twoFactor.save",
+    "out": "Guardar em “Palavras-passe”"
   },
   {
     "locale": "pt",
@@ -8005,88 +8005,88 @@
   },
   {
     "locale": "sv",
-    "key": "energy.now.imports",
-    "out": "Köper"
+    "key": "energy.now.grid",
+    "out": "Elnät"
   },
   {
     "locale": "sv",
-    "key": "entityDetail.range7d",
-    "out": "7 dagar"
+    "key": "entityDetail.members",
+    "out": "Grupperade entiteter"
   },
   {
     "locale": "sv",
-    "key": "glas.notifications.emptyHint",
-    "out": "Nya meddelanden från Home Assistant visas här."
+    "key": "glas.nav.group.system",
+    "out": "System"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.offConfirm.title",
-    "out": "Stäng av värmeschemat?"
+    "key": "heatingPlan.noSchedule",
+    "out": "Schemat är inte tillgängligt"
   },
   {
     "locale": "sv",
-    "key": "history.empty",
-    "out": "Ingen historik registrerad för det här intervallet."
+    "key": "hints.title",
+    "out": "Observera"
   },
   {
     "locale": "sv",
-    "key": "home.devices.emptyTitle",
-    "out": "Inga aktiva enheter"
+    "key": "home.devices.emptyHintAllOff",
+    "out": "Alla dina favoriter är avstängda just nu."
   },
   {
     "locale": "sv",
-    "key": "home.security.allClosed",
-    "out": "Allt stängt"
+    "key": "home.section.showMobile.waste",
+    "out": "Visa Sophämtning på mobil"
   },
   {
     "locale": "sv",
-    "key": "manage.diff.rest",
-    "out": "Övrigt"
+    "key": "manage.diff.names",
+    "out": "Egna namn"
   },
   {
     "locale": "sv",
-    "key": "music.state.loading",
-    "out": "Laddar…"
+    "key": "music.section.showMobile.queue",
+    "out": "Visa Kö på mobil"
   },
   {
     "locale": "sv",
-    "key": "notify.ring.replies",
-    "out": "Svar i notisen"
+    "key": "notify.ring.on",
+    "out": "Notis"
   },
   {
     "locale": "sv",
-    "key": "nvr.player.back15",
-    "out": "15 s bakåt"
+    "key": "nvr.loading",
+    "out": "Läser in NVR-data …"
   },
   {
     "locale": "sv",
-    "key": "onboarding.demoButton",
-    "out": "Utforska demohemmet"
+    "key": "onboarding.advancedToggle",
+    "out": "Avancerat: anslut med en åtkomsttoken"
   },
   {
     "locale": "sv",
-    "key": "pool.target.none",
-    "out": "Inget mål"
+    "key": "pool.target.goal",
+    "out": "Mål per dag"
   },
   {
     "locale": "sv",
-    "key": "scenes.time.never",
-    "out": "Aldrig"
+    "key": "scenes.section.showMobile.hero",
+    "out": "Visa Översikt på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.accent.custom",
-    "out": "Egen färg"
+    "key": "settings.about.whatsNew",
+    "out": "Nyheter"
   },
   {
     "locale": "sv",
-    "key": "settings.roomsPage.shownFoot",
-    "out": "Dra i handtaget för att sortera. Ögat döljer ett rum."
+    "key": "settings.roomsPage.hiddenFoot",
+    "out": "Dolda rum visas inte någonstans i HAPulse."
   },
   {
     "locale": "sv",
-    "key": "twoFactor.scanApp",
-    "out": "Skanna med appen som ska visa koden"
+    "key": "twoFactor.save",
+    "out": "Spara i ”Lösenord”"
   },
   {
     "locale": "sv",
