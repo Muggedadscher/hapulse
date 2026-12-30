@@ -52,6 +52,43 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 149,
+    date: '2026-12-30',
+    title: { de: 'Weichere Bewegungen wie in der App', en: 'Smoother movements, as in the app' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Kommt oder geht ein Hinweis, eine Mitteilung oder eine offene Tür, rücken die anderen Zeilen und Karten nach, statt zu springen',
+            en: 'When a hint, a notification or an open door comes or goes, the other rows and cards move along instead of jumping',
+          },
+          {
+            de: 'Schlösser, Türen, Personen, Garagentore und die Chips der Übersicht wechseln ihren Zustand weich',
+            en: 'Locks, doors, people, garage doors and the overview\'s chips change their state softly',
+          },
+          {
+            de: 'Assistent: neue Nachrichten kommen von unten, und die Seite gleitet mit der Antwort mit; wer nach oben scrollt, liest in Ruhe weiter',
+            en: 'Assistant: new messages come up from below and the page glides along with the answer; whoever scrolls up can go on reading',
+          },
+          {
+            de: 'Energie: die Zahlen zählen zum neuen Zeitraum, Balken und Verläufe zeichnen sich erst, wenn man sie sieht',
+            en: 'Energy: the numbers count to the new period, bars and charts draw themselves once they are in view',
+          },
+          {
+            de: 'Beim Start gehen die grauen Platzhalter weich in die Karten über',
+            en: 'At the start the grey placeholders fade into the cards',
+          },
+          {
+            de: 'Ist im Gerät „Bewegung reduzieren“ eingeschaltet, steht alles wie bisher sofort da',
+            en: 'With "reduce motion" switched on in the device, everything stands there at once as before',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 148,
     date: '2026-12-29',
     title: { de: 'Jede Karte hat ihre feste Größe', en: 'Every card has its fixed size' },

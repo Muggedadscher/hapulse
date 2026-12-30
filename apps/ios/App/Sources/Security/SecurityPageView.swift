@@ -170,6 +170,7 @@ private struct SecurityTafelCard: View {
     let tafel: SecurityPage.Tafel
     let people: [HAEntity]
     let base: URL?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HPCard {
@@ -214,7 +215,8 @@ private struct SecurityTafelCard: View {
                 }
             }
             if let text = tafel.peopleText {
-                Text(verbatim: text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2)).lineLimit(1)
+                Text(verbatim: text).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     .hpCounting(text)
             }
         }
@@ -240,10 +242,11 @@ private struct SecurityTafelCard: View {
         .accessibilityLabel(Text(verbatim: f.label))
     }
 
-    /// two columns (three on a wide card); an odd last one takes the row
+    /// two columns, one with the accessibility text sizes; an odd last one takes the row
     private var figures: some View {
         let items = tafel.figures
-        let rows = stride(from: 0, to: items.count, by: 2).map { Array(items[$0..<min($0 + 2, items.count)]) }
+        let perRow = typeSize.isAccessibilitySize ? 1 : 2
+        let rows = stride(from: 0, to: items.count, by: perRow).map { Array(items[$0..<min($0 + perRow, items.count)]) }
         return VStack(spacing: 0) {
             ForEach(rows.indices, id: \.self) { r in
                 HStack(spacing: 0) {

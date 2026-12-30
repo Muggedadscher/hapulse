@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Users } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useConnectionStore } from '../../stores/connectionStore';
@@ -7,6 +7,8 @@ import { useEntityName } from '../../lib/entityName'; // [fork]
 import { Card } from '../ui/Card';
 import type { HassEntity } from '@hapulse/core';
 import { relativeTime } from './roomUtils';
+import { RowsMotion } from '../glas/RowsMotion'; // [fork]
+import { StateSpan } from '../glas/StateSpan'; // [fork]
 import './PeopleList.css';
 
 interface PersonRowProps {
@@ -39,9 +41,9 @@ function PersonRow({ person, url, tick }: PersonRowProps) {
       </div>
       <div className="people-list__info">
         <span className="people-list__name">{name}</span>
-        <span className={`people-list__location${isHome ? ' people-list__location--home' : ''}`}>
+        <StateSpan on={isHome} className={`people-list__location${isHome ? ' people-list__location--home' : ''}`}>{/* [fork] */}
           {isHome ? t('security.people.home') : t('security.people.away')}
-        </span>
+        </StateSpan>
       </div>
       <span className="people-list__time">{when}</span>
     </div>
@@ -55,6 +57,7 @@ interface PeopleListProps {
 export function PeopleList({ people }: PeopleListProps) {
   const t = useT();
   const url = useConnectionStore(useShallow((s) => s.url));
+  const list = useRef<HTMLDivElement>(null); // [fork]
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -83,11 +86,12 @@ export function PeopleList({ people }: PeopleListProps) {
           </span>
         </div>
       </div>
-      <div className="people-list-card__list">
+      <div className="people-list-card__list" ref={list}>
         {sorted.map((person) => (
           <PersonRow key={person.entity_id} person={person} url={url} tick={tick} />
         ))}
       </div>
+      <RowsMotion of={list} order={sorted.map((p) => p.entity_id).join()} />{/* [fork] */}
     </Card>
   );
 }

@@ -252,10 +252,14 @@ struct DetailScene: View {
                                    emptyText: l.t("entityDetail.historyEmpty")) { l.number($0, minDecimals: 1) + " °C" }
                     Text(l.t("entityDetail.activity")).hpText(.title3).foregroundStyle(.glas(.label))
                     HPOnOffBar(segments: onOff, onLabel: l.t("cards.sensor.on"), locale: Locale(identifier: l.locale.rawValue))
-                    HStack(spacing: 12) {
-                        ForEach([100.0, 40, 0], id: \.self) { HPBlindWindow(open: $0) }
-                        HPBlindWindow(open: 40, size: 64)
-                        HPChargeRing(charge: 71, charging: true, size: 64, lineWidth: 7, symbol: 24)
+                    // grown they do not fit in one row on the iPhone
+                    let drawings = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                    drawings {
+                        HStack(spacing: 12) { ForEach([100.0, 40, 0], id: \.self) { HPBlindWindow(open: $0) } }
+                        HStack(spacing: 12) {
+                            HPBlindWindow(open: 40, size: 64)
+                            HPChargeRing(charge: 71, charging: true, size: 64, lineWidth: 7, symbol: 24)
+                        }
                     }
                     HPListGroup {
                         HPListRow(l.t("home.activity.lightOn"), subtitle: "18:00", icon: "lucide.lightbulb", tone: .yellow)

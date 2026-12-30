@@ -15,6 +15,8 @@ import { AssistantError, fetchAssistantStatus, type AssistantProblem, type Assis
 import { parseMarkdown, type Block, type Inline } from '../assistant/markdown';
 import { lostAnswer, useAssistantStore, type ChatMessage } from '../stores/assistantStore';
 import { ProposalCard } from '../components/assistant/ProposalCard';
+import { useStateFade } from '../components/glas/StateSpan';
+import { useFollowEnd } from '../assistant/useFollowEnd';
 import './Page.css';
 import './Assistant.css';
 
@@ -96,20 +98,22 @@ function Proposals({ ids }: { ids: string[] }) {
   );
 }
 
-function Message({ msg, waiting = false }: { msg: ChatMessage; waiting?: boolean }) {
+function Message({ msg, waiting = false, isNew = false }: { msg: ChatMessage; waiting?: boolean; isNew?: boolean }) {
   const t = useT();
+  // `waiting`: the stream broke off, the server is still writing the answer
+  const working = (msg.status === 'running' && !msg.text) || waiting;
+  const bubble = useStateFade<HTMLDivElement>(working, true); // the first words take the dots' place
+  const look = isNew ? ' assistant-msg--new' : '';
   if (msg.role === 'user') {
     return (
-      <div className="assistant-msg assistant-msg--user">
+      <div className={`assistant-msg assistant-msg--user${look}`}>
         <div className="assistant-bubble assistant-bubble--user">{msg.text}</div>
       </div>
     );
   }
-  // `waiting`: the stream broke off, the server is still writing the answer
-  const working = (msg.status === 'running' && !msg.text) || waiting;
   return (
-    <div className="assistant-msg assistant-msg--bot" aria-busy={msg.status === 'running'}>
-      <div className="assistant-bubble assistant-bubble--bot">
+    <div className={`assistant-msg assistant-msg--bot${look}`} aria-busy={msg.status === 'running'}>
+      <div ref={bubble} className="assistant-bubble assistant-bubble--bot">
         {working ? (
           <p className="assistant-working">
             <span className="assistant-working__dots" aria-hidden="true">
@@ -209,9 +213,9 @@ export function Assistant() {
 
   // keep the newest text in view while it streams (the page scrolls on the window)
   const last = messages[messages.length - 1];
-  useLayoutEffect(() => {
-    if (messages.length > 0) window.scrollTo({ top: document.documentElement.scrollHeight });
-  }, [messages.length, last?.text, last?.lookups, last?.status]);
+  useFollowEnd(messages.length, `${last?.text.length}|${last?.lookups}|${last?.status}`);
+  // what stood here when the page opened does not come in again
+  const [before] = useState(() => new Set(messages.map((m) => m.id)));
 
   // on phones the input is fixed above the tab bar: the page keeps its height free below the last message
   useLayoutEffect(() => {
@@ -295,7 +299,7 @@ export function Assistant() {
           </div>
         )}
         {messages.map((m, i) => (
-          <Message key={m.id} msg={m} waiting={lost && stillWriting && i === messages.length - 1} />
+          <Message key={m.id} msg={m} waiting={lost && stillWriting && i === messages.length - 1} isNew={!before.has(m.id)} />
         ))}
       </div>
 

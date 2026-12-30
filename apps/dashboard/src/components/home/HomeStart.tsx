@@ -4,6 +4,7 @@
  * reduced motion it stands still. Looks: styles/glas/home-start.css.
  */
 
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useT } from '../../i18n/useT';
 import { lastOverview } from '../../lib/lastOverview';
@@ -47,12 +48,39 @@ function Rows() {
   );
 }
 
-/** `heroClass`: the main room as wide as it will be, so the page does not jump. */
-export function HomeStart({ heroClass }: { heroClass: string }) {
+/** Where the shapes still fade away over the page that has just come (`.g-start--leaving`, state.css): the
+ *  place they stood at, or null. */
+export function useStartLeaving(page: RefObject<HTMLElement | null>, started: boolean): number | null {
+  const [gone, setGone] = useState(started);
+  const top = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const shapes = started ? null : page.current?.querySelector('.g-start');
+    if (shapes) top.current = shapes.getBoundingClientRect().top - page.current!.getBoundingClientRect().top;
+  });
+  useEffect(() => {
+    if (!started) {
+      setGone(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setGone(true), FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [started]);
+  return started && !gone ? top.current : null;
+}
+
+/** a little longer than the fade, which starts with the page's first frame */
+const FADE_MS = 400;
+
+/** `heroClass`: the main room as wide as it will be, so the page does not jump. `leaving`: the place
+ *  it stood at, while it fades away over the page. */
+export function HomeStart({ heroClass, leaving = null }: { heroClass: string; leaving?: number | null }) {
   const t = useT();
   const { room } = lastOverview();
   return (
-    <div className="g-start" role="status" aria-label={t('onboarding.connecting')}>
+    <div
+      className={leaving === null ? 'g-start' : 'g-start g-start--leaving'}
+      {...(leaving === null ? { role: 'status', 'aria-label': t('onboarding.connecting') } : { 'aria-hidden': true, style: { top: leaving } })}
+    >
       <div className="g-start__shapes" aria-hidden="true">
         <div className="g-start__chips">
           {CHIPS.map((width, i) => (

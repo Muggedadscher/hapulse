@@ -122,6 +122,7 @@ struct HeatingPlanCard: View {
     @State private var asking = false
     @State private var busy = false
     @State private var editing = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let reload = HeatingReload(plan, store, session)
@@ -179,7 +180,8 @@ struct HeatingPlanCard: View {
                              lastTick: l.t("heatingPlan.bar.lastTick"), label: summary.isEmpty ? l.t("heatingPlan.title") : summary)
                         .accessibilityHidden(true) // its words stand above
                 }
-                HStack(spacing: 10) {
+                let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                pair {
                     temperature(l.t("heatingPlan.phase.comfort"), "lucide.sun", s.comfort, text, active: s.status.phase == .comfort)
                     temperature(l.t("heatingPlan.phase.eco"), "lucide.leaf", s.eco, text, active: s.status.phase == .eco)
                 }

@@ -365,7 +365,9 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   `GlassNvr`/`GlassSections` aus `@sentinel-nvr/web`, CSS `@sentinel-nvr/web/ui/glas.css`, Gleichstand der Tafel
   `test/glasParity.test.ts`),
   Aktionen hinter „⋯“ (`components/glas/HeaderMenu.tsx`; Tasten, Fokus und Schließen teilt es mit dem Avatar-Menü über
-  `app/glas/useGlasMenu.ts`). Prüfungen `checks --part polish` (`scripts/glas-checks-polish.cjs`:
+  `app/glas/useGlasMenu.ts`). **Bewegte Zustände (F149):** Zeilen und Karten, die kommen, gehen oder tauschen = `RowsMotion`, wechselnde Wörter
+  und Symbole = `StateSpan`, Zahlen = `Counting`, Verläufe erst in Sicht = `ref={seen}` (alle `components/glas/`), Regeln in
+  `styles/glas/state.css`; neue Listen und Zustände damit bauen statt mit eigenen Animationen. Prüfungen `checks --part polish` (`scripts/glas-checks-polish.cjs`:
   Übergänge, Hover, Kontrast, Leistung, Stil-Zeile, reduzierte Bewegung); `--engine webkit` für Playwright-WebKit im
   Labor (Blöcke mit CDP werden übersprungen und gelistet). Glas ist nicht Standard; ob es das für alle wird, entscheidet
   der User.

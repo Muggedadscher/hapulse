@@ -11,6 +11,8 @@
 /* global __g, __s, __x -- helpers in the page (glas-shots.cjs pageHelpers, glas-checks-sheets.cjs sheetHelpers,
    gestureHelpers below) */
 
+const { blocks } = require('./glas-checks-blocks.cjs');
+
 module.exports = function gestures(h) {
   const { DE, DEVICES, ABORTED, run, settleAnimations, seedScript, pageHelpers, sheetHelpers, reach } = h;
 
@@ -116,24 +118,7 @@ module.exports = function gestures(h) {
   // ---- checks --part gestures ----
 
   async function gesturesChecks(browser, url, out, opts = {}) {
-    const pageErrors = [];
-    const ran = [];
-    const block = async (name, fn) => {
-      if (opts.only && opts.only.length && !opts.only.includes(name)) return;
-      ran.push(name);
-      try {
-        await fn();
-      } catch (e) {
-        // WebKit has no CDP (Etappe 7, K112): a block that needs it is skipped and listed, never counted as green
-        if (/CDP session is only available in Chromium/.test(String(e && e.message))) {
-          ran.splice(ran.indexOf(name), 1);
-          (out.skippedNoCdp = out.skippedNoCdp || []).push(name);
-          return;
-        }
-        out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-        out[name + 'Ok'] = false;
-      }
-    };
+    const { block, pageErrors, done } = blocks('gestures', out, opts);
     const ev = (page, fn, a) => page.evaluate(fn, a);
     const until = (page, fn, a, timeout = 4000) => page.waitForFunction(fn, a, { timeout }).then(() => true, () => false);
 
@@ -974,8 +959,7 @@ module.exports = function gestures(h) {
         && res.reduced.length > 0 && res.reduced.every((m) => m.ms <= 200 && m.props.every((p) => p === 'opacity'));
     });
 
-    out.gesturesPageErrors = pageErrors;
-    return ran.every((k) => out[k + 'Ok']) && pageErrors.length === 0;
+    return done();
   }
 
   const near = (v, want, tol = 1) => typeof v === 'number' && Math.abs(v - want) <= tol;

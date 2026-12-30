@@ -8,6 +8,8 @@
 
 /* global __g, __s -- helpers in the page (glas-shots.cjs pageHelpers, sheetHelpers below) */
 
+const { blocks } = require('./glas-checks-blocks.cjs');
+
 module.exports = function sheets(h) {
   const { DE, DEVICES, ABORTED, tap, run, settleAnimations, seedScript, pageHelpers } = h;
 
@@ -109,24 +111,7 @@ module.exports = function sheets(h) {
   // ---- checks --part sheets ----
 
   async function sheetsChecks(browser, url, out, opts = {}) {
-    const pageErrors = [];
-    const ran = [];
-    const block = async (name, fn) => {
-      if (opts.only && opts.only.length && !opts.only.includes(name)) return;
-      ran.push(name);
-      try {
-        await fn();
-      } catch (e) {
-        // WebKit has no CDP (Etappe 7, K112): a block that needs it is skipped and listed, never counted as green
-        if (/CDP session is only available in Chromium/.test(String(e && e.message))) {
-          ran.splice(ran.indexOf(name), 1);
-          (out.skippedNoCdp = out.skippedNoCdp || []).push(name);
-          return;
-        }
-        out[name + 'Error'] = String(e && e.message).split('\n')[0].slice(0, 300);
-        out[name + 'Ok'] = false;
-      }
-    };
+    const { block, pageErrors, done } = blocks('sheets', out, opts);
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const ev = (page, fn, a) => page.evaluate(fn, a);
     const until = (page, fn, a, timeout = 4000) => page.waitForFunction(fn, a, { timeout }).then(() => true, () => false);
@@ -947,7 +932,7 @@ module.exports = function sheets(h) {
       }
       out.sheetsPerf = res;
       out.sheetsPerfOk = Object.values(res.budget).every((b) => b.ok);
-    });
+    }, { alone: true });
 
     // 11b. The heating plan of the demo living room (Etappe 2a, glas/heizung-zeitplan/PLAN.md): switching off asks and
     //      then switches the automation off, on acts at once; + in the window changes nothing until ✓, which saves and
@@ -1231,9 +1216,9 @@ module.exports = function sheets(h) {
 
     // 12. Every window of §6.0 opens in Glas on the phone and the desktop without an error, with one window on top and
     //     no text field below 16 px (K54).
-    await block('sheetsAll', async () => {
+    await block('sheetsAll', async (allPart) => {
       const res = {};
-      for (const device of ['phone', 'desktop']) {
+      for (const device of ['phone', 'desktop'].filter(allPart)) {
         for (const [name, sc] of Object.entries(scenes)) {
           const w = await open(device, 'glas', sc.path, sc);
           const note = await sc.act(w.page);
@@ -1257,10 +1242,9 @@ module.exports = function sheets(h) {
       out.sheetsAllUnexpectedSkips = skips.unexpected;
       out.sheetsAllOk = skips.unexpected.length === 0
         && Object.values(res).every((r) => r.skipped || (!r.none && r.onTop && r.small.length === 0));
-    });
+    }, { parts: ['phone', 'desktop'] });
 
-    out.sheetsPageErrors = pageErrors;
-    return ran.filter((k) => k !== 'sheetsK63').every((k) => out[k + 'Ok']) && pageErrors.length === 0;
+    return done();
   }
 
   const near = (v, want, tol = 1) => typeof v === 'number' && Math.abs(v - want) <= tol;

@@ -38,6 +38,7 @@ import { NvrCameraHint } from '../../nvr/components/NvrCameraHint'; // [fork]
 import { GlasDetailState, GlasDetailTile, glasBarTone, glasChartTone } from '../glas/detail/GlasDetailHead'; // [fork]
 import { LightBrightnessControl } from '../glas/detail/LightBrightnessControl'; // [fork]
 import { Segment } from '../glas/Segment'; // [fork]
+import { RowsMotion } from '../glas/RowsMotion'; // [fork]
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -209,7 +210,7 @@ function dayLabel(when: number, locale: string, t: ReturnType<typeof useT>): str
   return dateStr;
 }
 
-function ActivityList({ entries, locale, sl, domain, deviceClass, tone, t }: {
+function ActivityList({ entries, locale, sl, domain, deviceClass, tone, t, expanded }: {
   entries: LogbookEntry[];
   locale: string;
   sl: ReturnType<typeof useStateLabel>;
@@ -217,6 +218,7 @@ function ActivityList({ entries, locale, sl, domain, deviceClass, tone, t }: {
   deviceClass: string | undefined;
   tone: string | undefined; // [fork] Glas: the colour of an active dot
   t: ReturnType<typeof useT>;
+  expanded: boolean; // [fork]
 }) {
   const timeFmt = useMemo(
     () => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
@@ -230,8 +232,10 @@ function ActivityList({ entries, locale, sl, domain, deviceClass, tone, t }: {
     if (last && last.label === label) last.rows.push(entry);
     else groups.push({ label, rows: [entry] });
   }
+  const list = useRef<HTMLDivElement>(null); // [fork]
   return (
-    <div className="entity-detail__activity" data-g-tone={tone /* [fork] */}>
+    <div className="entity-detail__activity" data-g-tone={tone /* [fork] */} ref={list}>
+      <RowsMotion of={list} order={`${expanded}`} height="sheet" />{/* [fork] "Show more" unfolds */}
       {groups.map((g) => (
         <div key={g.label}>
           <div className="entity-detail__activity-day">{g.label}</div>
@@ -479,6 +483,7 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
               deviceClass={deviceClass}
               tone={glasBarTone(entity)} // [fork]
               t={t}
+              expanded={activityExpanded} // [fork]
             />
           )}
         </section>

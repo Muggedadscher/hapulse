@@ -1945,7 +1945,18 @@ final class ScreenshotTests: XCTestCase {
             let input = any["hp.assistant.input"].firstMatch
             input.tap()
             input.typeText("Mach das Licht im Wohnzimmer aus")
-            any["hp.assistant.send"].firstMatch.tap()
+            // the keyboard can go and come back while typing: the arrow moves with it, and the tap would hit a key
+            let send = any["hp.assistant.send"].firstMatch
+            var place = CGRect.null
+            var still = 0
+            XCTAssertTrue(waitFor {
+                let now = send.frame
+                still = now == place ? still + 1 : 0
+                place = now
+                // four alike readings: three quarters of a second at rest
+                return still >= 3 && send.isEnabled && send.isHittable
+            }, "the send button does not come to rest")
+            send.tap()
             let approve = any["hp.assistant.proposal.approve"].firstMatch
             XCTAssertTrue(approve.waitForExistence(timeout: 15), "no proposal")
             settle()

@@ -34,6 +34,7 @@ import { parseHistoryStates, parseLogbookEntries } from './history.js';
 import type { HistoryPoint, LogbookEntry } from './history.js';
 import type { RawHistoryState } from './sensorHistory.js'; // [fork]
 import { subscribeConfig as libSubscribeConfig, type HassConfig } from 'home-assistant-js-websocket'; // [fork]
+import { keepSubscription } from './keepSubscription.js'; // [fork]
 import { parseForecast, type ForecastType } from './weatherForecast.js'; // [fork]
 import type { WeatherForecast } from './types.js'; // [fork]
 import { twoFactorState } from './twoFactor.js'; // [fork]
@@ -403,40 +404,25 @@ export class HAConnection {
    * followed by `added` / `updated` / `removed` deltas. We merge those into a
    * map and invoke `cb` with the full current list on every change.
    *
-   * The subscription auto-resubscribes after a reconnect (library default).
+   * The subscription auto-resubscribes after a reconnect (keepSubscription).
    * Returns a synchronous unsubscribe function.
    */
   subscribeNotifications(cb: (list: PersistentNotification[]) => void): UnsubscribeFunc {
     const byId = new Map<string, PersistentNotification>();
-    let unsub: (() => void) | null = null;
-    let cancelled = false;
-
-    this.#conn
-      .subscribeMessage<{ type: string; notifications: Record<string, PersistentNotification> }>(
-        (msg) => {
-          if (msg.type === 'removed') {
-            for (const id of Object.keys(msg.notifications)) byId.delete(id);
-          } else {
-            // 'current' (initial snapshot), 'added', or 'updated'
-            for (const [id, n] of Object.entries(msg.notifications)) byId.set(id, n);
-          }
-          cb(Array.from(byId.values()));
-        },
-        { type: 'persistent_notification/subscribe' }
-      )
-      .then((u) => {
-        if (cancelled) u();
-        else unsub = u;
-      })
-      .catch((err: unknown) => {
-        console.warn('[HAPulse] persistent_notification subscribe failed:', err);
-      });
-
-    return () => {
-      cancelled = true;
-      unsub?.();
-      unsub = null;
-    };
+    // [fork] keepSubscription: also after a restart of HA that refuses at first
+    return keepSubscription<{ type: string; notifications: Record<string, PersistentNotification> }>(
+      this.#conn,
+      { type: 'persistent_notification/subscribe' },
+      (msg) => {
+        if (msg.type === 'removed') {
+          for (const id of Object.keys(msg.notifications)) byId.delete(id);
+        } else {
+          // 'current' (initial snapshot), 'added', or 'updated'
+          for (const [id, n] of Object.entries(msg.notifications)) byId.set(id, n);
+        }
+        cb(Array.from(byId.values()));
+      }
+    );
   }
 
   /**
@@ -495,29 +481,8 @@ export class HAConnection {
    * unsubscribe function immediately.
    */
   subscribeUserData<T = unknown>(key: string, cb: (value: T | null) => void): UnsubscribeFunc {
-    let unsub: (() => void) | null = null;
-    let cancelled = false;
-
-    this.#conn
-      .subscribeMessage<{ value: T | null }>(
-        (msg) => {
-          cb(msg?.value ?? null);
-        },
-        { type: 'frontend/subscribe_user_data', key }
-      )
-      .then((u) => {
-        if (cancelled) u();
-        else unsub = u;
-      })
-      .catch((err: unknown) => {
-        console.warn('[HAPulse] frontend/subscribe_user_data subscribe failed:', err);
-      });
-
-    return () => {
-      cancelled = true;
-      unsub?.();
-      unsub = null;
-    };
+    // [fork] keepSubscription, see there
+    return keepSubscription<{ value: T | null }>(this.#conn, { type: 'frontend/subscribe_user_data', key }, (msg) => cb(msg?.value ?? null));
   }
 
   /**
@@ -525,29 +490,11 @@ export class HAConnection {
    * Only ask for a type the entity supports (weatherForecast.ts), Home Assistant refuses the others.
    */
   subscribeWeatherForecast(entityId: string, type: ForecastType, cb: (list: WeatherForecast[]) => void): UnsubscribeFunc {
-    let unsub: (() => void) | null = null;
-    let cancelled = false;
-
-    this.#conn
-      .subscribeMessage<{ forecast?: unknown }>(
-        (msg) => {
-          if (!cancelled) cb(parseForecast(msg?.forecast, type));
-        },
-        { type: 'weather/subscribe_forecast', entity_id: entityId, forecast_type: type }
-      )
-      .then((u) => {
-        if (cancelled) u();
-        else unsub = u;
-      })
-      .catch((err: unknown) => {
-        console.warn('[HAPulse] weather/subscribe_forecast failed:', err);
-      });
-
-    return () => {
-      cancelled = true;
-      unsub?.();
-      unsub = null;
-    };
+    return keepSubscription<{ forecast?: unknown }>(
+      this.#conn,
+      { type: 'weather/subscribe_forecast', entity_id: entityId, forecast_type: type },
+      (msg) => cb(parseForecast(msg?.forecast, type))
+    );
   }
 
   // [fork] ---- HA `frontend/system_data`: one value per key for ALL users ----
@@ -574,29 +521,8 @@ export class HAConnection {
 
   /** [fork] Live updates of a system_data key (same pattern as subscribeUserData). */
   subscribeSystemData<T = unknown>(key: string, cb: (value: T | null) => void): UnsubscribeFunc {
-    let unsub: (() => void) | null = null;
-    let cancelled = false;
-
-    this.#conn
-      .subscribeMessage<{ value: T | null }>(
-        (msg) => {
-          cb(msg?.value ?? null);
-        },
-        { type: 'frontend/subscribe_system_data', key }
-      )
-      .then((u) => {
-        if (cancelled) u();
-        else unsub = u;
-      })
-      .catch((err: unknown) => {
-        console.warn('[HAPulse] frontend/subscribe_system_data subscribe failed:', err);
-      });
-
-    return () => {
-      cancelled = true;
-      unsub?.();
-      unsub = null;
-    };
+    // [fork] keepSubscription, see there
+    return keepSubscription<{ value: T | null }>(this.#conn, { type: 'frontend/subscribe_system_data', key }, (msg) => cb(msg?.value ?? null));
   }
 
   /**

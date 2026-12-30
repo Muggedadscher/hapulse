@@ -15,6 +15,7 @@ import type { EnergyDashboard, EnergyOriginBar, EnergyPeriod } from '@hapulse/co
 import { Card } from '../../ui/Card';
 import { fmtEnergy } from '../EnergyCards';
 import { ScrubBubble, useChartScrub } from '../../glas/ChartScrub';
+import { seen } from '../../glas/seen';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
 import './EnergyOrigin.css';
 
@@ -142,7 +143,7 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
   const lit = under !== null && bars[under]!.hasData && !bars[under]!.future ? under : null;
 
   return (
-    <div className="en-chart">
+    <div ref={seen /* the columns grow once the card is in view */} className="en-chart">
       <div className="en-chart__area" role="img" aria-label={label}>
         {axis.ticks.map((v, k) => (
           <React.Fragment key={k}>

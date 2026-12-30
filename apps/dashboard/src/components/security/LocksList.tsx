@@ -12,6 +12,7 @@ import { useEntityName } from '../../lib/entityName'; // [fork]
 import { useLockAction } from './LockConfirm'; // [fork]
 import { lockBusy, lockUnreachable } from './lockLogic';
 import { SwipeRow } from '../glas/SwipeRow'; // [fork] Glas: swipe to lock (docs/glas/PLAN-ETAPPE-3.md K59)
+import { StateSpan } from '../glas/StateSpan'; // [fork]
 import './LocksList.css';
 
 interface LockRowProps {
@@ -35,16 +36,16 @@ function LockRow({ entity, roomName }: LockRowProps) {
   return (
     <SwipeRow label={t('security.locks.lock')} tone="ok" width={112} disabled={isLocked || busy} onAction={() => request('lock', [entity])}>{/* [fork] Glas only */}
     <div className="locks-row">
-      <span className={`locks-row__icon locks-row__icon--${look}`}>
+      <StateSpan on={isLocked || unreachable} icon className={`locks-row__icon locks-row__icon--${look}`}>{/* [fork] */}
         {isLocked || unreachable ? <Lock size={18} strokeWidth={1.75} /> : <LockOpen size={18} strokeWidth={1.75} />}
-      </span>
+      </StateSpan>
       <div className="locks-row__name-col">
         <span className="locks-row__name">{name}</span>
         {roomName && <span className="locks-row__room">{roomName}</span>}
       </div>
-      <span className={`locks-row__state locks-row__state--${look}`}>
+      <StateSpan on={entity.state} className={`locks-row__state locks-row__state--${look}`}>
         {unreachable ? t('energy.battery.unavailable') : sl('lock', entity.state)}
-      </span>
+      </StateSpan>
       <div className="locks-row__actions">
         <button
           className="locks-row__btn locks-row__btn--lock"

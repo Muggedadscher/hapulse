@@ -17,6 +17,7 @@ struct AssistantPage: View {
     /// The service still writes the answer whose stream broke off.
     @State private var stillWriting = false
     @FocusState private var inputFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The intro badge and the send button grow with the text size, like the text beside them.
     @ScaledMetric(relativeTo: .title) private var introBadge: CGFloat = 56
     @ScaledMetric(relativeTo: .body) private var sendSize: CGFloat = 34
@@ -216,8 +217,13 @@ struct AssistantPage: View {
             }
             .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(l.t(page.writes ? "assistant.noteWrites" : "assistant.note"))
-                .hpText(.caption1).foregroundStyle(.glas(.label3))
+                .hpText(.caption1).foregroundStyle(.glas(typeSize.isAccessibilitySize ? .label2 : .label3))
                 .multilineTextAlignment(.center)
+                // several lines high with large text: the page scrolling behind them would make them unreadable
+                .padding(typeSize.isAccessibilitySize ? 8 : 0)
+                .background {
+                    if typeSize.isAccessibilitySize { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.glas(.bg)) }
+                }
         }
         .hpRowsMove(page)
         .padding(.horizontal, sizeClass == .compact ? 12 : 20)
