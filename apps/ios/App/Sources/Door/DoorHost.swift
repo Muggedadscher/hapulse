@@ -176,6 +176,7 @@ struct DoorRowCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .hpStateFade(v.view)
         .contentShape(Rectangle())
     }
 

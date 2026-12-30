@@ -52,6 +52,27 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 153,
+    date: '2026-12-30',
+    title: { de: 'Anmelden: Zuhause auswählen', en: 'Sign-in: choose your home' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Auf der Anmeldeseite steht dein Zuhause schon zur Auswahl, die Adresse von Home Assistant muss niemand mehr eintippen',
+            en: 'The sign-in page already offers your home, nobody has to type the address of Home Assistant any more',
+          },
+          {
+            de: '„Andere Adresse“ führt weiter zum Adressfeld',
+            en: '“Another address” still leads to the address field',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 152,
     date: '2026-12-30',
     title: { de: 'Batterie: Korrekturen sind kein Laden', en: 'Battery: corrections are no charging' },

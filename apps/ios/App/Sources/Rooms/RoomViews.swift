@@ -331,7 +331,8 @@ struct RoomPage: View {
                 .environment(\.hpCardLinksOff, edit != nil)
             tiles(section, room: room, plan: plan, edit: edit, tileColumns: tileColumns)
                 .dragReorder(edit != nil && section.key != .nvrCameras) { id, before in
-                    if let edit { move(id, before: before, in: section.key, edit) }
+                    // no animation of ours: iOS is still putting the tile down and has moved the others already
+                    if let edit { _ = session.updateLayout(moved(id, before: before, in: section.key, edit)) }
                 }
             if edit != nil, section.key != .nvrCameras, !section.ids.isEmpty, Set(section.ids).isSubset(of: session.settings.hiddenEntities) {
                 Text(l.t("room.edit.allHidden")).hpText(.footnote).foregroundStyle(.glas(.label2)).padding(.horizontal, 4)
@@ -464,7 +465,11 @@ struct RoomPage: View {
     }
 
     private func move(_ id: String, before: String?, in section: RoomSectionKey, _ edit: Edit) {
-        save(.moveTile(area: roomId, section: section, id: id, before: before, ids: edit.ids))
+        save(moved(id, before: before, in: section, edit))
+    }
+
+    private func moved(_ id: String, before: String?, in section: RoomSectionKey, _ edit: Edit) -> LayoutEdit {
+        .moveTile(area: roomId, section: section, id: id, before: before, ids: edit.ids)
     }
 
     /// A tile's name: the user's own, else Home Assistant's without the room's.
