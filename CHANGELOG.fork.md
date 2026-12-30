@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F151 — 2026-12-30
+
+**Die Übersicht arbeitet weniger** · _The overview works less_
+
+### Geändert / Changed
+
+- Meldungen aus Home Assistant, die auf der Übersicht nicht zu sehen sind, zum Beispiel von Ortungsgeräten und Messwerten, lösen dort keine Arbeit mehr aus. Das entlastet vor allem schwache Geräte wie das Wandtablet  
+  _Reports from Home Assistant that the overview does not show, such as trackers and readings, no longer cause work there. This relieves slow devices like the wall tablet most_
+
 ## F150 — 2026-12-30
 
 **Der Assistent hilft besser weiter** · _The assistant helps you further_

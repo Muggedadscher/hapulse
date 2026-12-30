@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 151,
+    date: '2026-12-30',
+    title: { de: 'Die Übersicht arbeitet weniger', en: 'The overview works less' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Meldungen aus Home Assistant, die auf der Übersicht nicht zu sehen sind, zum Beispiel von Ortungsgeräten und Messwerten, lösen dort keine Arbeit mehr aus. Das entlastet vor allem schwache Geräte wie das Wandtablet',
+            en: 'Reports from Home Assistant that the overview does not show, such as trackers and readings, no longer cause work there. This relieves slow devices like the wall tablet most',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 150,
     date: '2026-12-30',
     title: { de: 'Der Assistent hilft besser weiter', en: 'The assistant helps you further' },

@@ -31,8 +31,9 @@ import { PageHeaderActions } from '../components/ui/PageHeaderActions';
 import { useT, type TKey } from '../i18n/useT';
 import {
   useRooms,
-  useEntityMap,
+  useOverviewEntities, useOverviewExtra,
 } from '../ha/hooks';
+import { useNow } from '../lib/useNow';
 import { detectWasteBins, greetingName, overviewDevices } from '@hapulse/core'; // [fork]
 import { useEntityStore } from '../stores/entityStore'; // [fork]
 import { useConnectionStore } from '../stores/connectionStore'; // [fork]
@@ -183,7 +184,7 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
 export function Home() {
   const t = useT();
   const rooms = useRooms();
-  const entities = useEntityMap();
+  const entities = useOverviewEntities(useOverviewExtra());
   const registries = useEntityStore((s) => s.registries); // [fork]
 
   // Select customization fields individually to avoid object-literal selector
@@ -204,6 +205,8 @@ export function Home() {
   const roomOrder = useSettingsStore(
     useShallow((s) => s.customization.roomOrder)
   );
+  // [fork] the bins' countdown turns at midnight, also when nothing on the overview changes
+  const now = useNow(60_000, true);
   // [fork] Waste card respects the user's hidden-entities list (its escape hatch
   // for suppressing a single detected bin sensor).
   const hiddenEntities = useSettingsStore(
@@ -227,8 +230,8 @@ export function Home() {
 
   // [fork] Auto-detected waste bins — also gates whether the waste section shows.
   const wasteBins = useMemo(
-    () => detectWasteBins(entities, { hidden: hiddenEntities, nowMs: Date.now() }),
-    [entities, hiddenEntities]
+    () => detectWasteBins(entities, { hidden: hiddenEntities, nowMs: Math.max(now, Date.now()) }),
+    [entities, hiddenEntities, now]
   );
   const hasWaste = wasteBins.length > 0;
   const hasNvr = useNvrConfigured(); // [fork] NVR card only when a Sentinel connection is configured

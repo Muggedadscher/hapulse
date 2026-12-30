@@ -27,7 +27,7 @@ export function AccountPage() {
   );
   const disconnect = useConnectionStore((s) => s.disconnect);
   const { entityCount, roomCount } = useEntityStore(
-    useShallow((s) => ({ entityCount: Object.keys(s.entities).length, roomCount: s.rooms.length })),
+    useShallow((s) => ({ entityCount: s.entityCount, roomCount: s.rooms.length })),
   );
   const twoFactor = currentUser?.twoFactor;
   // set up or switched off elsewhere meanwhile?
