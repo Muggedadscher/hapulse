@@ -6,9 +6,14 @@
 // that cannot be reviewed on a card (Python transforms, taking control of a blueprint, helper flows), services outside
 // the list, and calls on locks, alarm panels, garage doors or the system. No tool can delete anything.
 
+import { MAX_MESSAGE, MESSAGE_TOOL } from './message.js';
+
 /** The changing ha-mcp tools the model may call (as proposals). */
 export const WRITE_TOOLS = ['ha_call_service', 'ha_config_set_automation', 'ha_config_set_script', 'ha_config_set_helper'] as const;
 export type WriteTool = (typeof WRITE_TOOLS)[number];
+
+/** Everything that can become a proposal: a change in Home Assistant or a message to Jannick (message.ts). */
+export type ProposalTool = WriteTool | typeof MESSAGE_TOOL;
 
 export const isWriteTool = (name: string): name is WriteTool => (WRITE_TOOLS as readonly string[]).includes(name);
 
@@ -83,7 +88,8 @@ export type ChangeSpec =
   | { kind: 'service'; domain: string; service: string; entities: string[] }
   | { kind: 'automation'; target: string | null; mode: 'config' | 'switch' }
   | { kind: 'script'; target: string; mode: 'config' | 'run' }
-  | { kind: 'helper'; helperType: string; target: string | null };
+  | { kind: 'helper'; helperType: string; target: string | null }
+  | { kind: 'message'; text: string };
 
 export type CheckResult = { ok: true; spec: ChangeSpec } | { ok: false; reason: string };
 
@@ -99,6 +105,7 @@ const ALLOWED: Record<string, string[]> = {
   ha_call_service: ['domain', 'service', 'entity_id', 'data', 'return_response', 'result_fields', 'result_attribute_keys', 'verbose'],
   ha_config_set_automation: ['entity_id', 'config', 'config_hash', 'enabled', 'run_actions'],
   ha_config_set_script: ['script_id', 'config', 'config_hash', 'run', 'variables'],
+  [MESSAGE_TOOL]: ['text'],
   ha_config_set_helper: ['helper_type', 'helper_id', 'action', 'name', 'config', 'icon', 'area_id', 'labels'],
 };
 
@@ -136,9 +143,20 @@ export function checkChange(tool: string, input: Record<string, unknown>): Check
       return checkScript(input);
     case 'ha_config_set_helper':
       return checkHelper(input);
+    case MESSAGE_TOOL:
+      return checkMessage(input);
     default:
       return no('Dieses Werkzeug ist im Familien-Chat nicht freigegeben.');
   }
+}
+
+function checkMessage(input: Record<string, unknown>): CheckResult {
+  const extra = Object.keys(input).filter((k) => k !== 'text');
+  if (extra.length) return no(`Nicht erlaubte Angaben: ${extra.join(', ')}. Der Empfänger ist immer Jannick.`);
+  const text = typeof input.text === 'string' ? input.text.trim() : '';
+  if (!text) return no('Der Text der Nachricht fehlt.');
+  if ([...text].length > MAX_MESSAGE) return no(`Die Nachricht ist zu lang (höchstens ${MAX_MESSAGE} Zeichen). Bitte kürzer fassen.`);
+  return { ok: true, spec: { kind: 'message', text } };
 }
 
 function checkService(input: Record<string, unknown>): CheckResult {
@@ -419,6 +437,8 @@ export function describeChange(spec: ChangeSpec, input: Record<string, unknown>)
     case 'script':
       if (spec.mode === 'run') return `Skript ${spec.target} ${input.run === 'stop' ? 'anhalten' : 'starten'}`;
       return `Skript „${isObject(input.config) && typeof input.config.alias === 'string' ? input.config.alias : spec.target}“ speichern`;
+    case 'message':
+      return 'Nachricht an Jannick';
     case 'helper': {
       const name = typeof input.name === 'string' && input.name ? input.name : spec.target;
       return spec.target ? `Helfer „${name}“ (${spec.helperType}) ändern` : `Helfer „${name ?? 'neu'}“ (${spec.helperType}) anlegen`;

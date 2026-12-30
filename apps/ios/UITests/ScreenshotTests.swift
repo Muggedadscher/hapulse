@@ -1951,16 +1951,19 @@ final class ScreenshotTests: XCTestCase {
             input.typeText("Mach das Licht im Wohnzimmer aus")
             // the keyboard can go and come back while typing: the arrow moves with it, and the tap would hit a key
             let send = any["hp.assistant.send"].firstMatch
-            var place = CGRect.null
-            var still = 0
-            XCTAssertTrue(waitFor {
-                let now = send.frame
-                still = now == place ? still + 1 : 0
-                place = now
-                // four alike readings: three quarters of a second at rest
-                return still >= 3 && send.isEnabled && send.isHittable
-            }, "the send button does not come to rest")
-            send.tap()
+            func tapSend() {
+                var place = CGRect.null
+                var still = 0
+                XCTAssertTrue(waitFor {
+                    let now = send.frame
+                    still = now == place ? still + 1 : 0
+                    place = now
+                    // four alike readings: three quarters of a second at rest
+                    return still >= 3 && send.isEnabled && send.isHittable
+                }, "the send button does not come to rest")
+                send.tap()
+            }
+            tapSend()
             let approve = any["hp.assistant.proposal.approve"].firstMatch
             XCTAssertTrue(approve.waitForExistence(timeout: 15), "no proposal")
             settle()
@@ -1975,6 +1978,20 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { state.label.contains("Ausgeführt") }, "the proposal says \(state.label)")
             settle()
             try save(app, "assistant-done-de-light")
+            // a message to Jannick: a quote without its marks, the words on the card, "Senden"
+            input.tap()
+            input.typeText("Sag Jannick Bescheid")
+            tapSend()
+            let words = any["hp.assistant.message.text"].firstMatch
+            XCTAssertTrue(words.waitForExistence(timeout: 15), "no message card")
+            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Keine Antwort vom Akku.")).firstMatch.exists,
+                          "the quote is missing or still has its marks")
+            settle()
+            try save(app, "assistant-message-de-light")
+            // by its identifier: the arrow beside the input is called "Senden" too. The first card is done and has no button.
+            XCTAssertEqual(approve.label, "Senden", "the card's button has another name")
+            approve.tap()
+            XCTAssertTrue(waitFor { app.staticTexts["Gesendet."].firstMatch.exists }, "the message was not sent")
             // a new conversation starts with the intro again
             any["hp.assistant.new"].firstMatch.tap()
             XCTAssertTrue(intro.waitForExistence(timeout: 10), "a new conversation shows no intro")

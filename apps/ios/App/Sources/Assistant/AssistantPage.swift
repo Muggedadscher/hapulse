@@ -147,7 +147,8 @@ struct AssistantPage: View {
             }
         }
         .hpAnimation(HPMotion.smooth, value: chat.messages.isEmpty)
-        .safeAreaInset(edge: .bottom) { dock(l) }
+        // a bar, not an inset: iOS fades the conversation out behind the field and the line under it
+        .safeAreaBar(edge: .bottom) { dock(l) }
     }
 
     private func intro(_ l: Localizer) -> some View {
@@ -439,21 +440,39 @@ struct AssistantMarkdownView: View {
     }
 
     var body: some View {
+        AssistantBlocks(blocks: AssistantMarkdown.parse(text)).textSelection(.enabled)
+    }
+}
+
+extension View {
+    /// Words to pass on: a bar beside them, as high as they are.
+    func assistantQuote() -> some View {
+        padding(.leading, 13).padding(.vertical, 2)
+            .overlay(alignment: .leading) { Capsule().fill(.accentPart(.accentInk)).frame(width: 3) }
+    }
+}
+
+private struct AssistantBlocks: View {
+    let blocks: [AssistantMarkdown.Block]
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(AssistantMarkdown.parse(text).enumerated()), id: \.offset) { _, block in
+            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 switch block {
                 case .h(let inline):
-                    Text(Self.attributed(inline)).hpText(.headline).foregroundStyle(.glas(.label))
+                    Text(AssistantMarkdownView.attributed(inline)).hpText(.headline).foregroundStyle(.glas(.label))
                 case .p(let lines):
-                    Text(Self.paragraph(lines)).hpText(.body).foregroundStyle(.glas(.label))
+                    Text(AssistantMarkdownView.paragraph(lines)).hpText(.body).foregroundStyle(.glas(.label))
                 case .ul(let items):
                     list(items.map { ("•", $0) })
                 case .ol(let items, let start):
                     list(items.enumerated().map { ("\(start + $0.offset).", $0.element) })
+                case .quote(let blocks):
+                    AnyView(AssistantBlocks(blocks: blocks))
+                        .assistantQuote()
                 }
             }
         }
-        .textSelection(.enabled)
     }
 
     private func list(_ rows: [(String, [AssistantMarkdown.Inline])]) -> some View {
@@ -461,7 +480,7 @@ struct AssistantMarkdownView: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(row.0).hpText(.body).foregroundStyle(.glas(.label2)).monospacedDigit()
-                    Text(Self.attributed(row.1)).hpText(.body).foregroundStyle(.glas(.label))
+                    Text(AssistantMarkdownView.attributed(row.1)).hpText(.body).foregroundStyle(.glas(.label))
                 }
             }
         }

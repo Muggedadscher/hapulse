@@ -67,6 +67,19 @@ describe('parseMarkdown', () => {
   });
 
   it('joins an indented continuation into its list item and drops rules', () => {
+    expect(parseMarkdown('Schick das:\n> Hallo **Papa**,\n>\n> - eins\n>> doppelt\ndanach')).toEqual([
+      { kind: 'p', lines: [[{ kind: 'text', text: 'Schick das:' }]] },
+      {
+        kind: 'quote',
+        blocks: [
+          { kind: 'p', lines: [[{ kind: 'text', text: 'Hallo ' }, { kind: 'strong', text: 'Papa' }, { kind: 'text', text: ',' }]] },
+          { kind: 'ul', items: [[{ kind: 'text', text: 'eins' }]] },
+          { kind: 'p', lines: [[{ kind: 'text', text: 'doppelt' }]] },
+        ],
+      },
+      { kind: 'p', lines: [[{ kind: 'text', text: 'danach' }]] },
+    ]);
+    expect(parseMarkdown('a > b')).toEqual([{ kind: 'p', lines: [[{ kind: 'text', text: 'a > b' }]] }]);
     expect(parseMarkdown('- erste Zeile\n  weiter\n---\nText')).toEqual([
       { kind: 'ul', items: [[{ kind: 'text', text: 'erste Zeile' }, { kind: 'text', text: ' ' }, { kind: 'text', text: 'weiter' }]] },
       { kind: 'p', lines: [[{ kind: 'text', text: 'Text' }]] },

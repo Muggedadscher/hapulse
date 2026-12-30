@@ -30,7 +30,8 @@ export interface AssistantProposal {
   id: string;
   /** Short description written by the service (German). */
   title: string;
-  kind: 'service' | 'automation' | 'script' | 'helper';
+  /** `message`: words to the person who looks after the house, in `call.text`. */
+  kind: 'service' | 'automation' | 'script' | 'helper' | 'message';
   tool: string;
   /** The call as it would run. */
   call: Record<string, unknown>;
@@ -143,7 +144,7 @@ export function readProposal(v: unknown): AssistantProposal | null {
   if (typeof v !== 'object' || v === null) return null;
   const p = v as Record<string, unknown>;
   if (typeof p.id !== 'string' || typeof p.title !== 'string' || !STATUSES.includes(p.status as ProposalStatus)) return null;
-  const kind = (['service', 'automation', 'script', 'helper'] as const).find((k) => k === p.kind) ?? 'service';
+  const kind = (['service', 'automation', 'script', 'helper', 'message'] as const).find((k) => k === p.kind) ?? 'service';
   return {
     id: p.id,
     title: p.title,

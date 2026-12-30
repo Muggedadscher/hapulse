@@ -71,6 +71,16 @@ describe('what Apple answers', () => {
     expect(apns.sent.length).toBeLessThan(8);
   });
 
+  it('gives up early where somebody waits for the answer, Apple keeps the note as long as ever', async () => {
+    apns.answers = Array.from({ length: 50 }, () => ({ state: 'retry', reason: 'net', afterMs: 3_000 }) as const);
+    const n = note();
+    const d = device();
+    store.data.devices = [d];
+    expect((await post.deliver(n, d, null, 10_000)).state).toBe('retry');
+    expect(waits).toEqual([3_000, 6_000]);
+    expect(apns.sent[0]!.expiration).toBe(Math.floor((NOW + n.ttlSec * 1000) / 1000));
+  });
+
   it('a newer note of the same id replaces one that is still waiting', async () => {
     store.data.devices = [device()];
     apns.answers = [{ state: 'retry', reason: 'net', afterMs: 3_000 }];

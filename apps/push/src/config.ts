@@ -14,6 +14,8 @@ export interface Config {
   listenHost: string;
   port: number;
   allowedPeers: string[];
+  /** Home Assistant user id of the one person the family can write to from the assistant; null: nobody. */
+  messageTo: string | null;
 }
 
 type Env = Record<string, string | undefined>;
@@ -52,6 +54,8 @@ export function loadConfig(env: Env = process.env, read = (file: string) => read
   } catch {
     throw new Error('PUSH_TIME_ZONE ist keine Zeitzone');
   }
+  const messageTo = env.PUSH_MESSAGE_TO?.trim() || null;
+  if (messageTo && !/^[0-9a-f]{32}$/.test(messageTo)) throw new Error('PUSH_MESSAGE_TO ist keine Benutzer-ID von Home Assistant (32 Zeichen, 0-9 und a-f)');
   const url = env.SENTINEL_URL?.trim() ?? '';
   const token = env.SENTINEL_TOKEN?.trim() ?? '';
   return {
@@ -65,5 +69,6 @@ export function loadConfig(env: Env = process.env, read = (file: string) => read
     listenHost: env.PUSH_LISTEN?.trim() || '127.0.0.1',
     port,
     allowedPeers: (env.PUSH_ALLOWED_PEERS ?? '127.0.0.1').split(',').map((s) => s.trim()).filter(Boolean),
+    messageTo,
   };
 }

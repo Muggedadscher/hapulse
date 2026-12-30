@@ -2712,12 +2712,16 @@ describe('iOS export', () => {
       '---\nText\r\n***\r\n• Punkt\n3. drei\nnach der Liste',
       '  ## Zwischen  \n\n\n   - eingerückt\n      tiefer\n``doppelt``  und ` leer`',
       '**fett über\nzwei Zeilen**',
+      'So geht es:\n\n> Hallo **Papa**,\n> der Akku läuft.\n>\n> - eins\n> - zwei\n\nPasst das?',
+      '>ohne Leerzeichen\n   > eingerückt\n>> doppelt\nnicht mehr dabei\n>\n1. a\n> b',
+      'a > b\n    > vier Leerzeichen',
     ].map((src) => ({ src, blocks: parseMarkdown(src) }));
 
     const proposalInputs: unknown[] = [
       { id: 'p1', title: 'Licht aus', kind: 'service', tool: 'call_service', call: { domain: 'light' }, before: { state: 'on' }, status: 'pending', expiresAt: '2026-06-15T10:11:00.000Z' },
       { id: 'p2', title: 'Automation', kind: 'automation', status: 'failed', error: 'nein' },
       { id: 'p3', title: 'x', kind: 'weird', call: [1, 2], status: 'done', before: null },
+      { id: 'p6', title: 'Nachricht an Jannick', kind: 'message', tool: 'nachricht_an_jannick', call: { text: 'Hallo\nJannick' }, status: 'pending' },
       { id: 'p4', title: 'x', status: 'unknown' },
       { id: 5, title: 'x', status: 'done' },
       { title: 'x', status: 'done' },

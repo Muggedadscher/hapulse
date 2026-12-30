@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 150,
+    version: 151,
     date: '2026-12-30',
     title: { de: 'Batterie: Korrekturen sind kein Laden', en: 'Battery: corrections are no charging' },
     app: 'same',
@@ -63,6 +63,45 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Springt der Ladestand, ohne dass so viel Energie geflossen ist, steht im Verlauf der Batterie „Korrigiert von … auf …“ statt „Geladen“ oder „Entladen“, mit einer kurzen Erklärung darunter',
             en: 'When the charge jumps without that much energy having flowed, the battery\'s history says "Corrected from … to …" instead of "Charged" or "Discharged", with a short explanation below',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 150,
+    date: '2026-12-30',
+    title: { de: 'Der Assistent hilft besser weiter', en: 'The assistant helps you further' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Der Assistent kann Jannick eine Nachricht schreiben. Du siehst den Text und schickst ihn mit „Senden“ ab, er kommt als Mitteilung aufs iPhone',
+            en: 'The assistant can write Jannick a message. You see the words and send them with “Send”; they arrive as a notification on the iPhone',
+          },
+        ],
+      },
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Bei einer Störung sucht der Assistent zuerst die Ursache und nennt dann einen nächsten Schritt',
+            en: 'When something is wrong, the assistant looks for the cause first and then names a next step',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Assistent: Der Text läuft nicht mehr unter dem Eingabefeld durch und über den Hinweis darunter',
+            en: 'Assistant: the text no longer runs through below the input and over the line under it',
+          },
+          {
+            de: 'Assistent: Zitate haben einen Balken am Rand statt eines „>“ vor jeder Zeile',
+            en: 'Assistant: quotes have a bar at their side instead of a “>” before every line',
           },
         ],
       },

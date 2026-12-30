@@ -10,7 +10,7 @@ import { LivePost } from '../src/livepost.js';
 import { Pictures } from '../src/pictures.js';
 import { Post } from '../src/post.js';
 import { Rules } from '../src/rules.js';
-import { MAX_BODY, createPushServer, type ServerDeps } from '../src/server.js';
+import { MAX_BODY, MAX_MESSAGE, MESSAGES_PER_HOUR, createPushServer, type ServerDeps } from '../src/server.js';
 import { Store } from '../src/store.js';
 import { FakeApns, MIN, NOW, device, entity, house, map } from './helpers.js';
 
@@ -34,7 +34,7 @@ async function start(over: Partial<ServerDeps> = {}) {
   pictures = new Pictures(async () => Buffer.from('JPEG'), () => clock);
   const post = new Post({ store, apns, pictures, timeZone: 'Europe/Berlin', now: () => clock });
   const watch = { rules, house: wet, state: { home: 'connected', cameras: 'off' } as const, personName: (id: string) => (id === 'u-anna' ? 'Anna S.' : null) };
-  server = createServer(createPushServer({ allowedPeers: ['127.0.0.1'], validate: async (t) => users[t] ?? null, store, post, live: new LivePost({ store, apns, timeZone: 'Europe/Berlin', now: () => clock }), pictures, apns, watch, now: () => clock, ...over }));
+  server = createServer(createPushServer({ allowedPeers: ['127.0.0.1'], messageTo: 'u-boss', validate: async (t) => users[t] ?? null, store, post, live: new LivePost({ store, apns, timeZone: 'Europe/Berlin', now: () => clock }), pictures, apns, watch, now: () => clock, ...over }));
   await new Promise<void>((r) => server!.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/push/api/`;
 }
@@ -49,7 +49,7 @@ async function call(who: string | null, method: string, path: string, body?: unk
 describe('who may', () => {
   it('nobody without a valid sign-in, only from the known address', async () => {
     await start();
-    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['PUT', 'live'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'action'], ['GET', 'admin']] as const) {
+    for (const [m, p] of [['GET', 'me'], ['PUT', 'prefs'], ['PUT', 'device'], ['PUT', 'live'], ['DELETE', 'device'], ['POST', 'test'], ['POST', 'message'], ['POST', 'action'], ['GET', 'admin']] as const) {
       expect((await call(null, m, p)).status).toBe(401);
       expect((await call('stranger', m, p)).status).toBe(401);
     }
@@ -157,6 +157,66 @@ describe('test and answers', () => {
   });
 });
 
+describe('message to the one who looks after the house', () => {
+  const boss = (over = {}) => device({ id: 'boss-00001', userId: 'u-boss', userName: 'Boss', ...over });
+  const alert = (i = 0) => JSON.parse(apns.sent[i]!.payload).aps.alert;
+
+  it('reaches only that person, with the name of the one who wrote', async () => {
+    await start();
+    store.data.devices = [device(), device({ id: 'paul-0001', userId: 'u-paul' }), boss()];
+    // whoever the body names as recipient or sender: nobody listens to it
+    const r = await call('anna', 'POST', 'message', { text: ' Hallo,\r\nder Akku\u0007 steht. ', to: 'u-paul', from: 'Paul' });
+    expect(r).toEqual({ status: 200, body: { ok: true } });
+    expect(apns.sent).toHaveLength(1);
+    expect(alert()).toEqual({ title: 'Nachricht von Anna S.', body: 'Hallo,\nder Akku steht.' });
+  });
+
+  it('goes out even when that person switched everything off', async () => {
+    await start();
+    store.data.devices = [boss()];
+    await call('boss', 'PUT', 'prefs', { ring: false, rain: false, waste: false, person: false, faults: false });
+    expect((await call('anna', 'POST', 'message', { text: 'a' })).body).toEqual({ ok: true });
+  });
+
+  it('refuses empty and too long words and an unset recipient', async () => {
+    await start();
+    store.data.devices = [boss()];
+    for (const text of [undefined, 5, '', ' \n ']) expect(await call('anna', 'POST', 'message', { text })).toEqual({ status: 400, body: { error: 'no_text' } });
+    expect((await call('anna', 'POST', 'message', { text: 'ä'.repeat(MAX_MESSAGE + 1) })).body).toEqual({ error: 'too_long' });
+    expect((await call('anna', 'POST', 'message', { text: '😀'.repeat(MAX_MESSAGE) })).body).toEqual({ ok: true });
+    server!.close();
+    await start({ messageTo: null });
+    expect(await call('anna', 'POST', 'message', { text: 'a' })).toEqual({ status: 404, body: { error: 'no_recipient' } });
+    expect(apns.sent).toEqual([]);
+  });
+
+  it('says why it did not arrive', async () => {
+    await start();
+    const why = async () => (await call('anna', 'POST', 'message', { text: 'a' })).body;
+    expect(await why()).toEqual({ ok: false, reason: 'no_device' });
+    store.data.devices = [boss({ permission: 'denied' })];
+    expect(await why()).toEqual({ ok: false, reason: 'denied' });
+    store.data.devices = [boss()];
+    apns.keys.clear();
+    expect(await why()).toEqual({ ok: false, reason: 'key' });
+    apns.keys.add('production');
+    apns.answers = [{ state: 'failed', reason: 'TopicDisallowed' }];
+    expect(await why()).toEqual({ ok: false, reason: 'apple' });
+    apns.answers = [{ state: 'gone', reason: 'Unregistered' }];
+    expect(await why()).toEqual({ ok: false, reason: 'lost' });
+  });
+
+  it('limits how many one person sends', async () => {
+    await start();
+    store.data.devices = [boss()];
+    for (let i = 0; i < MESSAGES_PER_HOUR; i++) expect((await call('anna', 'POST', 'message', { text: `${i}` })).status).toBe(200);
+    expect((await call('anna', 'POST', 'message', { text: 'x' })).status).toBe(429);
+    expect((await call('boss', 'POST', 'message', { text: 'x' })).status).toBe(200);
+    clock += 61 * MIN;
+    expect((await call('anna', 'POST', 'message', { text: 'x' })).status).toBe(200);
+  });
+});
+
 describe('pictures', () => {
   it('only with the address from the notification', async () => {
     await start();
@@ -174,6 +234,9 @@ describe('settings', () => {
   const ENV = { HA_URL: 'http://192.0.2.10:8123/', HA_TOKEN: 't' };
   it('runs without a key and names what is wrong', () => {
     expect(loadConfig(ENV)).toMatchObject({ haUrl: 'http://192.0.2.10:8123', keys: {}, sentinel: null, port: 8788, timeZone: 'Europe/Berlin' });
+    expect(loadConfig(ENV).messageTo).toBeNull();
+    expect(loadConfig({ ...ENV, PUSH_MESSAGE_TO: 'a1'.repeat(16) }).messageTo).toBe('a1'.repeat(16));
+    expect(() => loadConfig({ ...ENV, PUSH_MESSAGE_TO: 'Jannick' })).toThrow('PUSH_MESSAGE_TO');
     expect(() => loadConfig({ HA_TOKEN: 't' })).toThrow('HA_URL');
     expect(() => loadConfig({ ...ENV, PUSH_TIME_ZONE: 'Mars' })).toThrow('PUSH_TIME_ZONE');
     const read = () => '-----BEGIN PRIVATE KEY-----';

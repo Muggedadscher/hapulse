@@ -37,7 +37,8 @@ public enum PushRoute: Equatable, Sendable {
         case .person: return note.cameraId.map { .camera($0, at: note.at - 5000, event: note.at) }
         case .camera: return note.cameraId.map { .camera($0, at: nil, event: nil) }
         case .fault: return note.entityId.map(PushRoute.detail)
-        case .test: return nil
+        // the words stand in the notification itself
+        case .message, .test: return nil
         }
     }
 }

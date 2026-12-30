@@ -88,9 +88,9 @@ describe('payload', () => {
 });
 
 describe('choices', () => {
-  it('nobody can switch off a danger', () => {
+  it('nobody can switch off a danger or a message of the family', () => {
     const off = sanitizePrefs({ ring: false, rain: false, waste: false, person: false, faults: false, smoke: false, leak: false, alarm: false });
-    expect(NOTE_KINDS.filter((k) => wants(off, k))).toEqual(['smoke', 'gas', 'leak', 'alarm', 'test']);
+    expect(NOTE_KINDS.filter((k) => wants(off, k))).toEqual(['smoke', 'gas', 'leak', 'alarm', 'message', 'test']);
   });
   it('changes only what is sent and ignores nonsense', () => {
     const base = sanitizePrefs({ rain: false, ringSound: 'standard' });
