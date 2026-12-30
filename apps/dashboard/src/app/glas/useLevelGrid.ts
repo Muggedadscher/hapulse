@@ -5,7 +5,7 @@
  *
  *   data-level="rows" data-level-least="3"   a list of as many rows as fit (its children), each up to 14 px higher
  *       data-level-rest="50"                 a line this high right after it says how many are left (components/glas/LevelRest)
- *   data-level="spread"                      rows up to 14 px higher, none left out
+ *   data-level="spread"                      rows up to 14 px higher (or `data-level-more`), none left out
  *   data-level="area" data-level-more="40" data-level-less="60"   a chart or a picture, so much higher or lower
  *
  * A row with `data-level-keep` always stays, at its own height. The hook writes `--g-give` there (px per row, or for the area) and, for a list, `data-g-rows`; styles/glas/level.css turns
@@ -52,7 +52,7 @@ const idOf = (cell: HTMLElement) => cell.dataset.section ?? '';
 /** What a card of this height can be, from its own height, its mark and its rows' own heights. */
 export function levelHeights(own: number, kind: string | undefined, rows: readonly number[], least: number, less = 0, more = 0, rest = 0): Pick<Measured, 'heights' | 'rows'> {
   if (kind === 'area') return { heights: [[own - less, own + more]], rows: [] };
-  if (kind === 'spread') return { heights: [[own, own + SPREAD * rows.length]], rows: [] };
+  if (kind === 'spread') return { heights: [[own, own + (more || SPREAD) * rows.length]], rows: [] };
   if (kind !== 'rows' || rows.length === 0) return { heights: [[own, own]], rows: [] };
   const few = Math.min(Math.max(1, least), rows.length);
   const heights: HeightRange[] = [], counts: number[] = [];

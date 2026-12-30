@@ -142,10 +142,29 @@ export function SpeakerWords({ speaker, line, icon }: { speaker: Speaker; line?:
   );
 }
 
+/** Where a row stands in a card over the whole page (`MusicPlayers`). */
+export interface RowPlace {
+  share: number;
+  first: boolean;
+  top: boolean;
+}
+
+/** `count` places in rows of at most `most`, as even as they go, the fuller rows first (the app's `Music.evenRows`). */
+export function rowPlaces(count: number, most: number): RowPlace[] {
+  const rows = Math.ceil(count / Math.max(1, most));
+  return Array.from({ length: rows }, (_, r) => {
+    const n = Math.floor(count / rows) + (r < count % rows ? 1 : 0);
+    return Array.from({ length: n }, (__, i) => ({ share: 100 / n, first: i === 0, top: r === 0 }));
+  }).flat();
+}
+
+const placed = (place: RowPlace | undefined) =>
+  place && { style: { flexBasis: `${place.share}%` }, 'data-first': place.first || undefined, 'data-top': place.top || undefined };
+
 /** A speaker's row: picture, name and what it does, play or pause; with `volume` also its line while it plays. */
-export function SpeakerRow({ speaker, send, volume, onChoose }: { speaker: Speaker; send: SendMusic; volume?: boolean; onChoose?: () => void }) {
+export function SpeakerRow({ speaker, send, volume, place, onChoose }: { speaker: Speaker; send: SendMusic; volume?: boolean; place?: RowPlace | undefined; onChoose?: () => void }) {
   return (
-    <li className="g-mus-row" data-speaker={speaker.id}>
+    <li className="g-mus-row" data-speaker={speaker.id} {...placed(place)}>
       <div className="g-mus-row__top">
         {onChoose
           ? <button type="button" className="g-mus-row__main" onClick={onChoose}><SpeakerWords speaker={speaker} /></button>
@@ -158,8 +177,8 @@ export function SpeakerRow({ speaker, send, volume, onChoose }: { speaker: Speak
 }
 
 /** A row with a symbol, a name and what it leads to. */
-export function MusicPlainRow({ icon, name, sub, value, end, onOpen }: {
-  icon: ReactNode; name: string; sub?: string | undefined; value?: string | undefined; end?: ReactNode; onOpen?: () => void;
+export function MusicPlainRow({ icon, name, sub, value, end, place, onOpen }: {
+  icon: ReactNode; name: string; sub?: string | undefined; value?: string | undefined; end?: ReactNode; place?: RowPlace | undefined; onOpen?: () => void;
 }) {
   const body = (
     <>
@@ -172,5 +191,5 @@ export function MusicPlainRow({ icon, name, sub, value, end, onOpen }: {
       {end && <span className="g-mus-plain__end">{end}</span>}
     </>
   );
-  return <li className="g-mus-plain">{onOpen ? <button type="button" className="g-mus-plain__row" onClick={onOpen}>{body}</button> : <div className="g-mus-plain__row">{body}</div>}</li>;
+  return <li className="g-mus-plain" {...placed(place)}>{onOpen ? <button type="button" className="g-mus-plain__row" onClick={onOpen}>{body}</button> : <div className="g-mus-plain__row">{body}</div>}</li>;
 }

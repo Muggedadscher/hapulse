@@ -19,7 +19,10 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
 import { useMinute } from '../lib/useMinute'; // [fork]
-import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork] cards keep their own height
+import { useLevelGrid } from '../app/glas/useLevelGrid'; // [fork] the columns end on one line
+import { levelColumns } from '../lib/levelGrid'; // [fork]
+import { SCENE_COLUMN, SCENE_COLUMNS, SCENE_RECENT_BESIDE, sceneWideLast, sceneWideRooms, sceneWideTiles } from '../lib/sceneLayout'; // [fork]
+import { useWidth } from '../lib/useWidth'; // [fork]
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
 import { roomIconName, resolveEntityAreaId, buildDeviceAreaMap, sceneAreaIds, sceneUsage, SCENE_ACTIVITY_MAX, SCENE_GENERAL } from '@hapulse/core';
 import './Page.css';
@@ -122,11 +125,27 @@ export function Scenes() {
   const hasActivity = usage.activated.length > 0 && (editMode || scenes.length > 1);
   const allSectionIds  = ['hero', ...roomSectionIds, ...(hasActivity ? ['activity'] : [])];
   const orderedIds     = applyStoredOrder(allSectionIds, sceneSectionOrder);
-  const visibleIds     = editMode
+  const shownIds       = editMode
     ? orderedIds
     : orderedIds.filter((id) => !hiddenSceneSections.includes(id));
+  // [fork] two columns of rooms that end on one line, a third for the activity
   const pageRef = useRef<HTMLDivElement>(null);
-  useGlasMasonry(pageRef, !editMode, [visibleIds.join(',')], 720);
+  const width = useWidth(pageRef, scenes.length > 0);
+  const level = !editMode && width >= 2 * SCENE_COLUMN;
+  const beside = levelColumns(width, SCENE_COLUMN, SCENE_COLUMNS) > 2;
+  const isRoom = (id: string) => id.startsWith('room_');
+  const scenesIn = (id: string) => items.filter((i) => i.area === sectionIdToAreaId(id));
+  const roomIds = level ? shownIds.filter(isRoom) : [];
+  const counts = roomIds.map((id) => scenesIn(id).length);
+  const wide = new Set(sceneWideRooms(counts.map((n) => Math.ceil(n / 2)), counts).map((i) => roomIds[i]!));
+  const visibleIds = wide.size ? sceneWideLast(shownIds, wide, isRoom) : shownIds;
+  useLevelGrid(pageRef, level, [scenes.length > 0, visibleIds.join(','), [...wide].join(',')], {
+    from: 600,
+    most: SCENE_COLUMNS,
+    narrowest: SCENE_COLUMN,
+    wideBelow: true,
+    span: (id, columns) => (id === 'hero' ? 4 : wide.has(id) || (id === 'activity' && columns === 2) ? 2 : 1),
+  });
 
   function handleToggleHidden(id: string) {
     const next = hiddenSceneSections.includes(id)
@@ -206,7 +225,7 @@ export function Scenes() {
       );
     }
     if (id === 'activity') {
-      const recent = usage.activated.slice(0, SCENE_ACTIVITY_MAX).map((s) => itemOf(s.entity_id));
+      const recent = usage.activated.slice(0, level && beside ? SCENE_RECENT_BESIDE : SCENE_ACTIVITY_MAX).map((s) => itemOf(s.entity_id));
       return <SceneActivityFeed items={recent.filter((i) => i !== undefined)} now={now} />;
     }
     const areaId   = sectionIdToAreaId(id);
@@ -217,8 +236,9 @@ export function Scenes() {
         roomIcon={general ? null : (areaMap[areaId]?.icon ?? 'house')}
         roomHaIcon={general ? null : (areaMap[areaId]?.haIcon ?? null)}
         to={rooms.some((r) => r.id === areaId) ? `/room/${encodeURIComponent(areaId)}` : null}
-        items={items.filter((i) => i.area === areaId)}
+        items={scenesIn(id)}
         active={active}
+        tiles={level ? (wide.has(id) ? sceneWideTiles(scenesIn(id).length) : 2) : undefined}
       />
     );
   }

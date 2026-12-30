@@ -17,10 +17,12 @@ interface PoolCardProps {
   link?: { text: string; label: string; onClick: () => void } | undefined;
   /** Footnotes below the surface. */
   notes?: readonly (string | false | null | undefined)[];
+  /** A list: its rows give a little room so that the page's columns end on one line. */
+  spread?: boolean;
   children: ReactNode;
 }
 
-export function PoolCard({ className, icon: Icon, title, link, notes = [], children }: PoolCardProps) {
+export function PoolCard({ className, icon: Icon, title, link, notes = [], spread, children }: PoolCardProps) {
   return (
     <section className="pool-block">
       <Card className={`pool-card${className ? ` ${className}` : ''}`}>
@@ -36,7 +38,7 @@ export function PoolCard({ className, icon: Icon, title, link, notes = [], child
             </button>
           )}
         </div>
-        <div className="pool-card__body">{children}</div>
+        <div className="pool-card__body" data-level={spread ? 'spread' : undefined}>{children}</div>
       </Card>
       {notes.map((note) => note && <PoolNote key={note}>{note}</PoolNote>)}
     </section>

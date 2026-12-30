@@ -157,7 +157,7 @@ export function System() {
     openSubPage(navigate, to, pathname);
   };
   const batteryList = { batteries, weeks, symbolOf: batterySymbol, selected: shownBattery?.id ?? null, onOpen: openBattery };
-  const limit = wide ? 10 : 5;
+  const limit = wide ? (editMode ? 10 : 20) : 5; // from two columns on as many as fit
 
   // Section visibility
   const tafelShown = editMode || (!hiddenSystemSections.includes('system_hero') && (wide || !mobileHiddenSystemSections.includes('system_hero')));
