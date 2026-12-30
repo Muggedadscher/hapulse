@@ -1257,6 +1257,25 @@ final class ScreenshotTests: XCTestCase {
         settle(4)
         try save(app, "energy-day-de-dark")
         app.terminate()
+
+        // the longest state beside the charge: one line, up to the card's edge (Jannick, 30.12.2026: it broke in two)
+        let reserve = ["-hp-states", "sensor.demo_battery_soc=31,sensor.demo_battery_power=0,number.demo_battery_discharge_limit=30"]
+        app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"] + reserve
+        app.launch()
+        XCTAssertTrue(battery.waitForExistence(timeout: 20), "no battery line")
+        XCTAssertTrue(waitFor { battery.label.contains("Reserve erreicht") }, "battery line says \(battery.label)")
+        XCTAssertLessThan(battery.frame.height, 56, "the battery line breaks in two")
+        reveal(battery, app)
+        settle()
+        try save(app, "energy-reserve-de-light")
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(battery.waitForExistence(timeout: 20), "no battery line")
+        reveal(battery, app)
+        settle()
+        try save(app, "energy-reserve-de-xxxl")
+        app.terminate()
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light",
                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()

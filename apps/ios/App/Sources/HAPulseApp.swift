@@ -33,7 +33,7 @@ struct HAPulseApp: App {
                                                                                     keepsRinging: options.doorbell == "stuck",
                                                                                     airFilter: options.airFilter != nil,
                                                                                     overview: options.overview, alarm: options.alarm,
-                                                                                    system: options.system, unavailable: options.unavailable,
+                                                                                    system: options.system, unavailable: options.unavailable, states: options.states,
                                                                                     cameraRooms: options.nvr == "busy" ? ["2": "garage"] : [:],
                                                                                     door: options.door.flatMap(DemoDoor.Scene.init(rawValue:)) ?? (options.scene == nil ? DemoDoor.Scene.on : nil),
                                                                                     managed: options.managed,
