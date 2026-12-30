@@ -7,9 +7,10 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 
-export function SystemList({ label, children }: { label?: string | undefined; children: ReactNode }) {
+/** `least`: beside other cards it shows as many rows as end on their line, at least so many (app/glas/useLevelGrid.ts). */
+export function SystemList({ label, least, children }: { label?: string | undefined; least?: number | undefined; children: ReactNode }) {
   return (
-    <ul className="g-sys-list" aria-label={label}>
+    <ul className="g-sys-list" aria-label={label} data-level={least ? 'rows' : undefined} data-level-least={least}>
       {children}
     </ul>
   );

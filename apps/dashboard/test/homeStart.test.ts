@@ -14,21 +14,22 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('lastOverview', () => {
-  it('keeps the name and the room until the sign-out', () => {
+  it('keeps the name and the number of cameras until the sign-out', () => {
     expect(lastOverview()).toEqual({});
-    keepOverview({ name: 'Alice', room: 'Wohnzimmer' });
-    expect(lastOverview()).toEqual({ name: 'Alice', room: 'Wohnzimmer' });
-    keepOverview({ name: undefined, room: 'Küche' });
-    expect(lastOverview()).toEqual({ name: undefined, room: 'Küche' });
+    keepOverview({ name: 'Alice' });
+    keepOverview({ cameras: 2 });
+    expect(lastOverview()).toEqual({ name: 'Alice', cameras: 2 });
+    keepOverview({ name: undefined });
+    expect(lastOverview()).toEqual({ name: undefined, cameras: 2 });
     forgetOverview();
     expect(lastOverview()).toEqual({});
   });
 
-  it('takes nothing but text from the storage', () => {
-    for (const stored of ['null', '[]', '{"name":3,"room":""}', 'broken']) {
+  it('takes only what fits from the storage', () => {
+    for (const stored of ['null', '[]', '{"name":3,"cameras":0}', '{"name":"","cameras":"2"}', 'broken']) {
       localStorage.setItem('hapulse:start', stored);
       expect(lastOverview().name).toBeUndefined();
-      expect(lastOverview().room).toBeUndefined();
+      expect(lastOverview().cameras).toBeUndefined();
     }
   });
 });

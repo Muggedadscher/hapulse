@@ -3,15 +3,13 @@ import { useShallow } from 'zustand/react/shallow';
 import { HomeTitle } from '../components/home/HomeTitle';
 import { HomeStart, useStartLeaving } from '../components/home/HomeStart'; // [fork]
 import { ScenesCard } from '../components/home/ScenesCard';
-import { HeroRoomCard, mostActive } from '../components/home/HeroRoomCard';
 import { DevicesCard } from '../components/home/DevicesCard';
 import { ClimateCard } from '../components/home/ClimateCard';
 import { BlindsCard } from '../components/home/BlindsCard';
 import { SecurityCard } from '../components/home/SecurityCard';
 import { ActivityCard } from '../components/home/ActivityCard';
-import { RoomsQuickAccess } from '../components/home/RoomsQuickAccess';
 import { WasteCard } from '../components/waste/WasteCard'; // [fork]
-import { NvrHomeCard } from '../nvr/NvrHomeCard'; // [fork]
+import { NvrHomeCard, nvrHomeSpan, useNvrHomeShape } from '../nvr/NvrHomeCard'; // [fork]
 import { useNvrConfigured } from '../nvr/config'; // [fork]
 import { useCameraSource, withoutHaCameras } from '../nvr/cameraSource'; // [fork]
 import { HintsCard, HintWindows } from '../components/home/HintsCard'; // [fork] Glas Etappe 4, K76
@@ -19,7 +17,7 @@ import type { HintWindow } from '../components/home/HintsCard'; // [fork]
 import { useHints } from '../components/home/useHints'; // [fork]
 import { EnergyGlas } from '../components/glas/home/EnergyGlas'; // [fork] Glas Etappe 4, K75
 import { RowsMotion } from '../components/glas/RowsMotion'; // [fork]
-import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork] Glas: cards keep their own height
+import { useLevelGrid } from '../app/glas/useLevelGrid'; // [fork] Glas: all columns end on one line
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K78, K96)
 import { SummaryChipsBar } from '../components/home/SummaryChipsBar';
 import { ClimateAllModal, BlindsAllModal } from '../components/home/chipmodals';
@@ -34,8 +32,7 @@ import {
   useOverviewEntities, useOverviewExtra,
 } from '../ha/hooks';
 import { useNow } from '../lib/useNow';
-import { detectWasteBins, greetingName, overviewDevices } from '@hapulse/core'; // [fork]
-import { useEntityStore } from '../stores/entityStore'; // [fork]
+import { detectWasteBins, greetingName } from '@hapulse/core'; // [fork]
 import { useConnectionStore } from '../stores/connectionStore'; // [fork]
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
@@ -51,9 +48,7 @@ const DEFAULT_SPANS: Partial<Record<string, number>> = {
   hints: 4, // [fork] a full row, like the scenes and the favourites
   scenes: 4,
   devices: 4,
-  hero: 2,
-  rooms: 4,
-  nvr: 4, // [fork] the cameras too, as in the app
+  nvr: 4, // [fork] while editing; else by its cameras (nvrHomeSpan)
 };
 
 function getSpan(id: string): number {
@@ -66,20 +61,18 @@ function spanClass(span: number): string {
   return '';
 }
 
-/** Canonical Home section ids in default display order. */
+/** Canonical Home section ids in default display order. [fork] No rooms: they have their own page (Jannick, 30.12.2026). */
 const SECTION_IDS = [
   'hints', // [fork] first: only what deviates from normal
+  'nvr', // [fork]
   'scenes',
-  'hero',
-  'energy',
   'devices',
   'climate',
-  'blinds',
+  'energy',
   'security',
+  'blinds',
   'waste', // [fork]
-  'nvr', // [fork]
   'activity',
-  'rooms',
 ] as const;
 
 type SectionId = (typeof SECTION_IDS)[number];
@@ -99,12 +92,6 @@ const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
     show: 'home.section.show.scenes',
     hideMobile: 'home.section.hideMobile.scenes',
     showMobile: 'home.section.showMobile.scenes',
-  },
-  hero: {
-    hide: 'home.section.hide.hero',
-    show: 'home.section.show.hero',
-    hideMobile: 'home.section.hideMobile.hero',
-    showMobile: 'home.section.showMobile.hero',
   },
   energy: {
     hide: 'home.section.hide.energy',
@@ -156,19 +143,12 @@ const SECTION_TOGGLE_KEYS: Record<SectionId, ToggleKeys> = {
     hideMobile: 'home.section.hideMobile.activity',
     showMobile: 'home.section.showMobile.activity',
   },
-  rooms: {
-    hide: 'home.section.hide.rooms',
-    show: 'home.section.show.rooms',
-    hideMobile: 'home.section.hideMobile.rooms',
-    showMobile: 'home.section.showMobile.rooms',
-  },
 };
 
 // [fork] Glas edit bar (K78): the card's name for the bar's group
 const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   hints: 'glas.edit.card.hints',
   scenes: 'glas.edit.card.scenes',
-  hero: 'glas.edit.card.hero',
   energy: 'glas.edit.card.energy',
   devices: 'glas.edit.card.devices',
   climate: 'glas.edit.card.climate',
@@ -177,7 +157,6 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
   waste: 'glas.edit.card.waste',
   nvr: 'glas.edit.card.nvr',
   activity: 'glas.edit.card.activity',
-  rooms: 'glas.edit.card.rooms',
 };
 
 
@@ -185,7 +164,6 @@ export function Home() {
   const t = useT();
   const rooms = useRooms();
   const entities = useOverviewEntities(useOverviewExtra());
-  const registries = useEntityStore((s) => s.registries); // [fork]
 
   // Select customization fields individually to avoid object-literal selector
   const homeSectionOrder = useSettingsStore(
@@ -237,12 +215,6 @@ export function Home() {
   const hasNvr = useNvrConfigured(); // [fork] NVR card only when a Sentinel connection is configured
   const { hints, cameraNames } = useHints(); // [fork] the hints card renders only while there is one
 
-  // [fork] The rooms' devices as tiles
-  const devices = useMemo(
-    () => overviewDevices(entities, rooms, registries, hiddenEntities),
-    [entities, rooms, registries, hiddenEntities]
-  );
-
   // Compute display order from stored order
   const orderedIds = applyStoredOrder([...SECTION_IDS], homeSectionOrder);
 
@@ -253,7 +225,6 @@ export function Home() {
     ? orderedIds
     : orderedIds.filter((id) => {
         if (hiddenSections.includes(id)) return false;
-        if (id === 'rooms' && roomsWithDevices.length === 0 && devices.rest.length === 0) return false; // [fork] rest
         return true;
       })
   ).filter((id) => id !== 'waste' || hasWaste) // [fork] hide the waste card when no bins exist
@@ -325,10 +296,6 @@ export function Home() {
     switch (id) {
       case 'scenes':
         return <ScenesCard entities={entities} />;
-      case 'hero':
-        return (
-          <HeroRoomCard rooms={roomsWithDevices} entities={entities} />
-        );
       case 'energy':
         return <EnergyGlas />; // [fork] Glas: own card, variant V4 (K75)
       case 'devices':
@@ -365,10 +332,6 @@ export function Home() {
         return <HintsCard hints={hints} cameraNames={cameraNames} onOpen={setHintWindow} />;
       case 'activity':
         return <ActivityCard entities={entities} />;
-      case 'rooms':
-        return (
-          <RoomsQuickAccess rooms={roomsWithDevices} devices={devices} entities={entities} />
-        );
     }
   }
 
@@ -377,10 +340,9 @@ export function Home() {
   const user = useConnectionStore((s) => s.currentUser);
   const demo = useConnectionStore((s) => s.demo);
   const greeted = started ? greetingName(user, entities) : undefined;
-  const mainRoom = started ? mostActive(roomsWithDevices, entities)?.name : undefined;
   useEffect(() => {
-    if (started && !demo) keepOverview({ name: greeted ?? undefined, room: mainRoom });
-  }, [started, demo, greeted, mainRoom]);
+    if (started && !demo) keepOverview({ name: greeted ?? undefined });
+  }, [started, demo, greeted]);
 
   // [fork] Glas renders the chips after the title, so the tab order follows the page (K86).
   const chipsBar = (
@@ -390,9 +352,13 @@ export function Home() {
     />
   );
 
-  // [fork] Glas: masonry outside edit mode (from the page's two columns on: cards keep their own height, the next one closes up)
+  // [fork] Glas: outside edit mode, from two columns on, all columns end on one line
   const pageRef = useRef<HTMLDivElement>(null);
-  useGlasMasonry(pageRef, !editMode, [visibleIds.join(','), started], 480);
+  const nvr = useNvrHomeShape();
+  useLevelGrid(pageRef, !editMode, [started, visibleIds.join(','), nvr.cameras, nvr.events], {
+    span: (id, columns) => (id === 'nvr' ? nvrHomeSpan(nvr, columns) : getSpan(id)),
+    from: 480,
+  });
   const leaving = useStartLeaving(pageRef, started);
 
   return (
@@ -405,7 +371,7 @@ export function Home() {
           {started && <EditToggle className="home-page__edit-toggle" />}{/* [fork] started */}
         </PageHeaderActions>
       </div>
-      {started ? chipsBar : <HomeStart heroClass={spanClass(getSpan('hero'))} />}{/* [fork] Glas: the summary chips below the title */}
+      {started ? chipsBar : <HomeStart />}{/* [fork] Glas: the summary chips below the title */}
 
       {/* Sortable overview grid */}
       {started && <SortableGrid
@@ -485,7 +451,7 @@ export function Home() {
       <ClimateAllModal open={climateModalOpen} onClose={() => setClimateModalOpen(false)} />
       <BlindsAllModal open={blindsModalOpen} onClose={() => setBlindsModalOpen(false)} />
       <HintWindows target={hintWindow} onClose={() => setHintWindow(null)} />{/* [fork] */}
-      {leaving !== null && <HomeStart heroClass={spanClass(getSpan('hero'))} leaving={leaving} />}{/* [fork] last: the page's own grid comes first */}
+      {leaving !== null && <HomeStart leaving={leaving} />}{/* [fork] last: the page's own grid comes first */}
     </div>
   );
 }

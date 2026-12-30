@@ -384,7 +384,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
             )}
           </div>
 
-          <div className="g-energy__chart">
+          <div className="g-energy__chart" data-level="area" data-level-more="40">
             {axis.ticks.map((v, k) => (
               <React.Fragment key={k}>
                 <span

@@ -1,0 +1,386 @@
+// The rule of every page of cards on a wide screen (Jannick, 30.12.2026: "Alles endet auf einer Linie"): between two full
+// rows all columns end on one line. A card keeps its look; what gives way are lists (as many rows as fit), a little room
+// in rows and charts, and the picture of a camera. The page decides the order, the grid the column.
+// The app has the same rule (HAPulseKit `LevelGrid.swift`), tested with the same cases: change both together.
+
+export const LEVEL_GAP = 20;
+
+/** A height a card can take, from `[0]` to `[1]`. */
+export type HeightRange = readonly [low: number, high: number];
+
+export interface LevelCard {
+  /** Columns it takes; as many as there are (or more): a row of its own. */
+  span: number;
+  /** The heights it can take, ascending: one for a card that only stretches, one per number of rows for a list. */
+  heights: readonly HeightRange[];
+}
+
+export interface LevelSlot {
+  column: number;
+  span: number;
+  /** How many columns its block has (`levelShape`). */
+  columns: number;
+  y: number;
+  height: number;
+}
+
+export interface LevelResult {
+  slots: LevelSlot[];
+  height: number;
+  /** How far the shortest column ends above the line, at the worst. */
+  open: number;
+}
+
+const least = (c: LevelCard) => c.heights[0]?.[0] ?? 0;
+const most = (c: LevelCard) => c.heights[c.heights.length - 1]?.[1] ?? 0;
+const changed = (list: readonly number[], at: number, value: number) => list.map((v, i) => (i === at ? value : v));
+const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
+
+/** How many columns of at least `narrowest` fit into `width`. */
+export function levelColumns(width: number, narrowest: number, max = 4): number {
+  return Math.min(max, Math.max(1, Math.floor((width + LEVEL_GAP) / (narrowest + LEVEL_GAP))));
+}
+
+/** The heights of a list that shows `few` to `many` rows of the same height: every row may be `spread` higher. */
+export function levelRows(few: number, many: number, low: number, high: number, spread: number): HeightRange[] {
+  if (many <= few) return [[low, low + spread * Math.max(1, few)]];
+  const row = Math.max(0, high - low) / (many - few);
+  return Array.from({ length: many - few + 1 }, (_, k) => {
+    const height = low + row * k;
+    return [height, height + spread * (few + k)] as const;
+  });
+}
+
+/** Two short cards side by side in one column: the heights both can take; null: none in common, they stand alone. */
+export function levelPair(a: readonly HeightRange[], b: readonly HeightRange[]): HeightRange[] | null {
+  const both = a.flatMap((x) =>
+    b.flatMap((y): HeightRange[] => {
+      const low = Math.max(x[0], y[0]), high = Math.min(x[1], y[1]);
+      return low <= high ? [[low, high]] : [];
+    }),
+  );
+  return both.length ? both.sort((x, y) => x[0] - y[0] || x[1] - y[1]) : null;
+}
+
+/** The page's cards as the grid places them: the short ones two by two in their order, a left over one alone.
+ *  `apart`: pairs that have no height in common, by their first card. */
+export function levelUnits(halves: readonly boolean[], apart: ReadonlySet<number> = new Set()): number[][] {
+  const out: number[][] = [];
+  let waiting = -1;
+  halves.forEach((half, i) => {
+    if (half && waiting >= 0) {
+      if (apart.has(out[waiting]![0]!)) out.push([i]);
+      else out[waiting]!.push(i);
+      waiting = -1;
+    } else {
+      if (half) waiting = out.length;
+      out.push([i]);
+    }
+  });
+  return out;
+}
+
+/** The cards between two full rows, by their index. A wide card with nothing to stand beside waits for the next block
+ *  that has narrow ones; is there none, it is a full row. */
+export function levelBlocks(spans: readonly number[], columns: number): number[][] {
+  const out: number[][] = [];
+  let block: number[] = [];
+  spans.forEach((span, i) => {
+    if (span >= columns && columns > 1) {
+      if (block.some((k) => spans[k] === 1)) {
+        out.push(block);
+        block = [];
+      }
+      out.push([i]);
+    } else block.push(i);
+  });
+  if (block.length) out.push(block);
+  return out;
+}
+
+/** How wide each card will be: its columns and how many its block has. With fewer cards than columns they are wider, so
+ *  no column stays empty. Known before the heights are, which depend on it. */
+export function levelShape(spans: readonly number[], count: number): { span: number; columns: number }[] {
+  const columns = Math.max(1, count);
+  const out = spans.map((s) => ({ span: Math.min(Math.max(1, s), columns), columns }));
+  if (columns === 1) return out;
+  for (const block of levelBlocks(spans, columns)) {
+    const narrow = block.filter((i) => spans[i] === 1).length;
+    const covered = Math.max(0, ...block.filter((i) => spans[i]! > 1).map((i) => Math.min(spans[i]!, columns)));
+    for (const i of block) {
+      if (narrow === 0) out[i] = { span: columns, columns };
+      else out[i]!.columns = Math.min(columns, Math.max(1, covered + narrow));
+    }
+  }
+  return out;
+}
+
+/** Where the cards go. `before`: the columns they had; they stay while those still end on a line, so no card changes its
+ *  column because a text got longer. `wideBelow`: the wide cards of a block stand under the narrow ones. */
+export function levelPlace(
+  cards: readonly LevelCard[],
+  count: number,
+  before: readonly number[] | null = null,
+  wideBelow = false,
+): LevelResult {
+  const columns = Math.max(1, count);
+  const spans = cards.map((c) => c.span);
+  const shape = levelShape(spans, columns);
+  const slots: LevelSlot[] = cards.map(() => ({ column: 0, span: 1, columns: 1, y: 0, height: 0 }));
+  let y = 0;
+  let open = 0;
+  for (const block of levelBlocks(spans, columns)) {
+    if (y > 0) y += LEVEL_GAP;
+    if (columns === 1 || !block.some((i) => cards[i]!.span === 1)) {
+      block.forEach((i, k) => {
+        if (k > 0) y += LEVEL_GAP;
+        slots[i] = { column: 0, span: columns, columns, y, height: most(cards[i]!) };
+        y += most(cards[i]!);
+      });
+      continue;
+    }
+    const known = before?.length === cards.length ? block.map((i) => before[i]!) : null;
+    const solved = solve(block.map((i) => cards[i]!), shape[block[0]!]!.columns, wideBelow, known);
+    block.forEach((i, k) => {
+      slots[i] = { ...solved.slots[k]!, y: solved.slots[k]!.y + y };
+    });
+    y += solved.height;
+    open = Math.max(open, solved.open);
+  }
+  return { slots, height: y, open };
+}
+
+// ---- one block ----
+
+interface Plan {
+  /** of each narrow card */
+  column: number[];
+  line: number;
+  /** height of the wide cards */
+  top: number;
+  open: number;
+  cost: number;
+}
+
+function merged(ranges: HeightRange[]): HeightRange[] {
+  const out: [number, number][] = [];
+  for (const r of ranges.sort((a, b) => a[0] - b[0])) {
+    const last = out[out.length - 1];
+    if (last && r[0] <= last[1] + 0.5) last[1] = Math.max(last[1], r[1]);
+    else out.push([r[0], r[1]]);
+  }
+  return out;
+}
+
+/** Tries which narrow card stands in which column (the wide ones stand at the top left, or below) and takes what ends most
+ *  evenly, then what is lowest, shows the most rows and keeps the page's order. */
+function solve(cards: LevelCard[], columns: number, wideBelow: boolean, before: number[] | null): LevelResult {
+  const wide = cards.flatMap((c, i) => (c.span > 1 ? [i] : []));
+  const narrow = cards.flatMap((c, i) => (c.span === 1 ? [i] : []));
+  /** columns under the wide cards */
+  const covered = Math.max(0, ...wide.map((i) => Math.min(cards[i]!.span, columns)));
+  const gaps = LEVEL_GAP * Math.max(0, wide.length - 1);
+  const wideLow = gaps + sum(wide.map((i) => least(cards[i]!)));
+  const wideHigh = Math.max(wideLow, gaps + sum(wide.map((i) => most(cards[i]!))));
+  const wideHeight = wideLow + (wideHigh - wideLow) * 0.57; // the picture's own height (60 less, 45 more)
+
+  const reach = new Map<number, HeightRange[]>();
+  /** The heights a set of cards can take below each other, the gap above each included, merged. */
+  const reachable = (set: number): HeightRange[] => {
+    const known = reach.get(set);
+    if (known) return known;
+    let sums: HeightRange[] = [[0, 0]];
+    narrow.forEach((i, k) => {
+      if (!(set & (1 << k))) return;
+      sums = merged(sums.flatMap((s) => cards[i]!.heights.map((h): HeightRange => [s[0] + h[0] + LEVEL_GAP, s[1] + h[1] + LEVEL_GAP])));
+    });
+    reach.set(set, sums);
+    return sums;
+  };
+
+  const room = wideHigh - wideLow;
+  /** The line these columns meet best; null with an empty column. */
+  const best = (column: number[]): Plan | null => {
+    const sets = new Array<number>(columns).fill(0);
+    column.forEach((c, k) => {
+      sets[c]! |= 1 << k;
+    });
+    if (sets.slice(covered).includes(0)) return null;
+    const own = sets.map(reachable);
+    let plan: Plan | null = null;
+    // the wide cards at their own height first; they give way only when that closes the line
+    const tops = [wideHeight];
+    if (covered > 0 && room > 1) for (let part = 0; part <= 1; part += 0.125) tops.push(wideLow + room * part);
+    for (const top of tops) {
+      if (plan && plan.open <= 0.5 && plan.top === wideHeight) break;
+      // measured with the gap above the first card: the columns beside the wide cards begin one gap higher
+      const ranges = own.map((r, c) => {
+        const start = c < covered ? top + LEVEL_GAP : 0;
+        return r.map((x): HeightRange => [x[0] + start, x[1] + start]);
+      });
+      for (const line of new Set(ranges.flat(2))) {
+        let open = 0;
+        for (const r of ranges) {
+          let off = Infinity;
+          for (const x of r) off = Math.min(off, line < x[0] ? x[0] - line : line > x[1] ? line - x[1] : 0);
+          open = Math.max(open, off);
+          if (plan && open * 10 > plan.cost) break;
+        }
+        const cost = open * 10 + line * 0.02 + Math.abs(top - wideHeight) * 0.03;
+        if (cost < (plan?.cost ?? Infinity)) plan = { column, line: line - LEVEL_GAP, top, open, cost };
+      }
+    }
+    return plan;
+  };
+
+  const build = (plan: Plan): LevelResult => {
+    const slots: LevelSlot[] = cards.map((c) => ({ column: 0, span: Math.min(c.span, columns), columns, y: 0, height: 0 }));
+    // the wide cards share what they give by how much each can
+    const ratio = room > 0 ? (plan.top - wideLow) / room : 0;
+    let y = 0;
+    for (const i of wide) {
+      slots[i]!.y = y;
+      slots[i]!.height = least(cards[i]!) + (most(cards[i]!) - least(cards[i]!)) * ratio;
+      y += slots[i]!.height + LEVEL_GAP;
+    }
+    const ends = new Set(plan.column.filter((c) => c < covered)).size < covered ? [plan.top] : [];
+    let above = 0; // the narrow cards over the wide ones
+    for (let c = 0; c < columns; c++) {
+      const mine = narrow.filter((_, k) => plan.column[k] === c);
+      if (!mine.length) continue;
+      const under = c < covered && wideBelow;
+      const start = c < covered && !wideBelow ? plan.top + LEVEL_GAP : 0;
+      const heights = share(
+        plan.line - start - (under ? plan.top + LEVEL_GAP : 0) - LEVEL_GAP * (mine.length - 1),
+        mine.map((i) => cards[i]!),
+      );
+      let at = start;
+      mine.forEach((i, k) => {
+        slots[i]!.column = c;
+        slots[i]!.y = at;
+        slots[i]!.height = heights[k]!;
+        at += heights[k]! + LEVEL_GAP;
+      });
+      if (under) above = Math.max(above, at);
+      ends.push(under ? at + plan.top : at - LEVEL_GAP);
+    }
+    if (above > 0) for (const i of wide) slots[i]!.y += above;
+    const bottom = Math.max(0, ...ends, covered > 0 ? above + plan.top : 0);
+    return { slots, height: bottom, open: bottom - Math.min(...ends, bottom) };
+  };
+
+  if (before) {
+    const column = narrow.map((i) => before[i]!);
+    if (column.every((c) => c >= 0 && c < columns)) {
+      const plan = best(column);
+      if (plan && plan.open <= 1) return build(plan);
+    }
+  }
+
+  let found: Plan[] = [];
+  const shorten = () => {
+    found = found.sort((a, b) => a.cost - b.cost).slice(0, 60);
+  };
+  const take = (column: number[]) => {
+    const plan = best([...column]);
+    if (!plan) return;
+    found.push(plan);
+    if (found.length > 400) shorten();
+  };
+
+  if (columns ** narrow.length <= 20_000) {
+    // every way to spread the cards, columns that begin alike in the order of their first card only
+    const column = new Array<number>(narrow.length).fill(0);
+    const step = (k: number, left: number, right: number): void => {
+      if (k === narrow.length) return take(column);
+      for (let c = 0; c < Math.min(covered, left + 1); c++) {
+        column[k] = c;
+        step(k + 1, Math.max(left, c + 1), right);
+      }
+      for (let c = 0; c < Math.min(columns - covered, right + 1); c++) {
+        column[k] = covered + c;
+        step(k + 1, left, Math.max(right, c + 1));
+      }
+    };
+    step(0, 0, 0);
+  } else {
+    // too many to try everything: the highest first into the shortest column, then single cards moved and swapped while that helps
+    const ends = Array.from({ length: columns }, (_, c) => (c < covered ? wideHeight + LEVEL_GAP : 0));
+    let column = new Array<number>(narrow.length).fill(0);
+    const byHeight = narrow.map((_, k) => k).sort((a, b) => least(cards[narrow[b]!]!) - least(cards[narrow[a]!]!) || a - b);
+    for (const k of byHeight) {
+      const c = ends.indexOf(Math.min(...ends));
+      column[k] = c;
+      ends[c]! += least(cards[narrow[k]!]!) + LEVEL_GAP;
+    }
+    const cost = (c: number[]) => best(c)?.cost ?? Infinity;
+    let now = cost(column);
+    for (let round = 0; round < 12; round++) {
+      let better: { column: number[]; cost: number } | null = null;
+      const attempt = (next: number[]) => {
+        const c = cost(next);
+        if (c < (better?.cost ?? now) - 1e-6) better = { column: next, cost: c };
+      };
+      for (let k = 0; k < narrow.length; k++) {
+        for (let c = 0; c < columns; c++) if (c !== column[k]) attempt(changed(column, k, c));
+        for (let m = k + 1; m < narrow.length; m++) if (column[m] !== column[k]) attempt(changed(changed(column, k, column[m]!), m, column[k]!));
+      }
+      const win = better as { column: number[]; cost: number } | null;
+      if (!win) break;
+      column = win.column;
+      now = win.cost;
+    }
+    take(column);
+  }
+  shorten();
+
+  /** Beside what `best` counts: rows that are not shown and cards that stand above an earlier one. */
+  const fine = (result: LevelResult, plan: Plan): number => {
+    let cost = plan.cost;
+    cards.forEach((card, i) => {
+      if (card.heights.length < 2) return;
+      const shown = Math.max(0, card.heights.filter((h) => h[0] <= result.slots[i]!.height + 0.5).length - 1);
+      cost += (card.heights.length - 1 - shown) * 0.4;
+    });
+    narrow.forEach((first, a) => {
+      for (const later of narrow.slice(a + 1)) if (result.slots[later]!.y < result.slots[first]!.y - 1) cost += 0.15;
+    });
+    return cost;
+  };
+  let winner: { result: LevelResult; cost: number } | null = null;
+  for (const plan of found) {
+    const result = build(plan), cost = fine(result, plan);
+    if (!winner || cost < winner.cost) winner = { result, cost };
+  }
+  return winner?.result ?? build({ column: narrow.map(() => 0), line: 0, top: wideHeight, open: 0, cost: 0 });
+}
+
+/** The cards of a column, together `total` high if they can: which number of rows each list shows (the most rows it can),
+ *  then the rest by how much each can give. */
+function share(total: number, cards: LevelCard[]): number[] {
+  let best: { pick: number[]; cost: number } | null = null;
+  const pick = new Array<number>(cards.length).fill(0);
+  const step = (k: number, low: number, high: number, hidden: number): void => {
+    if (k === cards.length) {
+      const off = Math.max(0, low - total, total - high);
+      // little stretched: between two ways to fill the column the one with more rows
+      const cost = off * 1000 + hidden * 10 + Math.max(0, total - low) * 0.01;
+      if (cost < (best?.cost ?? Infinity)) best = { pick: [...pick], cost };
+      return;
+    }
+    const { heights } = cards[k]!;
+    for (let n = 0; n < heights.length; n++) {
+      if (n > 0 && low + heights[n]![0] > total + 200) break;
+      pick[k] = n;
+      // the first rows of a list count more than the tenth
+      const left = (heights.length - 1 - n) / Math.max(1, heights.length - 1);
+      step(k + 1, low + heights[n]![0], high + heights[n]![1], hidden + left * left);
+    }
+  };
+  step(0, 0, 0, 0);
+  const chosen = (best as { pick: number[] } | null)?.pick ?? pick;
+  const ranges = cards.map((c, k) => c.heights[chosen[k]!]!);
+  const low = sum(ranges.map((r) => r[0])), more = sum(ranges.map((r) => r[1] - r[0]));
+  const ratio = more > 0 ? Math.min(1, Math.max(0, (total - low) / more)) : 0;
+  return ranges.map((r) => r[0] + (r[1] - r[0]) * ratio);
+}
