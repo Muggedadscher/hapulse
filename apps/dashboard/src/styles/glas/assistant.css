@@ -143,9 +143,12 @@
 
 /* the words of a message, as they go out */
 :root[data-style='glas'] .assistant-proposal__words {
-  background: var(--g-fill);
   color: var(--g-label);
   font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .assistant-proposal__words::before {
+  background: var(--g-accent-ink);
 }
 
 :root[data-style='glas'] .assistant-proposal__code {

@@ -444,6 +444,14 @@ struct AssistantMarkdownView: View {
     }
 }
 
+extension View {
+    /// Words to pass on: a bar beside them, as high as they are.
+    func assistantQuote() -> some View {
+        padding(.leading, 13).padding(.vertical, 2)
+            .overlay(alignment: .leading) { Capsule().fill(.accentPart(.accentInk)).frame(width: 3) }
+    }
+}
+
 private struct AssistantBlocks: View {
     let blocks: [AssistantMarkdown.Block]
 
@@ -460,11 +468,8 @@ private struct AssistantBlocks: View {
                 case .ol(let items, let start):
                     list(items.enumerated().map { ("\(start + $0.offset).", $0.element) })
                 case .quote(let blocks):
-                    // a bar as high as the words beside it
                     AnyView(AssistantBlocks(blocks: blocks))
-                        .padding(.leading, 13)
-                        .overlay(alignment: .leading) { Capsule().fill(.accentPart(.accent)).frame(width: 3) }
-                        .padding(.vertical, 2)
+                        .assistantQuote()
                 }
             }
         }

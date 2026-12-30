@@ -75,13 +75,26 @@
 
 /* the words of a message, as they go out */
 .assistant-proposal__words {
+  position: relative;
   margin: 0;
-  padding: 0.75rem;
-  border-radius: 12px;
-  background: var(--bg-card);
+  padding: 0.125rem 0 0.125rem 0.8125rem;
   color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* the bar of a quote, as in the answers (pages/Assistant.css) */
+.assistant-proposal__words::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.assistant-proposal--message .assistant-proposal__head {
+  align-items: center;
 }
 
 .assistant-proposal__code {

@@ -52,16 +52,17 @@ struct ProposalCard: View {
                     .symbolEffect(.bounce, value: reduceMotion ? false : proposal.status == .done)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(text("label", l)).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
+                    // a message says what it is in its title
+                    if proposal.kind != .message {
+                        Text(l.t("assistant.proposal.label")).hpText(.caption1, weight: .semibold).foregroundStyle(.glas(.label2))
+                    }
                     Text(proposal.title).hpText(.headline).foregroundStyle(.glas(.label))
                 }
             }
             if let words = proposal.messageText {
                 Text(words).hpText(.body).foregroundStyle(.glas(.label))
                     .textSelection(.enabled)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.glas(.fill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .assistantQuote()
                     .accessibilityIdentifier("hp.assistant.message.text")
             } else {
                 callDetails(l)

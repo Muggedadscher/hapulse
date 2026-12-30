@@ -46,11 +46,12 @@ export function ProposalCard({
       <Wrench size={18} strokeWidth={1.75} aria-hidden="true" />
     );
   return (
-    <section ref={card} className={`assistant-proposal assistant-proposal--${status}`} aria-label={text('label')}>
+    <section ref={card} className={`assistant-proposal assistant-proposal--${status}${message ? ' assistant-proposal--message' : ''}`} aria-label={text('label')}>
       <div className="assistant-proposal__head">
         <StateSpan on={status} icon className="assistant-proposal__icon">{icon}</StateSpan>
         <div className="assistant-proposal__titles">
-          <span className="assistant-proposal__kicker">{text('label')}</span>
+          {/* a message says what it is in its title */}
+          {!message && <span className="assistant-proposal__kicker">{text('label')}</span>}
           <span className="assistant-proposal__title">{proposal.title}</span>
         </div>
       </div>
