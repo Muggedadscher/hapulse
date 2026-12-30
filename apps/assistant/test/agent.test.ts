@@ -15,6 +15,7 @@ async function cfg(over: Partial<Config> = {}): Promise<Config> {
     haMcpUrl: 'http://192.0.2.10/mcp',
     haMcpWriteUrl: null,
     haMcpToken: 'ha-token',
+    pushUrl: null,
     notesDir: join(tmpdir(), 'no-notes-assistant'),
     dataDir: await mkdtemp(join(tmpdir(), 'assistant-')),
     maxBudgetUsd: 3,
@@ -360,6 +361,35 @@ describe('stage 3: proposals', () => {
     expect(line.denied.sort()).toEqual(['ha_brand_new', 'ha_call_service']);
     expect(line.proposals).toEqual([{ id: expect.any(String), title: 'light.turn_on: light.kueche' }]);
     expect(desk.forUser('u-papa')).toHaveLength(1);
+  });
+
+  it('prepares a message to Jannick, only when messages are set up', async () => {
+    const c = await cfg({ haMcpWriteUrl: WRITE_URL });
+    const call = { name: 'mcp__haus__nachricht_an_jannick', input: { text: 'Der Akku ruht seit 11:40 Uhr.' }, id: 't1' };
+    const sent: string[] = [];
+    const messenger = { send: async (text: string) => (sent.push(text), { ok: true as const }) };
+    const run = async (desk: ChangeDesk) => {
+      const q = proposingQuery([call]);
+      const ev = await collect(new Assistant(c, q.fn, () => new Date(), desk).ask({ question: 'Frag Jannick', user: 'Papa', userId: 'u-papa' }));
+      return { q, ev };
+    };
+    const on = await run(new ChangeDesk(fakeTools(), c.dataDir, c.timeZone, undefined, undefined, messenger));
+    expect(on.q.seen[0].answers).toEqual([{ behavior: 'deny', message: expect.stringMatching(/Noch nicht gesendet/) }]);
+    expect(on.ev.find((e) => e.type === 'proposal')).toMatchObject({ proposal: { kind: 'message', call: call.input, status: 'pending' } });
+    expect(Object.keys(on.q.seen[0].options!.mcpServers!)).toEqual(['ha', 'haw', 'haus']);
+    // never on the allow-list: every call has to pass canUseTool
+    expect(on.q.seen[0].options!.allowedTools!.some((t) => t.includes('jannick'))).toBe(false);
+    expect(sent).toEqual([]);
+
+    const off = await run(new ChangeDesk(fakeTools(), c.dataDir, c.timeZone));
+    expect(off.q.seen[0].answers).toEqual([{ behavior: 'deny', message: expect.stringMatching(/nicht freigegeben/) }]);
+    expect(Object.keys(off.q.seen[0].options!.mcpServers!)).toEqual(['ha', 'haw']);
+
+    const tools = [...writeInit().tools, call.name];
+    expect(checkInit(writeInit({ tools }) as never, true, true)).toEqual({ error: null, warnings: [] });
+    expect(checkInit(writeInit({ tools: [...tools, 'mcp__haus__anderes'] }) as never, true, true).error).toMatch(/anderes/);
+    expect(checkInit(writeInit({ tools }) as never, true).error).toMatch(/Unerwartete/);
+    expect(checkInit(writeInit() as never, true, true).warnings[0]).toMatch(/nicht geladen/);
   });
 
   it('refuses proposals without a person (CLI) and tells the next question about decisions', async () => {

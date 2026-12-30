@@ -78,6 +78,10 @@
   background: var(--g-fill-2);
 }
 
+:root[data-style='glas'] .assistant-md blockquote::before {
+  background: var(--g-accent-ink);
+}
+
 :root[data-style='glas'] .assistant-working {
   color: var(--g-label-2);
 }
@@ -137,6 +141,13 @@
   font: 600 17px / 22px var(--g-font);
 }
 
+/* the words of a message, as they go out */
+:root[data-style='glas'] .assistant-proposal__words {
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
 :root[data-style='glas'] .assistant-proposal__code {
   background: var(--g-fill);
   color: var(--g-label);
@@ -167,6 +178,19 @@
     left: 16px;
     right: 16px;
     bottom: calc(12px + var(--g-bar-bottom) + env(safe-area-inset-bottom, 0px));
+    /* below the tab bar: the layer behind the input reaches under it */
+    z-index: 110;
+  }
+
+  /* The conversation fades out behind the input and the line under it, down to the end of the screen, like behind a bar
+     of iOS; without it, its words ran through that line. */
+  :root[data-style='glas'] .assistant-dock::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -20px -16px calc(-12px - var(--g-bar-bottom) - env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to bottom, transparent, var(--bg) 56px);
+    pointer-events: none;
   }
 }
 

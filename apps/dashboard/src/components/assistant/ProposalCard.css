@@ -73,6 +73,17 @@
   color: var(--text-dim);
 }
 
+/* the words of a message, as they go out */
+.assistant-proposal__words {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .assistant-proposal__code {
   margin: 0;
   max-height: 16rem;

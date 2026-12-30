@@ -1971,6 +1971,19 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { state.label.contains("Ausgeführt") }, "the proposal says \(state.label)")
             settle()
             try save(app, "assistant-done-de-light")
+            // a message to Jannick: a quote without its marks, the words on the card, "Senden"
+            input.tap()
+            input.typeText("Sag Jannick Bescheid")
+            XCTAssertTrue(waitFor { send.isEnabled && send.isHittable }, "the send button stays off")
+            send.tap()
+            let words = any["hp.assistant.message.text"].firstMatch
+            XCTAssertTrue(words.waitForExistence(timeout: 15), "no message card")
+            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Keine Antwort vom Akku.")).firstMatch.exists,
+                          "the quote is missing or still has its marks")
+            settle()
+            try save(app, "assistant-message-de-light")
+            app.buttons["Senden"].firstMatch.tap()
+            XCTAssertTrue(waitFor { app.staticTexts["Gesendet."].firstMatch.exists }, "the message was not sent")
             // a new conversation starts with the intro again
             any["hp.assistant.new"].firstMatch.tap()
             XCTAssertTrue(intro.waitForExistence(timeout: 10), "a new conversation shows no intro")

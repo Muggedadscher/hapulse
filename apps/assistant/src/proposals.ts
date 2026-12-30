@@ -19,10 +19,11 @@ import {
   scanConfig,
   type ChangeSpec,
   type ConfigScan,
-  type WriteTool,
+  type ProposalTool,
 } from './changes.js';
 import type { HaTools } from './haTools.js';
 import { dayKey } from './log.js';
+import type { Messenger } from './message.js';
 
 export type ProposalStatus = 'pending' | 'running' | 'done' | 'failed' | 'rejected' | 'expired';
 
@@ -31,7 +32,7 @@ export interface Proposal {
   userId: string;
   user: string;
   sessionId: string;
-  tool: WriteTool;
+  tool: ProposalTool;
   /** The call exactly as the model made it; this is what runs. */
   input: Record<string, unknown>;
   spec: ChangeSpec;
@@ -124,6 +125,8 @@ export class ChangeDesk {
     private readonly timeZone: string,
     private readonly now: () => number = Date.now,
     private readonly log: (line: string) => void = () => {},
+    /** Carries messages to Jannick; null: the notification service is not set up. */
+    readonly messenger: Messenger | null = null,
   ) {}
 
   /**
@@ -155,7 +158,7 @@ export class ChangeDesk {
       userId: args.userId,
       user: args.user,
       sessionId: args.sessionId,
-      tool: args.tool as WriteTool,
+      tool: args.tool as ProposalTool,
       input: structuredClone(input),
       spec: check.spec,
       title: describeChange(check.spec, input),
@@ -187,14 +190,18 @@ export class ChangeDesk {
     const p = this.own(id, userId);
     p.status = 'rejected';
     p.decidedAt = this.now();
-    this.tell(p, `Vorschlag „${p.title}“ wurde verworfen, nichts wurde geändert.`);
+    this.tell(p, p.spec.kind === 'message' ? 'Die Nachricht an Jannick wurde verworfen, nichts wurde gesendet.' : `Vorschlag „${p.title}“ wurde verworfen, nichts wurde geändert.`);
     await this.record(p, 'rejected');
     return viewOf(p);
   }
 
-  /** Runs an approved proposal: fresh backup of the current state, then exactly the stored call. */
-  async approve(id: string, userId: string): Promise<ProposalView> {
+  /**
+   * Runs an approved proposal: fresh backup of the current state, then exactly the stored call. `token`: the Home
+   * Assistant login of the person who approves, needed only to send a message in their name.
+   */
+  async approve(id: string, userId: string, token = ''): Promise<ProposalView> {
     const p = this.own(id, userId);
+    if (p.spec.kind === 'message') return this.sendMessage(p, p.spec.text, token);
     p.status = 'running';
     p.decidedAt = this.now();
     let out: Awaited<ReturnType<HaTools['call']>>;
@@ -223,6 +230,23 @@ export class ChangeDesk {
     return viewOf(p);
   }
 
+  private async sendMessage(p: Proposal, text: string, token: string): Promise<ProposalView> {
+    p.status = 'running';
+    p.decidedAt = this.now();
+    let r: Awaited<ReturnType<Messenger['send']>>;
+    try {
+      r = this.messenger ? await this.messenger.send(text, token) : { ok: false, error: 'Der Mitteilungsdienst ist nicht eingerichtet.' };
+    } catch (e) {
+      this.log(`message failed: ${(e as Error)?.message ?? e}`);
+      r = { ok: false, error: 'Der Mitteilungsdienst ist gerade nicht erreichbar.' };
+    }
+    if (!r.ok) return this.fail(p, r.error);
+    p.status = 'done';
+    this.tell(p, 'Die Nachricht an Jannick wurde gesendet. Ob Jannick sie schon gelesen hat, weiß der Dienst nicht.');
+    await this.record(p, 'done');
+    return viewOf(p);
+  }
+
   private own(id: string, userId: string): Proposal {
     this.sweep();
     const p = this.proposals.get(id);
@@ -236,7 +260,7 @@ export class ChangeDesk {
   private async fail(p: Proposal, error: string): Promise<ProposalView> {
     p.status = 'failed';
     p.error = error;
-    this.tell(p, `Vorschlag „${p.title}“ wurde freigegeben, aber nicht ausgeführt: ${error}`);
+    this.tell(p, p.spec.kind === 'message' ? `Die Nachricht an Jannick wurde nicht gesendet: ${error}` : `Vorschlag „${p.title}“ wurde freigegeben, aber nicht ausgeführt: ${error}`);
     await this.record(p, 'failed');
     return viewOf(p);
   }
@@ -270,6 +294,8 @@ export class ChangeDesk {
   private async snapshot(spec: ChangeSpec, input: Record<string, unknown>): Promise<Snapshot> {
     const refuse = (why: string): Snapshot => ({ before: null, hash: null, refuse: why });
     switch (spec.kind) {
+      case 'message':
+        return this.messenger ? { before: null, hash: null } : refuse('Der Mitteilungsdienst ist nicht eingerichtet.');
       case 'service': {
         const snap = await this.states(spec.entities, spec.domain === 'cover');
         if (snap.refuse) return snap;

@@ -82,6 +82,35 @@ describe('ChangeDesk', () => {
     });
   });
 
+  it('lets the switch of the battery automation be proposed: it only sets the battery itself', async () => {
+    // Home Assistant's own automation, shortened: off sets the command to 0, on starts it again
+    const auto = {
+      triggers: [{ trigger: 'state', entity_id: 'input_boolean.akku' }, { trigger: 'homeassistant', event: 'start' }],
+      actions: [
+        {
+          choose: [
+            {
+              conditions: [{ condition: 'trigger', id: 'aus' }],
+              sequence: [{ action: 'number.set_value', data: { value: 0 }, target: { entity_id: 'number.akku_sollwert' } }],
+            },
+            {
+              conditions: [{ condition: 'numeric_state', entity_id: 'sensor.akku', above: 94 }],
+              sequence: [{ action: 'number.set_value', data: { value: "{{ 0 - (states('input_number.akku_leistung') | int(300)) }}" }, target: { entity_id: 'number.akku_sollwert' } }],
+            },
+          ],
+        },
+      ],
+    };
+    const ha = fakeHa(
+      { 'input_boolean.akku': { state: 'on' } },
+      { 'automation.akku': { config: auto } },
+      { 'input_boolean.akku': ['automation.akku'], 'number.akku_sollwert': ['automation.akku'] },
+    );
+    const { d } = await desk(ha);
+    const r = await d.propose({ tool: 'ha_call_service', input: { domain: 'input_boolean', service: 'turn_off', entity_id: 'input_boolean.akku' }, ...who });
+    expect(r).toMatchObject({ ok: true });
+  });
+
   it('refuses scripts, automations and scenes that would reach a lock or a garage door', async () => {
     const ha = fakeHa(
       {

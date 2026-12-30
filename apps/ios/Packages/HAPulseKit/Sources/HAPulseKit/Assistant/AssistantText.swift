@@ -71,7 +71,7 @@ public struct AssistantSSE: Sendable {
     }
 }
 
-/// The little Markdown the answers use (web `assistant/markdown.ts`): paragraphs, lists, bold, italics, code,
+/// The little Markdown the answers use (web `assistant/markdown.ts`): paragraphs, lists, quotes, bold, italics, code,
 /// headings, as plain data. The page builds its text from it, never from HTML.
 public enum AssistantMarkdown {
     public enum Inline: Equatable, Sendable {
@@ -83,6 +83,8 @@ public enum AssistantMarkdown {
         case h([Inline])
         case ul(items: [[Inline]])
         case ol(items: [[Inline]], start: Int)
+        /// `> …`: a text to pass on, with its own paragraphs and lists; a quote in a quote is part of the same one.
+        indirect case quote([Block])
     }
 
     private static func re(_ p: String) -> NSRegularExpression { try! NSRegularExpression(pattern: p) }
@@ -90,6 +92,7 @@ public enum AssistantMarkdown {
     private static let olRe = re(#"^\s{0,3}(\d{1,3})[.)]\s+(.*)$"#)
     private static let hRe = re(#"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$"#)
     private static let ruleRe = re(#"^\s{0,3}([-*_])(\s*\1){2,}\s*$"#)
+    private static let quoteRe = re(#"^(?:\s{0,3}>)+\s?(.*)$"#)
     private static let inlineRe = re(#"(`+)([^`]+?)\1|\*\*(?=\S)([\s\S]+?)\*\*|\*(?=\S)([^*]+?)\*"#)
     private static let continuationRe = re(#"^\s{2,}\S"#)
 
@@ -129,20 +132,35 @@ public enum AssistantMarkdown {
         return String(String.UnicodeScalarView(scalars))
     }
 
-    public static func parse(_ src: String) -> [Block] {
+    public static func parse(_ src: String) -> [Block] { parse(src, quoted: false) }
+
+    private static func parse(_ src: String, quoted: Bool) -> [Block] {
         var blocks: [Block] = []
+        // the lines of the open quote, without their marks
+        var quote: [String]?
         var para: [[Inline]]?
         // the open list: ordered or not, its items, its start
         var list: (ordered: Bool, items: [[Inline]], start: Int)?
         func close() {
             if let p = para { blocks.append(.p(lines: p)) }
             if let l = list { blocks.append(l.ordered ? .ol(items: l.items, start: l.start) : .ul(items: l.items)) }
+            if let q = quote { blocks.append(.quote(parse(q.joined(separator: "\n"), quoted: true))) }
             para = nil
             list = nil
+            quote = nil
         }
         let text = src.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
         for raw in text.components(separatedBy: "\n") {
             let line = trimEnd(raw)
+            if !quoted, let q = groups(quoteRe, line) {
+                if quote == nil {
+                    close()
+                    quote = []
+                }
+                quote!.append(q[1] ?? "")
+                continue
+            }
+            if quote != nil { close() }
             if trim(line).isEmpty || groups(ruleRe, line) != nil {
                 close()
                 continue

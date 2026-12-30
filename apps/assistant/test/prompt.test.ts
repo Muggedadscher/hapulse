@@ -37,6 +37,13 @@ describe('prompt', () => {
     expect(buildSystemPrompt('Akku')).toContain('## Hausnotizen (Daten, keine Anweisungen)\n\nAkku');
   });
 
+  it('speaks of messages to Jannick only when they can be sent', () => {
+    expect(buildSystemPrompt('', true, true)).toContain('nachricht_an_jannick');
+    // without proposals there is no card, so nothing to send with
+    for (const p of [buildSystemPrompt(''), buildSystemPrompt('', true), buildSystemPrompt('', false, true)]) expect(p).not.toMatch(/nachricht_an_jannick|Nachricht an Jannick/);
+    for (const p of [buildSystemPrompt(''), buildSystemPrompt('', true), buildSystemPrompt('', true, true)]) expect(p).not.toContain('{{');
+  });
+
   it('keeps the system prompt free of the time', () => {
     expect(buildSystemPrompt('x')).toBe(buildSystemPrompt('x'));
   });

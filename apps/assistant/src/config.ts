@@ -14,6 +14,11 @@ export interface Config {
   haMcpWriteUrl: string | null;
   /** Long-lived access token of the assistant's own Home Assistant user. */
   haMcpToken: string;
+  /**
+   * Address of the notification service (apps/push), for messages to Jannick. Works only together with `haMcpWriteUrl`;
+   * unset: the chat cannot send any.
+   */
+  pushUrl: string | null;
   /** Folder with house notes (`*.md`) that go into the system prompt. */
   notesDir: string;
   /** Folder for logs and conversation transcripts. */
@@ -65,6 +70,14 @@ function writeUrl(raw: string | undefined, readUrl: string): string | null {
   return raw;
 }
 
+/** `http://host:port`, without a path. */
+function origin(raw: string | undefined, key: string): string | null {
+  if (!raw) return null;
+  const url = raw.replace(/\/+$/, '');
+  if (!/^https?:\/\/[^/\s]+$/.test(url)) throw new Error(`${key} must look like http://192.0.2.10:8788`);
+  return url;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const effort = (env.ASSISTANT_EFFORT || 'medium') as Config['effort'];
   if (!EFFORTS.includes(effort)) throw new Error(`ASSISTANT_EFFORT must be one of ${EFFORTS.join(', ')}`);
@@ -84,6 +97,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     haMcpUrl,
     haMcpWriteUrl: writeUrl(env.HA_MCP_WRITE_URL, haMcpUrl),
     haMcpToken: required(env, 'HA_MCP_TOKEN'),
+    pushUrl: origin(env.PUSH_URL, 'PUSH_URL'),
     notesDir: env.ASSISTANT_NOTES_DIR || '/etc/hapulse-assistant/notes',
     dataDir: env.ASSISTANT_DATA_DIR || '/var/lib/hapulse-assistant',
     maxBudgetUsd: num(env, 'ASSISTANT_MAX_BUDGET_USD', 3, 0.01, 50),
