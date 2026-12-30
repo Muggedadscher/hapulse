@@ -15,7 +15,7 @@ struct SecurityCard: View {
 
     /// `cameras`: Sentinel's while it is set up, else nil and Home Assistant's count.
     @MainActor static func card(_ session: HomeSession, _ l: Localizer, cameras: [SentinelCamera]?) -> SecurityOverview.Card? {
-        SecurityOverview.card(session.visibleSorted, l, session.stateTranslations,
+        SecurityOverview.card(session.summary.sorted, l, session.stateTranslations,
                               sentinel: cameras.map { ($0.count, SentinelRooms.activeCount($0)) }) {
             session.settings.ownName($0.entityId) ?? $0.friendlyName
         }

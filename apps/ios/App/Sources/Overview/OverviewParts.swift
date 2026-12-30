@@ -6,7 +6,7 @@ import SentinelKit
 extension HomeSession {
     /// What the chips count. A speaker that Home Assistant knows twice plays once, as in its window.
     var chipCounts: ChipCounts {
-        var c = ChipCounts.count(visibleEntities, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
+        var c = ChipCounts.count(summary.byId, poolPump: SummaryChips.poolPump, poolRequired: SummaryChips.poolRequired)
         if c.mediaPlaying > 1 { c.mediaPlaying = musicSpeakers().count { !$0.hidden && $0.isPlaying } }
         return c
     }
@@ -199,12 +199,11 @@ private struct ClimateChip: View {
 /// "today"/"tomorrow" moves at midnight without an entity update.
 /// The hints of the overview, recomputed by the page's minute timeline (waste "today/tomorrow" and so on).
 enum HintsSection {
-    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date, cameras: [SentinelCamera],
+    @MainActor static func hints(_ session: HomeSession, _ l: Localizer, now: Date, waste: [Waste.Bin], cameras: [SentinelCamera],
                                  doorbellMissed: (rings: [Int64], entityIds: [String])? = nil,
                                  twoFactorMissing: Bool = false) -> [Hints.Hint] {
         let locale = Locale(identifier: l.locale.rawValue)
-        let list = session.visibleSorted
-        let waste = Waste.bins(list, now: now, locale: locale)
+        let list = session.summary.sorted
         return Hints.collect(list, now: now, waste: waste, camerasNotRecording: SentinelRooms.notRecording(cameras).count,
                              heatingMissing: session.heatingMissing, doorbellMissed: doorbellMissed,
                              doorControllers: session.doorControllers, doorGuestsExpired: session.expiredDoorGuests(now: now),

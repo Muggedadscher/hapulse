@@ -15,7 +15,7 @@ struct WasteCard: View {
 
     /// `detectWasteBins` over the visible entities, as the web passes the hidden list.
     @MainActor static func bins(_ session: HomeSession, _ l: Localizer, now: Date) -> [Waste.Bin] {
-        Waste.bins(session.visibleSorted, now: now, locale: Locale(identifier: l.locale.rawValue))
+        Waste.bins(session.summary.sorted, now: now, locale: Locale(identifier: l.locale.rawValue))
     }
 
     static func dot(_ tone: Waste.Tone) -> GlasColor {

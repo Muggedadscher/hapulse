@@ -289,7 +289,7 @@ public enum EnergyBattery {
         let power: Double? = powers.isEmpty || powers.contains(nil) ? nil : powers.reduce(0) { $0 + ($1 ?? 0) }
         let capacity = capacities.map { $0.reduce(0, +) }
         let socIds = list.compactMap(\.soc)
-        let limits = limits(registries, soc: socIds, power: everyPower, entities)
+        let limits = limits(registries, soc: socIds, power: everyPower, entity: { entities[$0] })
         let mode = mode(registries, soc: socIds, power: everyPower, entities)
         var d = Detail(now: Now(soc: soc, state: nil), power: power, capacity: capacity, chargeLimit: limits.full,
                        reserve: limits.reserve, modeKey: mode?.key, modeRaw: mode?.raw, socIds: socIds, capacities: capacities)
@@ -340,16 +340,21 @@ public enum EnergyBattery {
 
     /// nil without a battery whose charge is an entity.
     public static func now(_ prefs: EnergyPrefs, _ entities: [String: HAEntity], _ registries: Registries?) -> Now? {
+        now(prefs, registries) { entities[$0] }
+    }
+
+    /// Asks for the battery's own entities only.
+    public static func now(_ prefs: EnergyPrefs, _ registries: Registries?, entity: (String) -> HAEntity?) -> Now? {
         let list = prefs.batteries.filter { $0.soc != nil }
-        let socs = list.compactMap { entities[$0.soc ?? ""] }
+        let socs = list.compactMap { entity($0.soc ?? "") }
         guard !list.isEmpty, socs.count == list.count else { return nil }
         let powerIds = list.compactMap(\.power), everyPower = powerIds.count == list.count ? powerIds : []
         let capacities = list.map { $0.capacity ?? 0 }
         let soc = combined(socs.map { finite($0.state) }, capacities.allSatisfy { $0 > 0 } ? capacities : nil)
-        let powers = everyPower.map { watts(entities[$0]) }
+        let powers = everyPower.map { watts(entity($0)) }
         let power: Double? = powers.isEmpty || powers.contains(nil) ? nil : powers.reduce(0) { $0 + ($1 ?? 0) }
         guard let soc else { return Now(soc: nil, state: nil) }
-        let limits = limits(registries, soc: list.compactMap(\.soc), power: everyPower, entities)
+        let limits = limits(registries, soc: list.compactMap(\.soc), power: everyPower, entity: entity)
         let state = state(soc, power, full: limits.full, reserve: limits.reserve)
         return Now(soc: soc, state: power != nil || state == .full || state == .reserve ? state : nil)
     }
@@ -384,7 +389,7 @@ public enum EnergyBattery {
     /// The one battery's own limits: on the device of its charge (else power) sensor, the integration's settings with the
     /// known ending; nothing for more than one battery, another integration or two settings that match.
     static func limits(_ registries: Registries?, soc: [String], power: [String],
-                       _ entities: [String: HAEntity]) -> (full: Double?, reserve: Double?) {
+                       entity: (String) -> HAEntity?) -> (full: Double?, reserve: Double?) {
         guard let registries, soc.count == 1 else { return (nil, nil) }
         func device(_ id: String) -> String? {
             registries.entities.first { $0.entityId == id }?.deviceId.flatMap { $0.isEmpty ? nil : $0 }
@@ -394,7 +399,7 @@ public enum EnergyBattery {
         guard let profile = profiles.first(where: { p in on.contains { $0.platform == p.platform } }) else { return (nil, nil) }
         func value(_ end: String) -> Double? {
             let hits = on.filter { $0.platform == profile.platform && $0.entityId.hasPrefix("number.") && ($0.uniqueId ?? "").hasSuffix(end) }
-            return hits.count == 1 ? entities[hits[0].entityId].flatMap { Double($0.state) }.flatMap { $0.isFinite ? $0 : nil } : nil
+            return hits.count == 1 ? entity(hits[0].entityId).flatMap { Double($0.state) }.flatMap { $0.isFinite ? $0 : nil } : nil
         }
         let full = value(profile.full).flatMap { $0 > 0 && $0 <= 100 ? $0 : nil }
         return (full, value(profile.reserve).flatMap { $0 >= 0 && $0 < (full ?? 100) ? $0 : nil })

@@ -305,7 +305,7 @@ struct ClimateWindow: View {
         let rooms = session.rooms
         let plans = session.heatingPlans
         let sources = session.settings.customization["roomTemperatureSource"]
-        return session.entities.entities.values.filter { $0.domain == "climate" }.map { e in
+        return session.entities.domain("climate").values.map { e in
             let room = rooms.first { $0.domains["climate"]?.contains(e.entityId) == true }
             let own = session.settings.ownName(e.entityId)
             // a room's only thermostat is called like the room, as on the card

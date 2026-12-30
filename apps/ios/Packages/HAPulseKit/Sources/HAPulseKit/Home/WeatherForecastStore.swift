@@ -16,11 +16,14 @@ extension HomeSession {
     func endForecast(_ sub: HASubscription) async { await client.unsubscribe(sub) }
 
     /// The weather entity of this home (web `useWeatherEntity`).
-    public var weatherEntity: HAEntity? { Weather.entity(entities.entities, preferred: settings.customization["weatherEntity"]?.string) }
+    public var weatherEntity: HAEntity? {
+        let preferred = settings.customization["weatherEntity"]?.string
+        return preferred.flatMap { entities[$0] } ?? Weather.entity(entities.domain("weather"), preferred: nil)
+    }
 
     /// All of them, for the admin's choice, by name.
     public var weatherSources: [HAEntity] {
-        entities.entities.values.filter { $0.domain == "weather" }
+        entities.domain("weather").values
             .sorted { ($0.friendlyName ?? $0.entityId, $0.entityId) < ($1.friendlyName ?? $1.entityId, $1.entityId) }
     }
 }

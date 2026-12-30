@@ -418,7 +418,7 @@ private struct EnergyBatteryLine: View {
 
     var body: some View {
         // only shown, as in the web: the battery's window opens from the energy page
-        if let now = EnergyBattery.now(prefs, session.entities.entities, session.registries) {
+        if let now = EnergyBattery.now(prefs, session.registries, entity: { session.entities[$0] }) {
             line(now)
                 .accessibilityIdentifier("hp.energy.battery")
         }
