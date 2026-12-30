@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 153,
+    version: 154,
     date: '2026-12-30',
     title: { de: 'Nachrichten nachlesen', en: 'Read messages again' },
     app: 'same',
@@ -67,6 +67,27 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ein roter Punkt zeigt ungelesene, auch am Profilbild und an der Glocke. In der App führt ein Tipp auf die Mitteilung zur Nachricht',
             en: 'A red dot marks unread ones, also at the avatar and the bell. In the app a tap on the notification leads to the message',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 153,
+    date: '2026-12-30',
+    title: { de: 'Anmelden: Zuhause auswählen', en: 'Sign-in: choose your home' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Auf der Anmeldeseite steht dein Zuhause schon zur Auswahl, die Adresse von Home Assistant muss niemand mehr eintippen',
+            en: 'The sign-in page already offers your home, nobody has to type the address of Home Assistant any more',
+          },
+          {
+            de: '„Andere Adresse“ führt weiter zum Adressfeld',
+            en: '“Another address” still leads to the address field',
           },
         ],
       },

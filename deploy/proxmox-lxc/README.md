@@ -13,6 +13,7 @@ daran ändert, zieht die Kopie hier im selben Zug nach.
 | `hapulse-security.conf` | `/etc/nginx/snippets/hapulse-security.conf` | CT |
 | `hapulse-assistant.conf.example` | `/etc/nginx/snippets/hapulse-assistant.conf` (optional, echte Adresse) | CT |
 | `hapulse-push.conf.example` | `/etc/nginx/snippets/hapulse-push.conf` (optional, echte Adresse) | CT |
+| `hapulse-homes.conf.example` | `/etc/nginx/snippets/hapulse-homes.conf` (optional) und die Liste `/etc/hapulse/homes.json` (Häuser zur Auswahl beim Anmelden, echte Adresse) | CT |
 | `hapulse-autoupdate` | `/usr/local/bin/hapulse-autoupdate` (755) | Proxmox-Host |
 | `hapulse-autoupdate.cron` | `/etc/cron.d/hapulse-autoupdate` | Proxmox-Host |
 | `hapulse-autoupdate.env.example` | `/etc/hapulse-autoupdate.env` (600, echte Werte) | Proxmox-Host |

@@ -79,6 +79,8 @@
   "onboarding.tagline": "dein home assistant, wunderbar vereinfacht",
   "onboarding.urlLabel": "Home-Assistant-URL",
   "onboarding.urlPlaceholder": "http://homeassistant.local:8123",
+  "onboarding.homesLabel": "Dein Zuhause",
+  "onboarding.otherAddress": "Andere Adresse",
   "onboarding.mixedContentWarning": "Diese Seite wird über HTTPS ausgeliefert — dein Browser blockiert Verbindungen zu reinem HTTP. Verwende deine Nabu-Casa-URL oder eine per Reverse-Proxy bereitgestellte HTTPS-Adresse.",
   "onboarding.oauthSubmitLoading": "weiterleitung zu home assistant…",
   "onboarding.oauthSubmit": "mit home assistant anmelden",
