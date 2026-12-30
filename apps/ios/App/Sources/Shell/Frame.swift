@@ -169,79 +169,82 @@ struct NotificationsSheet: View {
         let messages = PushCenter.shared.messages(session)
         let visible = all ? messages : Array(messages.prefix(MessagesSection.newest))
         let unread = count + messages.filter { !$0.read }.count
-        ScrollViewReader { reader in
-            ScrollView {
-                VStack(spacing: 0) {
-                    HPDetailHeader(title: l.t("notifications.title"),
-                                   subtitle: unread > 0 ? l.t("glas.notifications.unread", ["count": .number(Double(unread))]) : l.t("glas.notifications.none"),
-                                   closeLabel: l.t("common.close")) { nav.notificationsOpen = false }
-                        .id(Self.top)
-                        .accessibilityIdentifier("hp.scene.notifications")
-                    if !messages.isEmpty {
-                        MessagesSection(messages: visible, total: messages.count) { all = true }
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, count > 0 ? 20 : 24)
-                            .transition(HPMotion.swap)
-                    }
-                    Group {
-                        if count == 0, !messages.isEmpty {
-                            EmptyView()
-                        } else if count == 0 {
-                            ChipWindowEmpty(icon: "lucide.bell-off", title: l.t("notifications.empty"), text: l.t("glas.notifications.emptyHint"))
-                                .accessibilityIdentifier("hp.notifications.empty")
+        VStack(spacing: 0) {
+            // stands still: a tapped notification scrolls the list to its message, × and title stay in sight
+            HPDetailHeader(title: l.t("notifications.title"),
+                           subtitle: unread > 0 ? l.t("glas.notifications.unread", ["count": .number(Double(unread))]) : l.t("glas.notifications.none"),
+                           closeLabel: l.t("common.close")) { nav.notificationsOpen = false }
+                .accessibilityIdentifier("hp.scene.notifications")
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        if !messages.isEmpty {
+                            MessagesSection(messages: visible, total: messages.count) { all = true }
+                                .padding(.horizontal, 16)
+                                .padding(.bottom, count > 0 ? 20 : 24)
                                 .transition(HPMotion.swap)
-                        } else {
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack(spacing: 8) {
-                                    Text(l.t("glas.notifications.count", ["count": .number(Double(count))]))
-                                        .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
-                                    Spacer(minLength: 8)
-                                    Button(l.t("glas.notifications.dismissAll")) { session.dismissAllNotifications() }
-                                        .hpText(.subhead, weight: .semibold)
-                                        .foregroundStyle(.accentPart(.accentInk))
-                                        .frame(minHeight: 44)
-                                        .accessibilityIdentifier("hp.notifications.dismissAll")
-                                }
-                                .padding(.horizontal, 4)
-                                // the times move on by themselves ("vor 3min" → "vor 4min")
-                                TimelineView(.everyMinute) { context in
-                                    HPListGroup {
-                                        ForEach(rows) { n in
-                                            NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
-                                                // no full swipe: as in the web, pulling through never runs the action
-                                                // (dismissing cannot be undone), the action runs on a tap
-                                                .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete) {
-                                                    session.dismissNotification(n.id)
-                                                }
-                                                .hpMenuRow()
-                                                .contextMenu {
-                                                    Button(role: .destructive) {
+                        }
+                        Group {
+                            if count == 0, !messages.isEmpty {
+                                EmptyView()
+                            } else if count == 0 {
+                                ChipWindowEmpty(icon: "lucide.bell-off", title: l.t("notifications.empty"), text: l.t("glas.notifications.emptyHint"))
+                                    .accessibilityIdentifier("hp.notifications.empty")
+                                    .transition(HPMotion.swap)
+                            } else {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack(spacing: 8) {
+                                        Text(l.t("glas.notifications.count", ["count": .number(Double(count))]))
+                                            .hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label2))
+                                        Spacer(minLength: 8)
+                                        Button(l.t("glas.notifications.dismissAll")) { session.dismissAllNotifications() }
+                                            .hpText(.subhead, weight: .semibold)
+                                            .foregroundStyle(.accentPart(.accentInk))
+                                            .frame(minHeight: 44)
+                                            .accessibilityIdentifier("hp.notifications.dismissAll")
+                                    }
+                                    .padding(.horizontal, 4)
+                                    // the times move on by themselves ("vor 3min" → "vor 4min")
+                                    TimelineView(.everyMinute) { context in
+                                        HPListGroup {
+                                            ForEach(rows) { n in
+                                                NotificationRow(notification: n, base: app.isDemo ? nil : app.address, now: max(context.date, .now))
+                                                    // no full swipe: as in the web, pulling through never runs the action
+                                                    // (dismissing cannot be undone), the action runs on a tap
+                                                    .hpSwipeAction(l.t("glas.swipe.dismiss"), tone: .delete) {
                                                         session.dismissNotification(n.id)
-                                                    } label: {
-                                                        Label(l.t("glas.swipe.dismiss"), systemImage: "xmark")
                                                     }
-                                                }
+                                                    .hpMenuRow()
+                                                    .contextMenu {
+                                                        Button(role: .destructive) {
+                                                            session.dismissNotification(n.id)
+                                                        } label: {
+                                                            Label(l.t("glas.swipe.dismiss"), systemImage: "xmark")
+                                                        }
+                                                    }
+                                            }
                                         }
                                     }
                                 }
+                                .transition(HPMotion.swap)
                             }
-                            .transition(HPMotion.swap)
                         }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 24)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
+                    .id(Self.top)
+                    .hpRowsMove(rows.map(\.id) + visible.map(\.id))
                 }
-                .hpRowsMove(rows.map(\.id) + visible.map(\.id))
-            }
-            .swipeActionsContainer()
-            // the message whose notification was tapped, as soon as it is there
-            .task(id: Aim(message: nav.notificationsMessage, known: messages.map(\.id))) {
-                guard let id = nav.notificationsMessage, let place = messages.firstIndex(where: { $0.id == id }) else { return }
-                if place >= MessagesSection.newest { all = true }
-                try? await Task.sleep(for: .milliseconds(350)) // the window opens, the list grows
-                guard !Task.isCancelled else { return }
-                HPMotion.run(HPMotion.smooth) { reader.scrollTo(place > 0 ? MessagesSection.mark(id) : Self.top, anchor: .top) }
-                nav.notificationsMessage = nil
+                .swipeActionsContainer()
+                // the message whose notification was tapped, as soon as it is there
+                .task(id: Aim(message: nav.notificationsMessage, known: messages.map(\.id))) {
+                    guard let id = nav.notificationsMessage, let place = messages.firstIndex(where: { $0.id == id }) else { return }
+                    if place >= MessagesSection.newest { all = true }
+                    try? await Task.sleep(for: .milliseconds(350)) // the window opens, the list grows
+                    guard !Task.isCancelled else { return }
+                    HPMotion.run(HPMotion.smooth) { reader.scrollTo(place > 0 ? MessagesSection.mark(id) : Self.top, anchor: .top) }
+                    nav.notificationsMessage = nil
+                }
             }
         }
         .onChange(of: visible.map(\.id), initial: true) { _, ids in shown.formUnion(ids) }

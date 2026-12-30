@@ -4743,6 +4743,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(message.waitForExistence(timeout: 10), "the message is not in the list")
         XCTAssertTrue(waitFor { message.isHittable }, "the message is not in sight")
         settle()
+        XCTAssertTrue(any["hp.scene.notifications"].firstMatch.buttons.firstMatch.isHittable, "the window's × is not in sight")
         try save(app, "notification-message-opened-de-light")
         app.terminate()
     }
