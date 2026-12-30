@@ -50,6 +50,7 @@ enum Quiet {
         hurry()
         let (w, b) = (wakes, busy)
         Clock.run(seconds)
+        Cost.add("(app at work while waiting)", busy - b)
         if moving { return .page }
         if Tree.windows.contains(where: { animated($0.layer) }) { return .animation }
         if busy - b >= 0.004 { return .work }

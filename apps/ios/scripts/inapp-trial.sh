@@ -7,6 +7,7 @@
 #   scripts/inapp-trial.sh inapp [a,b|all]  the tests inside the app
 #   scripts/inapp-trial.sh xcui  [a,b|all]  the same tests from outside, to compare
 #   HP_SPEED=10 ... inapp                   animations ten times as fast, only to measure what they cost
+#   OPT=1 ... build, then OPT=1 ... inapp   compiled with optimisation, in build/dd-inapp-o
 #   SIM="iPad Pro 13-inch (M5)" ...         another simulator (default iPhone 17 Pro)
 #
 # Refuses to start while another xcodebuild runs. Touches only the simulator it uses and shuts it down only if it
@@ -25,6 +26,8 @@ UDID=$(xcrun simctl list devices available | grep -F "    $SIM (" | tail -n 1 | 
 OUT="$PWD/build/inapp-trial/${SIM%% *}"
 mkdir -p "$OUT"
 BASE=(-project HAPulse.xcodeproj -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd-inapp CODE_SIGNING_ALLOWED=NO)
+# optimised, to measure: the app itself computes on the main thread the tests wait for
+[ -n "${OPT:-}" ] && BASE=(${BASE/dd-inapp/dd-inapp-o} SWIFT_OPTIMIZATION_LEVEL=-O ENABLE_TESTABILITY=YES)
 
 MINE=0
 if [ "$WHAT" != build ] && ! xcrun simctl list devices booted | grep -q "$UDID"; then
