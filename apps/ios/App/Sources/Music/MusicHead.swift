@@ -50,6 +50,7 @@ struct MusicHead: View {
                 .padding(.bottom, 14)
             }
         }
+        .hpFillsRow()
         .background { MusicBackdrop(source: source, base: look.base).clipped() }
     }
 
@@ -173,6 +174,7 @@ struct MusicHead: View {
             buttons
         }
         .padding(16)
+        .hpFillsRow()
     }
 
     /// What is used here stays here: the head keeps its speaker from the first tap on.

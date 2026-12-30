@@ -65,16 +65,18 @@ struct PoolPageView: View {
         let chart = runtimes.phase == .ready && runtimes.days.contains { $0.value > 0 }
         PoolTafel(pool: pool, choosing: window?.isStart == true) { window = .start(source: nil) }
         if sizeClass == .regular, !typeSize.isAccessibilitySize {
-            HStack(alignment: .top, spacing: 20) {
-                VStack(alignment: .leading, spacing: 20) {
-                    filter(pool, now)
-                    PoolFiguresCard(pool: pool)
-                }
-                VStack(alignment: .leading, spacing: 20) {
-                    manual(pool)
-                    if session.isAdmin { PoolAdminCard(pool: pool) }
-                }
+            // two columns that end on one line; what is a list gives its rows a little room
+            let hasFilter = pool.target != nil || hasDetails(pool), rows = pool.figures.count
+            let admin = 1 + (pool.bypass == nil ? 0 : 1) + (pool.canRestart == nil ? 0 : 1)
+            OverviewGrid(maxColumns: 2, flex: (hasFilter ? [.fixed] : []) + [.fixed]
+                + (rows > 0 ? [.stretch(CardFlex.spread * Double(rows))] : [])
+                + (session.isAdmin ? [.stretch(CardFlex.spread * Double(admin))] : [])) {
+                filter(pool, now)
+                manual(pool)
+                PoolFiguresCard(pool: pool)
+                if session.isAdmin { PoolAdminCard(pool: pool) }
             }
+            .environment(\.hpLevel, true)
             if chart { PoolChartCard(days: runtimes.days, now: now, wide: true) }
         } else {
             filter(pool, now)
@@ -85,11 +87,13 @@ struct PoolPageView: View {
         }
     }
 
+    private func hasDetails(_ pool: PoolState) -> Bool { pool.battery != nil || pool.sun != nil || pool.schedule != nil }
+
     @ViewBuilder
     private func filter(_ pool: PoolState, _ now: Date) -> some View {
         if let target = pool.target {
             PoolFilterCard(pool: pool, target: target, now: now) { window = .details(source: PoolFilterCard.source) }
-        } else if pool.battery != nil || pool.sun != nil || pool.schedule != nil {
+        } else if hasDetails(pool) {
             // without a daily target there is no card whose head could lead there
             Button { window = .details(source: PoolFilterCard.source) } label: {
                 PoolCard { PoolRow(icon: "lucide.calendar-clock", title: model.localizer.t("pool.details.title"), chevron: true) }
@@ -273,19 +277,22 @@ struct PoolFiguresCard: View {
         if !pool.figures.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 HPCardHead(l.t("pool.data.title"), icon: "lucide.zap")
-                PoolCard {
+                PoolCard(rows: true) {
                     ForEach(pool.figures) { figure in
-                        if figure.id != pool.figures.first?.id { PoolHairline(inset: 50) }
                         let row = PoolRow(icon: figure.id == Pool.ID.runtimeToday ? "lucide.clock" : "lucide.zap", title: l.t(figure.key),
                                           value: value(figure, l), chevron: figure.numeric)
-                        if figure.numeric {
-                            Button { nav.showDetail(figure.id, from: "pool.\(figure.id)") } label: { row }
-                                .buttonStyle(.plain)
-                                .hpPointer(.row)
-                                .hpZoomSource("pool.\(figure.id)")
-                                .accessibilityIdentifier("hp.pool.figure.\(figure.key)")
-                        } else {
-                            row
+                            .hpFillsRow()
+                        VStack(alignment: .leading, spacing: 0) {
+                            if figure.id != pool.figures.first?.id { PoolHairline(inset: 50) }
+                            if figure.numeric {
+                                Button { nav.showDetail(figure.id, from: "pool.\(figure.id)") } label: { row.contentShape(Rectangle()) }
+                                    .buttonStyle(.plain)
+                                    .hpPointer(.row)
+                                    .hpZoomSource("pool.\(figure.id)")
+                                    .accessibilityIdentifier("hp.pool.figure.\(figure.key)")
+                            } else {
+                                row
+                            }
                         }
                     }
                 }
@@ -349,30 +356,35 @@ struct PoolAdminCard: View {
         let l = model.localizer
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("pool.admin.title"), icon: "lucide.shield-check")
-            PoolCard {
+            PoolCard(rows: true) {
                 row("lucide.power", l.t("pool.admin.pump"), pool.pump, "hp.pool.admin.pump") { session.setPoolPump(on: $0) }
                 if let bypass = pool.bypass {
-                    PoolHairline(inset: 50)
-                    row("lucide.unplug", l.t("pool.admin.bypass"), bypass, "hp.pool.admin.bypass") { session.setPoolBypass(on: $0) }
+                    VStack(alignment: .leading, spacing: 0) {
+                        PoolHairline(inset: 50)
+                        row("lucide.unplug", l.t("pool.admin.bypass"), bypass, "hp.pool.admin.bypass") { session.setPoolBypass(on: $0) }
+                    }
                 }
                 if let canRestart = pool.canRestart {
-                    PoolHairline(inset: 50)
-                    Button { asking = true } label: {
-                        HStack(spacing: 12) {
-                            HPIcon("lucide.rotate-ccw", size: 22, strokeWidth: 1.75)
-                            Text(l.t("pool.admin.restart")).hpText(.body)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 0) {
+                        PoolHairline(inset: 50)
+                        Button { asking = true } label: {
+                            HStack(spacing: 12) {
+                                HPIcon("lucide.rotate-ccw", size: 22, strokeWidth: 1.75)
+                                Text(l.t("pool.admin.restart")).hpText(.body)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .foregroundStyle(.glas(canRestart ? .redInk : .label3))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .frame(minHeight: 52)
+                            .hpFillsRow()
+                            .contentShape(Rectangle())
                         }
-                        .foregroundStyle(.glas(canRestart ? .redInk : .label3))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .frame(minHeight: 52)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .hpPointer(.row)
+                        .disabled(!canRestart)
+                        .accessibilityIdentifier("hp.pool.admin.restart")
                     }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                    .disabled(!canRestart)
-                    .accessibilityIdentifier("hp.pool.admin.restart")
                 }
             }
         }
@@ -398,5 +410,6 @@ struct PoolAdminCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 52)
+        .hpFillsRow()
     }
 }

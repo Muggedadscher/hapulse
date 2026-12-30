@@ -14,7 +14,7 @@ struct MusicUpNext: View {
 
     var body: some View {
         let l = app.localizer
-        let titles = Array(model.upNext.prefix(count).enumerated())
+        let titles = Array(model.upNext.prefix(count).enumerated()), least = min(2, titles.count)
         VStack(alignment: .leading, spacing: 6) {
             MusicSectionHead(l.t("music.queue.nextLabel")) {
                 if !titles.isEmpty {
@@ -29,8 +29,11 @@ struct MusicUpNext: View {
             if titles.isEmpty {
                 MusicNote(text: l.t("music.queue.empty"))
             } else {
-                HPListGroup(separatorInset: 68, separatorGrows: false) {
-                    ForEach(titles, id: \.offset) { _, item in MusicQueueRow(item: item, base: base) }
+                // on the iPad as many as the column has room for
+                HPRowsThatFit(least: least, most: titles.count) { shown in
+                    HPListGroup(separatorInset: 68, separatorGrows: false) {
+                        ForEach(titles.prefix(shown), id: \.offset) { _, item in MusicQueueRow(item: item, base: base) }
+                    }
                 }
             }
         }

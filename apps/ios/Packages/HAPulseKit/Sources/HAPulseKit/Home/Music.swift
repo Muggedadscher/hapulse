@@ -135,6 +135,18 @@ public enum MusicAssistant {
 /// The page's speakers and what the head shows (web `pages/Music.tsx`, `NowPlayingCard`, `ZonesCard`). Unlike the web, a
 /// speaker that Home Assistant knows twice, through its own integration and through Music Assistant, is one.
 public enum Music {
+    /// `count` players in rows of at most `most`, as even as they go, the fuller rows first.
+    public static func evenRows(_ count: Int, most: Int) -> [Range<Int>] {
+        guard count > 0 else { return [] }
+        let rows = (count + max(1, most) - 1) / max(1, most)
+        var at = 0
+        return (0..<rows).map { r in
+            let n = count / rows + (r < count % rows ? 1 : 0)
+            defer { at += n }
+            return at..<(at + n)
+        }
+    }
+
     /// Bits of `supported_features` of a media player.
     public struct Features: OptionSet, Sendable {
         public let rawValue: Int
