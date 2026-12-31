@@ -164,8 +164,11 @@ import Testing
             if let before {
                 #expect(before.data.blank && !before.stale && before.data.prefs == prefs && before.data.period == .day)
                 #expect(before.data.bars.count >= 23 && !before.data.bars.contains(where: \.hasData))
+                // a home with nothing to compare with keeps no place for it
+                #expect(before.data.change == EnergyStore.usualChange)
+                #expect(store.shown(.day, start: prefs, change: nil).map { $0.data.change == nil } == true)
             }
-            #expect(store.shown(.day) == nil)
+            #expect(store.shown(.day) == nil && store.day == nil)
             // a load that ends after the period was changed: the other period still has its place
             let load = Task { await store.step(s, .day) }
             load.cancel()
@@ -173,6 +176,7 @@ import Testing
             #expect(store.shown(.week, start: prefs)?.data.blank == (configured ? true : nil))
             _ = await store.step(s, .day)
             #expect(store.shown(.day, start: prefs)?.data.blank == (configured ? false : nil))
+            #expect((store.day != nil) == configured)
             #expect(store.shown(.week, start: prefs)?.stale == (configured ? true : nil))
             await s.stop()
         }

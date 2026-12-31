@@ -3,15 +3,24 @@ import HAPulseKit
 import HAPulseUI
 
 /// What the overview showed the last time, on this device only: whom it greets, which stands there at once while the home is
-/// still on its way, and how many cameras there are, for their place until Sentinel answers. Forgotten with the sign-out.
+/// still on its way, how many cameras there are, for their place until Sentinel answers, and the energy card's comparison with
+/// yesterday, for the lines it needs. Forgotten with the sign-out.
 enum LastOverview {
     static let nameKey = "hp.start.name"
     static let camerasKey = "hp.start.cameras"
+    /// whole percent, or `none`: there was nothing to compare with
+    static let changeKey = "hp.start.change"
+    private static let none = "none"
     /// the main room's name, until 12/2026
     private static let roomKey = "hp.start.room"
 
     static var name: String? { UserDefaults.standard.string(forKey: nameKey) }
     static var cameras: Int { max(1, UserDefaults.standard.integer(forKey: camerasKey)) }
+
+    static var change: Int? {
+        let kept = UserDefaults.standard.string(forKey: changeKey)
+        return kept == none ? nil : kept.flatMap { Int($0) } ?? EnergyStore.usualChange
+    }
 
     static func keep(name: String?) {
         UserDefaults.standard.set(name, forKey: nameKey)
@@ -20,9 +29,12 @@ enum LastOverview {
 
     static func keep(cameras: Int) { UserDefaults.standard.set(cameras, forKey: camerasKey) }
 
+    static func keep(change: Int?) { UserDefaults.standard.set(change.map { String($0) } ?? none, forKey: changeKey) }
+
     static func forget() {
         keep(name: nil)
         UserDefaults.standard.removeObject(forKey: camerasKey)
+        UserDefaults.standard.removeObject(forKey: changeKey)
     }
 }
 

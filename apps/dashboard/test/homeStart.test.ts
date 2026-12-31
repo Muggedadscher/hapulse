@@ -1,7 +1,10 @@
 /** [fork] The start of the overview: what it keeps on this device, and which starts show it. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EnergyPreferences } from '@hapulse/core';
 import { startsAtHome } from '../src/app/startsAtHome';
 import { forgetOverview, keepOverview, lastOverview } from '../src/lib/lastOverview';
+import { blankEnergyWindow } from '../src/ha/useEnergyWindow';
+import { useConnectionStore } from '../src/stores/connectionStore';
 
 beforeEach(() => {
   const kept = new Map<string, string>();
@@ -21,16 +24,38 @@ describe('lastOverview', () => {
     expect(lastOverview()).toEqual({ name: 'Alice', cameras: 2 });
     keepOverview({ name: undefined });
     expect(lastOverview()).toEqual({ name: undefined, cameras: 2 });
+    // nothing to compare with is something else than not known
+    keepOverview({ change: null });
+    expect(lastOverview()).toEqual({ name: undefined, cameras: 2, change: null });
+    keepOverview({ change: -18 });
+    expect(lastOverview().change).toBe(-18);
     forgetOverview();
     expect(lastOverview()).toEqual({});
   });
 
   it('takes only what fits from the storage', () => {
-    for (const stored of ['null', '[]', '{"name":3,"cameras":0}', '{"name":"","cameras":"2"}', 'broken']) {
+    for (const stored of ['null', '[]', '{"name":3,"cameras":0,"change":"5"}', '{"name":"","cameras":"2"}', 'broken']) {
       localStorage.setItem('hapulse:start', stored);
       expect(lastOverview().name).toBeUndefined();
       expect(lastOverview().cameras).toBeUndefined();
+      expect(lastOverview().change).toBeUndefined();
     }
+  });
+});
+
+describe('the energy card before its values', () => {
+  const prefs = { energy_sources: [], device_consumption: [] } as unknown as EnergyPreferences;
+  const change = () => blankEnergyWindow('day', prefs).change;
+  afterEach(() => useConnectionStore.setState({ demo: false }));
+
+  it('has a place for the comparison where there was one the last time', () => {
+    expect(change()).toBe(-18);
+    keepOverview({ change: null });
+    expect(change()).toBeNull();
+    keepOverview({ change: 250 });
+    expect(change()).toBe(250);
+    useConnectionStore.setState({ demo: true });
+    expect(change()).toBe(-18);
   });
 });
 

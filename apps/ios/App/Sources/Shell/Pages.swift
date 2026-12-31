@@ -281,6 +281,10 @@ struct OverviewPage: View {
             guard ready, !app.isDemo else { return }
             LastOverview.keep(name: OverviewHead.name(session, demo: false, model.localizer))
         }
+        .onChange(of: energy.day) { _, day in
+            guard let day, !app.isDemo else { return }
+            LastOverview.keep(change: day.change)
+        }
         // the home's name; nothing before the entities are in, so no other name flashes up first
         .modifier(OverviewBar(title: session.loaded ? HomeName.title(entities: session.entities.domain("zone"), appName: session.settings.appName) : "",
                               part: dayPart, taken: tabsInBar))
@@ -356,7 +360,7 @@ struct OverviewPage: View {
         // beside other cards the lists show as many rows as end on the line
         let level = columns > 1 && !editing
         let activity = ActivityCard.items(session, l, limit: level ? 8 : 5)
-        let shownEnergy = energy.shown(energyPeriod, start: session.energyAtStart, now: now)
+        let shownEnergy = energy.shown(energyPeriod, start: session.energyAtStart, change: app.isDemo ? EnergyStore.usualChange : LastOverview.change, now: now)
         // while editing every card, the hidden ones and those without content, too
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
                                             mobileHidden: c.strings("mobileHiddenSections"),

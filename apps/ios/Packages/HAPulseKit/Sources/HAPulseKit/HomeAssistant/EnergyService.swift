@@ -66,8 +66,9 @@ public final class EnergyStore {
 
     /// What to show for `period`: its own result, else the last one on screen (`stale`: another period, or yesterday's).
     /// Before the first answer the card without its values when the home's settings are known (`start`), so that nothing
-    /// below it moves when they come; nil without them and when energy is not set up.
-    public func shown(_ period: EnergyPeriod, start: EnergyPrefs? = nil, now: Date = .now, calendar: Calendar = .current) -> (data: Loaded, stale: Bool)? {
+    /// below it moves when they come; nil without them and when energy is not set up. `change`: the comparison of the last start
+    /// (nil: there was nothing to compare with, the card then has one text less).
+    public func shown(_ period: EnergyPeriod, start: EnergyPrefs? = nil, change: Int? = usualChange, now: Date = .now, calendar: Calendar = .current) -> (data: Loaded, stale: Bool)? {
         if let k = kept[period] {
             guard let own = k.loaded else { return nil }
             return (own, !isCurrent(k, period, now, calendar))
@@ -75,14 +76,20 @@ public final class EnergyStore {
         if let last { return (last, true) }
         // not when the answer for another period was "not set up"
         guard let start, !kept.values.contains(where: { $0.loaded == nil }) else { return nil }
-        return (Self.blank(period, start, now, calendar), false)
+        return (Self.blank(period, start, change, now, calendar), false)
     }
 
+    /// The day's result (the overview opens with it): its comparison is kept for the next start.
+    public var day: Loaded? { kept[.day]?.loaded }
+
+    /// As wide as most comparisons, where the last one is not known.
+    public nonisolated static let usualChange = -18
+
     /// The figures are as wide as real ones, so the lines break where they will.
-    private static func blank(_ period: EnergyPeriod, _ prefs: EnergyPrefs, _ now: Date, _ calendar: Calendar) -> Loaded {
+    private static func blank(_ period: EnergyPeriod, _ prefs: EnergyPrefs, _ change: Int?, _ now: Date, _ calendar: Calendar) -> Loaded {
         let window = Energy.window(period, now: now, calendar: calendar)
         return Loaded(window: window, prefs: prefs, bars: Energy.bars(window, prefs, EnergyStatistics(.null), now: now), home: 8.8, produced: 8.8,
-                      change: -18, blank: true)
+                      change: change, blank: true)
     }
 
     /// Keeps `period` fresh until the task is cancelled.

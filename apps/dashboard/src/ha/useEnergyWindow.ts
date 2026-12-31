@@ -28,6 +28,7 @@ import {
 import type { EnergyDashboard, EnergyPreferences, GlasEnergyBar, GlasEnergyPeriod, GlasEnergyWindow } from '@hapulse/core';
 import { getEnergyPrefs, getStatistics } from './energy';
 import { useConnectionStore } from '../stores/connectionStore';
+import { keepOverview, lastOverview } from '../lib/lastOverview';
 import { useEntityStore } from '../stores/entityStore';
 
 export interface EnergyWindowData {
@@ -98,11 +99,13 @@ async function load(period: GlasEnergyPeriod): Promise<Result> {
 }
 
 /** The card before its first statistics are in: the period's real bars without data, made-up figures of the usual length
-    for the places of the texts (EnergyGlas shows them grey). */
+    for the places of the texts (EnergyGlas shows them grey). The comparison is the one of the last start: a home that has
+    nothing to compare with needs one line less. */
 export function blankEnergyWindow(period: GlasEnergyPeriod, prefs: EnergyPreferences): EnergyWindowData {
   const now = new Date();
   const win = glasEnergyWindow(period, now);
   const empty = computeEnergyDashboard(prefs, {}, useEntityStore.getState().entities);
+  const known = useConnectionStore.getState().demo ? undefined : lastOverview().change;
   return {
     period,
     window: win,
@@ -110,7 +113,7 @@ export function blankEnergyWindow(period: GlasEnergyPeriod, prefs: EnergyPrefere
     dashboard: { ...empty, homeConsumption: 8.8, solarProduced: 8.8 },
     prefs,
     bars: glasEnergyBars(win, empty.series, now),
-    change: -18,
+    change: known === undefined ? -18 : known,
   };
 }
 
@@ -149,7 +152,11 @@ export function useEnergyWindow(period: GlasEnergyPeriod): UseEnergyWindowResult
       load(period).then(
         (result) => {
           // remembered also when the period changed meanwhile: switching back needs no second fetch
-          if (cacheOwner === owner) cache.set(period, { result, slot });
+          if (cacheOwner === owner) {
+            cache.set(period, { result, slot });
+            // the card opens with the day
+            if (owner !== 'demo' && period === 'day' && result.state === 'ready') keepOverview({ change: result.data.change });
+          }
           if (cancelled) return;
           setShown({ result, failed: false });
           // a load that ran across the boundary may miss the newest hour: fetch again right away
