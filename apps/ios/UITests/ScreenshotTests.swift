@@ -2117,6 +2117,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         XCTAssertFalse(any["hp.hints"].exists, "a notice although nothing deviates")
         let garage = app.buttons["hp.security.garage"].firstMatch
+        settle() // a card that loads a second later moves the ones below it, the tap would meet another row
         reveal(garage, app)
         garage.tap()
         let open = app.buttons["Öffnen: Garagentor"].firstMatch
@@ -2145,6 +2146,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(open.exists, "the window went away with its notice")
         app.buttons["Schließen"].firstMatch.tap()
         XCTAssertTrue(waitFor { !hint.exists }, "the notice stayed")
+        settle() // the cards move up into the notice's place
         let bin = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.waste.'")).firstMatch
         reveal(bin, app)
         bin.tap()
