@@ -233,9 +233,9 @@ class LevelLayout {
     grid.setAttribute('data-g-level', '');
 
     let best = this.solve(cells, columns, total);
-    // do they not end on a line with as many columns as fit, one fewer, if no card becomes a full row by it
-    if (best.at.open > 8 && columns > 2 && (free || !this.before) && !best.spans.includes(columns - 1)) {
-      const fewer = this.solve(cells, columns - 1, total);
+    // do they not end on a line with as many columns as fit, fewer, as long as no card becomes a full row by it
+    for (let n = columns - 1; n > 1 && best.at.open > 8 && (free || !this.before) && !best.spans.includes(n); n--) {
+      const fewer = this.solve(cells, n, total);
       if (fewer.at.open < best.at.open - 8) best = fewer;
     }
     this.before = { columns: best.columns, at: new Map(best.units.map((u, k) => [idOf(cells[u[0]!]!), best.at.slots[k]!.column])) };

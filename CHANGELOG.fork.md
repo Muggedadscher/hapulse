@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F160 — 2027-01-01
+
+**Karten enden auch mit wenigen Karten auf einer Linie** · _Few cards end on one line too_
+
+### Behoben / Fixed
+
+- Übersicht auf breiten Bildschirmen: Gibt es nur wenige Karten, etwa ohne Kamera und Rollläden, stehen sie in weniger Spalten und enden unten auf einer Linie  
+  _Overview on wide screens: with only a few cards, for example without a camera and blinds, they stand in fewer columns and end on one line_
+- Alle Seiten: Die Spalten enden auch dann gleich, wenn eine Liste nur wenige Zeilen hat, zum Beispiel „Aktivität“ auf der Seite „System“  
+  _All pages: the columns also end together when a list has only a few rows, for example “Activity” on the System page_
+
 ## F159 — 2026-12-31
 
 **Zurück von der Anmeldeseite** · _Back from the sign-in page_

@@ -72,7 +72,7 @@ public enum LevelGrid {
     public struct Result: Equatable, Sendable {
         public var slots: [Slot]
         public var height: Double
-        /// How far the shortest column ends above the line, at the worst.
+        /// How far the shortest column misses the line, at the worst, before the last few points are closed (`Track.close`).
         public var open: Double
     }
 
@@ -403,6 +403,13 @@ public enum LevelGrid {
                     if next.off <= plan.open + 0.5, next.steps < filled.steps { (filled, lower) = (next, more) }
                 }
             }
+            // a column that ends a few points above the line: its lists, rows and charts give a little more than they should
+            func end(_ t: Track) -> Double {
+                t.start + t.heights.reduce(0, +) + gap * Double(t.cards.count - 1) + (t.column < covered && wideBelow ? gap + plan.top : 0)
+            }
+            let reached = filled.tracks.map(end) + ends
+            let line = max(0, reached.max() ?? 0), missed = line - min(line, reached.min() ?? line)
+            for k in filled.tracks.indices { filled.tracks[k].close(line - end(filled.tracks[k])) }
             for track in filled.tracks {
                 let under = track.column < covered && wideBelow
                 let end = track.start + track.heights.reduce(0, +) + gap * Double(track.cards.count)
@@ -416,7 +423,7 @@ public enum LevelGrid {
             }
             if above > 0 { for i in wide { slots[i].y += above } }
             let bottom = max(ends.max() ?? 0, covered > 0 ? above + plan.top : 0)
-            return Built(result: Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom)), steps: filled.steps, lower: lower)
+            return Built(result: Result(slots: slots, height: bottom, open: missed), steps: filled.steps, lower: lower)
         }
 
         /// A column of narrow cards.
@@ -440,6 +447,19 @@ public enum LevelGrid {
                 let total = heights.reduce(0, +), from = start + gap * Double(k), up = ranges[..<k], down = ranges[k...]
                 return (from + max(up.reduce(0) { $0 + $1.lowerBound }, total - down.reduce(0) { $0 + $1.upperBound }),
                         from + min(up.reduce(0) { $0 + $1.upperBound }, total - down.reduce(0) { $0 + $1.lowerBound }))
+            }
+
+            /// Columns that end up to 16 points apart look like a mistake: that much the cards give beyond their range. The lowest
+            /// card that can give takes it, by at most half as much again as it may be stretched, else all that can together.
+            mutating func close(_ lack: Double) {
+                guard lack >= 0.5, lack <= 16 else { return }
+                let more = ranges.map { ($0.upperBound - $0.lowerBound) / 2 }, all = more.reduce(0, +)
+                guard all >= lack else { return }
+                if let last = more.lastIndex(where: { $0 >= lack }) {
+                    heights[last] += lack
+                } else {
+                    for k in heights.indices { heights[k] += lack * more[k] / all }
+                }
             }
 
             func moved(_ k: Int, to y: Double) -> [Double] {

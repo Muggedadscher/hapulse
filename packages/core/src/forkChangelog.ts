@@ -52,6 +52,27 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 160,
+    date: '2027-01-01',
+    title: { de: 'Karten enden auch mit wenigen Karten auf einer Linie', en: 'Few cards end on one line too' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Übersicht auf breiten Bildschirmen: Gibt es nur wenige Karten, etwa ohne Kamera und Rollläden, stehen sie in weniger Spalten und enden unten auf einer Linie',
+            en: 'Overview on wide screens: with only a few cards, for example without a camera and blinds, they stand in fewer columns and end on one line',
+          },
+          {
+            de: 'Alle Seiten: Die Spalten enden auch dann gleich, wenn eine Liste nur wenige Zeilen hat, zum Beispiel „Aktivität“ auf der Seite „System“',
+            en: 'All pages: the columns also end together when a list has only a few rows, for example “Activity” on the System page',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 159,
     date: '2026-12-31',
     title: { de: 'Zurück von der Anmeldeseite', en: 'Back from the sign-in page' },

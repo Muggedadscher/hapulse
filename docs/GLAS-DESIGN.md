@@ -554,12 +554,14 @@ Anordnung der Karten erkenne und auch zu viel Leerräume“.
   sucht aus, welche Karte in welcher Spalte steht. Eine Karte über die ganze Breite beendet einen Block.
 - **Den Rest gleichen Karten aus, denen man es nicht ansieht:** Listen zeigen so viele Zeilen, wie passen („x weitere“ darunter
   oder alles hinter dem Titel), Bilder und Diagramme werden etwas höher oder niedriger, eine Zeile wächst um höchstens
-  14 px. Nie eine Karte strecken, damit sie passt.
+  14 px. Fehlen am Ende höchstens 16 px, geben dieselben Karten sie noch dazu (höchstens die Hälfte mehr als sonst), denn
+  ein so kleiner Versatz sieht nach Fehler aus. Nie eine Karte strecken, damit sie passt.
 - **Fast auf einer Linie gibt es nicht:** Fangen zwei Karten nebeneinander höchstens 24 px versetzt an, beginnen sie auf einer
   Linie, soweit die Karten darüber und darunter so viel ausgleichen können; alle Spalten dürfen dafür so viel tiefer enden. Zwei Kameras in einer Reihe haben den Abstand der
   Karten (20 px) und stehen damit genau über den zwei Spalten.
 - **Spalten:** höchstens vier, keine schmaler als 290 px; reicht die Breite für lange Wörter nicht, eine weniger. Auf dem iPad
-  hochkant und dem Wandtablet zwei.
+  hochkant und dem Wandtablet zwei. Enden sie mit so vielen, wie passen, nicht auf einer Linie, nimmt HAPulse weniger (bis
+  zwei), solange dadurch keine Karte über die ganze Breite geht. Wo nur zwei oder drei Karten übrig sind, kann ein Rest bleiben.
 - **Räume:** jede Kachelreihe reicht von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe, neben einer hohen Karte
   (Heizplan, Kamera) stehen Abschnitte, die zusammen so hoch sind. Schmalste Kachel 200, Rollladen 270, Thermostat 300,
   Karte 370. Eine einzelne Kachel im Raum bleibt bei 420.

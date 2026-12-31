@@ -21,12 +21,12 @@ function home(columns: number, hidden: string[] = [], grown = 0) {
   return all.filter(([id]) => !hidden.includes(id));
 }
 
-/** Nothing lies on another card, everything is inside, and every height is one the card can take. */
+/** Nothing lies on another card, everything is inside, and every height is one the card can take (the last few px excepted). */
 function check(cards: LevelCard[], r: LevelResult, note: string) {
   r.slots.forEach((a, i) => {
     expect(a.column >= 0 && a.column + a.span <= a.columns, `${note}: ${i}`).toBe(true);
     expect(a.y + a.height, `${note}: ${i}`).toBeLessThanOrEqual(r.height + 0.01);
-    expect(cards[i].heights.some(([l, h]) => l - 0.01 <= a.height && a.height <= h + 0.01), `${note}: ${i} ${a.height}`).toBe(true);
+    expect(cards[i].heights.some(([l, h]) => l - 0.01 <= a.height && a.height <= h + (r.open > 0.5 && h > l ? 16 : 0) + 0.01), `${note}: ${i} ${a.height}`).toBe(true);
     r.slots.slice(i + 1).forEach((b) => {
       if (a.columns !== b.columns || a.column >= b.column + b.span || b.column >= a.column + a.span) return;
       expect(a.y + a.height + LEVEL_GAP <= b.y + 0.01 || b.y + b.height + LEVEL_GAP <= a.y + 0.01, `${note}: ${i} on another`).toBe(true);
@@ -127,6 +127,21 @@ describe('levelPlace', () => {
     // where it does not help all stay below: one more would leave the other alone, with the whole width
     const no = [card(160), card(180), card(300, 300, 4), card(400), card(400)];
     expect(levelPlace(no, 2).slots.slice(3).every((s) => s.y > 300)).toBe(true);
+  });
+
+  it('closes the last few px, not more', () => {
+    // a list whose rows are as high as they should be, 8 px short: they take that too; `open` still says it, so the page can try other columns
+    const few = levelPlace([card(400), card(364, 392)], 2);
+    expect(few.slots.map((s) => s.height)).toEqual([400, 400]);
+    expect(few.open).toBe(8);
+    // by at most half as much again
+    expect(levelPlace([card(400), card(380, 392)], 2).slots[1].height).toBe(392);
+    // two that can only do it together
+    const both = levelPlace([card(400), card(162, 174), card(172, 192)], 2);
+    expect(both.slots.map((s) => s.height)).toEqual([400, 179.25, 200.75].map((h) => expect.closeTo(h, 2)));
+    // 20 px are no rest, and a card that cannot give stays as it is
+    expect(levelPlace([card(400), card(300, 380)], 2).slots[1].height).toBe(380);
+    expect(levelPlace([card(400), card(392)], 2).slots[1].height).toBe(392);
   });
 
   it('lets a wide card wait for company', () => {
