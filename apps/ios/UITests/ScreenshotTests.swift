@@ -4682,12 +4682,10 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let pad = UIDevice.current.userInterfaceIdiom == .pad
-        func note(_ title: String) -> XCUIElement {
-            board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
-        }
-        func pull(_ from: XCUICoordinate) { from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350))) }
-        /// Starts the app, which hands the notification over, and leaves it for the home screen.
-        func send(_ kind: String, first: Bool) {
+        // The first picture after the simulator has started takes seconds, longer than the banner stays: one goes ahead.
+        _ = Self.png(XCUIScreen.main.screenshot())
+        for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
+                                      ("smoke", "Rauch", "Ich kümmere mich")] {
             app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light", "-hp-doorbell", "on", "-hp-sensors", "on", "-hp-nvr", "busy", "-hp-notify", kind]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "the overview did not appear")
@@ -4695,38 +4693,24 @@ final class ScreenshotTests: XCTestCase {
             // time until the app has handed the notification over: it comes 6 s later, and as a banner of iOS only if the
             // app is not in front.
             let question = board.alerts.firstMatch
-            if !first {
+            if kind != "ring" {
                 Thread.sleep(forTimeInterval: 3)
             } else if question.waitForExistence(timeout: 4) {
                 question.buttons.element(boundBy: question.buttons.count - 1).tap()
             }
             XCUIDevice.shared.press(.home)
-        }
-
-        // Right after the iPad simulator has started, iOS is so slow with its first notification that the banner was gone
-        // before the finger came. One goes ahead and is not judged; each of the four below has to work at once.
-        if pad {
-            send("ring", first: true)
-            if note("Haustür").waitForExistence(timeout: 15) {
-                // a place on the screen: the banner may be gone by now
-                pull(board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)))
-                _ = board.buttons["Öffnen"].firstMatch.waitForExistence(timeout: 10)
-            }
-            app.terminate()
-        }
-        for (kind, title, button) in [("ring", "Haustür", "Öffnen"), ("leak", "Wasser", "Ich kümmere mich"), ("rain", "Regen", "Heute nicht mehr"),
-                                      ("smoke", "Rauch", "Ich kümmere mich")] {
-            send(kind, first: kind == "ring")
-            let banner = note(title)
+            let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
             XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification for \(kind)")
             Thread.sleep(forTimeInterval: 0.8) // it fades in
-            try save(app, "notification-\(kind)-de-light")
+            let shot = XCUIScreen.main.screenshot() // stored after the finger: the banner goes after some 5 s
             let action = board.buttons[button].firstMatch
-            // on the iPad holding never opened it, pulling does: at once, because the banner goes after some 5 s
+            // on the iPad holding never opened it, pulling does
             if !pad { banner.press(forDuration: 2) }
             if pad || (!action.waitForExistence(timeout: 1.5) && banner.exists) {
-                pull(banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+                let from = banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 350)))
             }
+            try keep(shot, "notification-\(kind)-de-light")
             XCTAssertTrue(action.waitForExistence(timeout: 10), "\(kind) has no \"\(button)\"")
             settle(5)
             try save(app, "notification-\(kind)-large-de-light")
@@ -5438,8 +5422,13 @@ final class ScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func save(_ app: XCUIApplication, _ name: String) throws {
-        let shot = XCUIScreen.main.screenshot()
+    private func save(_ app: XCUIApplication, _ name: String) throws { try keep(XCUIScreen.main.screenshot(), name) }
+
+    @MainActor
+    private static func png(_ shot: XCUIScreenshot) -> Data? { upright(shot.image).pngData() }
+
+    @MainActor
+    private func keep(_ shot: XCUIScreenshot, _ name: String) throws {
         let attachment = XCTAttachment(screenshot: shot)
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -5447,7 +5436,7 @@ final class ScreenshotTests: XCTestCase {
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
             let base = URL(fileURLWithPath: dir)
             try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-            try Self.upright(shot.image).pngData()?.write(to: base.appendingPathComponent("\(name).png"))
+            try Self.png(shot)?.write(to: base.appendingPathComponent("\(name).png"))
         }
     }
 
