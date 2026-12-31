@@ -1,22 +1,21 @@
 import Foundation
 
-/// The sections of the overview (port of `SECTION_IDS` and the visibility rule of `Home.tsx`).
+/// The sections of the overview (port of `SECTION_IDS` and the visibility rule of `Home.tsx`). No rooms: they have their own page
+/// (Jannick, 30.12.2026); "hero" and "rooms" in an order stored before are passed over.
 public enum HomeSections {
-    /// Default order: the hints first (only what deviates from normal).
-    public static let ids = ["hints", "scenes", "hero", "energy", "devices", "climate", "blinds", "security", "waste", "nvr",
-                             "activity", "rooms"]
+    /// Default order: the hints first (only what deviates from normal), then the cameras.
+    public static let ids = ["hints", "nvr", "scenes", "devices", "climate", "energy", "security", "blinds", "waste", "activity"]
 
     /// The sections to show, in the user's order (`homeSectionOrder`). Hidden ones (`hiddenSections`) are left out, on
-    /// the phone (`compact`, the web's < 900 px) also `mobileHiddenSections`; the rooms without a room with devices, the
+    /// the phone (`compact`, the web's < 900 px) also `mobileHiddenSections`; the
     /// waste card without bins, the NVR card without a Sentinel connection, the hints card while nothing deviates. `editing`: every card, the hidden
     /// ones and those without content, too; only the waste card without bins and the NVR card without Sentinel stay out.
     public static func visible(order: [String], hidden: [String], mobileHidden: [String], compact: Bool,
-                               hasRooms: Bool, hasWaste: Bool, hasNvr: Bool, hasHints: Bool, editing: Bool = false) -> [String] {
+                               hasWaste: Bool, hasNvr: Bool, hasHints: Bool, editing: Bool = false) -> [String] {
         let hiddenSet = Set(hidden), mobileSet = Set(mobileHidden)
         return RoomSections.applyStoredOrder(ids, order).filter { id in
             if !editing, hiddenSet.contains(id) || (compact && mobileSet.contains(id)) { return false }
             switch id {
-            case "rooms": return hasRooms || editing
             case "waste": return hasWaste
             case "nvr": return hasNvr
             case "hints": return hasHints || editing
@@ -105,10 +104,19 @@ public enum HomeGrid {
         return min(maxColumns, max(1, Int((width + gap) / (narrowest + gap))))
     }
 
-    /// Columns a section takes: hints, scenes, favourites, cameras and rooms are full rows, the main room is two columns wide.
-    public static func span(_ id: String) -> Int {
-        if id == "hero" { return 2 }
-        return ["hints", "scenes", "devices", "nvr", "rooms"].contains(id) ? maxColumns : 1
+    /// How many columns the cards stand in, by the width of one that takes a single column: of the `most` that fit the page
+    /// can have used one fewer, so that they end on one line (`LevelGrid`).
+    public static func columns(card width: Double, most: Int) -> Int {
+        guard most > 1 else { return most }
+        return (width + gap) / (minColumnWidth + gap) < 1 + 1 / Double(most) ? most : most - 1
+    }
+
+    /// Columns a section takes of `columns`: hints, scenes, favourites and several cameras are full rows. A single camera is two
+    /// columns wide with its events below; with two columns that is the row, its events beside the picture, and without any
+    /// it stands among the others, so nothing stays empty beside it.
+    public static func span(_ id: String, columns: Int = maxColumns, cameras: Int = 1, events: Bool = true) -> Int {
+        if id == "nvr" { return cameras != 1 ? maxColumns : columns == 2 && !events ? 1 : 2 }
+        return ["hints", "scenes", "devices"].contains(id) ? maxColumns : 1
     }
 
     public struct Slot: Equatable, Sendable {
@@ -118,11 +126,7 @@ public enum HomeGrid {
     }
 
     /// Where the cards go: each into the highest free place, from the left, not above the card before it.
-    ///
-    /// `fills`: also above it, so that a narrow card closes the gap beside the wide ones before it (security and energy, web
-    /// `grid-auto-flow: row dense`).
-    public static func place(_ cards: [(span: Int, height: Double)], columns: Int, fills: Bool = false) -> (slots: [Slot], height: Double) {
-        guard !fills else { return filled(cards, columns: max(1, columns)) }
+    public static func place(_ cards: [(span: Int, height: Double)], columns: Int) -> (slots: [Slot], height: Double) {
         var bottoms = Array(repeating: 0.0, count: max(1, columns))
         var slots: [Slot] = []
         var last = 0.0
@@ -138,37 +142,5 @@ public enum HomeGrid {
             last = best.y
         }
         return (slots, max(0, (bottoms.max() ?? 0) - gap))
-    }
-
-    private static func filled(_ cards: [(span: Int, height: Double)], columns: Int) -> (slots: [Slot], height: Double) {
-        var slots: [Slot] = []
-        // where each card ends, the gap below it included
-        var ends: [Double] = []
-        for card in cards {
-            let span = min(max(1, card.span), columns), height = card.height + gap
-            func isFree(_ column: Int, _ y: Double) -> Bool {
-                for (other, end) in zip(slots, ends) where other.column < column + span && column < other.column + other.span {
-                    if other.y < y + height && y < end { return false }
-                }
-                return true
-            }
-            // the highest free place begins at the top or where a card ends; below all of them there always is one
-            var slot = Slot(column: 0, span: span, y: ends.max() ?? 0)
-            for y in ([0] + ends).sorted() {
-                guard let column = (0...(columns - span)).first(where: { isFree($0, y) }) else { continue }
-                slot = Slot(column: column, span: span, y: y)
-                break
-            }
-            slots.append(slot)
-            ends.append(slot.y + height)
-        }
-        return (slots, max(0, (ends.max() ?? 0) - gap))
-    }
-
-    /// The sections in rows: the rooms alone (a long, lazy list), everything between them as one block of cards.
-    public static func blocks(_ ids: [String]) -> [[String]] {
-        ids.reduce(into: [[String]]()) { out, id in
-            if id == "rooms" || out.isEmpty || out.last == ["rooms"] { out.append([id]) } else { out[out.count - 1].append(id) }
-        }
     }
 }

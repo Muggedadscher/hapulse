@@ -1,7 +1,7 @@
 /** [fork] The room page's tiles (components/glas/room/roomTileLook.ts): colour, tap and width as in the native app. */
 import { describe, expect, it } from 'vitest';
 import type { HassEntity } from '@hapulse/core';
-import { roomSectionSpan, roomTileAction, roomTileChip } from '../src/components/glas/room/roomTileLook';
+import { roomTileAction, roomTileChip } from '../src/components/glas/room/roomTileLook';
 
 const e = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
   ({ entity_id, state, attributes }) as unknown as HassEntity;
@@ -52,13 +52,5 @@ describe('roomTileAction', () => {
     expect(roomTileAction(e('button.a', 'unknown'))).toEqual({ kind: 'run', domain: 'button', service: 'press' });
     expect(roomTileAction(e('input_button.a', '2026-12-24T00:00:00Z'))).toEqual({ kind: 'run', domain: 'input_button', service: 'press' });
     expect(roomTileAction(e('script.a', 'off'))).toEqual({ kind: 'run', domain: 'script', service: 'turn_on' });
-  });
-});
-
-describe('roomSectionSpan', () => {
-  it('one column per tile, two per wide tile, at most four', () => {
-    expect([1, 2, 5].map((n) => roomSectionSpan('light', n))).toEqual([1, 2, 4]);
-    expect([0, 1, 2, 3].map((n) => roomSectionSpan('climate', n))).toEqual([2, 2, 4, 4]);
-    expect(roomSectionSpan('nvrCameras', 1)).toBe(2);
   });
 });

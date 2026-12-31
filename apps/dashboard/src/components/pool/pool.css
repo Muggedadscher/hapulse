@@ -1,19 +1,12 @@
 /* [fork] The pool's parts (page, chip window, details, run length): layout. Looks: styles/glas/pool.css. */
 
 .pool-layout,
-.pool-column,
 .pool-block,
 .pool-details__cards,
 .pool-modal {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.pool-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
 }
 
 /* ---- Card: title, body ---- */

@@ -17,16 +17,13 @@ public enum SystemPage {
         return editing ? ordered : ordered.filter { !hidden.contains($0) && !(compact && mobileHidden.contains($0)) }
     }
 
-    /// The order while the user has set none. The web puts the cards two and two; in the grid's columns tafel and monitor
-    /// belong under each other, so for two and three columns the cards come in the order that fills them that way.
-    public static func order(stored: [String], columns: Int) -> [String] {
-        guard stored.isEmpty else { return stored }
-        switch columns {
-        case 1: return cards
-        case 2: return ["system_hero", "batteries", "system_monitor", "activity"]
-        default: return ["system_hero", "activity", "batteries", "system_monitor"]
-        }
+    /// The order while the user has set none; on a wide screen the batteries stand to the left of the monitor.
+    public static func order(stored: [String], wide: Bool) -> [String] {
+        !stored.isEmpty ? stored : wide ? ["system_hero", "activity", "batteries", "system_monitor"] : cards
     }
+
+    /// Cards short enough to stand side by side in one of the page's two columns (`OverviewGrid.halves`).
+    public static func isHalf(_ id: String) -> Bool { ["batteries", "system_monitor"].contains(id) }
 
     // MARK: Tafel
 

@@ -59,7 +59,7 @@ export class RowsMotion extends React.Component<RowsMotionProps> {
   }
 
   override componentDidUpdate(_p: RowsMotionProps, _s: unknown, before: Before | null): void {
-    // after the page's masonry has placed the cards (it listens to the document in a microtask of its own)
+    // after the page's columns have placed the cards (it listens to the document in a microtask of its own)
     if (before) queueMicrotask(() => this.move(before));
   }
 

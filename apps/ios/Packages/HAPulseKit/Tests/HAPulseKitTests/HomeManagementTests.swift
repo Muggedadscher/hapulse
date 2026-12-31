@@ -27,7 +27,7 @@ struct HomeManagementTests {
             #expect(HomeManagement.nearestAccent(to: color.hue) == color.id)
             for symbol in HomeManagement.symbols {
                 guard let name = AppBrand.homeIcon(hue: color.hue, symbol: symbol, hidden: false) else {
-                    #expect(color.hue == nil && symbol == "pulse")
+                    #expect(color.hue == nil && symbol == "home")
                     continue
                 }
                 wanted.insert(name)
@@ -35,10 +35,15 @@ struct HomeManagementTests {
             }
         }
         let there = try FileManager.default.contentsOfDirectory(atPath: catalogue.path).filter { $0.hasPrefix("Icon-") }
-        #expect(wanted.count == 63 && Set(there.map { String($0.dropLast(".appiconset".count)) }) == wanted)
+        // the house's own set from before it was the standard icon: phones that have it keep it
+        wanted.insert("Icon-orange-home")
+        #expect(AppBrand.homeScreenShows(nil, current: "Icon-orange-home") && AppBrand.homeScreenShows(nil, current: nil))
+        #expect(!AppBrand.homeScreenShows(nil, current: "Icon-orange-pulse") && !AppBrand.homeScreenShows("Icon-blue-home", current: nil))
+        #expect(wanted.count == 64 && Set(there.map { String($0.dropLast(".appiconset".count)) }) == wanted)
         // no symbol, an unknown one, and a colour from the web's former slider
         #expect(AppBrand.homeIcon(hue: nil, symbol: "home", hidden: true) == nil && AppBrand.homeIcon(hue: nil, symbol: nil, hidden: false) == nil)
-        #expect(AppBrand.homeIcon(hue: 211, symbol: "nope", hidden: false) == "Icon-blue-pulse")
+        #expect(AppBrand.homeIcon(hue: 211, symbol: "nope", hidden: false) == "Icon-blue-home")
+        #expect(AppBrand.homeIcon(hue: nil, symbol: "pulse", hidden: false) == "Icon-orange-pulse")
         #expect(HomeManagement.nearestAccent(to: 40) == "orange" && HomeManagement.nearestAccent(to: 359) == "red" && HomeManagement.nearestAccent(to: 200) == "blue")
     }
 
@@ -107,6 +112,10 @@ struct HomeManagementTests {
         let after = await own(ha)
         #expect(after?["appName"] == nil && after?["accentHue"] == nil && after?["appIconHidden"] == true)
         #expect(after?["appIcon"] == "star") // hidden keeps the one chosen before
+        // a choice is always written: the pulse line is not the same as no choice
+        #expect(s.setAppSymbol("pulse"))
+        await s.flushSettings()
+        #expect(await own(ha)?["appIcon"] == "pulse" && s.settings.appIcon == "pulse")
         #expect(after?["customization"]?["entityOverrides"] == .object([:]))
         await s.stop()
     }

@@ -94,14 +94,16 @@ public enum SecurityPage {
         return ordered.filter { !hiddenSet.contains($0) && !(compact && mobileSet.contains($0)) }
     }
 
-    /// A card's columns (web `getSpan`): the cameras a full row, short lists of people and sensors one.
-    public static func span(_ id: String) -> Int {
-        switch id {
-        case "cameras", "nvr": HomeGrid.maxColumns
-        case "people", "doors", "windows", "motion": 1
-        default: 2
-        }
+    /// A card's columns of two: several cameras a full row, everything else one.
+    public static func span(_ id: String, cameras: Int) -> Int {
+        ["cameras", "nvr"].contains(id) && cameras > 1 ? HomeGrid.maxColumns : 1
     }
+
+    /// Cards short enough to stand side by side in one column (`OverviewGrid.halves`).
+    public static func isHalf(_ id: String) -> Bool { ["windows", "motion"].contains(id) }
+
+    /// A long list of sensors shows at least so many lines, the last one leading to the rest.
+    public static let leastSensors = 4
 
     // MARK: lists in the cards
 

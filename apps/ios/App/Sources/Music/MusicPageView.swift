@@ -169,43 +169,33 @@ struct MusicPageView: View {
             if zones { self.zones(look) }
             if players { self.players(look) }
             if queue { upNext(look, 3) }
-        case .portrait:
-            if shown.contains(.nowPlaying) { head(look, wide: true) }
-            if queue, zones || players {
-                HStack(alignment: .top, spacing: 20) {
-                    upNext(look, MusicModel.ahead)
-                    VStack(alignment: .leading, spacing: 20) {
-                        if zones { self.zones(look) }
-                        if players { self.players(look) }
-                    }
-                    .frame(maxWidth: .infinity)
+        case .portrait, .side:
+            // the columns end on one line; without a queue the other players are a row across
+            let across = players && !queue && zones
+            OverviewGrid(maxColumns: 2, flex: editing ? nil : flex(look, head: shown.contains(.nowPlaying), queue: queue, zones: zones, players: players, across: across)) {
+                if shown.contains(.nowPlaying), look.head != nil {
+                    // beside the cover the controls need their room
+                    head(look, wide: layout == .portrait || width >= 1300).layoutValue(key: OverviewGrid.Span.self, value: layout == .portrait ? 2 : 1)
                 }
-            } else {
-                HStack(alignment: .top, spacing: 20) {
-                    if queue { upNext(look, MusicModel.ahead) }
-                    if zones { self.zones(look).frame(maxWidth: .infinity) }
-                    if players { self.players(look).frame(maxWidth: .infinity) }
-                }
+                if queue { upNext(look, MusicModel.ahead) }
+                if zones { self.zones(look) }
+                if players { self.players(look, across: across ? width : nil).layoutValue(key: OverviewGrid.Span.self, value: across ? 2 : 1) }
             }
-        case .side:
-            HStack(alignment: .top, spacing: 20) {
-                if shown.contains(.nowPlaying) || queue {
-                    VStack(alignment: .leading, spacing: 20) {
-                        // beside the cover the controls need their room
-                        if shown.contains(.nowPlaying) { head(look, wide: width >= 1000) }
-                        if queue { upNext(look, 4) }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                if zones || players {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if zones { self.zones(look) }
-                        if players { self.players(look) }
-                    }
-                    .frame(maxWidth: 360)
-                }
-            }
+            .environment(\.hpLevel, !editing)
         }
+    }
+
+    /// What each card gives so that the columns end together, in their order.
+    private func flex(_ look: MusicLook, head: Bool, queue: Bool, zones: Bool, players: Bool, across: Bool) -> [CardFlex] {
+        var out: [CardFlex] = []
+        if head, look.head != nil { out.append(.stretch(28)) }
+        if queue {
+            let most = min(MusicModel.ahead, model.upNext.count)
+            out.append(.rows(least: min(2, most), most: most, spread: CardFlex.spread))
+        }
+        if zones { out.append(.stretch(28 * Double((look.zones.count + 1) / 2))) }
+        if players { out.append(across ? .fixed : .stretch(CardFlex.spread * Double(look.players.count + (look.unreachable.isEmpty ? 0 : 1)))) }
+        return out
     }
 
     @ViewBuilder private func head(_ look: MusicLook, wide: Bool) -> some View {
@@ -214,8 +204,8 @@ struct MusicPageView: View {
         }
     }
 
-    private func players(_ look: MusicLook) -> some View {
-        card(.otherPlayers) { MusicPlayers(look: look, model: model) { window = .unreachable } }
+    private func players(_ look: MusicLook, across: CGFloat? = nil) -> some View {
+        card(.otherPlayers) { MusicPlayers(look: look, model: model, across: across) { window = .unreachable } }
     }
 
     private func upNext(_ look: MusicLook, _ count: Int) -> some View {

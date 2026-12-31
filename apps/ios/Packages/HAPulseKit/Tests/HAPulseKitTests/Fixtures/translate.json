@@ -91,28 +91,28 @@
   },
   {
     "locale": "en",
-    "key": "pool.schedule.editor.save",
-    "out": "Save schedule"
+    "key": "pool.mode.manual",
+    "out": "Manual"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Room"
+    "key": "room.section.label.vacuum",
+    "out": "Vacuums"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.locks",
-    "out": "Show Locks on mobile"
+    "key": "security.section.show.alarmPanel",
+    "out": "Show Alarm Panel"
   },
   {
     "locale": "en",
-    "key": "settings.language.systemHint",
-    "out": "The app follows the language of your iPhone or iPad. To choose another one for HAPulse only, open the app's iOS settings."
+    "key": "settings.entities.empty",
+    "out": "No entities found."
   },
   {
     "locale": "en",
-    "key": "twoFactor.doneTitle",
-    "out": "Two-factor is on"
+    "key": "system.unavailable.roomsOut",
+    "out": "Completely offline in rooms"
   },
   {
     "locale": "en",
@@ -1420,28 +1420,28 @@
   },
   {
     "locale": "de",
-    "key": "pool.schedule.editor.save",
-    "out": "Zeitplan speichern"
+    "key": "pool.mode.manual",
+    "out": "Manuell"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Raum"
+    "key": "room.section.label.vacuum",
+    "out": "Sauger"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.locks",
-    "out": "Schlösser auf Mobilgeräten einblenden"
+    "key": "security.section.show.alarmPanel",
+    "out": "Alarmzentrale einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.language.systemHint",
-    "out": "Die App folgt der Sprache deines iPhone oder iPad. Eine eigene Sprache nur für HAPulse wählst du in den iOS-Einstellungen der App."
+    "key": "settings.entities.empty",
+    "out": "Keine Entitäten gefunden."
   },
   {
     "locale": "de",
-    "key": "twoFactor.doneTitle",
-    "out": "Zwei-Faktor ist an"
+    "key": "system.unavailable.roomsOut",
+    "out": "In Räumen ganz ausgefallen"
   },
   {
     "locale": "de",
@@ -2749,28 +2749,28 @@
   },
   {
     "locale": "es",
-    "key": "pool.schedule.editor.save",
-    "out": "Guardar programación"
+    "key": "pool.mode.manual",
+    "out": "Manual"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Estancia"
+    "key": "room.section.label.vacuum",
+    "out": "Aspiradoras"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.locks",
-    "out": "Mostrar Cerraduras en móvil"
+    "key": "security.section.show.alarmPanel",
+    "out": "Mostrar Panel de alarma"
   },
   {
     "locale": "es",
-    "key": "settings.language.systemHint",
-    "out": "La app usa el idioma de tu iPhone o iPad. Para elegir otro solo para HAPulse, abre los ajustes de iOS de la app."
+    "key": "settings.entities.empty",
+    "out": "No se encontraron entidades."
   },
   {
     "locale": "es",
-    "key": "twoFactor.doneTitle",
-    "out": "El doble factor está activado"
+    "key": "system.unavailable.roomsOut",
+    "out": "Sin conexión en las habitaciones"
   },
   {
     "locale": "es",
@@ -4078,28 +4078,28 @@
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.editor.save",
-    "out": "Enregistrer"
+    "key": "pool.mode.manual",
+    "out": "Manuel"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Pièce"
+    "key": "room.section.label.vacuum",
+    "out": "Aspirateurs"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.locks",
-    "out": "Afficher Serrures sur mobile"
+    "key": "security.section.show.alarmPanel",
+    "out": "Afficher Centrale d’alarme"
   },
   {
     "locale": "fr",
-    "key": "settings.language.systemHint",
-    "out": "L'app suit la langue de ton iPhone ou iPad. Pour en choisir une autre pour HAPulse seulement, ouvre les réglages iOS de l'app."
+    "key": "settings.entities.empty",
+    "out": "Aucune entité trouvée."
   },
   {
     "locale": "fr",
-    "key": "twoFactor.doneTitle",
-    "out": "La double authentification est activée"
+    "key": "system.unavailable.roomsOut",
+    "out": "Totalement hors ligne dans les pièces"
   },
   {
     "locale": "fr",
@@ -5407,28 +5407,28 @@
   },
   {
     "locale": "it",
-    "key": "pool.schedule.editor.save",
-    "out": "Salva pianificazione"
+    "key": "pool.mode.manual",
+    "out": "Manuale"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Stanza"
+    "key": "room.section.label.vacuum",
+    "out": "Aspirapolvere"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.locks",
-    "out": "Mostra Serrature su mobile"
+    "key": "security.section.show.alarmPanel",
+    "out": "Mostra Centrale allarme"
   },
   {
     "locale": "it",
-    "key": "settings.language.systemHint",
-    "out": "L'app segue la lingua del tuo iPhone o iPad. Per sceglierne un'altra solo per HAPulse, apri le impostazioni iOS dell'app."
+    "key": "settings.entities.empty",
+    "out": "Nessuna entità trovata."
   },
   {
     "locale": "it",
-    "key": "twoFactor.doneTitle",
-    "out": "La verifica a due fattori è attiva"
+    "key": "system.unavailable.roomsOut",
+    "out": "Del tutto offline nelle stanze"
   },
   {
     "locale": "it",
@@ -6736,28 +6736,28 @@
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.editor.save",
-    "out": "Guardar agendamento"
+    "key": "pool.mode.manual",
+    "out": "Manual"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Divisão"
+    "key": "room.section.label.vacuum",
+    "out": "Aspiradores"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.locks",
-    "out": "Mostrar Fechaduras em dispositivos móveis"
+    "key": "security.section.show.alarmPanel",
+    "out": "Mostrar Painel de alarme"
   },
   {
     "locale": "pt",
-    "key": "settings.language.systemHint",
-    "out": "A app segue o idioma do teu iPhone ou iPad. Para escolher outro só para o HAPulse, abre as definições iOS da app."
+    "key": "settings.entities.empty",
+    "out": "Nenhuma entidade encontrada."
   },
   {
     "locale": "pt",
-    "key": "twoFactor.doneTitle",
-    "out": "Os dois fatores estão ativos"
+    "key": "system.unavailable.roomsOut",
+    "out": "Totalmente offline nas divisões"
   },
   {
     "locale": "pt",
@@ -8065,28 +8065,28 @@
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.editor.save",
-    "out": "Spara schema"
+    "key": "pool.mode.manual",
+    "out": "Manuellt"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.roomLabel.one",
-    "out": "Rum"
+    "key": "room.section.label.vacuum",
+    "out": "Dammsugare"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.locks",
-    "out": "Visa Lås på mobil"
+    "key": "security.section.show.alarmPanel",
+    "out": "Visa Larmpanel"
   },
   {
     "locale": "sv",
-    "key": "settings.language.systemHint",
-    "out": "Appen följer språket på din iPhone eller iPad. Vill du välja ett annat bara för HAPulse öppnar du appens iOS-inställningar."
+    "key": "settings.entities.empty",
+    "out": "Inga entiteter hittades."
   },
   {
     "locale": "sv",
-    "key": "twoFactor.doneTitle",
-    "out": "Tvåfaktor är på"
+    "key": "system.unavailable.roomsOut",
+    "out": "Helt offline i rummen"
   },
   {
     "locale": "sv",

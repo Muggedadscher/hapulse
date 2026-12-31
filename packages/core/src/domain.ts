@@ -146,7 +146,7 @@ export function formatEntityState(
   if (unit !== undefined && unit !== null) {
     const num = parseFloat(state);
     if (!isNaN(num)) {
-      return `${formatNumber(num, locale)} ${unit}`; // [fork] locale decimal separator (was always a point)
+      return `${formatNumber(num, locale)}\u00a0${unit}`; // [fork] locale decimal separator (was always a point); the same space before the unit as everywhere else
     }
   }
 

@@ -185,7 +185,6 @@
     .home-page
     .overview-grid__cell--editing
     .g-card-head,
-  :root[data-style='glas'] .home-page .overview-grid__cell--editing .rooms-quick-list > :first-child > .g-room__heading,
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing
@@ -249,8 +248,7 @@
       .waste-card,
       .activity-card,
       .nvr-home,
-      .hints-card,
-      .hero-room-card
+      .hints-card
     ) {
     --g-card-gap: 44px;
   }
@@ -276,11 +274,7 @@
     margin-bottom: 44px;
   }
 
-  /* the rooms or no title at all: the bar above */
-  :root[data-style='glas']
-    .home-page
-    .overview-grid__cell--editing:has(.rooms-quick-section)
-    > .g-edit-bar,
+  /* no title at all: the bar above */
   :root[data-style='glas']
     .security-page
     .overview-grid__cell--editing:is([data-section='security_hero'], [data-section='door'], [data-section='cameras'], [data-section='nvr'])
@@ -294,13 +288,6 @@
     .overview-grid__cell--editing:has(> .edit-section-outline > :is(.system-hero-card, .auto-hero-card))
     > .g-edit-bar {
     top: 0;
-  }
-
-  :root[data-style='glas']
-    .home-page
-    .overview-grid__cell--editing:has(.rooms-quick-section)
-    > .edit-section-outline {
-    margin-top: 48px;
   }
 }
 

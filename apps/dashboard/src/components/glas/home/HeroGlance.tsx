@@ -1,6 +1,6 @@
 /**
- * [fork] HeroGlance — a room's temperature and humidity as capsules (docs/GLAS-DESIGN.md §7.8): in the overview's main
- * room (`short`: "21,4°") and under a room page's title. The values `roomSummary` shows (core `roomGlances`), each a
+ * [fork] HeroGlance — a room's temperature and humidity as capsules (docs/GLAS-DESIGN.md §7.8) under a room page's
+ * title. The values `roomSummary` shows (core `roomGlances`), each a
  * button that opens the detail of the entity it comes from. Looks in styles/glas/overview-controls.css.
  */
 
@@ -14,11 +14,9 @@ import { useLocale, useT } from '../../../i18n/useT';
 interface HeroGlanceProps {
   room: Room;
   entities: HassEntityMap;
-  /** Without the unit's letter. */
-  short?: boolean | undefined;
 }
 
-export function HeroGlance({ room, entities, short = false }: HeroGlanceProps) {
+export function HeroGlance({ room, entities }: HeroGlanceProps) {
   const t = useT();
   const locale = useLocale();
   const openEntityDetail = useUIStore((s) => s.openEntityDetail);
@@ -31,7 +29,7 @@ export function HeroGlance({ room, entities, short = false }: HeroGlanceProps) {
       {glances.map((g) => {
         const text =
           g.kind === 'temperature'
-            ? `${formatNumber(g.value, locale, { minDecimals: 1, maxDecimals: 1 })}${short || !g.unit ? '°' : ` ${g.unit}`}`
+            ? `${formatNumber(g.value, locale, { minDecimals: 1, maxDecimals: 1 })}${!g.unit ? '°' : ` ${g.unit}`}`
             : `${formatNumber(g.value, locale, { maxDecimals: 0 })} %`;
         const Icon = g.kind === 'temperature' ? Thermometer : Droplets;
         return (

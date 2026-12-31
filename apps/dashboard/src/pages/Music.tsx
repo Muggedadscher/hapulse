@@ -1,6 +1,6 @@
 /**
  * [fork] The music page, as in the native app: what plays, the rooms, the other speakers, what comes next, the library.
- * One column on the phone, two beside each other where there is room. A search takes the page for itself. An admin hides
+ * One column on the phone, two that end on one line where there is room. A search takes the page for itself. An admin hides
  * and shows the cards with "Bearbeiten"; their places are fixed. "/music/album" is all of one kind, a page behind this one,
  * "/music/album/found" what the search found of it. Looks in styles/glas/music.css.
  */
@@ -12,6 +12,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { MA_MEDIA_TYPES } from '@hapulse/core';
 import type { MAMediaType } from '@hapulse/core';
 import { leaveSubPage, openSubPage } from '../app/glas/subPage';
+import { useLevelGrid } from '../app/glas/useLevelGrid';
+import { LevelCards } from '../components/glas/LevelCards';
 import { SearchField } from '../components/glas/SearchField';
 import { MusicHead } from '../components/music/MusicHead';
 import { MusicAll, MusicFound, MusicLibrary, MusicLibraryHead } from '../components/music/MusicLibrary';
@@ -40,13 +42,15 @@ type Layout = 'column' | 'portrait' | 'side';
 type MusicWindow = 'places' | 'queue' | 'unreachable';
 
 /** By the room the page has, not the window's: beside an open sidebar there is less. */
-function useLayout(): [(el: HTMLElement | null) => void, Layout] {
+function useLayout(): [(el: HTMLElement | null) => void, Layout, number] {
   const [el, setEl] = useState<HTMLElement | null>(null);
   const [layout, setLayout] = useState<Layout>('column');
+  const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     if (!el) return undefined;
     const read = () => {
       const width = el.clientWidth;
+      setWidth(width);
       setLayout(width >= 1000 && window.innerWidth >= window.innerHeight ? 'side' : width >= 700 ? 'portrait' : 'column');
     };
     read();
@@ -54,7 +58,7 @@ function useLayout(): [(el: HTMLElement | null) => void, Layout] {
     seen.observe(el);
     return () => seen.disconnect();
   }, [el]);
-  return [setEl, layout];
+  return [setEl, layout, width];
 }
 
 function allPage(pathname: string): { kind: MAMediaType; found: boolean } | null {
@@ -72,7 +76,7 @@ export function Music() {
   const mobileHidden = useSettingsStore((s) => s.customization.mobileHiddenMusicSections);
   const updateCustomization = useSettingsStore((s) => s.updateCustomization);
   const phone = useMediaQuery('(max-width: 899px)');
-  const [pageRef, layout] = useLayout();
+  const [setPage, layout, width] = useLayout();
   const [open, setOpen] = useState<MusicWindow | null>(null);
   const [typing, setTyping] = useState(false);
 
@@ -166,16 +170,20 @@ export function Music() {
   const { zones, players, unreachable, queue } = music;
   const playing = isShown('now_playing') && card('now_playing', <MusicHead speaker={head} music={music} onPlaces={() => setOpen('places')} />);
   const rooms = isShown('zones') && (editMode || zones.length > 0) && card('zones', <MusicZones music={music} />);
-  const others = isShown('other_players') && (editMode || players.length + unreachable.length > 0)
-    && card('other_players', <MusicPlayers music={music} onUnreachable={() => setOpen('unreachable')} />);
   // without Music Assistant there is no queue
   const upNext = isShown('queue') && (editMode ? music.configEntryId !== null : queue.upNext.length > 0)
-    && card('queue', <MusicUpNext music={music} count={{ column: 3, portrait: MUSIC_AHEAD, side: 4 }[layout]} onAll={() => setOpen('queue')} />);
+    && card('queue', <MusicUpNext music={music} count={layout === 'column' ? 3 : editMode ? 4 : MUSIC_AHEAD} onAll={() => setOpen('queue')} />);
+  // without a queue the other players are a row across, side by side
+  const across = !editMode && layout !== 'column' && rooms && !upNext ? Math.max(1, Math.floor(width / 300)) : undefined;
+  const others = isShown('other_players') && (editMode || players.length + unreachable.length > 0)
+    && card('other_players', <MusicPlayers music={music} across={across} onUnreachable={() => setOpen('unreachable')} />);
+  // beside the cover the controls need their room
+  const beside = layout === 'portrait' || (layout === 'side' && (editMode || width >= 1300));
 
   return (
-    <div className="page music-page stagger-rise" data-layout={layout} ref={pageRef}>
+    <div className="page music-page stagger-rise" data-layout={layout} data-beside={beside || undefined} ref={setPage}>
       {header}
-      {!searching && <Cards key="cards" layout={layout} playing={playing} rooms={rooms} others={others} upNext={upNext} />}
+      {!searching && <Cards key="cards" layout={layout} editing={editMode} playing={playing} rooms={rooms} others={others} upNext={upNext} />}
       {!searching && library && !editMode && <MusicLibraryHead key="libhead" music={music} />}
       {phone && field}
       {searching ? searched && <MusicFound key="found" music={music} onAll={openAll} /> : library && (
@@ -189,35 +197,29 @@ export function Music() {
 
 interface CardsProps {
   layout: Layout;
+  editing: boolean;
   playing: ReactNode;
   rooms: ReactNode;
   others: ReactNode;
   upNext: ReactNode;
 }
 
-function Cards({ layout, playing, rooms, others, upNext }: CardsProps) {
-  const speakers = (rooms || others) && <div className="g-mus-col g-mus-col--speakers">{rooms}{others}</div>;
+/** Two columns that end on one line, except while editing: there each card stands under its own badges. */
+function Cards({ layout, editing, playing, rooms, others, upNext }: CardsProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const level = !editing && layout !== 'column';
+  const across = rooms && !upNext;
+  useLevelGrid(ref, level, [level, layout, !!playing, !!upNext, !!rooms, !!others], {
+    most: 2,
+    from: 0,
+    span: (id) => ((id === 'playing' && layout === 'portrait') || (id === 'others' && across) ? 2 : 1),
+  });
+  if (level) return <div ref={ref}><LevelCards cards={{ playing, upNext, rooms, others }} /></div>;
   if (layout === 'column') return <div className="g-mus-col">{playing}{rooms}{others}{upNext}</div>;
-  if (layout === 'side') {
-    return (
-      <div className="g-mus-cards">
-        {(playing || upNext) && <div className="g-mus-col">{playing}{upNext}</div>}
-        {speakers}
-      </div>
-    );
-  }
   return (
-    <div className="g-mus-col">
-      {playing}
-      <div className="g-mus-cards">
-        {upNext && <div className="g-mus-col">{upNext}</div>}
-        {upNext ? speakers : (
-          <>
-            {rooms && <div className="g-mus-col">{rooms}</div>}
-            {others && <div className="g-mus-col">{others}</div>}
-          </>
-        )}
-      </div>
+    <div className="g-mus-cards">
+      <div className="g-mus-col">{playing}{upNext}</div>
+      {(rooms || others) && <div className="g-mus-col g-mus-col--speakers">{rooms}{others}</div>}
     </div>
   );
 }

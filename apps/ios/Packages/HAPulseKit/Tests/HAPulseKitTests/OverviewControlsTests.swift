@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HAPulseKit
 
-/// Main room, climate and blinds of the overview.
+/// Climate and blinds of the overview.
 @Suite struct OverviewControlsTests {
     private func entity(_ id: String, _ state: String, _ a: [String: JSONValue] = [:]) -> HAEntity {
         HAEntity(entityId: id, state: state, attributes: a, context: [:], lastChangedMs: 0, lastUpdatedMs: 0)
@@ -13,23 +13,6 @@ import Testing
     private func lookup(_ list: [HAEntity]) -> (String) -> HAEntity? {
         let map = Dictionary(uniqueKeysWithValues: list.map { ($0.entityId, $0) })
         return { map[$0] }
-    }
-
-    @Test func mainRoom() {
-        let rooms = [room("a", ["light": ["light.a"]]), room("b", ["media_player": ["media_player.b"], "binary_sensor": ["binary_sensor.b"]]),
-                     room("c", ["light": ["light.c"]])]
-        func pick(_ a: String, _ c: String, playing: Bool = true, held: String? = nil) -> String? {
-            MainRoom.pick(rooms, held: held, lookup([entity("light.a", a), entity("light.c", c), entity("media_player.b", playing ? "playing" : "idle"),
-                                                     entity("binary_sensor.b", "on", ["device_class": "motion"])]))?.id
-        }
-        #expect(pick("off", "on") == "c")
-        #expect(pick("on", "on") == "a") // equal: the first
-        #expect(pick("off", "off") == "b")
-        #expect(pick("off", "off", playing: false) == "b") // motion alone
-        #expect(pick("on", "off", held: "c") == "c")
-        #expect(pick("on", "off", held: "gone") == "a")
-        #expect(MainRoom.pick([], { _ in nil }) == nil)
-        #expect(MainRoom.pick(rooms, { _ in nil })?.id == "a") // nothing active: the first room
     }
 
     @Test func climateRooms() {

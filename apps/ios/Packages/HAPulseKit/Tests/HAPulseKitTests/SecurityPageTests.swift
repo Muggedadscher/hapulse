@@ -127,7 +127,9 @@ import Testing
         #expect(!withDoor(lists, nil).contains("door"))
         let doorHidden = SecurityPage.lists(Self.home, hidden: ["lock.front"], editing: false, sentinel: false, cameraOrder: nil, door: "lock.front")
         #expect(!withDoor(doorHidden, nil).contains("door"))
-        #expect(SecurityPage.sectionIds.map(SecurityPage.span) == [2, 2, 2, 4, 4, 1, 2, 2, 1, 1, 1])
+        #expect(SecurityPage.sectionIds.map { SecurityPage.span($0, cameras: 1) } == Array(repeating: 1, count: SecurityPage.sectionIds.count))
+        #expect(SecurityPage.sectionIds.filter { SecurityPage.span($0, cameras: 2) > 1 } == ["cameras", "nvr"])
+        #expect(SecurityPage.sectionIds.filter(SecurityPage.isHalf) == ["windows", "motion"])
     }
 
     @Test func cameraStills() {

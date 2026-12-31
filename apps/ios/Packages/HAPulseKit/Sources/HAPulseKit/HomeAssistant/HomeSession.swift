@@ -60,6 +60,11 @@ public final class HomeSession {
     /// overview comes in one piece instead of rearranging itself; at the latest `readyLimit` after the entities.
     public private(set) var ready = false
     static let readyLimit: Duration = .seconds(2)
+    /// Home Assistant's energy settings as they were at the start: the overview's energy card stands in its place before
+    /// the statistics are in. nil: not set up, or no answer yet.
+    public private(set) var energyAtStart: EnergyPrefs?
+    @ObservationIgnored private var energyAsked = false
+    @ObservationIgnored private var energyTask: Task<Void, Never>?
     @ObservationIgnored private var began: ContinuousClock.Instant?
     /// Areas, devices and entities of Home Assistant's registries, fetched after every connect (rooms, names).
     public private(set) var registries: Registries? { didSet { entriesOnce = nil; inventory += 1 } }
@@ -420,11 +425,12 @@ public final class HomeSession {
     /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
     /// `states`: these entities have this state;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
-    /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes.
+    /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes;
+    /// `energyWait`: seconds until the energy card has its statistics.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, keepsRinging: Bool = false, airFilter: Bool = false,
                             overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], states: [String: String] = [:],
                             cameraRooms: [String: String] = [:], door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil, sensors: Bool = false,
-                            twoFactor: Bool? = nil) throws -> HomeSession {
+                            twoFactor: Bool? = nil, energyWait: Double? = nil) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if overview { home = home.withOverview() }
@@ -440,6 +446,7 @@ public final class HomeSession {
         session.configHTTP = ha
         if let heating { Task { await ha.stage(heating) } }
         if keepsRinging { Task { await ha.refuseNextRemoval() } }
+        if let energyWait { Task { await ha.delayStatistics(.seconds(energyWait)) } }
         return session
     }
 
@@ -468,12 +475,14 @@ public final class HomeSession {
                         self.loadUser()
                         self.loadConfig()
                         self.loadRegistries()
+                        self.loadEnergyAtStart()
                         self.loadAutomationCategories()
                         self.loadStateWords()
                     } else {
                         self.userTask?.cancel()
                         self.configTask?.cancel()
                         self.registryTask?.cancel()
+                        self.energyTask?.cancel()
                         self.coverageTask?.cancel()
                         self.door.connectionLost()
                         self.categoryTask?.cancel()
@@ -493,6 +502,8 @@ public final class HomeSession {
         configTask = nil
         registryTask?.cancel()
         registryTask = nil
+        energyTask?.cancel()
+        energyTask = nil
         categoryTask?.cancel()
         categoryTask = nil
         coverageTask?.cancel()
@@ -553,7 +564,7 @@ public final class HomeSession {
     }
 
     private func checkReady(late: Bool = false) {
-        guard loaded, !ready, late || (registryFetches > 0 && known.count == 3 && user != nil) else { return }
+        guard loaded, !ready, late || (registryFetches > 0 && known.count == 3 && user != nil && energyAsked) else { return }
         ready = true
         if let began { log.info("first picture after \(HAClient.ms(ContinuousClock.now - began)) ms\(late ? ", not everything there" : "")") }
     }
@@ -824,7 +835,10 @@ public final class HomeSession {
     /// the one shown, and with global management again the one just read from Home Assistant.
     private func saveAdmin(_ change: @escaping @Sendable (JSONObject) -> JSONObject) -> Bool {
         editShared { s in
-            s = SettingsRules.mergeGlobal(s, ["customization": .object(change(s["customization"]?.object ?? [:]))])
+            var patch = change(s["customization"]?.object ?? [:])
+            // a new order of the overview is not migrated again when it is read
+            if patch["homeSectionOrder"] != nil { patch.merge(SettingsRules.homeMarks) { $1 } }
+            s = SettingsRules.mergeGlobal(s, ["customization": .object(patch)])
         }
         return true
     }
@@ -949,7 +963,7 @@ public final class HomeSession {
         editShared { s in
             s["appIconHidden"] = .bool(symbol == nil)
             // hidden keeps the one chosen before, as on the web
-            if let symbol { s["appIcon"] = symbol == HomeManagement.symbols[0] ? nil : .string(symbol) }
+            if let symbol { s["appIcon"] = .string(symbol) }
         }
         return true
     }
@@ -1486,6 +1500,25 @@ public final class HomeSession {
                 try? await Task.sleep(for: .seconds(pause))
                 pause = min(pause * 2, 30)
             }
+        }
+    }
+
+    /// Once per session; the energy card asks for itself later and keeps what it shows up to date. A failure keeps nothing
+    /// waiting: the card then comes with its statistics.
+    private func loadEnergyAtStart() {
+        guard !energyAsked else { return }
+        energyTask?.cancel()
+        energyTask = Task { [weak self] in
+            guard let session = self else { return }
+            var prefs: EnergyPrefs?
+            do { prefs = try await session.energyPrefs() } catch {
+                guard Self.retryWorthy(error) else { return } // disconnected: the next connect asks again
+                session.log.error("energy/get_prefs failed: \(error)")
+            }
+            guard !Task.isCancelled else { return }
+            session.energyAtStart = prefs
+            session.energyAsked = true
+            session.checkReady()
         }
     }
 

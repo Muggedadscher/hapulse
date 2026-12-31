@@ -6,6 +6,72 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F158 — 2026-12-31
+
+**Einfacher anmelden und Konto schützen** · _Signing in and protecting your account made easy_
+
+### Geändert / Changed
+
+- Anmelden Schritt für Schritt: Das Zuhause ist schon ausgewählt, und HAPulse erklärt vorher, was gleich gefragt wird. Adresse, Zugriffstoken und Demo stehen hinter „Ich möchte zu einem anderen Zuhause“  
+  _Signing in step by step: your home is already chosen, and HAPulse explains beforehand what you will be asked. Address, access token and demo are behind “I want to open a different home”_
+- Konto extra schützen (Zwei-Faktor): eine Seite für jeden Schritt, der kopierte Code wird mit einem Tipp eingesetzt, danach schaltet sich alles von selbst ein  
+  _Protecting your account (two-factor): one page for each step, the copied code goes in with one tap, then everything switches on by itself_
+- „Klappt nicht?“ hilft auf jeder Seite weiter, zum Beispiel wenn „Passwörter“ keine Anmeldung zeigt  
+  _“Not working?” helps on every page, for example when “Passwords” shows no sign-in_
+- Die App fragt jetzt nach, bevor sie dich abmeldet  
+  _The app now asks before it signs you out_
+
+### Behoben / Fixed
+
+- Ein Code, der beim Einsetzen gerade abgelaufen ist, wird trotzdem angenommen  
+  _A code that has just expired while you were inserting it is accepted all the same_
+
+## F157 — 2026-12-31
+
+**Das Haus als Symbol** · _The house as symbol_
+
+### Geändert / Changed
+
+- HAPulse zeigt jetzt überall das Haus, solange kein anderes Symbol gewählt ist: bei der Anmeldung, im Browser und als App-Icon. Die Pulslinie steht weiter unter „Name und Farbe“ zur Wahl  
+  _HAPulse now shows the house everywhere unless another symbol is chosen: at sign-in, in the browser and as the app icon. The pulse line can still be chosen under “Name and color”_
+
+### Behoben / Fixed
+
+- Die Texte im Fenster der Benachrichtigungen sind auch über bunten Karten gut zu lesen  
+  _The text in the notifications window is easy to read over colorful cards, too_
+
+## F156 — 2026-12-31
+
+**Übersicht: Kein grauer Streifen beim Scrollen** · _Overview: no grey band while scrolling_
+
+### Behoben / Fixed
+
+- Beim Herunterscrollen der Übersicht lag oben ein grauer Streifen über den Farben der Tageszeit. Jetzt laufen sie dort durch  
+  _While scrolling the overview, a grey band covered the colours of the time of day at the top. Now they run through_
+
+## F155 — 2026-12-31
+
+**Alles endet auf einer Linie** · _Everything ends on one line_
+
+### Neu / Added
+
+- Ein Tipp auf den Titel „Müllabholung“ zeigt alle Tonnen mit ihrem nächsten Termin  
+  _A tap on the title “Waste collection” shows all bins with their next date_
+
+### Geändert / Changed
+
+- Computer und Tablet: Auf jeder Seite und in jedem Raum schließen die Karten unten gemeinsam ab, die Lücken dazwischen sind weg  
+  _Computer and tablet: on every page and in every room the cards end on one line, the gaps between them are gone_
+- Listen zeigen so viele Zeilen, wie neben den anderen Karten Platz haben, der Rest steht hinter „Weitere anzeigen“ oder dem Titel  
+  _Lists show as many rows as fit beside the other cards, the rest is behind “Show more” or the title_
+- Die Übersicht kommt ohne Räume aus, sie stehen unter „Räume“. Die Kameras stehen direkt unter den Hinweisen  
+  _The overview no longer lists the rooms, they are under “Rooms”. The cameras come right after the notices_
+
+### Behoben / Fixed
+
+- Die Energiekarte der Übersicht steht beim Öffnen sofort an ihrem Platz. Bisher kam sie später und schob die anderen Karten unter dem Finger weg  
+  _The overview’s energy card has its place as soon as the page opens. It used to come later and moved the other cards away under your finger_
+
 ## F154 — 2026-12-30
 
 **Nachrichten nachlesen** · _Read messages again_
@@ -356,7 +422,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 - „Einstellungen für alle“ zeigt, für wen sie gelten und wer zuletzt etwas geändert hat. Die Sicherung steht für Admins jetzt dort  
   _“Settings for everyone” shows whom they apply to and who changed something last. For admins the backup is there now_
 - „Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“  
-  _“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”_
+  _“Name and color” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”_
 
 ### Behoben / Fixed
 

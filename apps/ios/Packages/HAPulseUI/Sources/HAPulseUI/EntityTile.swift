@@ -162,6 +162,7 @@ public struct HPRoomTile: View {
             .padding(.trailing, corner ? 26 : 10)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: tileMinHeight, alignment: .leading)
+            .hpFillsRow()
             .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }

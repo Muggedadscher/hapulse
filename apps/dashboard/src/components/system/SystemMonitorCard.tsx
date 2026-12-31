@@ -18,7 +18,7 @@ export function SystemMonitorCard({ rows, onOpen }: { rows: SystemMetric[]; onOp
         <span className="sys-monitor-card__icon-chip" aria-hidden="true"><Monitor size={18} strokeWidth={2} /></span>
         <span className="sys-monitor-card__title">{t('system.monitor.title')}</span>
       </div>
-      <SystemList label={t('system.monitor.title')}>
+      <SystemList label={t('system.monitor.title')} spread>
         {rows.map((m) => (
           <SystemRow
             key={m.id}

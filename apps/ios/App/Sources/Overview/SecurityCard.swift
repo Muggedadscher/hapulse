@@ -100,6 +100,7 @@ struct SecurityCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 52)
+        .hpFillsRow()
         .contentShape(Rectangle())
     }
 }

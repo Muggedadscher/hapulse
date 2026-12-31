@@ -94,7 +94,7 @@ export type {
 } from './automationsPage.js';
 // [fork] the devices page and a device's window
 export {
-  deviceColumns, deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
+  deviceGroups, deviceHidden, deviceLook, deviceModel, deviceRowControl, deviceRowName, deviceSearch, deviceSections,
   deviceUnavailable, hideEntities, numberStep, stepNumber,
 } from './devicesPage.js';
 export type { DeviceFilter, DeviceLook, DeviceOption, DeviceRowControl, DeviceSection, DeviceTone, NumberStep } from './devicesPage.js';
@@ -391,8 +391,10 @@ export {
   localDay,
   readTwoFactorAnswer,
   signInHost,
+  totpCode,
   twoFactorAskDue,
   twoFactorDigits,
+  twoFactorLateCodes,
   twoFactorState,
 } from './twoFactor.js';
 export type { RawTwoFactorUser, TwoFactorAnswer, TwoFactorSetup, TwoFactorState } from './twoFactor.js';
@@ -733,6 +735,7 @@ export {
   migrateLocksChip,
   migrateWasteSection,
   migrateHintsSection,
+  migrateNvrOnTop,
   migrateNvrSection,
   NAV_ORDER_V2_HEAD,
   migrateNavOrderV2,

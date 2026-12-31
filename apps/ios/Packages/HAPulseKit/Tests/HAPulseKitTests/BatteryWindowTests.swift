@@ -118,12 +118,17 @@ import Testing
         let prefs = try #require(try await s.energyPrefs())
         let d = try #require(EnergyBattery.detail(prefs, s.entities.entities, s.registries))
         #expect(d.chargedIds == ["sensor.demo_battery_in"] && d.dischargedIds == ["sensor.demo_battery_out"])
-        let store = BatteryHistoryStore()
-        await store.load(s, ids: d.socIds, capacities: d.capacities, charged: d.chargedIds, discharged: d.dischargedIds)
-        let phases = BatteryHistory.phases(try #require(store.points), now: store.at, energy: store.energy)
-        #expect(phases.filter { $0.kind == .correct }.count == 1)
         let words = BatteryText(Localizer(locale: .de))
-        #expect(words.correctedNote(phases)?.hasSuffix("Geladen wurde dabei kaum etwas.") == true)
+        // at any second of the counters' 5 minutes, also in the last ones
+        let slot = (Date.now.timeIntervalSince1970 / 300).rounded(.down) * 300
+        for before in [0.0, 2, 17, 150] {
+            let store = BatteryHistoryStore()
+            await store.load(s, ids: d.socIds, capacities: d.capacities, charged: d.chargedIds, discharged: d.dischargedIds,
+                             now: Date(timeIntervalSince1970: slot - before))
+            let phases = BatteryHistory.phases(try #require(store.points), now: store.at, energy: store.energy)
+            #expect(phases.filter { $0.kind == .correct }.count == 1, "\(before) s before")
+            #expect(words.correctedNote(phases)?.hasSuffix("Geladen wurde dabei kaum etwas.") == true)
+        }
         let card = BatteryHistoryStore()
         await card.load(s, ids: d.socIds, capacities: d.capacities)
         #expect(card.points != nil && card.energy == nil)

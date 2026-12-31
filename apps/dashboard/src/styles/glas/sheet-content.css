@@ -724,6 +724,14 @@
 }
 
 /* ---- Waste: the next date as the head group, the dates as a list 48; "(verlegt)" stays visible ---- */
+/* all bins (WasteCard): the card's rows on one surface */
+:root[data-style='glas'] .modal-body .g-waste {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--g-group);
+}
+
 :root[data-style='glas'] .modal-body .waste-modal {
   gap: 0;
 }

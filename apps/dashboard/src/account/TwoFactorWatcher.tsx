@@ -14,7 +14,8 @@ import { useDeviceStore } from '../stores/deviceStore';
 import { useUIStore } from '../stores/uiStore';
 import { refreshTwoFactor } from './twoFactorApi';
 import { useTwoFactorStore } from './twoFactorStore';
-import { TwoFactorSheet } from './TwoFactorSheet';
+import { TwoFactorGuide } from './TwoFactorGuide';
+import { TwoFactorOff } from './TwoFactorOff';
 
 /** The overview is there before the question comes. */
 const SETTLE_MS = 1200;
@@ -54,5 +55,5 @@ export function TwoFactorWatcher({ blocked }: { blocked: boolean }) {
     };
   }, [active, userId]);
 
-  return user ? <TwoFactorSheet user={user} /> : null;
+  return user ? <><TwoFactorGuide user={user} /><TwoFactorOff /></> : null;
 }

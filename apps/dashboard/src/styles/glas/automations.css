@@ -1,5 +1,5 @@
 /* [fork] Glas — the automations page, the page of the day's runs behind it and an automation's window, as in the native app
-   (docs/GLAS-DESIGN.md §7.30): the head is a tafel (tafel.css), the cards' frame pages.css, their masonry home.css, the
+   (docs/GLAS-DESIGN.md §7.30): the head is a tafel (tafel.css), the cards' frame pages.css, their columns level.css, the
    activity's rows and the grid's columns system.css, edit mode edit.css, the switch controls.css; the
    cards' layout is components/automation/AutomationCards.css. */
 

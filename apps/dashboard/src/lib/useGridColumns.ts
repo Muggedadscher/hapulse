@@ -11,7 +11,8 @@ export function useGridColumns(root: RefObject<HTMLElement | null>, shown: boole
     if (!shown || !page) return undefined;
     const read = () => {
       const grid = page.querySelector('.overview-grid');
-      if (grid) setColumns(getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+      // columns that end on one line (app/glas/useLevelGrid.ts) are no CSS grid, and two at least
+      if (grid) setColumns(grid.hasAttribute('data-g-level') ? 2 : getComputedStyle(grid).gridTemplateColumns.split(' ').length);
     };
     read();
     const ro = new ResizeObserver(read);

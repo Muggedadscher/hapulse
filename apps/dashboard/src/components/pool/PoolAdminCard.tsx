@@ -33,7 +33,7 @@ export function PoolAdminCard() {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <PoolCard className="pool-admin" icon={ShieldCheck} title={t('pool.admin.title')}>
+    <PoolCard className="pool-admin" icon={ShieldCheck} title={t('pool.admin.title')} spread>
       <AdminToggle entityId={POOL_ENTITIES.pump} icon={Power} label={t('pool.admin.pump')} />
       <AdminToggle entityId={POOL_ENTITIES.bypass} icon={Unplug} label={t('pool.admin.bypass')} />
       {restart && (

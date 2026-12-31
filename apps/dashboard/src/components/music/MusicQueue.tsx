@@ -38,7 +38,7 @@ export function MusicUpNext({ music, count, onAll }: { music: MusicModel; count:
         {titles.length > 0 && <MusicMore text={t('music.queue.all', { total: queue?.items ?? titles.length })} label={t('music.queue.title')} onOpen={onAll} />}
       </MusicHeading>
       {titles.length === 0 ? <MusicNote>{t('music.queue.empty')}</MusicNote> /* only in edit mode */ : (
-        <ul className="g-mus-list">{titles.map((item, i) => <li key={item.id ?? i} className="g-mus-title"><QueueTitle item={item} /></li>)}</ul>
+        <ul className="g-mus-list" data-level="rows" data-level-least={2}>{titles.map((item, i) => <li key={item.id ?? i} className="g-mus-title"><QueueTitle item={item} /></li>)}</ul>
       )}
     </section>
   );

@@ -3,7 +3,7 @@
    Narrow and wide go by the card's own width, not the screen's: a card of the wall tablet may be as narrow as a phone's
    or as wide as an iPad's. The widths in the queries are the card's without its padding (32). */
 
-:root[data-style='glas'] .home-page :is(.climate-card, .blinds-card, .hero-room-card) {
+:root[data-style='glas'] .home-page :is(.climate-card, .blinds-card) {
   container: g-octl / inline-size;
 }
 
@@ -499,26 +499,7 @@
   }
 }
 
-/* ---- Main room (§7.8): "Hauptraum · 14 Geräte" and the measures, the lights one by one where the card is wide, then
-   light, target, pause ---- */
-:root[data-style='glas'] .g-hero__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-:root[data-style='glas'] .g-hero__about {
-  margin: 0;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] :is(.g-hero__wide, .g-hero-lights) {
-  display: none;
-}
-
+/* ---- What a room is like now, in the room page's head (HeroGlance) ---- */
 :root[data-style='glas'] .g-glance {
   display: flex;
   flex: none;
@@ -558,299 +539,6 @@
 :root[data-style='glas'] .g-glance__chip:active {
   scale: 0.95;
   transition-duration: 90ms;
-}
-
-:root[data-style='glas'] .g-hero__row {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-:root[data-style='glas'] .g-hero__row:empty {
-  display: none;
-}
-
-:root[data-style='glas'] .g-hero-pill {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--g-fill);
-  color: var(--g-label);
-  font: 600 15px / 20px var(--g-font);
-  white-space: nowrap;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color 350ms ease,
-    color 350ms ease,
-    scale var(--g-d-smooth) var(--g-spring-smooth);
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas'] .g-hero-pill--lights {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-:root[data-style='glas'] .g-hero-pill--lights > svg {
-  flex: none;
-}
-
-:root[data-style='glas'] .g-hero-pill__words {
-  display: flex;
-  flex-flow: row-reverse wrap;
-  justify-content: flex-end;
-  column-gap: 0.25em;
-  min-width: min-content;
-  height: 20px;
-  overflow: hidden;
-}
-
-:root[data-style='glas'] .g-hero-pill__off {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .g-hero-pill__off > :last-child {
-  display: none;
-}
-
-:root[data-style='glas'] .g-hero-pill:active {
-  scale: 0.95;
-  transition-duration: 90ms;
-}
-
-:root[data-style='glas'] .g-hero-pill--lights[data-on] {
-  background: var(--g-yellow);
-  color: var(--g-glyph-dark);
-}
-
-:root[data-style='glas'] .g-hero-pill--lights[data-pulse='a'] > svg {
-  animation: g-pulse-a 700ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-
-:root[data-style='glas'] .g-hero-pill--lights[data-pulse='b'] > svg {
-  animation: g-pulse-b 700ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-
-/* the pause rises in when something starts to play */
-:root[data-style='glas'] .g-hero-pill--pause {
-  justify-content: center;
-  width: 44px;
-  margin-left: auto;
-  padding: 0;
-  color: var(--g-blue-ink);
-  animation: g-rise 300ms var(--g-spring-smooth) backwards;
-}
-
-:root[data-style='glas'] .g-hero-step {
-  display: flex;
-  flex: none;
-  align-items: center;
-  border-radius: 999px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .g-hero-step > button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--g-label);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 150ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas'] .g-hero-step > button:disabled {
-  color: var(--g-label-3);
-  cursor: default;
-}
-
-:root[data-style='glas'] .g-hero-step > button:active:not(:disabled) {
-  background: var(--g-hover);
-}
-
-:root[data-style='glas'] .g-hero-step > button:focus-visible {
-  outline: 2px solid var(--g-focus);
-  outline-offset: -2px;
-}
-
-:root[data-style='glas'] .g-hero-step > output {
-  min-width: 48px;
-  color: var(--g-label);
-  font: 600 17px / 22px var(--g-font);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-/* light, target and pause side by side on a narrow phone: closer together (390 wide), then the count alone (375 and less) */
-@container g-octl (max-width: 335px) {
-  :root[data-style='glas'] .g-hero__row {
-    gap: 6px;
-  }
-
-  :root[data-style='glas'] .g-hero-pill--lights {
-    gap: 6px;
-    padding: 0 13px;
-  }
-}
-
-@container g-octl (max-width: 318px) {
-  :root[data-style='glas'] :is(.g-hero-pill__words > :last-child, .g-hero-pill__off > :first-child) {
-    display: none;
-  }
-
-  :root[data-style='glas'] .g-hero-pill__off > :last-child {
-    display: inline;
-  }
-}
-
-@container g-octl (max-width: 270px) {
-  :root[data-style='glas'] .g-hero-step > button {
-    width: 36px;
-  }
-}
-
-@container g-octl (min-width: 448px) {
-  :root[data-style='glas'] .g-hero {
-    padding: 2px 4px 4px;
-  }
-
-  :root[data-style='glas'] .g-hero__wide {
-    display: inline;
-  }
-
-  :root[data-style='glas'] .g-hero-lights {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-    gap: 16px 8px;
-    margin-top: 20px;
-  }
-
-  :root[data-style='glas'] .g-hero__row {
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-  }
-
-  :root[data-style='glas'] .g-hero-pill {
-    min-height: 48px;
-  }
-
-  :root[data-style='glas'] .g-hero-step > button {
-    height: 48px;
-  }
-
-  :root[data-style='glas'] .g-hero-pill--pause {
-    width: auto;
-    margin-left: 0;
-    padding: 0 16px;
-    background: var(--g-blue-soft);
-  }
-}
-
-:root[data-style='glas'] .g-hero-light {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-:root[data-style='glas'] .g-hero-light__toggle {
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  transition: scale var(--g-d-smooth) var(--g-spring-smooth);
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas'] .g-hero-light__toggle:active {
-  scale: 0.88;
-  transition-duration: 90ms;
-}
-
-:root[data-style='glas'] .g-hero-light__toggle:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-:root[data-style='glas'] .g-hero-light__circle {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--g-fill);
-  color: var(--g-label-2);
-  transition:
-    background-color 350ms ease,
-    color 350ms ease,
-    box-shadow 350ms ease;
-}
-
-:root[data-style='glas'] .g-hero-light[data-on] .g-hero-light__circle {
-  background: var(--g-yellow);
-  box-shadow: var(--g-shadow-light-glow);
-  color: var(--g-glyph-dark);
-}
-
-:root[data-style='glas'] .g-hero-light[data-pulse='a'] .g-hero-light__circle {
-  animation: g-pulse-a 700ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-
-:root[data-style='glas'] .g-hero-light[data-pulse='b'] .g-hero-light__circle {
-  animation: g-pulse-b 700ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-
-:root[data-style='glas'] .g-hero-light__open {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  font: 400 13px / 18px var(--g-font);
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas'] .g-hero-light__open:active {
-  opacity: 0.55;
-}
-
-:root[data-style='glas'] .g-hero-light__name {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--g-label);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-:root[data-style='glas'] .g-hero-light__state {
-  color: var(--g-label-2);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---- A narrow card: smaller pictures ---- */
@@ -1075,18 +763,14 @@
     background: var(--g-fill-2);
   }
 
-  :root[data-style='glas'] .g-hero-step > button:hover:not(:disabled) {
-    background: var(--g-hover);
-  }
-
-  :root[data-style='glas'] :is(.g-octl__open, .g-hero-light__open, .g-blind-row__open):hover {
+  :root[data-style='glas'] :is(.g-octl__open, .g-blind-row__open):hover {
     opacity: 0.8;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-style='glas']
-    :is(.g-round, .g-strip__chip, .g-glance__chip, .g-hero-pill, .g-hero-light__toggle, .g-win-all > button):active {
+    :is(.g-round, .g-strip__chip, .g-glance__chip, .g-win-all > button):active {
     scale: none;
   }
 }
@@ -1120,9 +804,7 @@
     background: repeating-linear-gradient(to bottom, CanvasText 0 2px, transparent 2px 6px);
   }
 
-  :root[data-style='glas'] .g-strip__chip[aria-checked='true'],
-  :root[data-style='glas'] .g-hero-light[data-on] .g-hero-light__circle,
-  :root[data-style='glas'] .g-hero-pill--lights[data-on] {
+  :root[data-style='glas'] .g-strip__chip[aria-checked='true'] {
     outline: 2px solid Highlight;
   }
 }

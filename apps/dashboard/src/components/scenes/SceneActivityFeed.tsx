@@ -37,7 +37,7 @@ export function SceneActivityFeed({ items, now }: SceneActivityFeedProps) {
         </div>
       </div>
 
-      <ul className="scene-feed-card__list" aria-label={t('scenes.activity.listAria')}>
+      <ul className="scene-feed-card__list" data-level="rows" data-level-least={3} aria-label={t('scenes.activity.listAria')}>
         {items.map(({ scene, name, room, index }) => {
           const haName = sceneHaName(scene);
           const time = sceneTimeText(t, locale, sceneActivatedAt(scene), now);

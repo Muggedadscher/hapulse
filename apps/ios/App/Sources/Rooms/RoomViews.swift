@@ -263,8 +263,8 @@ struct RoomPage: View {
                                    heatingPlan: plan != nil)
         let sections = built.sections.filter { Self.titleKey($0.key) != nil }
         let edit = editing ? Edit(ids: built.snapshot, shown: sections.map(\.key)) : nil
-        // on the iPad the sections stand side by side in the overview's columns, each as wide as its tiles
-        // need, so a section of two lights does not leave the row half empty (accessibility sizes: one column)
+        // on the iPad the sections stand side by side and end on one line (`RoomGrid`); while editing in the overview's
+        // columns, each as wide as its tiles need (accessibility sizes: one column)
         let columns = sizeClass == .regular && !typeSize.isAccessibilitySize ? HomeGrid.columns(Double(width)) : 1
         return VStack(alignment: .leading, spacing: 20) {
             if edit == nil {
@@ -274,7 +274,14 @@ struct RoomPage: View {
                     .frame(maxWidth: columns > 1 ? (width - CGFloat(HomeGrid.gap)) / 2 : .infinity)
             }
             if sections.isEmpty { empty(room, l) }
-            if columns > 1 {
+            if columns > 1, edit == nil {
+                RoomGridLayout {
+                    ForEach(sections, id: \.key) { section in
+                        if let key = Self.titleKey(section.key) { gridSection(section, key: key, room: room, plan: plan, l) }
+                    }
+                }
+                .environment(\.hpLevel, true)
+            } else if columns > 1 {
                 OverviewGrid {
                     ForEach(sections, id: \.key) { section in
                         if let key = Self.titleKey(section.key) {
@@ -307,7 +314,46 @@ struct RoomPage: View {
         .accessibilityIdentifier("hp.room.empty")
     }
 
-    /// Columns a section takes on the iPad: one per tile (a climate or blind tile, the heating plan and a camera need two), at
+    /// A section on the iPad: its title and its tiles, each placed by the page's grid.
+    @ViewBuilder
+    private func gridSection(_ section: RoomSection, key: String, room: Room, plan: HeatingPlanEntities?, _ l: Localizer) -> some View {
+        let id = section.key.rawValue, ids = section.ids
+        head(section, l.t(key), l).roomGrid(id)
+        switch section.key {
+        case .climate:
+            let split = RoomSections.climateOrder(ids, hasPlan: plan != nil)
+            ForEach(split.before, id: \.self) { gridTile($0, .climate, room).roomGrid(id, .stepper) }
+            if let plan {
+                HeatingPlanCard(room: room, plan: plan).roomGrid(id, .card)
+            } else if let missing = session.heatingSetupRooms.first(where: { $0.areaId == room.id }) {
+                HeatingSetupCard(room: missing) { heating = .setup(missing) }.roomGrid(id, .card)
+            }
+            ForEach(split.after, id: \.self) { gridTile($0, .climate, room).roomGrid(id, .stepper) }
+        case .nvrCameras:
+            if let client = NvrAccess.client(session) {
+                NvrRoomCameras(client: client, ids: ids, columns: ids.count > 1 && ids.count % 3 == 0 ? 3 : min(2, ids.count))
+                    .roomGrid(id, ids.count > 1 ? .broad : .card)
+            }
+        default:
+            ForEach(ids, id: \.self) {
+                gridTile($0, section.key, room, index: ids.firstIndex(of: $0) ?? 0).roomGrid(id, section.key == .cover ? .wide : .tile)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func gridTile(_ id: String, _ section: RoomSectionKey, _ room: Room, index: Int = 0) -> some View {
+        if let e = session.entities[id] {
+            switch section {
+            case .climate: ClimateTile(entity: e, roomName: room.name)
+            case .cover: CoverTile(entity: e, roomName: room.name)
+            case .scene: SceneTileCell(scene: e, index: index, name: tileName(e, room), showsSubtitle: false)
+            default: EntityRoomTile(entity: e, roomName: room.name)
+            }
+        }
+    }
+
+    /// While editing, the columns a section takes on the iPad: one per tile (a climate or blind tile, the heating plan and a camera need two), at
     /// most the page's.
     private static func span(_ section: RoomSection, plan: Bool, columns: Int) -> Int {
         let tiles = max(1, section.ids.count)

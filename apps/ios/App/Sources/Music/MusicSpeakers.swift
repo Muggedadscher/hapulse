@@ -9,6 +9,7 @@ struct MusicZones: View {
     let model: MusicModel
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hpLevel) private var level
 
     var body: some View {
         let l = app.localizer
@@ -18,8 +19,20 @@ struct MusicZones: View {
                 "active": .number(Double(zones.filter { !$0.playing.isEmpty }.count)), "total": .number(Double(zones.count)),
             ]))
             if zones.isEmpty { MusicNote(text: l.t("music.zones.empty")) } // only in edit mode
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
-                ForEach(zones) { zone in MusicZoneTile(zone: zone, look: look, model: model) }
+            if level, !typeSize.isAccessibilitySize {
+                // two in a row, a last one by itself over both; the rows share what the page's grid adds
+                HPSpreadRows {
+                    ForEach(Array(stride(from: 0, to: zones.count, by: 2)), id: \.self) { i in
+                        HStack(spacing: 10) {
+                            ForEach(zones[i..<min(i + 2, zones.count)]) { MusicZoneTile(zone: $0, look: look, model: model).hpFillsRow() }
+                        }
+                        .padding(.top, i == 0 ? 0 : 10)
+                    }
+                }
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
+                    ForEach(zones) { zone in MusicZoneTile(zone: zone, look: look, model: model) }
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -76,6 +89,7 @@ private struct MusicZoneTile: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .hpFillsRow()
         .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
@@ -85,6 +99,8 @@ private struct MusicZoneTile: View {
 struct MusicPlayers: View {
     let look: MusicLook
     let model: MusicModel
+    /// The width of a card that is a row of the page: the players stand side by side in it, as many as fit.
+    var across: CGFloat?
     let openUnreachable: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(HomeSession.self) private var session
@@ -98,36 +114,59 @@ struct MusicPlayers: View {
             if players.isEmpty, gone == 0 {
                 MusicNote(text: l.t("music.players.empty")) // only in edit mode
             } else {
-                HPListGroup(separatorInset: 74) {
-                    ForEach(players) { s in
-                        MusicSpeakerRow(speaker: s, look: look, model: model) {
-                            session.feel(.tap)
-                            model.choose(s, session)
+                if let across {
+                    let cells = players.map(Optional.some) + (gone > 0 ? [nil] : [])
+                    let rows = Music.evenRows(cells.count, most: max(1, Int(across / 300)))
+                    HPListGroup(separatorInset: 0, separatorGrows: false) {
+                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                            HStack(spacing: 0) {
+                                ForEach(row, id: \.self) { i in
+                                    if i > row.lowerBound { Rectangle().fill(.glas(.sep)).frame(width: 0.5) }
+                                    Group {
+                                        if let s = cells[i] { player(s) } else { unreachable(gone, l) }
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    if gone > 0 {
-                        Button(action: openUnreachable) {
-                            HStack(spacing: 14) {
-                                HPIcon("lucide.unplug", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(width: 44)
-                                Text(l.t("music.state.unreachable")).hpText(.body).foregroundStyle(.glas(.label))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                Text(verbatim: l.number(Double(gone), maxDecimals: 0)).hpText(.body).foregroundStyle(.glas(.label2))
-                                HPIcon("lucide.chevron-right", size: 18, strokeWidth: 2).foregroundStyle(.glas(.label3))
-                            }
-                            .padding(.leading, 16)
-                            .padding(.trailing, 14)
-                            .frame(minHeight: 52)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(HPPressButtonStyle(pointer: .row))
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("hp.musicPage.unreachable")
+                } else {
+                    HPListGroup(separatorInset: 74) {
+                        ForEach(players) { player($0) }
+                        if gone > 0 { unreachable(gone, l) }
                     }
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.musicPage.players")
+    }
+
+    private func player(_ s: Music.Speaker) -> some View {
+        MusicSpeakerRow(speaker: s, look: look, model: model) {
+            session.feel(.tap)
+            model.choose(s, session)
+        }
+    }
+
+    private func unreachable(_ gone: Int, _ l: Localizer) -> some View {
+        Button(action: openUnreachable) {
+            HStack(spacing: 14) {
+                HPIcon("lucide.unplug", size: 20, strokeWidth: 1.75).foregroundStyle(.glas(.label2)).hpSymbolFrame(width: 44)
+                Text(l.t("music.state.unreachable")).hpText(.body).foregroundStyle(.glas(.label))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: l.number(Double(gone), maxDecimals: 0)).hpText(.body).foregroundStyle(.glas(.label2))
+                HPIcon("lucide.chevron-right", size: 18, strokeWidth: 2).foregroundStyle(.glas(.label3))
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 14)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(HPPressButtonStyle(pointer: .row))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("hp.musicPage.unreachable")
     }
 }
 

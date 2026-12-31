@@ -41,7 +41,7 @@ function Figure({ id, label }: { id: string; label: string }) {
 export function PoolDataCard() {
   const t = useT();
   return (
-    <PoolCard className="pool-data" icon={Zap} title={t('pool.data.title')}>
+    <PoolCard className="pool-data" icon={Zap} title={t('pool.data.title')} spread>
       {FIGURES.map((f) => <Figure key={f.id} id={f.id} label={t(f.label)} />)}
     </PoolCard>
   );

@@ -75,6 +75,67 @@ export function readTwoFactorAnswer(raw: unknown): TwoFactorAnswer {
 /** The digits of what was typed or pasted ("482 913"), at most six. */
 export const twoFactorDigits = (text: string): string => text.replace(/\D/g, '').slice(0, TOTP_DIGITS);
 
+/** SHA-1 of bytes (FIPS 180-4), here because this file knows no browser and `crypto.subtle` is missing on plain http. */
+function sha1(bytes: number[]): number[] {
+  const rotate = (x: number, n: number) => (x << n) | (x >>> (32 - n));
+  const data = [...bytes, 0x80];
+  while (data.length % 64 !== 56) data.push(0);
+  const bits = bytes.length * 8;
+  data.push(0, 0, 0, 0, (bits >>> 24) & 255, (bits >>> 16) & 255, (bits >>> 8) & 255, bits & 255);
+  const h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0];
+  for (let at = 0; at < data.length; at += 64) {
+    const w: number[] = [];
+    for (let i = 0; i < 80; i++) {
+      w.push(i < 16
+        ? ((data[at + i * 4]! << 24) | (data[at + i * 4 + 1]! << 16) | (data[at + i * 4 + 2]! << 8) | data[at + i * 4 + 3]!)
+        : rotate(w[i - 3]! ^ w[i - 8]! ^ w[i - 14]! ^ w[i - 16]!, 1));
+    }
+    let [a, b, c, d, e] = h as [number, number, number, number, number];
+    for (let i = 0; i < 80; i++) {
+      const [f, k] = i < 20 ? [(b & c) | (~b & d), 0x5a827999] : i < 40 ? [b ^ c ^ d, 0x6ed9eba1]
+        : i < 60 ? [(b & c) | (b & d) | (c & d), 0x8f1bbcdc] : [b ^ c ^ d, 0xca62c1d6];
+      const next = (rotate(a, 5) + f + e + k + w[i]!) | 0;
+      [a, b, c, d, e] = [next, a, rotate(b, 30), c, d];
+    }
+    [a, b, c, d, e].forEach((x, i) => { h[i] = (h[i]! + x) | 0; });
+  }
+  return h.flatMap((x) => [(x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255]);
+}
+
+const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+/** The code of `secret` (base 32) in the 30 seconds number `step` (RFC 6238); '' for a secret that is none. */
+export function totpCode(secret: string, step: number): string {
+  let key: number[] = [], bits = 0, held = 0;
+  for (const c of secret.toUpperCase().replace(/[\s=]/g, '')) {
+    const v = BASE32.indexOf(c);
+    if (v < 0) return '';
+    held = ((held << 5) | v) & 0xfff;
+    bits += 5;
+    if (bits >= 8) key.push((held >> (bits -= 8)) & 255);
+  }
+  if (!key.length || step < 0) return '';
+  if (key.length > 64) key = sha1(key);
+  const pad = (x: number) => Array.from({ length: 64 }, (_, i) => (key[i] ?? 0) ^ x);
+  const counter = Array.from({ length: 8 }, (_, i) => Math.floor(step / 256 ** (7 - i)) % 256);
+  const mac = sha1([...pad(0x5c), ...sha1([...pad(0x36), ...counter])]);
+  const at = mac[19]! & 15;
+  const n = ((mac[at]! & 127) * 2 ** 24 + mac[at + 1]! * 2 ** 16 + mac[at + 2]! * 256 + mac[at + 3]!) % 10 ** TOTP_DIGITS;
+  return String(n).padStart(TOTP_DIGITS, '0');
+}
+
+/**
+ * What to try after Home Assistant refused `typed`: its setup takes only the code of this very moment, and whoever copies
+ * it in "Passwords" and walks back needs longer than the rest of its 30 seconds. A code of the last two minutes proves as
+ * well that it is saved, so the current one is sent for it (and its neighbours, for a clock that is a little off). Empty
+ * for a code that was never one of this secret's.
+ */
+export function twoFactorLateCodes(typed: string, secret: string, now: Date): string[] {
+  const step = Math.floor(now.getTime() / 30_000);
+  const recent = [-4, -3, -2, -1, 0, 1].some((d) => totpCode(secret, step + d) === typed);
+  return typed && recent ? [0, -1, 1].map((d) => totpCode(secret, step + d)).filter((c) => c !== typed) : [];
+}
+
 /** The host a password app keeps the sign-in under ("ha.example.org"), '' for an address that is none. */
 export function signInHost(hassUrl: string): string {
   try {

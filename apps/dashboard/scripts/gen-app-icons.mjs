@@ -23,7 +23,7 @@ const require = createRequire(import.meta.url);
 const lucideIcons = join(dirname(require.resolve('lucide-react/package.json')), 'dist', 'esm', 'icons');
 
 const BG = '#e8a84b', FG = '#1c1610';          // = public/icon.svg (aurora accent / on-accent)
-const SYMBOLS = ['pulse', 'home', 'sparkles', 'zap', 'star', 'heart', 'flame', 'leaf']; // = PulseLogo.APP_ICON_IDS
+const SYMBOLS = ['home', 'pulse', 'sparkles', 'zap', 'star', 'heart', 'flame', 'leaf']; // = PulseLogo.APP_ICON_IDS
 
 /** The drawing of a symbol in FG, without its square. */
 async function glyph(symbol) {

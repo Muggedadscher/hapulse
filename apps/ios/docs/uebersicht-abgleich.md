@@ -64,3 +64,8 @@ Bewusst anders:
 - Losgelassen zeigt der Rollladen das Ziel, bis er dort angekommen ist oder nach vier Sekunden nicht losgefahren ist.
 - Ziehen bewegt nur Rollläden, die eine Position annehmen; die Knöpfe bewegen alle des Raums.
 - Ein Tipp auf ein Gerät in den Fenstern „Klima“ und „Rollläden“ schließt das Fenster und öffnet das Detail.
+
+## Nachtrag 30.12.2026 (F155)
+
+Räume und Hauptraum stehen in App und Web nicht mehr auf der Übersicht, die Kameras direkt unter den Hinweisen. Ab zwei Spalten
+enden alle Spalten auf einer Linie (GLAS-DESIGN §5.4), der Titel „Müllabholung“ öffnet ein Fenster mit allen Tonnen.

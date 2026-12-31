@@ -223,6 +223,7 @@ export function AlarmPanelCard({ entity, place, several = false }: AlarmPanelCar
       state={state}
       onChoose={choose}
       label={place === 'page' ? undefined : name}
+      spread={place === 'page'}
     />
   );
 
@@ -269,9 +270,11 @@ interface AlarmModesProps {
   state: string;
   onChoose: (action: AlarmAction, labelKey: TKey) => void;
   label: string | undefined;
+  /** its rows get a little more room so that the page's columns end on one line (useLevelGrid) */
+  spread: boolean;
 }
 
-function AlarmModes({ actions, marked, state, onChoose, label }: AlarmModesProps) {
+function AlarmModes({ actions, marked, state, onChoose, label, spread }: AlarmModesProps) {
   const t = useT();
   const mark = useRef<HTMLSpanElement>(null);
   const last = useRef<number | null>(null);
@@ -286,7 +289,7 @@ function AlarmModes({ actions, marked, state, onChoose, label }: AlarmModesProps
   }, [marked]);
 
   return (
-    <div className="alarm-list" role="group" aria-label={label ?? t('home.chipmodals.alarm.title')}>
+    <div className="alarm-list" data-level={spread ? 'spread' : undefined} role="group" aria-label={label ?? t('home.chipmodals.alarm.title')}>
       {actions.map(({ id, labelKey, className, icon: Icon }) => {
         const active = state === ALARM_TARGET[id];
         return (

@@ -70,9 +70,9 @@ export function BatteriesCard({ batteries, limit, onAll, ...list }: BatteryListP
   return (
     <Card className="batteries-card">
       <SystemCardTitle block="batteries-card" icon={<BatteryMedium size={18} strokeWidth={2} />} title={t('system.batteries.title')} onOpen={onAll} />
-      <SystemList label={t('system.batteries.listAria')}>
+      <SystemList label={t('system.batteries.listAria')} least={4}>
         <BatteryRows {...list} batteries={known.slice(0, limit)} />
-        {silent > 0 && <SystemRow id="silent" name={t('system.batteries.silentCount', { count: silent })} chevron onOpen={onAll} />}
+        {silent > 0 && <SystemRow id="silent" keep name={t('system.batteries.silentCount', { count: silent })} chevron onOpen={onAll} />}
       </SystemList>
     </Card>
   );

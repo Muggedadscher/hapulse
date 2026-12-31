@@ -75,12 +75,6 @@
 }
 
 /* ---- [fork] Rooms ---- */
-.devices-columns {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-}
-
 .devices-column {
   display: flex;
   flex: 1;

@@ -7,11 +7,14 @@ import HAPulseUI
 /// The surface of a pool card. Unlike `HPCard` it leaves the inner margins to its parts: lines with a hairline between
 /// them run to the right edge.
 struct PoolCard<Content: View>: View {
+    /// Its views are rows: they share the height the page's grid gives the card.
+    var rows = false
     @ViewBuilder let content: Content
     @Environment(\.poolInWindow) private var inWindow
+    @Environment(\.hpLevel) private var level
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content }
+        (level && rows ? AnyLayout(HPSpreadRows()) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             // in the dark the groups of a window are a shade lighter than the cards of a page
             .background(.glas(inWindow ? .group : .card), in: shape)

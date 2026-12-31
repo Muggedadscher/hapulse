@@ -23,7 +23,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { useGlasMasonry } from '../app/glas/useGlasMasonry'; // [fork]
+import { useLevelGrid } from '../app/glas/useLevelGrid'; // [fork]
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import './Page.css';
 import './Energy.css';
@@ -39,6 +39,9 @@ const DEFAULT_SPANS: Record<string, number> = {
 function getSpan(id: string): number {
   return DEFAULT_SPANS[id] ?? 1;
 }
+
+// [fork] short cards that stand side by side in one of the two columns (app `EnergyPage.isHalf`)
+const isHalf = (id: string) => ['battery', 'devices', 'water', 'gas'].includes(id);
 
 function spanClass(span: number): string {
   if (span >= 4) return 'overview-grid__cell--span-4';
@@ -183,10 +186,10 @@ export function Energy() {
     onReorder: handleReorder,
     nameOf: (id) => t(SECTION_NAME_KEYS[id as SectionId]),
   });
-  // [fork] cards keep their own height, the next one closes up (as in the app)
+  // [fork] both columns end on one line (as in the app)
   const pageRef = useRef<HTMLDivElement>(null);
   const shown = glasEditIds.filter((id) => !hiddenEnergySections.includes(id));
-  useGlasMasonry(pageRef, !editMode, [shown.join(','), state], 632);
+  useLevelGrid(pageRef, !editMode, [shown.join(','), state], { most: 2, half: isHalf });
   // [fork] Glas: while another period loads, the cards stay and dim instead of the loading line (as the overview's
   // energy card, plan K75, K92): the period segment keeps its focus, the arrows can go on
   const glasStale = state === 'loading' && dashboard !== null;

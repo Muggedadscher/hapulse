@@ -32,7 +32,7 @@ export function AutomationActivityCard({ recent, runsOf, now, openId, onOpen, on
           <ChevronRight size={16} strokeWidth={2.25} aria-hidden="true" />
         </button>
       </div>
-      <SystemList label={t('automations.activity.listAria')}>
+      <SystemList label={t('automations.activity.listAria')} least={3}>
         {recent.map((a) => {
           const run = runsOf.get(a.id)?.[0];
           const trigger = triggerOf(run?.trigger ?? null);

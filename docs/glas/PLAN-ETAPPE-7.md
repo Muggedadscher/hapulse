@@ -244,7 +244,7 @@ Klick-Fuzz; die Blöcke `…Classic` prüfen Klassisch im Ablauf. Glas:
 |---|---|---|
 | 1 | Chips mit Zählung und Fenstern (B) | `pagesMenus` (Untertitel = Wort des Chips, ausgeblendete Entitäten), `sheetsAll` (jedes Fenster), `homeKeep` (Chip ausblenden), `editEverywhere` |
 | 2 | Detail mit Verlauf, 24H/7D/30D, Logbuch (F) | `homeLight` (Detail eines Lichts), `pagesSegments` (Zeitraum), `gesturesInspector` (ab 1100 px), `sheetsAll` |
-| 3 | Hauptraum-Karte (C5, G1) | `homeKeep` (Medien-Pille nur beim Spielen, ›, Licht-Pille, Klima-Stepper), `homePicture` |
+| 3 | Hauptraum-Karte (C5, G1) | entfällt seit F155 (keine Räume auf der Übersicht) |
 | 4 | Bearbeiten-Modus (D) | `homeEdit`, `pagesEdit`, `editEverywhere`, `homeKeep` (Ziehen per Tastatur, gedeckelte Karte scrollt), Fuzz `edit` |
 | 5 | Sicherheitslage (C12, H1) | `pagesKeep` Sicherheit (Hero nach Alarmzustand, Personen, Türen, Fenster, Bewegung), `homeKeep` (sieben Zeilen) |
 | 6 | Alarm mit Ziffernblock (H2, H3) | `pagesKeep` Sicherheit (Modus mit Code → Ziffernblock, Escape ändert nichts, ohne Code ein Tipp), `sheetsAll` (`win-keypad`) |

@@ -7,6 +7,8 @@ import HAPulseUI
 struct ActivityCard: View {
     let items: [RecentActivity.Item]
     let now: Date
+    /// The fewest rows, where the card ends on a line with others (`HPRowsThatFit`).
+    static let least = 3
     /// The head's link ("Details"); nil = the title itself leads on.
     var link: String?
     /// `card` on the system page (see `RecentActivityList`).
@@ -26,7 +28,9 @@ struct ActivityCard: View {
             HPCardHead(l.t("home.activity.title"), icon: "lucide.activity", link: link, action: onOpen)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.activity.head")
-            RecentActivityList(items: items, now: now, surface: surface)
+            HPRowsThatFit(least: min(Self.least, items.count), most: items.count) { n in
+                RecentActivityList(items: Array(items.prefix(n)), now: now, surface: surface)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.activity")
@@ -42,11 +46,12 @@ struct RecentActivityList: View {
     /// `card` beside cards on a page: in the dark `group` is lighter than they are.
     var surface: GlasColor = .group
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.hpLevel) private var level
     @State private var fresh: Set<RecentActivity.Change> = []
 
     var body: some View {
         let changes = items.map(\.change)
-        VStack(spacing: 0) {
+        (level ? AnyLayout(HPSpreadRows()) : AnyLayout(VStackLayout(spacing: 0))) {
             ForEach(items, id: \.change) { item in
                 RecentActivityRow(item: item, now: now, underDay: underDay, glows: fresh.contains(item.change), surface: surface)
                     .overlay(alignment: .top) {
@@ -92,6 +97,7 @@ private struct RecentActivityRow: View {
                 Text(verbatim: time).hpText(.subhead).monospacedDigit().foregroundStyle(.glas(.label2))
                     .accessibilityLabel(time.first?.isNumber == true ? l.t("home.activity.atTimeAria", ["time": .text(time)]) : time)
             }
+            .hpFillsRow()
             .background { Rectangle().fill(.accentPart(.accentSoft)).opacity(glows ? 1 : 0) }
             .contentShape(Rectangle())
         }

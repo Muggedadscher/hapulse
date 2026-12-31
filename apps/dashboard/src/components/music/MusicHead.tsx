@@ -58,7 +58,7 @@ function PlayingHead({ speaker, act, pills }: PartProps) {
     '--g-mus-backdrop-dark': backdropOpacity(darkest, lightest, true),
   } as CSSProperties;
   return (
-    <Card className="g-mus-head" data-big data-playing={speakerPlaying(speaker) || undefined}>
+    <Card className="g-mus-head" data-level="area" data-level-more={28} data-big data-playing={speakerPlaying(speaker) || undefined}>
       <div className="g-mus-head__backdrop" style={strength} aria-hidden="true">
         {cover && <img key={cover} src={cover} alt="" />}
       </div>
@@ -82,7 +82,7 @@ function PlayingHead({ speaker, act, pills }: PartProps) {
 function QuietHead({ speaker, act, pills }: PartProps) {
   const words = useSpeakerWords();
   return (
-    <Card className="g-mus-head">
+    <Card className="g-mus-head" data-level="area" data-level-more={28}>
       <div className="g-mus-head__quiet">
         <span className="g-mus-head__icon"><DeviceIcon speaker={speaker} size={26} /></span>
         <div className="g-mus-head__words">

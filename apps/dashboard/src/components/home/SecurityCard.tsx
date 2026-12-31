@@ -128,7 +128,7 @@ export function SecurityCard({ entities, onOpen }: SecurityCardProps) {
     <Card className="security-card">{/* [fork] */}
       <HomeCardHead title={t('home.security.title')} onOpen={() => void navigate('/security')} />
 
-      <div className="card-scroll-wrap">
+      <div className="card-scroll-wrap" data-level="spread">{/* [fork] useLevelGrid: its rows get a little more room */}
       {alarm && <SecurityRow icon={<Shield />} label={t('home.security.alarmLabel')} value={alarmLabel} tone={gTone.alarm} />}
       {locks.length > 0 && (
         <SecurityRow
@@ -182,8 +182,8 @@ export function SecurityCard({ entities, onOpen }: SecurityCardProps) {
           tone={gTone.cameras}
         />
       )}
-      {!anyAlert && !alarmTriggered && <p className="security-card__summary">{t('home.security.allNormal')}</p>}
       </div>
+      {!anyAlert && !alarmTriggered && <p className="security-card__summary">{t('home.security.allNormal')}</p>}
     </Card>
   );
 }

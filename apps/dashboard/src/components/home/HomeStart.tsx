@@ -5,9 +5,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { useT } from '../../i18n/useT';
-import { lastOverview } from '../../lib/lastOverview';
 
 /** The words' widths in a chip; enough chips for the widest screen, the row is cut at its edge. */
 const CHIPS = Array.from({ length: 12 }, (_, i) => [53, 40, 58, 46][i % 4]!);
@@ -16,19 +14,12 @@ function Bar({ width, height }: { width?: number; height: number }) {
   return <span className="g-start__bar" style={{ width, height }} />;
 }
 
-/** The heading above a card: the main room's from the last time, the others grey. */
-function Head({ title }: { title?: string | undefined }) {
+/** The heading above a card. */
+function Head() {
   return (
     <div className="g-card-head g-card-head--home">
       <span className="g-card-head__title g-start__title">
-        {title ? (
-          <span className="g-start__name">
-            <span className="g-card-head__text">{title}</span>
-            <ChevronRight className="g-card-head__chevron" size={16} strokeWidth={2.5} />
-          </span>
-        ) : (
-          <Bar width={120} height={18} />
-        )}
+        <Bar width={120} height={18} />
       </span>
     </div>
   );
@@ -71,11 +62,9 @@ export function useStartLeaving(page: RefObject<HTMLElement | null>, started: bo
 /** a little longer than the fade, which starts with the page's first frame */
 const FADE_MS = 400;
 
-/** `heroClass`: the main room as wide as it will be, so the page does not jump. `leaving`: the place
- *  it stood at, while it fades away over the page. */
-export function HomeStart({ heroClass, leaving = null }: { heroClass: string; leaving?: number | null }) {
+/** `leaving`: the place it stood at, while it fades away over the page. */
+export function HomeStart({ leaving = null }: { leaving?: number | null }) {
   const t = useT();
-  const { room } = lastOverview();
   return (
     <div
       className={leaving === null ? 'g-start' : 'g-start g-start--leaving'}
@@ -94,23 +83,6 @@ export function HomeStart({ heroClass, leaving = null }: { heroClass: string; le
           ))}
         </div>
         <div className="overview-grid">
-          <div className={`overview-grid__cell ${heroClass}`}>
-            <div>
-              <Head title={room} />
-              <div className="g-start__card">
-                <div className="g-start__line g-start__line--about">
-                  <Bar width={142} height={12} />
-                  <Bar width={82} height={32} />
-                  <Bar width={80} height={32} />
-                </div>
-                <div className="g-start__line g-start__line--controls">
-                  <Bar width={130} height={44} />
-                  <Bar width={138} height={44} />
-                  <Bar width={44} height={44} />
-                </div>
-              </div>
-            </div>
-          </div>
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="overview-grid__cell g-start__cell">
               <div>

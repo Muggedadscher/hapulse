@@ -537,6 +537,8 @@ struct SocChart: View {
     /// day as a track (web `EnergyBatterySocChart` without a range).
     var wholeDay = false
     @Environment(AppModel.self) private var model
+    @Environment(\.hpLevel) private var level
+    static let height: CGFloat = 96 + 22
 
     private func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
 
@@ -603,7 +605,8 @@ struct SocChart: View {
             let time = Date.FormatStyle.dateTime.hour().minute().locale(locale)
             return (when: p.time.formatted(span == .day ? time : time.weekday(.abbreviated)), value: pct(p.value.rounded()))
         }
-        .frame(height: 96 + 22)
+        // the page's card may give the chart a little more, so that its column ends on a line with the other
+        .frame(minHeight: Self.height, idealHeight: Self.height, maxHeight: Self.height + (level && wholeDay ? EnergyCard.give : 0))
         .accessibilityElement(children: .ignore)
     }
 

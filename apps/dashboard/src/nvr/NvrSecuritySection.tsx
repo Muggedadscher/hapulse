@@ -40,8 +40,9 @@ export function NvrSecuritySection() {
           <span className="nvr-home__title">{t('nvr.home.title')}</span>
           {stats && (
             <span className="nvr-sec__meta">
-              {t('nvr.hero.eventsToday')}: <b className="data-font">{stats.eventsToday}</b>
-              {problem && <> · <span className="nvr-home__meta--danger">{problem}</span></>}
+              {/* in a narrow column only the problem stays (styles/glas/nvr.css) */}
+              <span className="nvr-sec__count">{t('nvr.hero.eventsToday')}: <b className="data-font">{stats.eventsToday}</b>{problem && ' · '}</span>
+              {problem && <span className="nvr-home__meta--danger">{problem}</span>}
             </span>
           )}
         </div>
@@ -55,7 +56,10 @@ export function NvrSecuritySection() {
         <p className="nvr-muted"><WifiOff size={14} strokeWidth={2} />{errorStatus === 401 ? t('nvr.error.unauthorized') : t('nvr.error.unreachable')}</p>
       ) : (
         <NvrUi client={cfg.client}>
-          <CameraTiles cameras={cameras} />
+          {/* a single one is as large as its column (styles/glas/level.css) */}
+          <div className="nvr-sec__cams" {...(cameras.length === 1 ? { 'data-level': 'area', 'data-level-less': 60, 'data-level-more': 45 } : {})}>
+            <CameraTiles cameras={cameras} />
+          </div>
           <EventsStrip events={recent} />
         </NvrUi>
       )}

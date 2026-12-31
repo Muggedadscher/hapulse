@@ -40,6 +40,18 @@ import Testing
         }
     }
 
+    @Test func knowsTheCodesOfASecret() throws {
+        let g = try Golden.load("twofactor", as: JSONValue.self)
+        #expect(TwoFactor.totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", step: 1) == "287082") // RFC 6238, appendix B
+        for c in try #require(g["totp"]?.array) {
+            #expect(TwoFactor.totp(c["secret"]?.string ?? "?", step: Int(c["step"]?.number ?? -1)) == c["code"]?.string, "\(c)")
+        }
+        for c in try #require(g["late"]?.array) {
+            let now = Date(timeIntervalSince1970: (c["now"]?.number ?? 0) / 1000)
+            #expect(TwoFactor.lateCodes(c["typed"]?.string ?? "?", secret: c["secret"]?.string ?? "", now: now) == c["tries"]?.array?.compactMap(\.string), "\(c)")
+        }
+    }
+
     @Test func remindsOncePerDayAndUser() throws {
         let name = "twofactor.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
@@ -49,6 +61,8 @@ import Testing
         #expect(r.due(papa, now: now) && !r.due(nil, now: now))
         r.asked(papa, now: now)
         #expect(!r.due(papa, now: now) && r.due(papa, now: now.addingTimeInterval(36 * 3600)))
+        r.askAgain(papa)
+        #expect(r.due(papa, now: now))
         #expect(r.due(HAUser(id: "b", name: "B", isAdmin: false, isOwner: false, twoFactor: .off), now: now))
     }
 
@@ -76,6 +90,21 @@ import Testing
         #expect(f.problem == nil && f.setup == nil && s.user?.twoFactor == .on)
         try await f.turnOff()
         #expect(s.user?.twoFactor == .off)
+        await s.stop()
+    }
+
+    /// Home Assistant's setup takes only the code of this moment; the one copied half a minute ago is as good.
+    @Test @MainActor func aCodeThatJustRanOutCounts() async throws {
+        let (s, ha) = try await session(false)
+        let f = s.twoFactor, now = Date(timeIntervalSince1970: 1_798_000_000), step = 1_798_000_000 / 30
+        f.now = { now }
+        await f.begin()
+        let secret = try #require(f.setup?.secret)
+        await ha.acceptOnly(TwoFactor.totp(secret, step: step))
+        #expect(await f.confirm(TwoFactor.totp(secret, step: step - 9)) == false)
+        #expect(f.problem == .wrong && f.setup?.secret == secret)
+        #expect(await f.confirm(TwoFactor.totp(secret, step: step - 2)))
+        #expect(s.user?.twoFactor == .on)
         await s.stop()
     }
 

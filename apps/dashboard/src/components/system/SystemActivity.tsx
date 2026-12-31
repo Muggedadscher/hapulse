@@ -71,11 +71,11 @@ function ChangeRows({ items, registries, newSince, underDay, onOpen }: ChangeRow
 }
 
 /** The rows of a card. */
-export function ChangeList({ items, registries, onOpen }: Pick<ChangeRowsProps, 'items' | 'registries' | 'onOpen'>) {
+export function ChangeList({ items, registries, onOpen, least }: Pick<ChangeRowsProps, 'items' | 'registries' | 'onOpen'> & { least?: number }) {
   const t = useT();
   const newSince = useNewSince(items);
   return (
-    <SystemList label={t('home.activity.listAria')}>
+    <SystemList label={t('home.activity.listAria')} least={least}>
       <ChangeRows items={items} registries={registries} newSince={newSince} onOpen={onOpen} />
     </SystemList>
   );
@@ -88,7 +88,7 @@ export function SystemActivityCard({ entities, registries, hidden, limit, onOpen
   return (
     <Card className="activity-card">
       <SystemCardTitle block="activity-card" icon={<Activity size={18} strokeWidth={2} />} title={t('home.activity.title')} onOpen={onAll} />
-      <ChangeList items={items} registries={registries} onOpen={onOpen} />
+      <ChangeList items={items} registries={registries} onOpen={onOpen} least={3} />
     </Card>
   );
 }

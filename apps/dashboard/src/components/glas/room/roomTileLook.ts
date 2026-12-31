@@ -43,9 +43,3 @@ export function roomTileAction(e: HassEntity): RoomTileAction {
   if (domain === 'script') return { kind: 'run', domain, service: 'turn_on' };
   return { kind: 'open' };
 }
-
-/** How many of the page's four columns a section takes: one per tile, two for each wide one (climate, blinds, cameras). */
-export function roomSectionSpan(key: string, count: number): number {
-  const tiles = Math.max(1, count);
-  return Math.min(4, key === 'climate' || key === 'cover' || key === 'nvrCameras' ? tiles * 2 : tiles);
-}

@@ -43,6 +43,40 @@ public enum TwoFactor {
     /// The digits of what was typed or pasted ("482 913"), at most six.
     public static func code(_ text: String) -> String { String(text.filter { $0.isASCII && $0.isNumber }.prefix(digits)) }
 
+    /// The code of `secret` (base 32) in the 30 seconds number `step` (RFC 6238); empty for a secret that is none.
+    public static func totp(_ secret: String, step: Int) -> String {
+        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".utf8)
+        var key: [UInt8] = [], bits = 0, held = 0
+        for c in secret.uppercased().utf8 where c != UInt8(ascii: " ") && c != UInt8(ascii: "=") {
+            guard let v = alphabet.firstIndex(of: c) else { return "" }
+            held = ((held << 5) | v) & 0xfff
+            bits += 5
+            if bits >= 8 {
+                bits -= 8
+                key.append(UInt8((held >> bits) & 255))
+            }
+        }
+        guard !key.isEmpty, step >= 0 else { return "" }
+        if key.count > 64 { key = SHA1.hash(key) }
+        key += [UInt8](repeating: 0, count: 64 - key.count)
+        let counter = (0..<8).map { UInt8(truncatingIfNeeded: step >> (56 - 8 * $0)) }
+        let mac = SHA1.hash(key.map { $0 ^ 0x5c } + SHA1.hash(key.map { $0 ^ 0x36 } + counter))
+        let at = Int(mac[19] & 15)
+        let n = (Int(mac[at] & 127) << 24 | Int(mac[at + 1]) << 16 | Int(mac[at + 2]) << 8 | Int(mac[at + 3])) % 1_000_000
+        let text = String(n)
+        return String(repeating: "0", count: digits - text.count) + text
+    }
+
+    /// What to try after Home Assistant refused `typed`: its setup takes only the code of this very moment, and whoever
+    /// copies it in "Passwords" and walks back needs longer than the rest of its 30 seconds. A code of the last two
+    /// minutes proves as well that it is saved, so the current one is sent for it (and its neighbours, for a clock that is a
+    /// little off). Empty for a code that was never one of this secret's.
+    public static func lateCodes(_ typed: String, secret: String, now: Date) -> [String] {
+        let step = Int((now.timeIntervalSince1970 / 30).rounded(.down))
+        guard !typed.isEmpty, (-4...1).contains(where: { totp(secret, step: step + $0) == typed }) else { return [] }
+        return [0, -1, 1].map { totp(secret, step: step + $0) }.filter { $0 != typed }
+    }
+
     /// The host a password app keeps the sign-in under ("ha.example.org").
     public static func host(_ address: URL?) -> String { address?.host(percentEncoded: false)?.lowercased() ?? "" }
 
@@ -76,6 +110,36 @@ public enum TwoFactor {
     }
 }
 
+/// SHA-1 (FIPS 180-4), as in the web's core; CryptoKit is missing on Linux, where this package is tested.
+private enum SHA1 {
+    static func hash(_ bytes: [UInt8]) -> [UInt8] {
+        func rotate(_ x: UInt32, _ n: UInt32) -> UInt32 { x << n | x >> (32 - n) }
+        var data = bytes + [0x80]
+        while data.count % 64 != 56 { data.append(0) }
+        let bits = UInt64(bytes.count) * 8
+        data += (0..<8).map { UInt8(truncatingIfNeeded: bits >> (56 - 8 * UInt64($0))) }
+        var h: [UInt32] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]
+        for block in stride(from: 0, to: data.count, by: 64) {
+            var w: [UInt32] = (0..<16).map { i in data[(block + i * 4)..<(block + i * 4 + 4)].reduce(0) { $0 << 8 | UInt32($1) } }
+            for i in 16..<80 { w.append(rotate(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1)) }
+            var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4]
+            for i in 0..<80 {
+                let f: UInt32, k: UInt32
+                switch i {
+                case ..<20: f = (b & c) | (~b & d); k = 0x5a827999
+                case ..<40: f = b ^ c ^ d; k = 0x6ed9eba1
+                case ..<60: f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc
+                default: f = b ^ c ^ d; k = 0xca62c1d6
+                }
+                let next = rotate(a, 5) &+ f &+ e &+ k &+ w[i]
+                (a, b, c, d, e) = (next, a, rotate(b, 30), c, d)
+            }
+            for (i, x) in [a, b, c, d, e].enumerated() { h[i] = h[i] &+ x }
+        }
+        return h.flatMap { x in [24, 16, 8, 0].map { UInt8(truncatingIfNeeded: x >> UInt32($0)) } }
+    }
+}
+
 /// The day this device last reminded each user (web `askedOn`), never synced: every device asks on its own.
 public struct TwoFactorReminder {
     private let defaults: UserDefaults
@@ -90,6 +154,9 @@ public struct TwoFactorReminder {
     }
 
     public func asked(_ user: HAUser, now: Date = Date()) { defaults.set(TwoFactor.localDay(now), forKey: key(user)) }
+
+    /// Who signs in again to save the password for the code is asked again at once, not tomorrow.
+    public func askAgain(_ user: HAUser) { defaults.removeObject(forKey: key(user)) }
 }
 
 /// Setting it up and switching it off (web `twoFactorStore.ts` and `twoFactorApi.ts`). It belongs to the session and stays
@@ -108,6 +175,7 @@ public final class TwoFactorFlow {
     /// Home Assistant does not answer at all for a setup it no longer knows (it was restarted). As long is waited for the
     /// connection: iOS cut it while the user was in "Passwords".
     @ObservationIgnored var limit: Duration = .seconds(10)
+    @ObservationIgnored var now: () -> Date = { Date() }
 
     init(session: HomeSession) { self.session = session }
 
@@ -129,11 +197,24 @@ public final class TwoFactorFlow {
         busy = true
         defer { busy = false }
         problem = nil
+        var late = false
         do {
-            switch TwoFactor.answer(try await ask(["type": "auth/setup_mfa", "flow_id": .string(setup.flowId), "user_input": .object(["code": .string(code)])])) {
-            case .done: return isOn()
-            case .form(_, wrongCode: true): problem = .wrong
-            case .form, .failed: await fresh(.expired)
+            var tries = [code]
+            while true {
+                let answer = TwoFactor.answer(try await ask(["type": "auth/setup_mfa", "flow_id": .string(setup.flowId), "user_input": .object(["code": .string(tries.removeFirst())])]))
+                if answer == .done { return isOn() }
+                guard case .form(_, wrongCode: true) = answer else {
+                    await fresh(.expired)
+                    return false
+                }
+                if !late {
+                    late = true
+                    tries = TwoFactor.lateCodes(code, secret: setup.secret, now: now())
+                }
+                if tries.isEmpty {
+                    problem = .wrong
+                    return false
+                }
             }
         } catch {
             // no answer: the connection was gone, the answer got lost, or the setup is unknown after a restart

@@ -138,7 +138,8 @@ struct AppShell: View {
             .hpFeedback()
             .hpWindowTarget(nav.windowSource)
         }
-        .sheet(item: $nav.twoFactor) { TwoFactorSheet(start: $0) }
+        // a page of its own, one step at a time (Jannick, 31.12.2026)
+        .fullScreenCover(item: $nav.twoFactor) { TwoFactorGuide(start: $0) }
         // iPhone only: on the iPad the avatar presents them as a popover (Apple-like, like a menu at its button)
         .sheet(isPresented: Binding(get: { compact && nav.notificationsOpen }, set: { nav.notificationsOpen = $0 })) {
             NotificationsSheet().hpWindowTarget(nav.notificationsSource)

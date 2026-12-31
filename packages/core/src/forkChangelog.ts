@@ -52,6 +52,130 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 158,
+    date: '2026-12-31',
+    title: { de: 'Einfacher anmelden und Konto schützen', en: 'Signing in and protecting your account made easy' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Anmelden Schritt für Schritt: Das Zuhause ist schon ausgewählt, und HAPulse erklärt vorher, was gleich gefragt wird. Adresse, Zugriffstoken und Demo stehen hinter „Ich möchte zu einem anderen Zuhause“',
+            en: 'Signing in step by step: your home is already chosen, and HAPulse explains beforehand what you will be asked. Address, access token and demo are behind “I want to open a different home”',
+          },
+          {
+            de: 'Konto extra schützen (Zwei-Faktor): eine Seite für jeden Schritt, der kopierte Code wird mit einem Tipp eingesetzt, danach schaltet sich alles von selbst ein',
+            en: 'Protecting your account (two-factor): one page for each step, the copied code goes in with one tap, then everything switches on by itself',
+          },
+          {
+            de: '„Klappt nicht?“ hilft auf jeder Seite weiter, zum Beispiel wenn „Passwörter“ keine Anmeldung zeigt',
+            en: '“Not working?” helps on every page, for example when “Passwords” shows no sign-in',
+          },
+          {
+            de: 'Die App fragt jetzt nach, bevor sie dich abmeldet',
+            en: 'The app now asks before it signs you out',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Code, der beim Einsetzen gerade abgelaufen ist, wird trotzdem angenommen',
+            en: 'A code that has just expired while you were inserting it is accepted all the same',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 157,
+    date: '2026-12-31',
+    title: { de: 'Das Haus als Symbol', en: 'The house as symbol' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'HAPulse zeigt jetzt überall das Haus, solange kein anderes Symbol gewählt ist: bei der Anmeldung, im Browser und als App-Icon. Die Pulslinie steht weiter unter „Name und Farbe“ zur Wahl',
+            en: 'HAPulse now shows the house everywhere unless another symbol is chosen: at sign-in, in the browser and as the app icon. The pulse line can still be chosen under “Name and color”',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Die Texte im Fenster der Benachrichtigungen sind auch über bunten Karten gut zu lesen',
+            en: 'The text in the notifications window is easy to read over colorful cards, too',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 156,
+    date: '2026-12-31',
+    title: { de: 'Übersicht: Kein grauer Streifen beim Scrollen', en: 'Overview: no grey band while scrolling' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Beim Herunterscrollen der Übersicht lag oben ein grauer Streifen über den Farben der Tageszeit. Jetzt laufen sie dort durch',
+            en: 'While scrolling the overview, a grey band covered the colours of the time of day at the top. Now they run through',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 155,
+    date: '2026-12-31',
+    title: { de: 'Alles endet auf einer Linie', en: 'Everything ends on one line' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Computer und Tablet: Auf jeder Seite und in jedem Raum schließen die Karten unten gemeinsam ab, die Lücken dazwischen sind weg',
+            en: 'Computer and tablet: on every page and in every room the cards end on one line, the gaps between them are gone',
+          },
+          {
+            de: 'Listen zeigen so viele Zeilen, wie neben den anderen Karten Platz haben, der Rest steht hinter „Weitere anzeigen“ oder dem Titel',
+            en: 'Lists show as many rows as fit beside the other cards, the rest is behind “Show more” or the title',
+          },
+          {
+            de: 'Die Übersicht kommt ohne Räume aus, sie stehen unter „Räume“. Die Kameras stehen direkt unter den Hinweisen',
+            en: 'The overview no longer lists the rooms, they are under “Rooms”. The cameras come right after the notices',
+          },
+        ],
+      },
+      {
+        kind: 'added',
+        items: [
+          {
+            de: 'Ein Tipp auf den Titel „Müllabholung“ zeigt alle Tonnen mit ihrem nächsten Termin',
+            en: 'A tap on the title “Waste collection” shows all bins with their next date',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Die Energiekarte der Übersicht steht beim Öffnen sofort an ihrem Platz. Bisher kam sie später und schob die anderen Karten unter dem Finger weg',
+            en: 'The overview’s energy card has its place as soon as the page opens. It used to come later and moved the other cards away under your finger',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 154,
     date: '2026-12-30',
     title: { de: 'Nachrichten nachlesen', en: 'Read messages again' },
@@ -710,7 +834,7 @@ export const FORK_RELEASES: ForkRelease[] = [
           },
           {
             de: '„Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“',
-            en: '“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
+            en: '“Name and color” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
           },
         ],
       },

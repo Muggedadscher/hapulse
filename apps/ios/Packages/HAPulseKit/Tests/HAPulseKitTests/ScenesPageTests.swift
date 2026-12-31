@@ -62,6 +62,20 @@ import Testing
         #expect([1, 2, 3, 4].map { span("activity", columns: $0) } == [1, 2, 1, 1])
     }
 
+    @Test func theRoomsColumnsEndTogether() {
+        // evenly split: no room across both
+        #expect(ScenesPage.wideRooms(rows: [1, 1], scenes: [2, 2]) == [])
+        #expect(ScenesPage.wideRooms(rows: [3, 1, 1], scenes: [6, 2, 2]) == [])
+        #expect(ScenesPage.wideRooms(rows: [2], scenes: [3]) == [])
+        // the three scenes of the last room in one row across both
+        #expect(ScenesPage.wideRooms(rows: [1, 1, 2], scenes: [2, 2, 3]) == [2])
+        // two rooms that differ: both across
+        #expect(ScenesPage.wideRooms(rows: [1, 2], scenes: [2, 3]) == [0, 1])
+        #expect([2, 3, 4, 6, 12].map { ScenesPage.wideTiles($0, else: 4) } == [4, 3, 4, 3, 4])
+        #expect(ScenesPage.wideLast(["hero", "room_a", "room_b", "activity"], ["room_a"]) == ["hero", "room_b", "room_a", "activity"])
+        #expect(ScenesPage.wideLast(["hero", "activity"], ["room_a"]) == ["hero", "activity"])
+    }
+
     @Test func tilesSideBySide() {
         func tiles(_ names: [String], span: Int = 1, columns: Int = 3, width: Double = 940, letter: Double = 7.3) -> Int {
             ScenesPage.tileColumns(span: span, columns: columns, width: width, names: names, letter: letter)

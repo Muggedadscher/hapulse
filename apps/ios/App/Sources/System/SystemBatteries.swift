@@ -20,6 +20,8 @@ struct BatteriesCard: View {
     let home: SystemHome
     let trends: BatteryTrendStore
     let onOpen: () -> Void
+    /// The fewest rows, where the card ends on a line with others (`HPRowsThatFit`).
+    static let least = 4
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -30,15 +32,17 @@ struct BatteriesCard: View {
             HPCardHead(l.t("system.batteries.title"), icon: "lucide.battery-medium", action: onOpen)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.system.batteries.head")
-            BatteryGroup(batteries: Array(known.prefix(limit)), home: home, trends: trends) {
-                if silent > 0 {
-                    Button(action: onOpen) {
-                        HPListRow(l.t("system.batteries.silentCount", ["count": .number(Double(silent))]), minHeight: 50) { RowChevron() }
-                            .contentShape(Rectangle())
+            HPRowsThatFit(least: min(Self.least, known.count), most: min(limit, known.count)) { n in
+                BatteryGroup(batteries: Array(known.prefix(n)), home: home, trends: trends) {
+                    if silent > 0 {
+                        Button(action: onOpen) {
+                            HPListRow(l.t("system.batteries.silentCount", ["count": .number(Double(silent))]), minHeight: 50) { RowChevron() }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .hpPointer(.row)
+                        .accessibilityIdentifier("hp.system.batteries.silent")
                     }
-                    .buttonStyle(.plain)
-                    .hpPointer(.row)
-                    .accessibilityIdentifier("hp.system.batteries.silent")
                 }
             }
         }
@@ -122,6 +126,7 @@ struct SystemListGroup<Rows: View, Last: View>: View {
     let inset: CGFloat
     let rows: Rows
     let last: Last
+    @Environment(\.hpLevel) private var level
 
     init(inset: CGFloat = 60, @ViewBuilder rows: () -> Rows, @ViewBuilder last: () -> Last) {
         self.inset = inset
@@ -130,11 +135,11 @@ struct SystemListGroup<Rows: View, Last: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        (level ? AnyLayout(HPSpreadRows()) : AnyLayout(VStackLayout(spacing: 0))) {
             Group(subviews: rows) { rows in
-                ForEach(rows) { row in row.overlay(alignment: .top) { if row.id != rows.first?.id { line(inset) } } }
+                ForEach(rows) { row in row.hpFillsRow().overlay(alignment: .top) { if row.id != rows.first?.id { line(inset) } } }
                 Group(subviews: last) { last in
-                    ForEach(last) { row in row.overlay(alignment: .top) { if !rows.isEmpty { line(16) } } }
+                    ForEach(last) { row in row.hpFillsRow().overlay(alignment: .top) { if !rows.isEmpty { line(16) } } }
                 }
             }
         }

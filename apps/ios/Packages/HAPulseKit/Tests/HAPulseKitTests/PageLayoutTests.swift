@@ -77,17 +77,17 @@ struct PageLayoutTests {
         #expect(de.t(home.hideKey("security"), ["label": "Sicherheit"]) == "Sicherheit ausblenden")
 
         // what the app does not draw, or not in this home, gets the web's place with the first change
-        let shown = HomeSections.visible(order: [], hidden: [], mobileHidden: [], compact: false, hasRooms: true, hasWaste: false,
+        let shown = HomeSections.visible(order: [], hidden: [], mobileHidden: [], compact: false, hasWaste: false,
                                          hasNvr: false, hasHints: false, editing: true)
-        #expect(shown == ["hints", "scenes", "hero", "energy", "devices", "climate", "blinds", "security", "activity", "rooms"])
+        #expect(shown == ["hints", "scenes", "devices", "climate", "energy", "security", "blinds", "activity"])
         #expect(home.moved("security", by: -1, shown: shown, stored: [])
-                == ["hints", "scenes", "hero", "energy", "devices", "climate", "security", "blinds", "waste", "nvr", "activity", "rooms"])
-        // past the rooms and back, the others where they were
-        let stored = ["hints", "hero", "energy", "scenes", "devices", "climate", "blinds", "security", "waste", "nvr", "activity", "rooms"]
+                == ["hints", "nvr", "scenes", "devices", "climate", "security", "energy", "blinds", "waste", "activity"])
+        // from one end to the other, the others where they were
+        let stored = ["hints", "energy", "scenes", "devices", "climate", "blinds", "security", "waste", "nvr", "activity"]
         let sorted = stored.filter { !["waste", "nvr"].contains($0) }
-        #expect(home.dragged("rooms", before: "hints", shown: sorted, stored: stored) == ["rooms"] + stored.dropLast())
+        #expect(home.dragged("activity", before: "hints", shown: sorted, stored: stored) == ["activity"] + stored.dropLast())
         #expect(home.dragged("hints", before: nil, shown: sorted, stored: stored) == stored.dropFirst() + ["hints"])
-        #expect(home.moved("rooms", by: 1, shown: sorted, stored: stored) == nil)
+        #expect(home.moved("activity", by: 1, shown: sorted, stored: stored) == nil)
 
         #expect(!PageLayout.isValid(["hiddenSections": [], "hiddenEnergySections": []]))
         // the other settings of the overview are not the layout's
@@ -123,8 +123,8 @@ struct PageLayoutTests {
     }
 
     @Test func theSystemPagesFirstChangeStartsFromWhatIsShown() {
-        // three columns put the cards in another order until the user has one
-        let shown = SystemPage.order(stored: [], columns: 3)
+        // a wide screen puts the cards in another order until the user has one
+        let shown = SystemPage.order(stored: [], wide: true)
         #expect(PageLayout.system.moved("batteries", by: -1, shown: shown, stored: [])
                 == ["system_hero", "batteries", "activity", "system_monitor"])
         // without the monitor (Home Assistant has none now) it keeps its place
@@ -298,7 +298,7 @@ struct PageLayoutTests {
         try await eventuallyMain("managed") { s.canEditLayout && s.managed }
         let before = try #require(await ha.systemValue(HomeSession.globalKey))
         let home = PageLayout.home
-        let shown = ["hints", "scenes", "energy", "devices", "security", "activity", "rooms"]
+        let shown = ["hints", "scenes", "energy", "devices", "security", "activity"]
         let order = try #require(home.moved("activity", by: -1, shown: shown, stored: s.settings.strings(home.order)))
         #expect(s.updateLayout([home.order: .array(order.map(JSONValue.string))]))
         #expect(s.updateLayout(home.toggled(home.hidden, "energy", in: s.settings.customization)))
@@ -318,7 +318,8 @@ struct PageLayoutTests {
         #expect(c["futureField"] == 7)
         // and nothing else changed
         var old = try #require(before["settings"]?["customization"]?.object)
-        for key in ["homeSectionOrder", "hiddenSections", "mobileHiddenSections", "hiddenEntities"] {
+        #expect(c["nvrOnTopMigrated"] == true && c["hintsSectionMigrated"] == true)
+        for key in ["homeSectionOrder", "nvrOnTopMigrated", "hintsSectionMigrated", "hiddenSections", "mobileHiddenSections", "hiddenEntities"] {
             c[key] = nil
             old[key] = nil
         }
