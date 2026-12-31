@@ -90,7 +90,7 @@ import Testing
         check(three, t, "three")
         #expect(Set(t.slots[3...].map { Int($0.y.rounded()) }).count == 1)
         // the security page of the iPad, upright: one column has nothing left to give, so both end 6 lower
-        let ipad = [178.5...206.5, 184.5...198.5, 226...240, 119.5...133.5, 119.5...133.5, 185...213].map { Card(heights: [$0]) }
+        let ipad = [178.5...206.5, 184.5...198.5, 226...240, 119.5...133.5, 119.5...133.5, 184.5...212.5].map { Card(heights: [$0]) }
         for before in [nil, [0, 1, 0, 1, 0, 1]] {
             let s = LevelGrid.place(ipad, columns: 2, before: before)
             check(ipad, s, "ipad")

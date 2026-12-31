@@ -121,9 +121,9 @@ struct OverviewGrid: Layout {
         case .stretch(let more): return [own...(own + more)]
         case .picture(let less, let more): return [(own - less)...(own + more)]
         case .rows(let least, let most, let spread):
-            // a little more than they were measured, so no row is left out for a rounded point
+            // a point more than they were measured, so no row is left out for a rounded one; what they can give stays the same
             return LevelGrid.rows(least, most, low: least < most ? Double(height(card, width, 0)) : own, high: own, spread: spread)
-                .map { ($0.lowerBound + 1)...max($0.upperBound, $0.lowerBound + 1) }
+                .map { ($0.lowerBound + 1)...($0.upperBound + 1) }
         }
     }
 

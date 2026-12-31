@@ -80,7 +80,7 @@ describe('levelPlace', () => {
     check(three, t, 'three');
     expect(new Set(t.slots.slice(3).map((s) => Math.round(s.y))).size).toBe(1);
     // the security page of the iPad, upright: one column has nothing left to give, so both end 6 lower
-    const ipad = [card(178.5, 206.5), card(184.5, 198.5), card(226, 240), card(119.5, 133.5), card(119.5, 133.5), card(185, 213)];
+    const ipad = [card(178.5, 206.5), card(184.5, 198.5), card(226, 240), card(119.5, 133.5), card(119.5, 133.5), card(184.5, 212.5)];
     for (const before of [undefined, [0, 1, 0, 1, 0, 1]]) {
       const s = levelPlace(ipad, 2, before);
       check(ipad, s, 'ipad');
