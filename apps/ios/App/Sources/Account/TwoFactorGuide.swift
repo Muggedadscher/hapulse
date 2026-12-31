@@ -144,7 +144,9 @@ struct TwoFactorGuide: View {
         .toolbar {
             if start == .setup {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(t("common.close"), systemImage: "xmark") { dismiss() }
+                    Button(role: .close) { dismiss() }
+                        .tint(.primary)
+                        .accessibilityLabel(t("common.close"))
                         .accessibilityIdentifier("hp.twofactor.close")
                 }
             }

@@ -218,17 +218,20 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(problem.waitForExistence(timeout: 5), "the missing address is not reported")
         settle()
         try save(app, "signin-problem-de-light")
+        checkGuide(app, "hp.signin.addresspage", next)
         field.tap()
         field.typeText("ha.local")
         XCTAssertFalse(problem.exists, "the problem stands beside the corrected address")
         settle()
         XCTAssertTrue(next.isHittable, "the keyboard covers the main button")
         try save(app, "signin-typing-de-light")
+        checkGuide(app, "hp.signin.addresspage", next)
         next.tap()
         let submit = app.buttons["hp.signin.submit"].firstMatch
         XCTAssertTrue(submit.waitForExistence(timeout: 10), "the address does not lead on")
         settle()
         try save(app, "signin-how-de-light")
+        checkGuide(app, "hp.signin.how", submit)
 
         back.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "no way back to the address")
@@ -245,6 +248,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(problem.waitForExistence(timeout: 5), "the missing token is not reported")
         settle()
         try save(app, "signin-token-de-light")
+        checkGuide(app, "hp.signin.tokenpage", app.buttons["hp.signin.tokensubmit"].firstMatch)
         app.terminate()
 
         // iOS keeps the app from the local network: the reason and the way out, no sign-in page
@@ -276,6 +280,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(home.isSelected, "the only home is not chosen")
         settle()
         try save(app, "signin-home-de-light")
+        checkGuide(app, "hp.scene.signin", next)
         switchScheme(to: "dark")
         try save(app, "signin-home-de-dark")
         switchScheme(to: "light")
@@ -285,6 +290,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(app.textFields["hp.signin.url"].exists, "an address is asked for although a home is chosen")
         settle()
         try save(app, "signin-how-home-de-light")
+        checkGuide(app, "hp.signin.how", submit)
         switchScheme(to: "dark")
         try save(app, "signin-how-home-de-dark")
         switchScheme(to: "light")
@@ -342,6 +348,14 @@ final class ScreenshotTests: XCTestCase {
                 let base = URL(fileURLWithPath: dir)
                 try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
                 try shot.pngRepresentation.write(to: base.appendingPathComponent("\(name).png"))
+            }
+            if scene == "signin" {
+                // the buttons scroll with the page here: both have to be reachable
+                let other = app.buttons["hp.signin.other"].firstMatch
+                settle()
+                for _ in 0..<4 where !other.isHittable { app.swipeUp(); settle() }
+                XCTAssertTrue(other.isHittable, "the other ways cannot be reached with large text")
+                try save(app, "\(name)-end")
             }
             app.terminate()
         }
@@ -501,6 +515,21 @@ final class ScreenshotTests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
         return condition()
+    }
+
+    /// A guided page (`GuidePage`) at rest: its title is in sight and its main button stands below it, in the lower part of the
+    /// page. An empty second place once pulled the bar over the whole page (31.12.2026). With the keyboard up the button stands
+    /// above it, and a long page may have scrolled.
+    @MainActor
+    private func checkGuide(_ app: XCUIApplication, _ page: String, _ main: XCUIElement, line: UInt = #line) {
+        let title = app.descendants(matching: .any)[page].firstMatch
+        XCTAssertTrue(main.exists && main.isHittable, "\(page): the main button is out of reach", line: line)
+        XCTAssertLessThan(title.frame.maxY, main.frame.minY, "\(page): the main button stands on the title", line: line)
+        guard !app.keyboards.firstMatch.exists else { return }
+        XCTAssertTrue(title.isHittable, "\(page): the title is covered", line: line)
+        // the iPad shows the page as a column or a window in the middle of the screen
+        let part = UIDevice.current.userInterfaceIdiom == .pad ? 0.55 : 0.75
+        XCTAssertGreaterThan(main.frame.midY, app.frame.height * part, "\(page): the main button stands too high", line: line)
     }
 
     /// Face ID of the simulator, as its menu Features → Face ID does (the BiometricKit notifications the simulator
@@ -5383,6 +5412,7 @@ final class ScreenshotTests: XCTestCase {
         start("off")
         XCTAssertTrue(later.waitForExistence(timeout: 25), "no reminder on the overview")
         try both("twofactor-ask")
+        checkGuide(app, "hp.twofactor.ask", setUp)
         later.tap()
         XCTAssertTrue(waitFor { !later.exists }, "\"Später\" does not close")
         XCTAssertTrue(hint.waitForExistence(timeout: 10), "no notice after \"Später\"")
@@ -5394,9 +5424,11 @@ final class ScreenshotTests: XCTestCase {
         hint.tap()
         XCTAssertTrue(open.waitForExistence(timeout: 10), "the setup did not open")
         try both("twofactor-get")
+        checkGuide(app, "hp.twofactor.get", open)
         open.tap()
         XCTAssertTrue(paste.waitForExistence(timeout: 10), "the second step did not open")
         try both("twofactor-put")
+        checkGuide(app, "hp.twofactor.put", paste)
 
         // help: a password that was never saved, a refused code, another app with its key
         help.tap()
@@ -5404,10 +5436,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(other.waitForExistence(timeout: 10), "no help")
         settle()
         try save(app, "twofactor-help-de-light")
+        checkGuide(app, "hp.twofactor.helppage", app.buttons["hp.twofactor.helplater"].firstMatch)
         app.buttons["hp.twofactor.noname"].firstMatch.tap()
         XCTAssertTrue(app.buttons["hp.twofactor.signinagain"].firstMatch.waitForExistence(timeout: 10), "no help for a missing name")
         settle()
         try save(app, "twofactor-noname-de-light")
+        checkGuide(app, "hp.twofactor.nonamepage", app.buttons["hp.twofactor.signinagain"].firstMatch)
         back.tap()
         XCTAssertTrue(other.waitForExistence(timeout: 10), "no way back to the help")
         settle()
@@ -5416,6 +5450,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(copy.waitForExistence(timeout: 10), "the key did not open")
         settle()
         try save(app, "twofactor-key-de-light")
+        checkGuide(app, "hp.twofactor.key", app.buttons["hp.twofactor.keynext"].firstMatch)
         copy.tap()
         app.buttons["hp.twofactor.keynext"].firstMatch.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "no way from the key to the code")
@@ -5445,6 +5480,7 @@ final class ScreenshotTests: XCTestCase {
         field.typeText("482913")
         XCTAssertTrue(finish.waitForExistence(timeout: 10), "the right code does not switch it on")
         try both("twofactor-done")
+        checkGuide(app, "hp.twofactor.done", finish)
         finish.tap()
         XCTAssertTrue(waitFor { !finish.exists && !hint.exists }, "the notice stayed")
         app.terminate()

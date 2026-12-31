@@ -78,6 +78,8 @@ struct GuidePage<Mark: View, Content: View, Main: View, Second: View>: View {
             main().frame(maxWidth: .infinity, minHeight: 50)
             second().frame(maxWidth: .infinity, minHeight: 50)
         }
+        // An empty place (`Color.clear`) takes every height it is offered: the bar then covered the whole page (31.12.2026).
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
