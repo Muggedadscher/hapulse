@@ -623,7 +623,8 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         let soc = states["sensor.demo_battery_soc"]?["state"]?.string.flatMap(Double.init) ?? 71
         let cal = Calendar.current
         let points = BatteryHistory.localHour(s, 0, cal) < BatteryHistory.localHour(e, 0, cal)
-            ? BatteryHistory.demoDays(start: s, now: e, nowSoc: soc, calendar: cal)
+            // on full 5 minutes, as the counters are: beside them the correction would now and then look like charging
+            ? BatteryHistory.demoDays(start: s - s % 300_000, now: e, nowSoc: soc, calendar: cal)
             : BatteryHistory.demoDay(start: BatteryHistory.localHour(s, 0, cal), now: e, nowSoc: soc, calendar: cal).filter { $0.t >= s }
         return .array(points.map { .object(["s": .string(HANumber.stateText($0.v)), "lu": .number(Double($0.t) / 1000)]) })
     }
