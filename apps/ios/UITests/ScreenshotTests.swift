@@ -114,7 +114,7 @@ final class ScreenshotTests: XCTestCase {
         var any = app.descendants(matching: .any)
         XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "sign-in page did not appear")
         let demo = any["hp.signin.demo"]
-        for _ in 0..<6 where !demo.inReach { app.swipeUp() }
+        for _ in 0..<6 where !demo.isHittable { app.swipeUp() }
         demo.tap()
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear after the demo sign-in")
         try save(app, "flow-demo-de-light")
@@ -128,7 +128,7 @@ final class ScreenshotTests: XCTestCase {
         let signOut = any["hp.session.signout"]
         if !signOut.waitForExistence(timeout: 3) { any["hp.settings.account"].firstMatch.tap() }
         XCTAssertTrue(signOut.waitForExistence(timeout: 10), "sign-out button missing")
-        for _ in 0..<8 where !signOut.inReach { app.swipeUp() }
+        for _ in 0..<8 where !signOut.isHittable { app.swipeUp() }
         signOut.tap()
         XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "sign-in page did not come back after signing out")
         settle() // the settings are still leaving, the homes are being asked for
@@ -211,7 +211,7 @@ final class ScreenshotTests: XCTestCase {
         field.tap()
         field.typeText("ha.local")
         XCTAssertFalse(any["hp.signin.problem"].exists, "the problem stands beside the corrected address")
-        XCTAssertTrue(submit.inReach, "the keyboard covers the main button")
+        XCTAssertTrue(submit.isHittable, "the keyboard covers the main button")
         try save(app, "signin-typing-de-light")
 
         app.buttons["hp.signin.tokenopen"].firstMatch.tap()
@@ -358,13 +358,13 @@ final class ScreenshotTests: XCTestCase {
             let tabs = app.buttons.matching(NSPredicate(format: "label == 'Übersicht'")).allElementsBoundByIndex
             XCTAssertFalse(tabs.contains { greeting.frame.intersects($0.frame) }, "the greeting runs under the tabs")
             let line = any["hp.weather.line"].firstMatch
-            XCTAssertTrue(line.inReach && greeting.frame.maxY <= line.frame.maxY, "the weather does not stand under the greeting")
+            XCTAssertTrue(line.isHittable && greeting.frame.maxY <= line.frame.maxY, "the weather does not stand under the greeting")
             settle()
             try save(app, "overview-head-de-\(scheme)")
             app.swipeUp()
             settle()
             try save(app, "overview-head-scrolled-de-\(scheme)")
-            for _ in 0..<4 where !line.inReach { app.swipeDown() }
+            for _ in 0..<4 where !line.isHittable { app.swipeDown() }
             let climate = app.buttons["hp.chip.climate"].firstMatch
             XCTAssertTrue(climate.waitForExistence(timeout: 5), "no climate chip")
             XCTAssertTrue(climate.label.contains("Klima") && climate.label.contains("°"), "the climate chip says \(climate.label)")
@@ -791,7 +791,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let tile = any["hp.nvr.camera.1"].firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
-        for _ in 0..<4 where !tile.inReach { app.swipeUp() }
+        for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
         tile.tap()
         let status = any["hp.nvr.cam.status"].firstMatch, page = app.buttons["hp.nvr.cam.talk"].firstMatch
         XCTAssertTrue(waitFor(timeout: 25) { status.staticTexts["Live"].exists }, "no live picture")
@@ -1224,7 +1224,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "door-guest-stored-de-light")
         // the window is as high as what it shows: nothing to scroll
-        XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.inReach, "Gast löschen is cut off")
+        XCTAssertTrue(any["hp.door.guest.delete"].firstMatch.isHittable, "Gast löschen is cut off")
         any["hp.door.guest.delete"].firstMatch.tap()
         XCTAssertTrue(any["hp.question.confirm"].firstMatch.waitForExistence(timeout: 5), "deleting does not ask")
         settle()
@@ -1367,10 +1367,10 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "energy-page-today-de-light")
         let usageCard = any["hp.energyPage.usage"].firstMatch
-        for _ in 0..<6 where !usageCard.inReach || usageCard.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
+        for _ in 0..<6 where !usageCard.isHittable || usageCard.frame.maxY > app.frame.maxY - 120 { app.swipeUp() }
         settle()
         try save(app, "energy-page-usage-de-light")
-        for _ in 0..<6 where !any["hp.energyPage.period"].firstMatch.inReach { app.swipeDown() }
+        for _ in 0..<6 where !any["hp.energyPage.period"].firstMatch.isHittable { app.swipeDown() }
         for (title, scope, name) in [("Woche", "Diese Woche", "energy-page-week-de-light"), ("Monat", "Dieser Monat", "energy-page-month-de-light"),
                                      ("Jahr", "Dieses Jahr", "energy-page-year-de-light")] {
             app.buttons[title].firstMatch.tap()
@@ -1382,7 +1382,7 @@ final class ScreenshotTests: XCTestCase {
         for id in ["hp.energyPage.solar", "hp.energyPage.devices", "hp.energyPage.water"] {
             let card = any[id].firstMatch
             XCTAssertTrue(card.waitForExistence(timeout: 10), "no \(id)")
-            for _ in 0..<8 where !card.inReach { app.swipeUp() }
+            for _ in 0..<8 where !card.isHittable { app.swipeUp() }
         }
         settle()
         try save(app, "energy-page-cards-de-light")
@@ -1400,7 +1400,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(home.waitForExistence(timeout: 20))
         let usage = any["hp.energyPage.usage"].firstMatch
         XCTAssertTrue(usage.waitForExistence(timeout: 10))
-        for _ in 0..<6 where !usage.inReach { app.swipeUp() }
+        for _ in 0..<6 where !usage.isHittable { app.swipeUp() }
         settle()
         try save(app, "energy-page-usage-de-xxxl")
         app.terminate()
@@ -1417,7 +1417,7 @@ final class ScreenshotTests: XCTestCase {
             let any = app.descendants(matching: .any)
             let head = any["hp.energyPage.battery.head"].firstMatch
             XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
-            for _ in 0..<4 where !head.inReach { app.swipeUp() }
+            for _ in 0..<4 where !head.isHittable { app.swipeUp() }
             XCTAssertTrue(any["hp.energyPage.battery.now"].firstMatch.label.contains("71"), "the card says \(any["hp.energyPage.battery.now"].firstMatch.label)")
             if scheme == "light" {
                 settle(4)
@@ -1444,7 +1444,7 @@ final class ScreenshotTests: XCTestCase {
             let range = any["hp.battery.range"].firstMatch
             XCTAssertTrue(range.waitForExistence(timeout: 5), "no range")
             let note = any["hp.battery.rangeNote"].firstMatch
-            for _ in 0..<6 where !note.inReach { any["hp.battery.window"].firstMatch.swipeUp() }
+            for _ in 0..<6 where !note.isHittable { any["hp.battery.window"].firstMatch.swipeUp() }
             XCTAssertTrue(any["hp.battery.mode.auto"].firstMatch.isSelected, "the automatic mode is not the one chosen")
             settle()
             try save(app, "battery-range-de-light")
@@ -1462,14 +1462,14 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         let head = any["hp.energyPage.battery.head"].firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
-        for _ in 0..<4 where !head.inReach { app.swipeUp() }
+        for _ in 0..<4 where !head.isHittable { app.swipeUp() }
         head.buttons.firstMatch.tap()
         let window = any["hp.battery.window"].firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
         let manual = any["hp.battery.mode.manual"].firstMatch
         XCTAssertTrue(manual.waitForExistence(timeout: 5), "no manual mode")
-        settle() // while the window still opens, `inReach` would only wait
-        for _ in 0..<6 where !manual.inReach { window.swipeUp() }
+        settle() // while the window still opens, asking for `isHittable` fails instead of answering no
+        for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         // on the iPad the row can peek out at the window's lower edge: hittable for XCTest, but the tap does nothing
         for _ in 0..<3 {
             manual.tap()
@@ -1483,7 +1483,7 @@ final class ScreenshotTests: XCTestCase {
         let rest = app.segmentedControls["hp.battery.command"].buttons["Ruhen"]
         XCTAssertTrue(rest.waitForExistence(timeout: 5) && rest.isSelected, "the steering does not rest")
         let reserve = app.sliders["hp.battery.reserve"].firstMatch
-        for _ in 0..<6 where !reserve.inReach { window.swipeUp() }
+        for _ in 0..<6 where !reserve.isHittable { window.swipeUp() }
         // aim at 20 % (the demo starts at 10). With the Mac busy a drag lands a stop or two off and a correction can jump
         // over 20 for good (seen 24.12: 15, 25, 15 …), so: nudge while it moves, read it only once it is still, and take
         // what it settled on if that is not 20 (a changed reserve is what this test saves; the picture then shows it)
@@ -1509,7 +1509,7 @@ final class ScreenshotTests: XCTestCase {
         }
         let reserveSet = try XCTUnwrap(chosen, "the reserve says \(reserve.value ?? "-")")
         XCTAssertTrue(reserveSet != 10 && reserveSet % 5 == 0, "the reserve did not move: \(reserveSet) %")
-        for _ in 0..<6 where !manual.inReach { window.swipeDown() }
+        for _ in 0..<6 where !manual.isHittable { window.swipeDown() }
         settle()
         try save(app, "battery-edit-de-light")
         any["hp.battery.save"].firstMatch.tap()
@@ -1523,7 +1523,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open again")
         XCTAssertTrue(waitFor { manual.isSelected }, "Home Assistant did not take Manual over")
         XCTAssertTrue(waitFor { (app.sliders["hp.battery.reserve"].firstMatch.value as? String)?.contains("\(reserveSet)") == true }, "the reserve was not saved")
-        for _ in 0..<6 where !control.inReach { window.swipeUp() }
+        for _ in 0..<6 where !control.isHittable { window.swipeUp() }
         settle()
         try save(app, "battery-saved-de-light")
         app.terminate()
@@ -1540,22 +1540,22 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         let head = any["hp.energyPage.battery.head"].firstMatch
         XCTAssertTrue(head.waitForExistence(timeout: 20), "no battery card")
-        for _ in 0..<4 where !head.inReach { app.swipeUp() }
+        for _ in 0..<4 where !head.isHittable { app.swipeUp() }
         head.buttons.firstMatch.tap()
         let window = any["hp.battery.window"].firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
         let manual = any["hp.battery.mode.manual"].firstMatch
-        settle() // while the window still opens, `inReach` would only wait
-        for _ in 0..<6 where !manual.inReach { window.swipeUp() }
+        settle() // while the window still opens, asking for `isHittable` fails instead of answering no
+        for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         manual.tap()
         let how = any["hp.battery.how"].firstMatch
         XCTAssertTrue(how.waitForExistence(timeout: 5), "no steering with the manual mode")
-        for _ in 0..<4 where !how.inReach { window.swipeUp() }
+        for _ in 0..<4 where !how.isHittable { window.swipeUp() }
         app.segmentedControls["hp.battery.command"].buttons["Laden"].tap()
         let power = app.sliders["hp.battery.power"].firstMatch
         XCTAssertTrue(power.waitForExistence(timeout: 5), "no power for charging")
         XCTAssertTrue((power.value as? String)?.contains("200") == true, "a new command starts at \(power.value ?? "-")")
-        for _ in 0..<4 where !power.inReach { window.swipeUp() }
+        for _ in 0..<4 where !power.isHittable { window.swipeUp() }
         sleep(1)
         try save(app, "battery-steer-command-de-light")
         how.buttons["Zeitplan"].tap()
@@ -1576,7 +1576,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(way.waitForExistence(timeout: 5), "the second time has no way")
         reveal(way, app)
         way.buttons["Laden"].tap()
-        for _ in 0..<4 where !any["hp.ring.to"].firstMatch.inReach { any["hp.battery.timesPage"].firstMatch.swipeDown(velocity: .slow) }
+        for _ in 0..<4 where !any["hp.ring.to"].firstMatch.isHittable { any["hp.battery.timesPage"].firstMatch.swipeDown(velocity: .slow) }
         settle()
         try save(app, "battery-times-two-de-light")
         let remove = any["hp.battery.times.remove"].firstMatch
@@ -1588,7 +1588,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.battery.day"].firstMatch.exists, "no bar of the day")
         sleep(1)
         try save(app, "battery-steer-plan-de-light")
-        for _ in 0..<8 where !any["hp.battery.save"].firstMatch.inReach { window.swipeDown() }
+        for _ in 0..<8 where !any["hp.battery.save"].firstMatch.isHittable { window.swipeDown() }
         any["hp.battery.save"].firstMatch.tap()
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5), "a new mode does not ask")
@@ -1626,20 +1626,20 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "energy-page-edit-de-light")
         // the battery one place later: after the consumption
         let forward = any["hp.energyPage.edit.battery.forward"].firstMatch
-        for _ in 0..<4 where !forward.inReach { app.swipeUp() }
+        for _ in 0..<4 where !forward.isHittable { app.swipeUp() }
         forward.tap()
         let usageBar = any["hp.energyPage.edit.usage"].firstMatch, batteryBar = any["hp.energyPage.edit.battery"].firstMatch
         XCTAssertTrue(waitFor { usageBar.frame.minY < batteryBar.frame.minY || usageBar.frame.minX < batteryBar.frame.minX && usageBar.frame.minY == batteryBar.frame.minY },
                       "the battery did not move after the consumption")
         // the devices hidden: still there while editing, faded, the eye pressed
         let hide = any["hp.energyPage.edit.devices.hide"].firstMatch
-        for _ in 0..<6 where !hide.inReach { app.swipeUp() }
+        for _ in 0..<6 where !hide.isHittable { app.swipeUp() }
         hide.tap()
         XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
         XCTAssertTrue(any["hp.energyPage.devices"].firstMatch.exists, "a hidden card left edit mode")
         settle()
         try save(app, "energy-page-edit-hidden-de-light")
-        for _ in 0..<8 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !heroBar.exists }, "Fertig left the bars")
         XCTAssertTrue(waitFor { !any["hp.energyPage.devices"].firstMatch.exists }, "the hidden card is still shown")
@@ -1673,7 +1673,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(locks.label.contains("Alle verriegelt"), "the demo's lock is not locked: \(locks.label)")
             XCTAssertFalse(any["hp.securityPage.locks.unlockAll"].firstMatch.exists, "there is an \"Alle entriegeln\" again")
             let unlockOne = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Entriegeln, ")).firstMatch
-            for _ in 0..<6 where !unlockOne.inReach { app.swipeUp() }
+            for _ in 0..<6 where !unlockOne.isHittable { app.swipeUp() }
             unlockOne.tap()
             let confirm = app.alerts.buttons["Entriegeln"]
             XCTAssertTrue(confirm.waitForExistence(timeout: 5), "unlocking a lock does not ask")
@@ -1688,7 +1688,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "locking without a code asks")
             XCTAssertTrue(waitFor { any["hp.securityPage.figure.locks"].firstMatch.label.contains("Alle verriegelt") }, "locking all did not lock")
             let openAll = any["hp.securityPage.garage.openAll"].firstMatch
-            for _ in 0..<6 where !openAll.inReach { app.swipeUp() }
+            for _ in 0..<6 where !openAll.isHittable { app.swipeUp() }
             openAll.tap()
             let open = app.alerts.buttons["Öffnen"]
             XCTAssertTrue(open.waitForExistence(timeout: 5), "opening all does not ask")
@@ -1698,7 +1698,7 @@ final class ScreenshotTests: XCTestCase {
             settle()
             // the alarm: the demo's panel wants a number code → the pad, "1234", confirm → armed away
             let away = any["hp.securityPage.alarm.arm_away"].firstMatch
-            for _ in 0..<6 where !away.inReach { app.swipeUp() }
+            for _ in 0..<6 where !away.isHittable { app.swipeUp() }
             away.tap()
             XCTAssertTrue(any["hp.alarmPad"].firstMatch.waitForExistence(timeout: 5), "no code pad")
             for d in ["1", "2", "3", "4"] { any["hp.alarmPad.key.\(d)"].firstMatch.tap() }
@@ -1733,7 +1733,7 @@ final class ScreenshotTests: XCTestCase {
             let today = any["hp.scenesPage.figure.today"].firstMatch
             let before = Int(today.label.filter(\.isNumber)) ?? -1
             let relax = app.buttons["hp.scenesPage.tile.scene.living_room_relax"].firstMatch
-            for _ in 0..<6 where !relax.inReach { app.swipeUp() }
+            for _ in 0..<6 where !relax.isHittable { app.swipeUp() }
             XCTAssertEqual(relax.value as? String, "2 Geräte")
             relax.tap()
             try save(app, "scenes-ring-de-\(scheme)")
@@ -1741,11 +1741,11 @@ final class ScreenshotTests: XCTestCase {
             settle()
             try save(app, "scenes-active-de-\(scheme)")
             let activity = any["hp.scenesPage.activity.scene.living_room_relax"].firstMatch
-            for _ in 0..<6 where !activity.inReach { app.swipeUp() }
+            for _ in 0..<6 where !activity.isHittable { app.swipeUp() }
             XCTAssertTrue(activity.label.contains("Gerade eben"), "the scene did not move into the list: \(activity.label)")
             settle()
             try save(app, "scenes-activity-de-\(scheme)")
-            for _ in 0..<6 where !last.inReach { app.swipeDown() }
+            for _ in 0..<6 where !last.isHittable { app.swipeDown() }
             XCTAssertTrue(waitFor { last.label.contains("Entspannen") && last.label.contains("Wohnzimmer") }, "the tafel does not follow: \(last.label)")
             XCTAssertEqual(Int(today.label.filter(\.isNumber)) ?? -1, before + 1, "used today does not count up")
             if scheme == "dark" { app.terminate(); break }
@@ -1870,7 +1870,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(before(heroBar, batteryBar), "the demo's order changed")
         // in edit mode a card is moved, not used: its head's "Details" is off, a tap on it opens nothing
         let batteryHead = any["hp.energyPage.battery.head"].firstMatch
-        XCTAssertTrue(batteryHead.inReach, "the battery's head is not on screen")
+        XCTAssertTrue(batteryHead.isHittable, "the battery's head is not on screen")
         XCTAssertFalse(batteryHead.buttons.firstMatch.exists, "the head still has a button while editing")
         batteryHead.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertFalse(any["hp.battery.window"].firstMatch.waitForExistence(timeout: 2), "a tap on the head opened the window while editing")
@@ -1885,7 +1885,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { batteryBar.exists && heroBar.exists && before(batteryBar, heroBar) }, "the battery did not land before the tafel")
         settle()
         try save(app, "energy-page-drag-de-light")
-        for _ in 0..<8 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !heroBar.exists }, "Fertig left the bars")
         let hero = any["hp.energyPage.hero"].firstMatch, battery = any["hp.energyPage.battery"].firstMatch
@@ -2093,7 +2093,7 @@ final class ScreenshotTests: XCTestCase {
                     still = now == place ? still + 1 : 0
                     place = now
                     // four alike readings: three quarters of a second at rest
-                    return still >= 3 && send.isEnabled && send.inReach
+                    return still >= 3 && send.isEnabled && send.isHittable
                 }, "the send button does not come to rest")
                 send.tap()
             }
@@ -2287,7 +2287,7 @@ final class ScreenshotTests: XCTestCase {
             switch scene {
             case "weather":
                 let sun = any["hp.weather.sun"].firstMatch
-                for _ in 0..<6 where !(sun.exists && sun.inReach && sun.frame.maxY < app.frame.height - 60) { app.swipeUp(velocity: .slow) }
+                for _ in 0..<6 where !(sun.exists && sun.isHittable && sun.frame.maxY < app.frame.height - 60) { app.swipeUp(velocity: .slow) }
                 settle()
                 try save(app, "window-weather-sun-de-light")
                 for _ in 0..<3 { app.swipeUp() }
@@ -2339,7 +2339,7 @@ final class ScreenshotTests: XCTestCase {
             settle(4)
             try save(app, "window-alarm-\(state)-de-\(scheme)")
             let off = any["hp.securityPage.alarm.disarm"].firstMatch
-            XCTAssertTrue(off.isEnabled && off.inReach, "\(state): cannot be disarmed")
+            XCTAssertTrue(off.isEnabled && off.isHittable, "\(state): cannot be disarmed")
             XCTAssertEqual(any["hp.securityPage.alarm.arm_away"].firstMatch.isEnabled, state != "arming", state)
             if state == "arming" {
                 off.tap()
@@ -2599,7 +2599,7 @@ final class ScreenshotTests: XCTestCase {
         // the ring moves the chosen time as its fields do
         let end = any["hp.ring.to"].firstMatch
         let ring = any["hp.heating.times.ring"].firstMatch
-        for _ in 0..<4 where !end.inReach { any["hp.heating.times"].firstMatch.swipeDown(velocity: .slow) }
+        for _ in 0..<4 where !end.isHittable { any["hp.heating.times"].firstMatch.swipeDown(velocity: .slow) }
         XCTAssertTrue(end.waitForExistence(timeout: 5), "no knob for the end")
         settle()
         try save(app, "heating-times-two-de-light")
@@ -2832,7 +2832,7 @@ final class ScreenshotTests: XCTestCase {
         let rootBar = app.navigationBars["Geräte"].firstMatch
         let rootTop = rootBar.waitForExistence(timeout: 5) ? rootBar.frame.minY : nil
         let rest = any["hp.devices.unassigned.open"].firstMatch
-        for _ in 0..<12 where !(rest.exists && rest.inReach && rest.frame.maxY < app.frame.height - 100) { app.swipeUp() }
+        for _ in 0..<12 where !(rest.exists && rest.isHittable && rest.frame.maxY < app.frame.height - 100) { app.swipeUp() }
         rest.tap()
         XCTAssertTrue(any["hp.devices.unassigned"].firstMatch.waitForExistence(timeout: 5), "no page of the devices without a room")
         XCTAssertTrue(device("dev_alarm").waitForExistence(timeout: 5))
@@ -2898,7 +2898,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(range.waitForExistence(timeout: 10), "no detail out of the window")
         settle()
         try save(app, "device-window-detail-de-light")
-        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.inReach }?.tap()
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
         XCTAssertTrue(waitFor { !range.exists }, "the detail does not close")
         XCTAssertTrue(row("sensor.demo_filter_rssi").exists, "the window closed with the detail")
 
@@ -2978,13 +2978,13 @@ final class ScreenshotTests: XCTestCase {
             if name == "xxxl", UIDevice.current.userInterfaceIdiom == .phone {
                 // several rows high it must not stay over the list; pulling the page down brings it back
                 let field = app.searchFields.firstMatch
-                XCTAssertFalse(field.exists && field.inReach, "the large search field stays over the list")
-                for _ in 0..<4 where !(field.exists && field.inReach) { app.swipeDown() }
-                XCTAssertTrue(field.exists && field.inReach, "the search field does not come back")
+                XCTAssertFalse(field.exists && field.isHittable, "the large search field stays over the list")
+                for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
+                XCTAssertTrue(field.exists && field.isHittable, "the search field does not come back")
                 settle()
                 try save(app, "devices-pulled-de-\(name)")
             }
-            for _ in 0..<40 where !(device("dev_air_filter").exists && device("dev_air_filter").inReach) { app.swipeUp(velocity: .slow) }
+            for _ in 0..<40 where !(device("dev_air_filter").exists && device("dev_air_filter").isHittable) { app.swipeUp(velocity: .slow) }
             device("dev_air_filter").tap()
             XCTAssertTrue(head.waitForExistence(timeout: 5))
             settle()
@@ -3040,7 +3040,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "system-integration-de-light")
         back()
-        XCTAssertTrue(waitFor { gone.inReach }, "no way back from the integration")
+        XCTAssertTrue(waitFor { gone.isHittable }, "no way back from the integration")
         gone.tap()
         XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the device does not open")
 
@@ -3074,7 +3074,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(device, app)
         device.tap()
         XCTAssertTrue(any["hp.device.head"].firstMatch.waitForExistence(timeout: 5), "the battery's device does not open")
-        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.inReach }?.tap()
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
         XCTAssertTrue(waitFor { !any["hp.device.head"].firstMatch.exists && window.exists }, "closing the device does not lead back to the battery")
         any["hp.system.battery.head"].firstMatch.buttons.firstMatch.tap()
         XCTAssertTrue(waitFor { !window.exists }, "the battery's window does not close")
@@ -3221,13 +3221,13 @@ final class ScreenshotTests: XCTestCase {
         func switches() -> [XCUIElement] {
             app.switches.matching(identifier: "hp.automations.switch.automation.security_motion").allElementsBoundByIndex
         }
-        let shown = switches().last { $0.inReach }
+        let shown = switches().last { $0.isHittable }
         XCTAssertEqual(shown?.value as? String, "1")
         shown.map(toggle)
-        XCTAssertTrue(waitFor { switches().last { $0.inReach }?.value as? String == "0" }, "the window's switch does not switch")
-        switches().last { $0.inReach }.map(toggle)
-        XCTAssertTrue(waitFor { switches().last { $0.inReach }?.value as? String == "1" }, "the window's switch does not switch back")
-        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.inReach }?.tap()
+        XCTAssertTrue(waitFor { switches().last { $0.isHittable }?.value as? String == "0" }, "the window's switch does not switch")
+        switches().last { $0.isHittable }.map(toggle)
+        XCTAssertTrue(waitFor { switches().last { $0.isHittable }?.value as? String == "1" }, "the window's switch does not switch back")
+        app.buttons.matching(NSPredicate(format: "label == 'Schließen'")).allElementsBoundByIndex.last { $0.isHittable }?.tap()
         XCTAssertTrue(waitFor { !head.exists }, "the window does not close")
 
         for (scheme, more, name) in [("dark", [], "dark"),
@@ -3237,7 +3237,7 @@ final class ScreenshotTests: XCTestCase {
             try save(app, "automations-de-\(name)")
             // the card keeps the page's margin (16, iPad 20): a line that may not wrap pushes it to the screen's edge (0)
             XCTAssertGreaterThan(any["hp.automations.tafel"].firstMatch.frame.minX, 15, "the page runs to the screen's edge")
-            for _ in 0..<14 where !(row("security_motion").exists && row("security_motion").inReach) { app.swipeUp(velocity: .slow) }
+            for _ in 0..<14 where !(row("security_motion").exists && row("security_motion").isHittable) { app.swipeUp(velocity: .slow) }
             settle()
             try save(app, "automations-groups-de-\(name)")
             row("security_motion").tap()
@@ -3262,7 +3262,7 @@ final class ScreenshotTests: XCTestCase {
     /// Back up the page until `element` can be tapped below the title.
     @MainActor
     private func scrollUp(to element: XCUIElement, _ app: XCUIApplication) {
-        for _ in 0..<12 where !(element.inReach && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
+        for _ in 0..<12 where !(element.isHittable && element.frame.minY > 100) { app.swipeDown(velocity: .slow) }
     }
 
     /// A room by its name, from the bar.
@@ -3311,7 +3311,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.system.batteries"].firstMatch.exists, "a hidden card left edit mode")
         settle()
         try save(app, "system-edit-hidden-de-light")
-        for _ in 0..<8 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<8 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !tafel.exists }, "Fertig left the bars")
         XCTAssertTrue(waitFor { !any["hp.system.batteries"].firstMatch.exists }, "the hidden card is still shown")
@@ -3347,7 +3347,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(app.buttons["Öffnen: Garagentor"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
         // before the energy and the climate
         for _ in 0..<2 {
-            for _ in 0..<4 where !(back.exists && back.inReach && back.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+            for _ in 0..<4 where !(back.exists && back.isHittable && back.frame.minY > 120) { app.swipeDown(velocity: .slow) }
             back.tap()
             settle()
         }
@@ -3361,7 +3361,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "overview-edit-hidden-de-light")
         XCTAssertFalse(any["hp.home.edit.rooms"].firstMatch.exists, "the rooms are back on the overview")
-        for _ in 0..<16 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<16 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.home.edit.security"].firstMatch.exists }, "Fertig left the bars")
         for _ in 0..<10 { app.swipeDown() }
@@ -3464,7 +3464,7 @@ final class ScreenshotTests: XCTestCase {
         climate.tap()
         XCTAssertTrue(waitFor { climate.isSelected }, "the thermostat is not chosen")
         app.buttons["Schließen"].firstMatch.tap()
-        XCTAssertTrue(waitFor { source.exists && source.inReach && !source.label.contains("Automatisch") }, "the row still says automatic")
+        XCTAssertTrue(waitFor { source.exists && source.isHittable && !source.label.contains("Automatisch") }, "the row still says automatic")
 
         // a light to the front of its section, held and dragged
         let lights = ["ceiling", "floor_lamp", "shelf"].map { any["hp.room.eye.light.living_room_\($0)"].firstMatch }
@@ -3490,10 +3490,10 @@ final class ScreenshotTests: XCTestCase {
 
         // the lights before the scenes
         let up = any["hp.room.edit.light.back"].firstMatch
-        for _ in 0..<4 where !(up.exists && up.inReach && up.frame.minY > 120) { app.swipeDown(velocity: .slow) }
+        for _ in 0..<4 where !(up.exists && up.isHittable && up.frame.minY > 120) { app.swipeDown(velocity: .slow) }
         up.tap()
         XCTAssertTrue(waitFor { any["hp.room.edit.light"].firstMatch.exists && !up.isEnabled }, "the lights are not first")
-        for _ in 0..<6 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<6 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.room.edit.light"].firstMatch.exists }, "Fertig left the bars")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'hp.room.eye.'")).firstMatch.exists, "Fertig left the eyes")
@@ -3512,7 +3512,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let edit = try startEditing(app, scope: "hp.home", first: "hints", picture: "chips-edit-de-light")
         let people = any["hp.chip.people.eye"].firstMatch, media = any["hp.chip.media.eye"].firstMatch, lights = any["hp.chip.lights.eye"].firstMatch
-        XCTAssertTrue(media.waitForExistence(timeout: 5) && media.inReach, "the last chip is out of sight")
+        XCTAssertTrue(media.waitForExistence(timeout: 5) && media.isHittable, "the last chip is out of sight")
         media.tap()
         XCTAssertTrue(waitFor { media.isSelected }, "the eye is not pressed")
         // by its words, left of the eye
@@ -3638,10 +3638,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
         settle()
         try save(app, "security-edit-hidden-de-light")
-        for _ in 0..<10 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.securityPage.edit.security_hero"].firstMatch.exists }, "Fertig left the bars")
-        for _ in 0..<8 where !openAll.inReach { app.swipeUp() }
+        for _ in 0..<8 where !openAll.isHittable { app.swipeUp() }
         XCTAssertTrue(openAll.isEnabled, "the cards stay off after Fertig")
         XCTAssertFalse(any["hp.securityPage.motion"].firstMatch.exists, "the hidden card is still shown")
         app.terminate()
@@ -3715,14 +3715,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scenesPage.section.bedroom"].firstMatch.exists, "a hidden room left edit mode")
         settle()
         try save(app, "scenes-edit-hidden-de-light")
-        for _ in 0..<10 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         // the room next to it is on the screen, so a bedroom would be as well
         XCTAssertTrue(waitFor { !any["hp.scenesPage.edit.room_living_room"].firstMatch.exists }, "Fertig left the bars")
         XCTAssertTrue(any["hp.scenesPage.section.living_room"].firstMatch.waitForExistence(timeout: 5), "the living room is gone")
         XCTAssertTrue(waitFor { !any["hp.scenesPage.section.bedroom"].firstMatch.exists }, "the hidden room is still shown")
         // on the iPhone the page is still scrolled down: the study lies above the screen
-        for _ in 0..<6 where !(focus.exists && focus.inReach) { app.swipeDown(velocity: .slow) }
+        for _ in 0..<6 where !(focus.exists && focus.isHittable) { app.swipeDown(velocity: .slow) }
         XCTAssertTrue(focus.exists, "the study is gone after Fertig")
         XCTAssertTrue(waitFor { focus.isEnabled }, "the scenes stay off after Fertig")
         settle()
@@ -3768,7 +3768,7 @@ final class ScreenshotTests: XCTestCase {
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertFalse(any["hp.automation.head"].firstMatch.waitForExistence(timeout: 2), "a tap opened a window while editing")
         XCTAssertEqual(toggle.value as? String, on, "a tap switched while editing")
-        if !back.inReach { scrollUp(to: back, app) }
+        if !back.isHittable { scrollUp(to: back, app) }
         back.tap()
         XCTAssertTrue(waitFor {
             guard bar.exists, before.exists else { return false }
@@ -3777,13 +3777,13 @@ final class ScreenshotTests: XCTestCase {
         }, "Komfort did not move before Abwesenheit")
         // hidden: still there while editing, faded, the eye pressed
         let hide = any["hp.automations.edit.cat_komfort.hide"].firstMatch
-        if !hide.inReach { scrollUp(to: hide, app) }
+        if !hide.isHittable { scrollUp(to: hide, app) }
         hide.tap()
         XCTAssertTrue(waitFor { hide.isSelected }, "the eye is not pressed")
         XCTAssertTrue(row.exists, "a hidden card left edit mode")
         settle()
         try save(app, "automations-edit-hidden-de-light")
-        for _ in 0..<10 where !edit.inReach { app.swipeDown() }
+        for _ in 0..<10 where !edit.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.automations.edit.hero"].firstMatch.exists }, "Fertig left the bars")
         XCTAssertTrue(waitFor { !any["hp.automations.section.cat_komfort"].firstMatch.exists }, "the hidden card is still shown")
@@ -3795,7 +3795,7 @@ final class ScreenshotTests: XCTestCase {
         // a search shows its hits, also hidden cards', and is not edited
         tapEdit(app, edit)
         XCTAssertTrue(any["hp.automations.edit.hero"].firstMatch.waitForExistence(timeout: 5), "edit mode does not start again")
-        for _ in 0..<4 where !app.searchFields.firstMatch.inReach { app.swipeDown() }
+        for _ in 0..<4 where !app.searchFields.firstMatch.isHittable { app.swipeDown() }
         app.searchFields.firstMatch.tap()
         app.typeText("comfort_temp")
         XCTAssertTrue(waitFor { any["hp.automations.results"].firstMatch.exists && row.exists }, "the search finds nothing")
@@ -3892,7 +3892,7 @@ final class ScreenshotTests: XCTestCase {
         for (turn, to) in [("landscape", UIDeviceOrientation.landscapeLeft), ("portrait", .portrait)] {
             XCUIDevice.shared.orientation = to
             settle(4)
-            XCTAssertTrue(dates.waitForExistence(timeout: 5) && dates.inReach, "the bin window went away in \(turn)")
+            XCTAssertTrue(dates.waitForExistence(timeout: 5) && dates.isHittable, "the bin window went away in \(turn)")
             try save(app, "turned-bin-\(turn)-de-light")
         }
         app.terminate()
@@ -3971,10 +3971,10 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     private func reveal(_ element: XCUIElement, _ app: XCUIApplication, swipes: Int = 12) {
         for _ in 0..<swipes {
-            if element.exists, element.inReach, element.frame.maxY < app.frame.height - 120 { return }
+            if element.exists, element.isHittable, element.frame.maxY < app.frame.height - 120 { return }
             app.swipeUp(velocity: .slow)
         }
-        XCTAssertTrue(element.exists && element.inReach, "\(element) cannot be reached")
+        XCTAssertTrue(element.exists && element.isHittable, "\(element) cannot be reached")
     }
 
     /// Pulls the page down until `element` stands whole below the title: `reveal` swipes until its lower edge shows, and
@@ -3999,12 +3999,12 @@ final class ScreenshotTests: XCTestCase {
             origin.withOffset(CGVector(dx: 6, dy: app.frame.midY + 100))
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 6, dy: app.frame.midY + 100 - far)), withVelocity: .slow, thenHoldForDuration: 0.3)
         }
-        for _ in 0..<6 where chip.exists && !(chip.inReach && chip.frame.maxX <= card.frame.maxX) {
+        for _ in 0..<6 where chip.exists && !(chip.isHittable && chip.frame.maxX <= card.frame.maxX) {
             let y = chip.frame.midY
             origin.withOffset(CGVector(dx: card.frame.maxX - 40, dy: y))
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: card.frame.minX + 60, dy: y)))
         }
-        XCTAssertTrue(chip.exists && chip.inReach, "\(chip) is not in the strip")
+        XCTAssertTrue(chip.exists && chip.isHittable, "\(chip) is not in the strip")
     }
 
     /// Pulling the overview and the rooms down loads anew and leaves the page as it was (German, light). On iPhone and
@@ -4041,7 +4041,7 @@ final class ScreenshotTests: XCTestCase {
         app.typeKey("2", modifierFlags: .command)
         XCTAssertTrue(any["hp.scene.rooms"].waitForExistence(timeout: 10), "⌘2 does not open the rooms")
         app.typeKey("1", modifierFlags: .command)
-        XCTAssertTrue(waitFor { any["hp.scene.shell"].inReach }, "⌘1 does not open the overview")
+        XCTAssertTrue(waitFor { any["hp.scene.shell"].isHittable }, "⌘1 does not open the overview")
         app.typeKey(",", modifierFlags: .command)
         XCTAssertTrue(any["hp.scene.settings"].waitForExistence(timeout: 10), "⌘, does not open the settings")
         app.typeKey("r", modifierFlags: .command)
@@ -4122,7 +4122,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(waitFor { !any["hp.music.places"].firstMatch.exists }, "the window stays open")
             settle()
             for (name, id) in [("speakers", "hp.musicPage.players"), ("library", "hp.musicPage.shelf.album")] {
-                for _ in 0..<8 where !any[id].firstMatch.inReach { app.swipeUp(velocity: .slow) }
+                for _ in 0..<8 where !any[id].firstMatch.isHittable { app.swipeUp(velocity: .slow) }
                 settle()
                 try save(app, "music-\(name)-de-\(scheme)")
             }
@@ -4142,7 +4142,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { play.label == "Pause" }, "it does not go on")
 
         let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
-        for _ in 0..<8 where !queue.inReach { app.swipeUp(velocity: .slow) }
+        for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
         queue.tap()
         XCTAssertTrue(any["hp.music.queue"].firstMatch.waitForExistence(timeout: 5), "the queue does not open")
         settle()
@@ -4151,7 +4151,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitFor { !any["hp.music.queue"].firstMatch.exists }, "the queue stays open")
 
         let all = app.buttons["hp.musicPage.all.album"].firstMatch
-        for _ in 0..<10 where !all.inReach { app.swipeUp(velocity: .slow) }
+        for _ in 0..<10 where !all.isHittable { app.swipeUp(velocity: .slow) }
         if all.exists {
             all.tap()
             XCTAssertTrue(app.buttons["Favoriten"].firstMatch.waitForExistence(timeout: 5), "all albums do not open")
@@ -4173,7 +4173,7 @@ final class ScreenshotTests: XCTestCase {
         let own = app.textFields["hp.musicPage.search"].firstMatch
         let field = UIDevice.current.userInterfaceIdiom == .pad ? app.searchFields.firstMatch : own
         XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
-        for _ in 0..<10 where !field.inReach { app.swipeUp(velocity: .slow) }
+        for _ in 0..<10 where !field.isHittable { app.swipeUp(velocity: .slow) }
         field.tap()
         field.typeText("a")
         XCTAssertTrue(waitFor { !any["hp.musicPage.head"].firstMatch.exists }, "the search does not take the page")
@@ -4186,7 +4186,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(any["hp.scene.shell"].firstMatch.waitForExistence(timeout: 20), "no overview")
         let chip = app.buttons["hp.chip.media"].firstMatch
-        for _ in 0..<6 where !chip.inReach { app.scrollViews.scrollViews.firstMatch.swipeLeft(velocity: .slow) }
+        for _ in 0..<6 where !chip.isHittable { app.scrollViews.scrollViews.firstMatch.swipeLeft(velocity: .slow) }
         chip.tap()
         XCTAssertTrue(app.buttons["hp.media.openPage"].firstMatch.waitForExistence(timeout: 5), "the window \"Medien\" does not open")
         settle()
@@ -4202,7 +4202,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(place.waitForExistence(timeout: 20), "no head")
         func choose(_ id: String) {
             let row = app.buttons["hp.music.player.media_player.\(id)"].firstMatch
-            for _ in 0..<8 where !row.inReach { app.swipeUp(velocity: .slow) }
+            for _ in 0..<8 where !row.isHittable { app.swipeUp(velocity: .slow) }
             row.tap()
             scrollUp(to: place, app)
         }
@@ -4244,7 +4244,7 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             let queue = app.buttons["hp.musicPage.queue.all"].firstMatch
             XCTAssertTrue(any["hp.musicPage.head"].firstMatch.waitForExistence(timeout: 20), "no head")
-            for _ in 0..<8 where !queue.inReach { app.swipeUp(velocity: .slow) }
+            for _ in 0..<8 where !queue.isHittable { app.swipeUp(velocity: .slow) }
             queue.tap()
             XCTAssertTrue(row(3).waitForExistence(timeout: 5), "the queue shows no titles")
             settle()
@@ -4308,7 +4308,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(any["hp.musicPage.edit.library.hide"].firstMatch, app, swipes: 12)
         settle()
         try save(app, "music-edit-library-de-light")
-        for _ in 0..<12 where !edit.inReach || !play.inReach { app.swipeDown() }
+        for _ in 0..<12 where !edit.isHittable || !play.isHittable { app.swipeDown() }
         edit.tap()
         XCTAssertTrue(waitFor { !any["hp.musicPage.edit.now_playing"].firstMatch.exists }, "Fertig left the bars")
         XCTAssertTrue(waitFor { !any["hp.musicPage.zones"].firstMatch.exists }, "the hidden card is still shown")
@@ -4336,7 +4336,7 @@ final class ScreenshotTests: XCTestCase {
             settle()
             try save(app, "nvr-de-\(scheme)")
             let storage = any["hp.nvr.storage"].firstMatch
-            for _ in 0..<8 where !storage.inReach { app.swipeUp() }
+            for _ in 0..<8 where !storage.isHittable { app.swipeUp() }
             XCTAssertTrue(any["hp.nvr.histogram"].firstMatch.exists, "no events per hour")
             app.swipeUp()
             settle()
@@ -4349,7 +4349,7 @@ final class ScreenshotTests: XCTestCase {
         start("busy", nil)
         let tile = any["hp.nvr.camera.1"].firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 20), "no camera tile")
-        for _ in 0..<4 where !tile.inReach { app.swipeUp() }
+        for _ in 0..<4 where !tile.isHittable { app.swipeUp() }
         tile.tap()
         let status = any["hp.nvr.cam.status"].firstMatch
         XCTAssertTrue(status.waitForExistence(timeout: 10), "the camera page did not open")
@@ -4476,7 +4476,7 @@ final class ScreenshotTests: XCTestCase {
         start("busy", "dark")
         let first = any["hp.nvr.event"].firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 20), "no events on the overview")
-        for _ in 0..<8 where !first.inReach { app.swipeUp() }
+        for _ in 0..<8 where !first.isHittable { app.swipeUp() }
         first.tap()
         XCTAssertTrue(waitFor(timeout: 30) { status.staticTexts["Wiedergabe"].exists }, "the event of the overview does not play")
         app.terminate()
@@ -4689,7 +4689,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         let connections = app.buttons["hp.settings.row.connections"].firstMatch
         XCTAssertTrue(connections.waitForExistence(timeout: 20), "no way to the connections")
-        for _ in 0..<4 where !connections.inReach { app.swipeUp() }
+        for _ in 0..<4 where !connections.isHittable { app.swipeUp() }
         settle()
         connections.tap()
         let part = app.buttons["hp.connections.push"].firstMatch
@@ -4783,9 +4783,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.notifications"].firstMatch.waitForExistence(timeout: 10), "the notifications did not open")
         let message = any.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "hp.message", "Licht im Flur")).firstMatch
         XCTAssertTrue(message.waitForExistence(timeout: 10), "the message is not in the list")
-        settle() // while the list still rolls, `inReach` would only wait
-        XCTAssertTrue(waitFor { message.inReach }, "the message is not in sight")
-        XCTAssertTrue(any["hp.scene.notifications"].firstMatch.buttons.firstMatch.inReach, "the window's × is not in sight")
+        settle() // while the list still rolls, asking for `isHittable` fails instead of answering no
+        XCTAssertTrue(waitFor { message.isHittable }, "the message is not in sight")
+        XCTAssertTrue(any["hp.scene.notifications"].firstMatch.buttons.firstMatch.isHittable, "the window's × is not in sight")
         try save(app, "notification-message-opened-de-light")
         app.terminate()
     }
@@ -4854,7 +4854,7 @@ final class ScreenshotTests: XCTestCase {
             app.launch()
             let row = app.buttons["hp.settings.row.connections"].firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 20), "no way to the connections")
-            for _ in 0..<4 where !row.inReach { app.swipeUp() }
+            for _ in 0..<4 where !row.isHittable { app.swipeUp() }
             settle()
         }
         func open() {
@@ -4963,7 +4963,7 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "manage-rooms-de-dark")
         switchScheme(to: "light")
         func above(_ a: String, _ b: String) -> Bool { isBefore(placeOf(eye(a)), placeOf(eye(b))) }
-        let ids = ["living_room", "kitchen", "bedroom", "office", "bathroom", "hallway"].filter { eye($0).exists && eye($0).inReach }.sorted(by: above)
+        let ids = ["living_room", "kitchen", "bedroom", "office", "bathroom", "hallway"].filter { eye($0).exists && eye($0).isHittable }.sorted(by: above)
         XCTAssertGreaterThan(ids.count, 2, "too few rooms to drag")
         eye(ids[2]).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: -140, dy: 0))
             .press(forDuration: 1, thenDragTo: eye(ids[0]).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).withOffset(CGVector(dx: -140, dy: 0)),
@@ -5025,7 +5025,7 @@ final class ScreenshotTests: XCTestCase {
         let done = app.buttons["hp.manage.edit.save"].firstMatch
         done.tap()
         XCTAssertTrue(waitFor { !name.exists }, "the window did not close")
-        for _ in 0..<8 where !(own.exists && own.inReach && !own.isSelected) { app.swipeDown(velocity: .slow) } // back among the shown
+        for _ in 0..<8 where !(own.exists && own.isHittable && !own.isSelected) { app.swipeDown(velocity: .slow) } // back among the shown
         XCTAssertTrue(waitFor { own.exists && !own.isSelected }, "the device is still hidden")
         XCTAssertTrue(app.staticTexts["Leselampe"].firstMatch.exists || any.matching(NSPredicate(format: "label CONTAINS 'Leselampe'")).firstMatch.exists, "the new name does not show")
         settle()
@@ -5134,7 +5134,7 @@ final class ScreenshotTests: XCTestCase {
         flip(id)
         XCTAssertTrue(waitFor(timeout: 20) { isOn(id) && status.exists && status.label.hasPrefix("In Home Assistant eingerichtet") }, "the speaker was not set up")
         let bell = "hp.settings.doorbell.enabled"
-        for _ in 0..<12 where !app.switches[bell].firstMatch.inReach { app.swipeDown(velocity: .slow) }
+        for _ in 0..<12 where !app.switches[bell].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
         settle()
         flip(bell)
         XCTAssertTrue(waitFor(timeout: 20) { !isOn(bell) && off.exists && status.label.hasPrefix("Hier klingelt es: Lautsprecher\nHome Assistant") },
@@ -5179,7 +5179,7 @@ final class ScreenshotTests: XCTestCase {
         } else {
             settingsBack(app)
         }
-        XCTAssertTrue(waitFor { !any["hp.settings.page.\(page)"].firstMatch.exists && row.inReach }, "the page \"\(page)\" stayed")
+        XCTAssertTrue(waitFor { !any["hp.settings.page.\(page)"].firstMatch.exists && row.isHittable }, "the page \"\(page)\" stayed")
         row.tap()
         XCTAssertTrue(any["hp.settings.page.\(page)"].firstMatch.waitForExistence(timeout: 10))
     }
@@ -5362,7 +5362,7 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "twofactor-key-de-light")
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(waitFor { field.inReach }, "no way back from the key")
+        XCTAssertTrue(waitFor { field.isHittable }, "no way back from the key")
         field.tap()
         // on the digit keys: `typeText` lets the keyboard go for a moment, which the picture then shows (31.12.2026)
         if app.keyboards.keys["4"].firstMatch.waitForExistence(timeout: 5) {
