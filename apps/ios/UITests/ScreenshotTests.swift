@@ -213,6 +213,7 @@ final class ScreenshotTests: XCTestCase {
         try save(app, "signin-ways-de-light")
         app.buttons["hp.signin.addressopen"].firstMatch.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "no page for the address")
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 5) // it comes once the page stands
         settle()
         next.tap()
         XCTAssertTrue(problem.waitForExistence(timeout: 5), "the missing address is not reported")
@@ -524,10 +525,12 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     private func checkGuide(_ app: XCUIApplication, _ page: String, _ main: XCUIElement, line: UInt = #line) {
         let title = app.descendants(matching: .any)[page].firstMatch
-        XCTAssertTrue(main.exists && main.isHittable, "\(page): the main button is out of reach", line: line)
+        XCTAssertTrue(waitFor(timeout: 3) { main.exists && main.isHittable }, "\(page): the main button is out of reach", line: line)
         XCTAssertLessThan(title.frame.maxY, main.frame.minY, "\(page): the main button stands on the title", line: line)
         let keys = app.keyboards.firstMatch
         guard !keys.exists else {
+            // the iPad's small window with digits (`NumberPadInPlace`) lies on the page
+            XCTAssertGreaterThan(keys.frame.width, app.frame.width * 0.9, "\(page): the keyboard floats over the page", line: line)
             // the keyboard has a window of its own: a button behind it still counts as hittable
             return XCTAssertLessThanOrEqual(main.frame.maxY, keys.frame.minY, "\(page): the keyboard covers the main button", line: line)
         }
@@ -5459,6 +5462,8 @@ final class ScreenshotTests: XCTestCase {
         copy.tap()
         app.buttons["hp.twofactor.keynext"].firstMatch.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "no way from the key to the code")
+        // the keyboard comes only once the page stands: at rest before that is not at rest (none with a hardware keyboard)
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
         settle()
 
         checkGuide(app, "hp.twofactor.put", paste)

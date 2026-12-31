@@ -445,6 +445,7 @@ private struct CodeField: View {
                 .contentShape(Rectangle())
                 .accessibilityLabel(label)
                 .accessibilityIdentifier("hp.twofactor.code")
+                .background(NumberPadInPlace().accessibilityHidden(true))
         }
         .contentShape(Rectangle())
         .onTapGesture { typing.wrappedValue = true }
@@ -457,4 +458,52 @@ private struct CodeField: View {
     }
 
     private var box: RoundedRectangle { RoundedRectangle(cornerRadius: 14, style: .continuous) }
+}
+
+/// Keeps the digits in the keyboard's place. Since iPadOS 26 the iPad may show them in a small window over the field first: it
+/// lay on the title, and "Einsetzen" took no tap before it was gone (31.12.2026). SwiftUI has no word for it (iOS 27.2), so this finds
+/// the text field behind `TextField`; without one everything stays as the system does it.
+private struct NumberPadInPlace: UIViewRepresentable {
+    func makeUIView(context: Context) -> Finder { Finder() }
+    func updateUIView(_ view: Finder, context: Context) { view.setNeedsLayout() }
+
+    final class Finder: UIView {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        @available(*, unavailable) required init?(coder: NSCoder) { fatalError("not from a nib") }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            // the field may join the page after this view
+            Task { [weak self] in self?.apply() }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            apply()
+        }
+
+        private func apply() {
+            guard window != nil else { return }
+            var above = superview
+            while let view = above {
+                if let field = Self.field(in: view) {
+                    field.allowsNumberPadPopover = false
+                    return
+                }
+                above = view.superview
+            }
+        }
+
+        private static func field(in view: UIView) -> UITextField? {
+            if let field = view as? UITextField { return field }
+            for part in view.subviews {
+                if let field = field(in: part) { return field }
+            }
+            return nil
+        }
+    }
 }
