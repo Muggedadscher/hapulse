@@ -27,8 +27,13 @@ struct HomeIconSync: ViewModifier {
 
     func body(content: Content) -> some View {
         content.task(id: wish) {
-            guard wish.known, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
-            await HomeIcon.show(wish.icon)
+            guard wish.known else { return }
+            // the first pause lets the choice rest; the others are for a moment in which iOS cannot change it (the change
+            // before is still being said, the app is not quite in front). A new choice ends the row.
+            for pause in [2, 2, 4, 8] {
+                guard (try? await Task.sleep(for: .seconds(pause))) != nil else { return }
+                if await HomeIcon.show(wish.icon) { return }
+            }
         }
     }
 }
@@ -39,18 +44,26 @@ private enum HomeIcon {
     /// one at a time, also with several windows on the iPad
     private static var changing = false
 
-    /// `name` = an icon set of the asset catalogue, nil = the standard icon. A failure is tried again when the app comes
-    /// to the front the next time.
-    static func show(_ name: String?) async {
+    /// `name` = an icon set of the asset catalogue, nil = the standard icon. False = not now, worth another try;
+    /// after the last one it waits until the app comes to the front the next time. An icon that is already there is never set
+    /// again, so iOS says each change once.
+    static func show(_ name: String?) async -> Bool {
         let app = UIApplication.shared
-        guard !changing, app.supportsAlternateIcons, !AppBrand.homeScreenShows(name, current: app.alternateIconName), app.applicationState == .active else { return }
+        guard app.supportsAlternateIcons else { return true }
+        guard !changing, app.applicationState == .active else {
+            log.info("icon \(name ?? "standard", privacy: .public) has to wait")
+            return false
+        }
+        if AppBrand.homeScreenShows(name, current: app.alternateIconName) { return true }
         changing = true
         defer { changing = false }
         do {
             try await app.setAlternateIconName(name)
             log.info("icon is now \(name ?? "the standard one", privacy: .public)")
+            return true
         } catch {
             log.error("icon \(name ?? "standard", privacy: .public) refused: \(error, privacy: .public)")
+            return false
         }
     }
 }

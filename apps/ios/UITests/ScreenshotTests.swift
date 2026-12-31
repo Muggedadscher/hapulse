@@ -5264,15 +5264,21 @@ final class ScreenshotTests: XCTestCase {
             let here = app.alerts.firstMatch, there = home.alerts.firstMatch
             XCTAssertTrue(waitFor(timeout: 20) { here.exists || there.exists }, "iOS does not say that \(what)")
             (here.exists ? here : there).buttons.firstMatch.tap()
+            // a tap while the message is still leaving can be lost
+            XCTAssertTrue(waitFor { !here.exists && !there.exists }, "the message that \(what) stays")
+            settle()
+        }
+        func choose(_ button: XCUIElement, _ what: String) {
+            reveal(button, app)
+            button.tap()
+            XCTAssertTrue(waitFor(timeout: 5) { button.isSelected }, "\(what) was not taken")
         }
         openSettings("look", app, ["-hp-icon", "follow"])
         let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
         // each tap rests on its own here: a second one right behind it would meet the message of the first
-        reveal(blue, app)
-        blue.tap()
+        choose(blue, "blue")
         confirm("the icon is blue")
-        reveal(pulse, app)
-        pulse.tap()
+        choose(pulse, "the pulse")
         confirm("the icon is the pulse")
         XCTAssertTrue(blue.isSelected && pulse.isSelected, "the choice was not taken")
         settle()
@@ -5285,10 +5291,9 @@ final class ScreenshotTests: XCTestCase {
         let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
         XCTAssertTrue(orange.waitForExistence(timeout: 10))
         settle() // the app is still growing out of its icon; a tap on its way is lost
-        orange.tap()
+        choose(orange, "orange")
         confirm("the icon is orange")
-        reveal(house, app)
-        house.tap()
+        choose(house, "the house")
         confirm("the standard icon is back")
         app.terminate()
     }
