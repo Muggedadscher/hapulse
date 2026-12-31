@@ -143,4 +143,38 @@ import Testing
         #expect(EnergyBattery.now(shown.data.prefs, s.entities.entities, s.registries)?.soc == 71)
         await s.stop()
     }
+
+    /// The overview shows the card in its place before the statistics are in, and none where energy is not set up.
+    @Test func theCardHasItsPlaceFromTheStart() async throws {
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        for configured in [true, false] {
+            var home = try DemoHome.load()
+            let prefs = EnergyPrefs(home.energyPrefs)
+            if !configured { home.energyPrefs = .null }
+            let ha = DemoHA(home: home)
+            await ha.delayStatistics(.milliseconds(200))
+            let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token }, options: o))
+            await s.start()
+            try await eventuallyMain("ready") { s.ready }
+            #expect(s.energyAtStart == (configured ? prefs : nil))
+            let store = EnergyStore()
+            let before = store.shown(.day, start: s.energyAtStart)
+            #expect((before != nil) == configured)
+            if let before {
+                #expect(before.data.blank && !before.stale && before.data.prefs == prefs && before.data.period == .day)
+                #expect(before.data.bars.count >= 23 && !before.data.bars.contains(where: \.hasData))
+            }
+            #expect(store.shown(.day) == nil)
+            // a load that ends after the period was changed: the other period still has its place
+            let load = Task { await store.step(s, .day) }
+            load.cancel()
+            _ = await load.value
+            #expect(store.shown(.week, start: prefs)?.data.blank == (configured ? true : nil))
+            _ = await store.step(s, .day)
+            #expect(store.shown(.day, start: prefs)?.data.blank == (configured ? false : nil))
+            #expect(store.shown(.week, start: prefs)?.stale == (configured ? true : nil))
+            await s.stop()
+        }
+    }
 }

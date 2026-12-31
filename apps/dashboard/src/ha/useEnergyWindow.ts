@@ -97,6 +97,23 @@ async function load(period: GlasEnergyPeriod): Promise<Result> {
   return { state: 'ready', data: { period, window: win, now: now.getTime(), dashboard, prefs, bars, change } };
 }
 
+/** The card before its first statistics are in: the period's real bars without data, made-up figures of the usual length
+    for the places of the texts (EnergyGlas shows them grey). */
+export function blankEnergyWindow(period: GlasEnergyPeriod, prefs: EnergyPreferences): EnergyWindowData {
+  const now = new Date();
+  const win = glasEnergyWindow(period, now);
+  const empty = computeEnergyDashboard(prefs, {}, useEntityStore.getState().entities);
+  return {
+    period,
+    window: win,
+    now: now.getTime(),
+    dashboard: { ...empty, homeConsumption: 8.8, solarProduced: 8.8 },
+    prefs,
+    bars: glasEnergyBars(win, empty.series, now),
+    change: -18,
+  };
+}
+
 export function useEnergyWindow(period: GlasEnergyPeriod): UseEnergyWindowResult {
   const status = useConnectionStore((s) => s.status);
   const owner = useConnectionStore((s) => (s.demo ? 'demo' : s.url));

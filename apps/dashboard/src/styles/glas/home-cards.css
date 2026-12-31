@@ -187,6 +187,18 @@
   opacity: 0.5;
 }
 
+/* before the first statistics are in: the texts' places in grey (as wide and high as the texts), no numbers at the axis */
+:root[data-style='glas'] .g-energy[data-blank] :is(.g-energy__num, .g-energy__compare, .g-energy__pv-value, .g-energy__avg-text) {
+  background: var(--g-fill);
+  color: transparent;
+  clip-path: inset(2px 0 round 6px);
+  user-select: none;
+}
+
+:root[data-style='glas'] .g-energy[data-blank] .g-energy__tick {
+  opacity: 0;
+}
+
 /* figure: "8,4 kWh Verbrauch", below it "−12 % ggü. gestern · ☀ 12,1 kWh PV-Ertrag" */
 :root[data-style='glas'] .g-energy__fig {
   flex: none;

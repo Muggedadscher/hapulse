@@ -16,6 +16,9 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     private var twoFactor: Bool?
     private var twoFactorFlow = 0
     private let energyPrefs: JSONValue
+    /// Statistics take this long (`-hp-energy-wait`, tests).
+    private var statisticsDelay: Duration?
+    func delayStatistics(_ d: Duration) { statisticsDelay = d }
     private var door: DemoDoor?
     private var music: DemoMusic
     static let musicPath = "/api/hassio_ingress/demo/"
@@ -271,6 +274,16 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         guard let m = try? HAClient.decode(text) else { return }
         let id = m["id"] ?? .null
         func ok(_ result: JSONValue = .null) async { await send(["id": id, "type": "result", "success": true, "result": result]) }
+        if let statisticsDelay, m["type"] == "recorder/statistics_during_period", m["waited"] == nil {
+            var again = m.object ?? [:]
+            again["waited"] = true
+            // on its own, the connection goes on meanwhile
+            Task { [again] in
+                try? await Task.sleep(for: statisticsDelay)
+                if let text = try? HAClient.encode(again) { await receive(text) }
+            }
+            return
+        }
         switch m["type"]?.string {
         case "auth":
             if m["access_token"]?.string == Self.token {

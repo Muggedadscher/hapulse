@@ -83,6 +83,15 @@ export const FORK_RELEASES: ForkRelease[] = [
           },
         ],
       },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Die Energiekarte der Übersicht steht beim Öffnen sofort an ihrem Platz. Bisher kam sie später und schob die anderen Karten unter dem Finger weg',
+            en: 'The overview’s energy card has its place as soon as the page opens. It used to come later and moved the other cards away under your finger',
+          },
+        ],
+      },
     ],
   },
   {

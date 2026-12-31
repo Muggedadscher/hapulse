@@ -356,7 +356,7 @@ struct OverviewPage: View {
         // beside other cards the lists show as many rows as end on the line
         let level = columns > 1 && !editing
         let activity = ActivityCard.items(session, l, limit: level ? 8 : 5)
-        let shownEnergy = energy.shown(energyPeriod, now: now)
+        let shownEnergy = energy.shown(energyPeriod, start: session.energyAtStart, now: now)
         // while editing every card, the hidden ones and those without content, too
         let sections = HomeSections.visible(order: c.strings("homeSectionOrder"), hidden: c.strings("hiddenSections"),
                                             mobileHidden: c.strings("mobileHiddenSections"),

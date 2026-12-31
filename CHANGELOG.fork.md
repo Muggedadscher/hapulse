@@ -24,6 +24,11 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 - Die Übersicht kommt ohne Räume aus, sie stehen unter „Räume“. Die Kameras stehen direkt unter den Hinweisen  
   _The overview no longer lists the rooms, they are under “Rooms”. The cameras come right after the notices_
 
+### Behoben / Fixed
+
+- Die Energiekarte der Übersicht steht beim Öffnen sofort an ihrem Platz. Bisher kam sie später und schob die anderen Karten unter dem Finger weg  
+  _The overview’s energy card has its place as soon as the page opens. It used to come later and moved the other cards away under your finger_
+
 ## F154 — 2026-12-30
 
 **Nachrichten nachlesen** · _Read messages again_

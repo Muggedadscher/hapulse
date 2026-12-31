@@ -47,6 +47,8 @@ public final class EnergyStore {
         public var produced: Double
         /// Against the period before, in whole percent.
         public var change: Int?
+        /// The statistics are not in yet: no value here is real, only the period and what the home has.
+        public var blank = false
 
         public var period: EnergyPeriod { window.period }
     }
@@ -63,13 +65,24 @@ public final class EnergyStore {
     public init() {}
 
     /// What to show for `period`: its own result, else the last one on screen (`stale`: another period, or yesterday's).
-    /// nil before the first answer and when energy is not set up.
-    public func shown(_ period: EnergyPeriod, now: Date = .now, calendar: Calendar = .current) -> (data: Loaded, stale: Bool)? {
+    /// Before the first answer the card without its values when the home's settings are known (`start`), so that nothing
+    /// below it moves when they come; nil without them and when energy is not set up.
+    public func shown(_ period: EnergyPeriod, start: EnergyPrefs? = nil, now: Date = .now, calendar: Calendar = .current) -> (data: Loaded, stale: Bool)? {
         if let k = kept[period] {
             guard let own = k.loaded else { return nil }
             return (own, !isCurrent(k, period, now, calendar))
         }
-        return last.map { ($0, true) }
+        if let last { return (last, true) }
+        // not when the answer for another period was "not set up"
+        guard let start, !kept.values.contains(where: { $0.loaded == nil }) else { return nil }
+        return (Self.blank(period, start, now, calendar), false)
+    }
+
+    /// The figures are as wide as real ones, so the lines break where they will.
+    private static func blank(_ period: EnergyPeriod, _ prefs: EnergyPrefs, _ now: Date, _ calendar: Calendar) -> Loaded {
+        let window = Energy.window(period, now: now, calendar: calendar)
+        return Loaded(window: window, prefs: prefs, bars: Energy.bars(window, prefs, EnergyStatistics(.null), now: now), home: 8.8, produced: 8.8,
+                      change: -18, blank: true)
     }
 
     /// Keeps `period` fresh until the task is cancelled.

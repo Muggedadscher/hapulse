@@ -6,7 +6,8 @@ import HAPulseUI
 /// used with the change against the period before and the panels' yield, the bars (grid at the bottom, the home battery
 /// in the middle, the solar the home used itself on top) with the axis on the right and the dashed average, hours still
 /// to come as stubs; below it the battery right now. A tap on a bar shows its value above the chart, a second tap hides
-/// it. Data from `EnergyStore`; while another period loads, the last one stays dimmed. Not set up in Home Assistant: no
+/// it. Data from `EnergyStore`; until the first is in, the card stands there without its values, as high as with them; while
+/// another period loads, the last one stays dimmed. Not set up in Home Assistant: no
 /// card (the web shows its setup prompt). "Details" leads to the energy page.
 struct EnergyCard: View {
     /// How much higher the bars may be, where the card ends on a line with others.
@@ -37,7 +38,8 @@ struct EnergyCard: View {
                             .padding(.top, 12)
                         EnergyChart(data: data, words: words)
                             .padding(.top, 22)
-                            .id(data.period) // a new period draws its bars anew, no bar wanders into another
+                            // a new period and the first values draw their bars anew, no bar wanders into another
+                            .id("\(data.period.rawValue)\(data.blank)")
                         legend(words, l)
                             .padding(.top, 12)
                     }
@@ -60,13 +62,13 @@ struct EnergyCard: View {
     private func figure(_ words: EnergyText, _ l: Localizer) -> some View {
         let compare = words.compare(data.change, data.period)
         return VStack(alignment: .leading, spacing: 2) {
-            FigureLine(words.figure(data.home)) {
+            FigureLine(words.figure(data.home), blank: data.blank) {
                 (Text(verbatim: "kWh ").fontWeight(.semibold) + Text(l.t("glas.energy.consumption"))).hpText(.headline, weight: .regular)
             }
             if compare != nil || data.prefs.hasSolar {
                 HPFlow(spacing: 12) {
                     if let compare {
-                        Text(verbatim: compare).hpText(.subhead).foregroundStyle(.glas(.label2))
+                        Text(verbatim: compare).hpText(.subhead).foregroundStyle(.glas(.label2)).valueToCome(data.blank)
                     }
                     if data.prefs.hasSolar {
                         HStack(spacing: 6) {
@@ -75,6 +77,7 @@ struct EnergyCard: View {
                              + Text(l.t("home.energy.solarProduced")).foregroundStyle(.glas(.label2)))
                                 .hpText(.subhead)
                                 .hpCounting(words.figure(data.produced))
+                                .valueToCome(data.blank)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -84,13 +87,14 @@ struct EnergyCard: View {
     }
 
     private func legend(_ words: EnergyText, _ l: Localizer) -> some View {
-        let average = Energy.average(data.bars)
+        let average = data.blank ? 1 : Energy.average(data.bars)
         return HPFlow(spacing: 14) {
             if data.prefs.hasGrid { key(.chartNetz, nil, l.t("energy.sources.legendGrid")) }
             if data.prefs.hasBattery { key(.chartBattery, .chartBatteryEdge, l.t("energy.sources.legendBattery")) }
             if data.prefs.hasSolar { key(.chartSolar, .chartSolarEdge, l.t("energy.sources.legendSolar")) }
             if let average {
                 Text(l.t(data.period == .day ? "glas.energy.avgHour" : "glas.energy.avgDay", ["value": .text(words.one(average))]))
+                    .valueToCome(data.blank)
                     .accessibilityHidden(true) // the chart says it
             }
         }
@@ -112,15 +116,18 @@ struct EnergyCard: View {
 /// stand below it, uncut.
 struct FigureLine<Words: View>: View {
     let figure: String
+    let blank: Bool
     let words: Words
 
-    init(_ figure: String, @ViewBuilder words: () -> Words) {
+    /// `blank`: only the place of the number
+    init(_ figure: String, blank: Bool = false, @ViewBuilder words: () -> Words) {
         self.figure = figure
+        self.blank = blank
         self.words = words()
     }
 
     var body: some View {
-        let number = Text(verbatim: figure).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(figure)
+        let number = Text(verbatim: figure).hpText(.figure).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(figure).valueToCome(blank)
         let words = self.words.foregroundStyle(.glas(.label2))
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 4) { number; words }.lineLimit(1)
@@ -130,6 +137,17 @@ struct FigureLine<Words: View>: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// The place of a text whose value is not there yet: grey, as wide and as high as the text. The value then stands there at
+    /// once, it does not count up from a made-up one.
+    fileprivate func valueToCome(_ blank: Bool) -> some View {
+        opacity(blank ? 0 : 1)
+            .overlay { if blank { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.glas(.fill)).padding(.vertical, 2) } }
+            .accessibilityHidden(blank)
+            .id(blank)
     }
 }
 
@@ -210,7 +228,7 @@ private struct EnergyChart: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityElement()
                     .accessibilityLabel(words.spoken(bars[i], data.period, solar: solar, battery: battery))
-                    .accessibilityHidden(bars[i].isStub)
+                    .accessibilityHidden(bars[i].isStub || data.blank)
             }
         }
         .frame(height: height, alignment: .bottom)
@@ -238,7 +256,7 @@ private struct EnergyChart: View {
     @State private var plotWidth: CGFloat = 0
 
     private func index(_ x: CGFloat, _ bars: [Energy.Bar]) -> Int? {
-        guard plotWidth > 0, !bars.isEmpty else { return nil }
+        guard plotWidth > 0, !bars.isEmpty, !data.blank else { return nil }
         let column = (plotWidth - look.gap * CGFloat(bars.count - 1)) / CGFloat(bars.count)
         let i = min(bars.count - 1, max(0, Int(x / (column + look.gap))))
         return bars[i].isStub ? nil : i
@@ -257,7 +275,7 @@ private struct EnergyChart: View {
     /// One bar: its parts from the top (solar, battery, grid), at least 1.5 % high; a stub for what is still to come.
     @ViewBuilder
     private func column(_ bar: Energy.Bar, top: Double, height: CGFloat) -> some View {
-        if bar.isStub {
+        if bar.isStub || data.blank {
             Capsule().fill(.glas(.fill)).frame(maxWidth: look.widest).frame(height: 3)
         } else if !bar.hasData {
             Color.clear.frame(height: 1)
@@ -310,7 +328,7 @@ private struct EnergyChart: View {
                 let hidden = ChartAxis.touches(v, average, top: top, height: height, line: scaledLine)
                 Text(verbatim: l.number(v, maxDecimals: 2) + (k == 2 ? " kWh" : ""))
                     .fixedSize()
-                    .opacity(hidden ? 0 : 1)
+                    .opacity(hidden || data.blank ? 0 : 1)
                     .alignmentGuide(.bottom) { $0[VerticalAlignment.center] }
                     .offset(y: -height * v / top)
             }

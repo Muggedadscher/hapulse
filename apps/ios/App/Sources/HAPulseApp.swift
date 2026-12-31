@@ -39,7 +39,8 @@ struct HAPulseApp: App {
                                                                                     managed: options.managed,
                                                                                     heating: options.heating.flatMap(DemoHA.HeatingScene.init(rawValue:)) ?? (options.scene == nil ? nil : .skipped),
                                                                                     sensors: options.sensors || options.scene == nil,
-                                                                                    twoFactor: options.twoFactor.map { $0 == "on" }) })
+                                                                                    twoFactor: options.twoFactor.map { $0 == "on" },
+                                                                                    energyWait: options.energyWait) })
         _app = State(initialValue: app)
         // a tapped notification can start the app: its answer comes before the first window
         PushCenter.shared.start(app, model.localizer)

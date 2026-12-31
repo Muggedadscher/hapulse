@@ -24,12 +24,14 @@
  * Outside demo mode the object does not exist.
  */
 
+import { DEMO_ENERGY_PREFS } from '@hapulse/core';
 import type { AreaRegistryEntry, EntityRegistryEntry, HassEntity, HassEntityAttributes, TwoFactorState } from '@hapulse/core';
 import { useEntityStore } from '../stores/entityStore';
 import { useUIStore } from '../stores/uiStore';
 import { clearDemoCalls, demoCalls, failDemoCalls, type DemoCall } from './demoCalls';
 import { setDemoHeatingFault } from './demoHeating';
-import { demoEnergyLoads, setDemoEnergyConfigured, setDemoEnergyHold } from './demoEnergy';
+import { setEnergyStart } from './energyStart';
+import { demoEnergyLoads, demoEnergyPrefs, setDemoEnergyConfigured, setDemoEnergyHold } from './demoEnergy';
 
 export interface DemoPatch {
   state?: string;
@@ -133,7 +135,10 @@ export function startDemoControl(conn: { setUrl: (url: string) => void; setAdmin
     clearCalls: clearDemoCalls,
     failCalls: failDemoCalls,
     heatingFault: setDemoHeatingFault,
-    energyConfigured: setDemoEnergyConfigured,
+    energyConfigured: (on) => {
+      setDemoEnergyConfigured(on);
+      setEnergyStart(demoEnergyPrefs(DEMO_ENERGY_PREFS));
+    },
     energyHold: setDemoEnergyHold,
     energyLoads: demoEnergyLoads,
     setUrl: conn.setUrl,

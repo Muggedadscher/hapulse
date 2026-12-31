@@ -1248,9 +1248,38 @@ final class ScreenshotTests: XCTestCase {
     func testEnergyCard() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
-        app.launch()
         let any = app.descendants(matching: .any)
         let card = any["hp.energy"].firstMatch
+
+        // the statistics come later: the card stands in its place before, nothing moves when they are in (a tap would meet
+        // another row)
+        app.launchArguments += ["-hp-energy-wait", "15"]
+        app.launch()
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "no place for the energy card")
+        settle()
+        let ids = ["hp.energy", "hp.energy.chart", "hp.energy.battery", "hp.security", "hp.activity", "hp.waste", "hp.scenes"]
+        func places() -> [String: CGRect] {
+            Dictionary(uniqueKeysWithValues: ids.compactMap { id in
+                let e = any[id].firstMatch
+                return e.exists ? (id, e.frame) : nil
+            })
+        }
+        let before = places()
+        try save(app, "energy-wait-de-light")
+        XCTAssertFalse(any["hp.energy.chart"].firstMatch.label.contains("je Stunde heute"), "the statistics came before the measurement")
+        XCTAssertTrue(waitFor(timeout: 30) { any["hp.energy.chart"].firstMatch.label.contains("je Stunde heute") }, "no statistics")
+        settle()
+        let after = places()
+        XCTAssertGreaterThan(before.count, 4, "cards found: \(before.keys.sorted())")
+        XCTAssertEqual(before.keys.sorted(), after.keys.sorted())
+        for (id, was) in before {
+            guard let now = after[id] else { continue }
+            XCTAssertLessThan(max(abs(now.minX - was.minX), abs(now.minY - was.minY), abs(now.maxY - was.maxY)), 1, "\(id) moved from \(was) to \(now)")
+        }
+        app.terminate()
+
+        app.launchArguments.removeLast(2)
+        app.launch()
         XCTAssertTrue(card.waitForExistence(timeout: 20), "no energy card")
         let battery = any["hp.energy.battery"].firstMatch
         XCTAssertTrue(battery.waitForExistence(timeout: 10), "no battery line")

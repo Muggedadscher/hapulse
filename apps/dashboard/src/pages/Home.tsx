@@ -15,6 +15,7 @@ import { useCameraSource, withoutHaCameras } from '../nvr/cameraSource'; // [for
 import { HintsCard, HintWindows } from '../components/home/HintsCard'; // [fork] Glas Etappe 4, K76
 import type { HintWindow } from '../components/home/HintsCard'; // [fork]
 import { useHints } from '../components/home/useHints'; // [fork]
+import { useEnergyStart } from '../ha/energyStart'; // [fork]
 import { EnergyGlas } from '../components/glas/home/EnergyGlas'; // [fork] Glas Etappe 4, K75
 import { RowsMotion } from '../components/glas/RowsMotion'; // [fork]
 import { useLevelGrid } from '../app/glas/useLevelGrid'; // [fork] Glas: all columns end on one line
@@ -336,7 +337,9 @@ export function Home() {
   }
 
   // [fork] While the home is on its way: grey shapes instead of empty cards; what is greeted is kept for the next start
-  const started = Object.keys(entities).length > 0;
+  // (and until it is known whether there is an energy card, so that it does not push the others down later)
+  const energyPending = useEnergyStart((s) => s.pending);
+  const started = Object.keys(entities).length > 0 && !energyPending;
   const user = useConnectionStore((s) => s.currentUser);
   const demo = useConnectionStore((s) => s.demo);
   const greeted = started ? greetingName(user, entities) : undefined;

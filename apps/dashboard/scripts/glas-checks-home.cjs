@@ -151,6 +151,20 @@ module.exports = function home(h) {
       await settleAnimations(page);
       return (await page.evaluate(() => !!document.querySelector('.energy-empty-state'))) ? '' : 'no setup prompt';
     } }])),
+    // the energy card before its statistics are in
+    'energy-wait': { path: '/settings', act: async (page) => {
+      if (!(await demo(page))) return 'no demo control';
+      await page.evaluate(() => {
+        window.__hapulseDemo.energyHold(true);
+        history.pushState({}, '', '/');
+        dispatchEvent(new PopStateEvent('popstate'));
+      });
+      await run(page, 100);
+      await page.waitForSelector('.g-energy', { timeout: 5000 });
+      if (!(await bringSection(page, 'energy'))) return 'no energy card';
+      await settleAnimations(page);
+      return (await page.evaluate(() => !!document.querySelector('.g-energy[data-blank]'))) ? '' : 'not waiting';
+    } },
     // a light's detail (Glas: the capsule; from 1100 px the inspector)
     'detail-light': { path: '/', act: async (page) => {
       if (!(await demo(page))) return 'no demo control';
@@ -584,6 +598,50 @@ module.exports = function home(h) {
       }
       out.homeEnergy = res;
       out.homeEnergyOk = Object.values(res).every((r) => r.ok);
+    });
+
+    // 4b. The energy card stands in its place before its statistics are in (held back by the demo): no card and no part of
+    //     it moves when they come, also for the week; without an energy setup the prompt is there from the start.
+    await block('homeEnergyWait', async () => {
+      const res = {};
+      const go = (page, path) => ev(page, (to) => { history.pushState({}, '', to); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      const places = (page) => ev(page, () => Object.fromEntries(
+        [...document.querySelectorAll('.home-page .overview-grid [data-section], .g-energy__fig, .g-energy__chart, .g-energy__x, .g-energy__legend')]
+          .filter((el) => el.getClientRects().length)
+          .map((el) => { const b = el.getBoundingClientRect(); return [el.dataset.section ?? el.className.split(' ')[0], [b.left, b.top + scrollY, b.width, b.height]]; })));
+      const moved = (a, b) => Object.keys({ ...a, ...b }).filter((k) => !a[k] || !b[k] || a[k].some((v, i) => Math.abs(v - b[k][i]) > 1));
+      const blank = (page) => ev(page, () => { const c = document.querySelector('.g-energy'); return c ? c.dataset.blank === 'true' : null; });
+      for (const [name, device, width] of [['phone', 'phone'], ['wall', 'wall'], ['ipadUpright', 'ipadUpright'], ['ipad', 'ipad'], ['desktop', 'desktop'], ['wide', 'desktop', 1728]]) {
+        const w = await open(device, 'glas', '/settings');
+        const page = w.page;
+        if (width) await page.setViewportSize({ width, height: 1000 });
+        const r = {};
+        await ev(page, () => window.__hapulseDemo.energyHold(true));
+        await go(page, '/');
+        await page.waitForSelector('.home-page .overview-grid [data-section]');
+        await sleep(400);
+        await settleAnimations(page);
+        r.blank = await blank(page);
+        const before = await places(page);
+        r.cards = Object.keys(before).length;
+        await ev(page, () => window.__hapulseDemo.energyHold(false));
+        r.data = await until(page, () => document.querySelectorAll('.g-energy__bars button.g-energy__bar').length > 0 && !document.querySelector('.g-energy[data-blank]'));
+        await sleep(400);
+        await settleAnimations(page);
+        r.moved = moved(before, await places(page));
+        await w.close();
+        r.ok = r.blank === true && r.data && r.cards > 7 && r.moved.length === 0;
+        res[name] = r;
+      }
+      const w = await open('phone', 'glas', '/settings');
+      await ev(w.page, () => window.__hapulseDemo.energyConfigured(false));
+      await go(w.page, '/');
+      await w.page.waitForSelector('.home-page .overview-grid [data-section]');
+      const setup = await ev(w.page, () => ({ prompt: !!document.querySelector('.home-page .energy-empty-state'), card: !!document.querySelector('.g-energy__card') }));
+      await w.close();
+      res.setup = { ...setup, ok: setup.prompt && !setup.card };
+      out.homeEnergyWait = res;
+      out.homeEnergyWaitOk = Object.values(res).every((r) => r.ok);
     });
 
     // 5. Glas, edit mode from 900 px: the bar offers no size and sizes stored by an older version change nothing (F148);
