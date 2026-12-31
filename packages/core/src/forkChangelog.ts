@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 156,
+    date: '2026-12-31',
+    title: { de: 'Übersicht: Kein grauer Streifen beim Scrollen', en: 'Overview: no grey band while scrolling' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Beim Herunterscrollen der Übersicht lag oben ein grauer Streifen über den Farben der Tageszeit. Jetzt laufen sie dort durch',
+            en: 'While scrolling the overview, a grey band covered the colours of the time of day at the top. Now they run through',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 155,
     date: '2026-12-31',
     title: { de: 'Alles endet auf einer Linie', en: 'Everything ends on one line' },

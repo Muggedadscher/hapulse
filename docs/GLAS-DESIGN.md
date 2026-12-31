@@ -426,7 +426,8 @@ liegt, nicht über dem Video.
 | Einblenden | Deckkraft = min(y/40, 1) (scroll-gekoppelt) | ab `scrollY > 8` auf 1 (.25 s ease) |
 | Titel | kleiner Titel 17/22 600, zentriert (top 8, Höhe 44, 72 px seitlich frei) | — (Kopf-Kapseln bleiben) |
 
-Genau **eine** Kante pro Ansicht; keine Trennlinie, keine Abdunklung. Auf der Kameraseite keine Kante.
+Auf der Übersicht trägt die Kante den Himmel dahinter statt des Seitengrunds (`data-g-sky`, §7.4), sonst liegt ein grauer
+Streifen mit harten Rändern darauf. Genau **eine** Kante pro Ansicht; keine Trennlinie, keine Abdunklung. Auf der Kameraseite keine Kante.
 
 ### 3.6 Medien: Verläufe und Abdunklung
 

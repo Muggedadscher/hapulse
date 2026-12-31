@@ -13,7 +13,7 @@
 
 /* ---- The overview's sky (HomeSky.tsx): behind the whole frame, it stays while the page scrolls. It lies on the body's
    ground, so the frame's own ground gives way. The glass takes the sky as it is: raised in saturation, the pale blue
-   would turn cyan ---- */
+   would turn cyan. HomeSky names the part of the day on the root: the scroll edge needs the same colours ---- */
 :root[data-style='glas'] .app-layout--sky {
   --g-glass-sat: 1;
   background: none;
@@ -30,17 +30,23 @@
   pointer-events: none;
 }
 
-:root[data-style='glas'] .g-sky[data-part='morning'] {
+/* the scroll edge over it: the very piece of sky that lies behind it, the page's grey made a band with hard sides. Its mask
+   lets it run out */
+:root[data-style='glas'][data-g-sky] .g-edge::before {
+  background: linear-gradient(var(--g-sky-top), var(--g-sky-middle) 40%, var(--bg)) 0 0 / 100% 440px no-repeat;
+}
+
+:root[data-style='glas'][data-g-sky='morning'] {
   --g-sky-top: var(--g-sky-morning-top);
   --g-sky-middle: var(--g-sky-morning-middle);
 }
 
-:root[data-style='glas'] .g-sky[data-part='day'] {
+:root[data-style='glas'][data-g-sky='day'] {
   --g-sky-top: var(--g-sky-day-top);
   --g-sky-middle: var(--g-sky-day-middle);
 }
 
-:root[data-style='glas'] .g-sky[data-part='evening'] {
+:root[data-style='glas'][data-g-sky='evening'] {
   --g-sky-top: var(--g-sky-evening-top);
   --g-sky-middle: var(--g-sky-evening-middle);
 }

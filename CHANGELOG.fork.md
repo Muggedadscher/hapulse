@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F156 — 2026-12-31
+
+**Übersicht: Kein grauer Streifen beim Scrollen** · _Overview: no grey band while scrolling_
+
+### Behoben / Fixed
+
+- Beim Herunterscrollen der Übersicht lag oben ein grauer Streifen über den Farben der Tageszeit. Jetzt laufen sie dort durch  
+  _While scrolling the overview, a grey band covered the colours of the time of day at the top. Now they run through_
+
 ## F155 — 2026-12-31
 
 **Alles endet auf einer Linie** · _Everything ends on one line_
