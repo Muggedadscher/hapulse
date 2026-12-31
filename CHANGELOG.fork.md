@@ -6,6 +6,26 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F157 — 2026-12-31
+
+**Einfacher anmelden und Konto schützen** · _Signing in and protecting your account made easy_
+
+### Geändert / Changed
+
+- Anmelden Schritt für Schritt: Das Zuhause ist schon ausgewählt, und HAPulse erklärt vorher, was gleich gefragt wird. Adresse, Zugriffstoken und Demo stehen hinter „Ich möchte zu einem anderen Zuhause“  
+  _Signing in step by step: your home is already chosen, and HAPulse explains beforehand what you will be asked. Address, access token and demo are behind “I want to open a different home”_
+- Konto extra schützen (Zwei-Faktor): eine Seite für jeden Schritt, der kopierte Code wird mit einem Tipp eingesetzt, danach schaltet sich alles von selbst ein  
+  _Protecting your account (two-factor): one page for each step, the copied code goes in with one tap, then everything switches on by itself_
+- „Klappt nicht?“ hilft auf jeder Seite weiter, zum Beispiel wenn „Passwörter“ keine Anmeldung zeigt  
+  _“Not working?” helps on every page, for example when “Passwords” shows no sign-in_
+- Die App fragt jetzt nach, bevor sie dich abmeldet  
+  _The app now asks before it signs you out_
+
+### Behoben / Fixed
+
+- Ein Code, der beim Einsetzen gerade abgelaufen ist, wird trotzdem angenommen  
+  _A code that has just expired while you were inserting it is accepted all the same_
+
 ## F156 — 2026-12-31
 
 **Übersicht: Kein grauer Streifen beim Scrollen** · _Overview: no grey band while scrolling_

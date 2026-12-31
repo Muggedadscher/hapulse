@@ -1301,6 +1301,19 @@ von HAPulse. Code `pages/Settings.tsx`, `components/settings/` (Baum und Suche r
 
 ---
 
+### 7.36 Geführte Einrichtung (eine Sache pro Seite)
+
+Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 31.12.2026: „ganz einfach gehalten“, auch für ältere Leute).
+
+- **Seite:** randlos auf `bg`, oben links der runde Knopf (Zurück, auf der ersten Seite ×), in der Mitte „Schritt 1 von 2“
+  (15/20 600 `label2`). Titel 34/41 700, Text 20/25 `label2`. Ab 600 px eine Spalte von 480 (mit QR-Code 640) in der Mitte.
+- **Knöpfe:** unten fest, ein prominenter 50 hoch, darunter immer ein zweiter Platz von 50 (grau „Später“ oder Text im Akzent),
+  auch wenn er leer ist: Der Hauptknopf steht dadurch auf jeder Seite an derselben Stelle.
+- **Schritte:** Zahl in einem Kreis 36 auf `card` in `label` (Orange gibt es nur für Knöpfe, Links und Auswahl), Text 20/25, die
+  Wörter vom Bildschirm fett. Beispiele grau auf `fill`, damit sie nicht wie Knöpfe aussehen.
+- **Begrüßung und „Alles fertig“:** zentriert mit Zeichen 104 vor dem Himmel der Übersicht (§7.4). Alle anderen Seiten bleiben ruhig.
+- **Bewegung:** Die neue Seite kommt aus der Richtung, in die man geht, der Knopf bleibt stehen; reduziert wird überblendet.
+
 ## 8. Do & Don’t
 
 | Do | Don’t |

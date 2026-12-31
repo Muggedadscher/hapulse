@@ -8,11 +8,11 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { localDay } from '@hapulse/core';
-import type { TwoFactorSetup } from '@hapulse/core';
+import { localDay, twoFactorLateCodes } from '@hapulse/core';
+import type { TwoFactorAnswer, TwoFactorSetup } from '@hapulse/core';
 import { confirmTwoFactor, refreshTwoFactor, setTwoFactorState, startTwoFactor } from './twoFactorApi';
 
-/** `ask`: the reminder, `setup`: save and enter the code, `done`: it is on, `off`: switch it off? */
+/** `ask`: the reminder, `setup`: get and insert the code, `done`: it is on, `off`: switch it off? */
 export type TwoFactorWindow = 'ask' | 'setup' | 'done' | 'off';
 
 /** `wrong`: not the current code; `expired`: Home Assistant forgot the setup, there is a new code to save. */
@@ -28,6 +28,9 @@ interface TwoFactorStore {
   open: (window: TwoFactorWindow) => void;
   close: () => void;
   remind: (userId: string) => void;
+  /** the question comes again with the next sign-in, not only tomorrow */
+  askAgain: (userId: string) => void;
+  forgetProblem: () => void;
   begin: (userId: string) => Promise<void>;
   confirm: (code: string) => Promise<void>;
 }
@@ -46,7 +49,7 @@ export const useTwoFactorStore = create<TwoFactorStore>()(
       };
       const done = () => {
         setTwoFactorState('on');
-        set({ window: get().window === 'setup' ? 'done' : get().window, setup: null, problem: null });
+        set({ window: get().window && 'done', setup: null, problem: null });
       };
 
       return {
@@ -58,6 +61,11 @@ export const useTwoFactorStore = create<TwoFactorStore>()(
         open: (window) => set({ window, problem: null }),
         close: () => set({ window: null }),
         remind: (userId) => set((s) => ({ window: 'ask', problem: null, askedOn: { ...s.askedOn, [userId]: localDay(new Date()) } })),
+        askAgain: (userId) => set((s) => {
+          const { [userId]: _, ...askedOn } = s.askedOn;
+          return { askedOn };
+        }),
+        forgetProblem: () => { if (get().problem) set({ problem: null }); },
         begin: async (userId) => {
           if (get().busy || get().setup?.userId === userId) return;
           set({ busy: true, setup: null, problem: null });
@@ -69,9 +77,15 @@ export const useTwoFactorStore = create<TwoFactorStore>()(
           if (!setup || get().busy) return;
           set({ busy: true, problem: null });
           try {
-            const answer = await confirmTwoFactor(setup.flowId, code);
+            const wrong = (a: TwoFactorAnswer) => a.kind === 'form' && a.wrongCode;
+            let answer = await confirmTwoFactor(setup.flowId, code);
+            // right a moment ago (core twoFactor.ts): the current one is sent for it
+            for (const late of wrong(answer) ? twoFactorLateCodes(code, setup.secret, new Date()) : []) {
+              answer = await confirmTwoFactor(setup.flowId, late);
+              if (!wrong(answer)) break;
+            }
             if (answer.kind === 'done') done();
-            else if (answer.kind === 'form' && answer.wrongCode) set({ problem: 'wrong' });
+            else if (wrong(answer)) set({ problem: 'wrong' });
             else await fresh(setup.userId, 'expired');
           } catch {
             // No answer: the connection was gone, the answer got lost, or the setup is unknown after a restart.

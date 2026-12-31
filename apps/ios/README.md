@@ -375,7 +375,11 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     `-hp-heating open|blocked|fails|slow`. Bilder: `testHeatingSetup`.
   - Zwei-Faktor (`Sources/Account`, Regeln `TwoFactor`, Ablauf `TwoFactorFlow` im Kit): `TwoFactorHost` erinnert höchstens
     einmal am Tag, nur auf der Übersicht, nie über einem anderen Fenster und nie auf einem Wand-Display; dazu die Zeile in
-    „Hinweise“ und die in „Konto und Verbindung“. Das angefangene Einrichten gehört der Sitzung, nicht dem Fenster: wer in
+    „Hinweise“ und die in „Konto und Verbindung“. `TwoFactorGuide` führt mit einer Sache pro Seite (Bausteine `Sources/Guide`,
+    Web `components/guide`): Frage, Code in „Passwörter“ holen, mit Apples Einfügen-Knopf (`UIPasteControl`) einsetzen, fertig;
+    „Klappt nicht?“ führt zur Hilfe. Das Kopieren bleibt mit Absicht: Es beweist, dass der Code gesichert ist, denn ein Aussperren
+    kann auch ein Admin nicht aufheben. Home Assistant nimmt beim Einrichten nur den Code dieses Augenblicks; einen eben
+    abgelaufenen ersetzt `TwoFactor.lateCodes` durch den aktuellen. Das angefangene Einrichten gehört der Sitzung, nicht dem Fenster: wer in
     „Passwörter“ gesichert hat und später zurückkommt, muss denselben Schlüssel vorfinden. Der Link `apple-otpauth` nennt
     als Aussteller die Adresse des Hauses, daran findet „Passwörter“ die gespeicherte Anmeldung. Im Demo-Haus nur mit
     `-hp-mfa off|asked|on` (jeder sechsstellige Code gilt, `000000` ist falsch). Bilder: `testTwoFactor`.
@@ -444,8 +448,10 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     Karten sind dort größer, ohne Symbol und selbst antippbar (`hpPlainHeads`), ein Symbol bleibt nur als Zustand (rot).
     Die Chips haben zwei Zeilen (`HPSummaryChip`); „Klima“ gibt es nur in der App, er lässt sich nicht verschieben oder
     ausblenden, weil die gemeinsame Einstellung `homeChips` ihn nicht kennt.
-  - Anmeldung: Symbol, Name, Adressfeld, ein Hauptknopf; Token (eigenes Blatt) und Demo als kleine Textknöpfe. Auf dem
-    iPhone stehen die Knöpfe unten fest, auf dem iPad und bei Bedienhilfe-Schrift unter dem Feld.
+  - Anmeldung (`SignInView`, seit F157 geführt, Jannick 31.12.2026: „ganz einfach“, auch für ältere Leute): eine Sache pro
+    Seite, ein oranger Hauptknopf immer an derselben Stelle. Willkommen mit dem gewählten Zuhause, dann was iOS und Home
+    Assistant gleich fragen; Adresse, Token und Demo hinter „Ich möchte zu einem anderen Zuhause“. Den Himmel der Übersicht
+    haben nur die erste und die letzte Seite.
   - Das Demo-Haus spricht die Sprache der App: `DemoHome.localized` tauscht nur Namen (`packages/core/locales/demo`,
     Schlüssel = englischer Name im Web-Demo) und gibt dem Zuhause einen Namen; Ids und Zustände bleiben, das Web-Demo und die
     Prüffälle bleiben englisch. Zustandswörter liefert `DemoHA` wie ein echtes Home Assistant über

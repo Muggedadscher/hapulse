@@ -352,7 +352,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Seiten (Etappe 5, `docs/glas/PLAN-ETAPPE-5.md`):** nur Glas, fast nur CSS an den klassischen Klassen: Kartentitel über
   der Fläche, ruhige Heroes, Spalten nach Inhaltsbreite (`pages.css`), iOS-Schalter, Stepper, Pillen, Regler und Play
   (`controls.css`), Listen und Felder (`lists.css`), Karten im Raum und in „Klima/Rollläden alle“ (`cards.css`), je Seite
-  eine Datei (`security`, `pool`, `energy`, `music`, `devices`, `system`, `settings`, `onboarding`); neues Markup nur für
+  eine Datei (`security`, `pool`, `energy`, `music`, `devices`, `system`, `settings`); neues Markup nur für
   `Segment` (Zeitraum, Raster/Liste, Hell/Dunkel, Pool-Modus `PoolModeSegment`), die Bearbeiten-Leiste auf Sicherheit,
   Energie, Automationen, Szenen und System, die Menü-Werte (`MoreValue.tsx`, `roomsMenuStatus.ts`) und die Untertitel der
   Chip-Fenster (`chipLabels.ts`; die Zählung steht für beide Stile in Core `chipCounts.ts`). Prüfungen
@@ -400,6 +400,13 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   `HAConnection.sendMessage`/`restAuth`), Test `test/heatingSetup.test.ts` (nachgebautes HA), Prüfung
   `--only sheetsHeatingSetup` (Demo-Schlafzimmer). Einrichtung in Home Assistant, Aufrufe und Regeln der Karte:
   **`docs/HEIZPLAN.md`**.
+
+- **Geführte Einrichtung** (F157): Anmelden (`pages/Onboarding.tsx`) und „Konto extra schützen“ (Zwei-Faktor, `src/account/`)
+  in App und Web mit einer Sache pro Seite, ohne Fachwörter, für Menschen ohne Technik-Wissen (Jannick, 31.12.2026). Bausteine:
+  Web `components/guide/` (`GuidePage`, `GuideWindow`, Glas `styles/glas/guide.css`), App `App/Sources/Guide`. Der orange
+  Hauptknopf steht auf jeder Seite an derselben Stelle, darunter ist immer Platz für einen zweiten. Fett in Texten = `**…**` im
+  Schlüssel. Wörter von iOS („Fortfahren“, „Sichern“, „Vorgeschlagen“, „Code kopieren“) sind am Simulator abgelesen, nicht
+  frei wählbar.
 
 - **Native iOS-App** (`apps/ios`, seit 19.11.2026 im Bau): SwiftUI, nur iOS 27, nur Stil Glas. Logik ohne UI in
   `Packages/HAPulseKit` (läuft unter Linux), Bausteine in `Packages/HAPulseUI`, Projekt per XcodeGen (`project.yml`).

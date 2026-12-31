@@ -1,7 +1,7 @@
 // [fork] Two-factor sign-in (account/): what the browser needs of Home Assistant's answers, and the setup that outlives its
 // window. The rules shared with the app are checked against it (apps/ios/tools/export, twofactor.json).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readTwoFactorAnswer } from '@hapulse/core';
+import { readTwoFactorAnswer, totpCode } from '@hapulse/core';
 import { appleDevice, codeDevice } from '../src/account/device';
 
 const api = vi.hoisted(() => ({ startTwoFactor: vi.fn(), confirmTwoFactor: vi.fn(), refreshTwoFactor: vi.fn(), setTwoFactorState: vi.fn() }));
@@ -33,6 +33,10 @@ it('knows which password app fits the device', () => {
   expect(name('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('iPhone');
 });
 
+const NOW = new Date('2026-12-31T10:00:05Z');
+/** The code of the demo's secret, so many half minutes before NOW. */
+const codeAt = (ago: number) => totpCode('JBSWY3DPEHPK3PXP', Math.floor(NOW.getTime() / 30_000) - ago);
+
 describe('the setup', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -59,6 +63,24 @@ describe('the setup', () => {
     await store().confirm('123456');
     expect([store().window, store().setup, store().problem]).toEqual(['done', null, null]);
     expect(api.setTwoFactorState).toHaveBeenCalledWith('on');
+  });
+
+  it('sends the current code for one that was right a moment ago', async () => {
+    api.startTwoFactor.mockReset().mockResolvedValue(form('JBSWY3DPEHPK3PXP'));
+    vi.useFakeTimers({ now: NOW });
+    store().open('ask');
+    await store().begin('a');
+    api.confirmTwoFactor.mockResolvedValueOnce(form('JBSWY3DPEHPK3PXP', true)).mockResolvedValueOnce({ kind: 'done' });
+    await store().confirm(codeAt(1));
+    vi.useRealTimers();
+    expect(api.confirmTwoFactor.mock.calls.map((c) => c[1])).toEqual([codeAt(1), codeAt(0)]);
+    expect(store().window).toBe('done');
+  });
+
+  it('asks again with the next sign-in, for this user only', () => {
+    useTwoFactorStore.setState({ askedOn: { a: '2026-12-31', b: '2026-12-31' } });
+    store().askAgain('a');
+    expect(store().askedOn).toEqual({ b: '2026-12-31' });
   });
 
   it.each([

@@ -52,6 +52,44 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 157,
+    date: '2026-12-31',
+    title: { de: 'Einfacher anmelden und Konto schützen', en: 'Signing in and protecting your account made easy' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Anmelden Schritt für Schritt: Das Zuhause ist schon ausgewählt, und HAPulse erklärt vorher, was gleich gefragt wird. Adresse, Zugriffstoken und Demo stehen hinter „Ich möchte zu einem anderen Zuhause“',
+            en: 'Signing in step by step: your home is already chosen, and HAPulse explains beforehand what you will be asked. Address, access token and demo are behind “I want to open a different home”',
+          },
+          {
+            de: 'Konto extra schützen (Zwei-Faktor): eine Seite für jeden Schritt, der kopierte Code wird mit einem Tipp eingesetzt, danach schaltet sich alles von selbst ein',
+            en: 'Protecting your account (two-factor): one page for each step, the copied code goes in with one tap, then everything switches on by itself',
+          },
+          {
+            de: '„Klappt nicht?“ hilft auf jeder Seite weiter, zum Beispiel wenn „Passwörter“ keine Anmeldung zeigt',
+            en: '“Not working?” helps on every page, for example when “Passwords” shows no sign-in',
+          },
+          {
+            de: 'Die App fragt jetzt nach, bevor sie dich abmeldet',
+            en: 'The app now asks before it signs you out',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Ein Code, der beim Einsetzen gerade abgelaufen ist, wird trotzdem angenommen',
+            en: 'A code that has just expired while you were inserting it is accepted all the same',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 156,
     date: '2026-12-31',
     title: { de: 'Übersicht: Kein grauer Streifen beim Scrollen', en: 'Overview: no grey band while scrolling' },

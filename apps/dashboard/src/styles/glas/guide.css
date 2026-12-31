@@ -1,0 +1,296 @@
+/* [fork] Glas — the pages of a guided setup (components/guide): large type on the page's grey, cards for what can be
+   chosen, one orange button. The two greetings stand in the sky of the overview (titles.css). */
+
+:root[data-style='glas'] :is(.guide, .guide-window) {
+  background: var(--bg);
+  color: var(--g-label);
+  font-family: var(--g-font);
+}
+
+:root[data-style='glas'] .guide__sky {
+  background: linear-gradient(var(--g-guide-sky-top), var(--g-guide-sky-middle) 40%, var(--bg));
+}
+
+:root[data-style='glas'] .guide__sky[data-part='morning'] {
+  --g-guide-sky-top: var(--g-sky-morning-top);
+  --g-guide-sky-middle: var(--g-sky-morning-middle);
+}
+
+:root[data-style='glas'] .guide__sky[data-part='day'] {
+  --g-guide-sky-top: var(--g-sky-day-top);
+  --g-guide-sky-middle: var(--g-sky-day-middle);
+}
+
+:root[data-style='glas'] .guide__sky[data-part='evening'] {
+  --g-guide-sky-top: var(--g-sky-evening-top);
+  --g-guide-sky-middle: var(--g-sky-evening-middle);
+}
+
+:root[data-style='glas'] .guide__bar > .g-back {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--g-label);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .guide__step {
+  color: var(--g-label-2);
+  font: 600 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .guide__title {
+  color: var(--g-label);
+  font: 700 34px / 41px var(--g-font);
+  letter-spacing: 0.37px;
+  text-wrap: balance;
+}
+
+:root[data-style='glas'] .guide__lead {
+  margin-top: 12px;
+  color: var(--g-label-2);
+  font: 400 20px / 25px var(--g-font);
+  text-wrap: pretty;
+}
+
+/* the circle at the head of a page: the shield, and the green check once it is done */
+:root[data-style='glas'] .guide-mark {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--g-card);
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .guide-mark[data-done='true'] {
+  background: var(--g-green-soft);
+  color: var(--g-green);
+}
+
+:root[data-style='glas'] .guide-steps p {
+  color: var(--g-label);
+  font: 400 20px / 25px var(--g-font);
+  text-wrap: pretty;
+}
+
+:root[data-style='glas'] .guide-steps strong {
+  font-weight: 700;
+}
+
+:root[data-style='glas'] .guide-steps__no {
+  width: 36px;
+  height: 36px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--g-card);
+  color: var(--g-label);
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .guide-steps__sample {
+  margin-top: 8px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: var(--g-fill);
+  color: var(--g-label);
+  font: 400 16px / 21px var(--g-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-style='glas'] .guide-steps__sample > :is(svg, i) {
+  color: var(--g-label-2);
+  font-style: normal;
+}
+
+:root[data-style='glas'] .guide-note {
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
+  text-wrap: pretty;
+}
+
+:root[data-style='glas'] .guide-note + .guide-note {
+  margin-top: 12px;
+}
+
+:root[data-style='glas'] .guide-problem {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font: 400 15px / 20px var(--g-font);
+  animation: g-fade-in 250ms ease backwards;
+}
+
+:root[data-style='glas'] .guide-problem--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+:root[data-style='glas'] .guide-rows {
+  border-radius: 22px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .guide-rows__row {
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .guide-rows__row > svg {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .guide-rows__row > .guide-rows__chevron {
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .guide-rows__row + .guide-rows__row::before {
+  content: '';
+  position: absolute;
+  inset: 0 16px auto;
+  border-top: 0.5px solid var(--g-sep);
+}
+
+:root[data-style='glas'] .guide-rows__row:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: -3px;
+  border-radius: 22px;
+}
+
+:root[data-style='glas'] .guide-rows__row > .guide-rows__check {
+  color: var(--g-accent-ink);
+}
+
+/* a field stands on the page like a card */
+:root[data-style='glas'] .guide-field > label {
+  padding-inline-start: 16px;
+  color: var(--g-label-2);
+  font: 600 13px / 18px var(--g-font);
+}
+
+:root[data-style='glas'] .guide-field > input {
+  height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  outline: none;
+  background: var(--g-card);
+  color: var(--g-label);
+  font: 400 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .guide-field > input::placeholder {
+  color: var(--g-label-2);
+}
+
+:root[data-style='glas'] .guide-field > input:focus {
+  box-shadow: inset 0 0 0 2px var(--g-focus);
+}
+
+:root[data-style='glas'] .guide-btn {
+  min-height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 25px;
+  font: 600 17px / 22px var(--g-font);
+}
+
+:root[data-style='glas'] .guide-btn--quiet {
+  background: var(--g-fill);
+  color: var(--g-label);
+}
+
+:root[data-style='glas'] .guide-btn--link {
+  padding: 0;
+  background: none;
+  color: var(--g-accent-ink);
+  font-weight: 400;
+}
+
+:root[data-style='glas'] .guide-btn--quiet:focus-visible,
+:root[data-style='glas'] .guide-btn--link:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  :root[data-style='glas'] .guide-rows__row:hover {
+    background: var(--g-hover);
+  }
+
+  :root[data-style='glas'] .guide-btn--quiet:hover:not(:disabled) {
+    background: var(--g-fill-2);
+  }
+}
+
+/* "wird eingeschaltet": where the button stood */
+:root[data-style='glas'] .guide-busy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--g-label-2);
+  font: 400 17px / 22px var(--g-font);
+}
+
+/* a new page comes in from the side it lies on; its button stays where it was */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='glas'] .guide[data-moved] .guide__content {
+    animation: g-guide-in 350ms var(--g-spring-smooth) backwards;
+  }
+
+  :root[data-style='glas'] .guide[data-moved='back'] {
+    --g-guide-from: -24px;
+  }
+
+  :root[data-style='glas'] .guide-mark[data-done='true'] > svg {
+    animation: g-guide-check var(--g-d-bouncy) var(--g-spring-bouncy) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .guide[data-moved] .guide__content {
+    animation: g-fade-in 200ms ease backwards !important;
+  }
+}
+
+@keyframes g-guide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--g-guide-from, 24px));
+  }
+}
+
+@keyframes g-guide-check {
+  from {
+    scale: 0.4;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-style='glas'] :is(.guide-btn, .guide-rows, .guide-steps__no, .guide-mark) {
+    border: 1px solid ButtonText;
+  }
+
+  :root[data-style='glas'] :is(.guide-problem, .guide-field > input) {
+    border: 1px solid CanvasText;
+  }
+
+  /* forced colours drop the inset ring */
+  :root[data-style='glas'] .guide-field > input:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

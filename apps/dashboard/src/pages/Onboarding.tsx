@@ -1,18 +1,37 @@
 /**
  * Onboarding page — HA OAuth sign-in (primary), LLAT connect (advanced), demo mode.
+ *
+ * [fork] One step per page (Jannick, 2026-12-31: easy for people who are not at home with technology), as in the native
+ * app (`SignInView.swift`): a greeting with the home already chosen, then what Home Assistant's own page is about to ask.
+ * Address, long-lived token and demo stand behind "Ich möchte zu einem anderen Zuhause". The step is part of the browser's
+ * history, so its back button works, also from Home Assistant's page.
  */
 
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router';
-import { SignInHomes, useSignInHomes } from '../components/onboarding/SignInHomes'; // [fork]
+import { useState, useEffect, type FormEvent } from 'react';
+import { useLocation, useNavigate, useNavigationType } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
-import { AlertTriangle, Lock, ChevronDown } from 'lucide-react';
+import { House, KeyRound, Link } from 'lucide-react';
+import { dayPart, HAAuthError, HAConnectionError } from '@hapulse/core';
+import { GuideButton, GuideNote, GuidePage, GuideProblem, GuideRows, GuideSteps, type GuidePageProps } from '../components/guide/GuidePage';
+import { SignInHomes, useSignInHomes } from '../components/onboarding/SignInHomes';
 import { PulseLogo } from '../components/ui/PulseLogo';
 import { DashboardBootLoading } from '../components/ui/DashboardBootLoading';
 import { useConnectionStore } from '../stores/connectionStore';
+import { setSkyThemeColor } from '../theme/glasAppearance';
 import { useT } from '../i18n/useT';
-import { HAAuthError, HAConnectionError } from '@hapulse/core';
-import './Onboarding.css';
+
+type Step = 'welcome' | 'elsewhere' | 'address' | 'token' | 'how';
+
+/** What the browser's history keeps of a step. */
+interface StepState {
+  step: Step;
+  /** `how`: the address to sign in to */
+  target?: string;
+  /** it was typed, not chosen */
+  typed?: boolean;
+}
+
+const FORM = 'sign-in-form';
 
 function detectMixedContent(url: string): boolean {
   return (
@@ -25,6 +44,8 @@ function detectMixedContent(url: string): boolean {
 function isAuthCallback(): boolean {
   return window.location.search.includes('auth_callback=1');
 }
+
+const trimmed = (url: string) => url.trim().replace(/\/+$/, '');
 
 export function Onboarding() {
   const { status, error: storeError, signInWithHomeAssistant, connect, startDemo } =
@@ -39,7 +60,11 @@ export function Onboarding() {
     );
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const back = useNavigationType() === 'POP';
   const t = useT();
+  const state = location.state as StepState | null;
+  const step = state?.step ?? 'welcome';
 
   // ---- Redirect when already connected ----
   useEffect(() => {
@@ -48,98 +73,96 @@ export function Onboarding() {
     }
   }, [status, navigate]);
 
-  // ---- Primary OAuth form ----
-  const [oauthUrl, setOauthUrl] = useState('');
-  const [oauthLoading, setOauthLoading] = useState(false);
-  const [oauthError, setOauthError] = useState<string | null>(null);
-
-  // [fork] the homes of the HAPulse server; null = being asked, a chosen one signs in without its address being typed
+  // the homes of the HAPulse server; null = being asked
   const homes = useSignInHomes();
-  const [picked, setPicked] = useState<string | null | undefined>(undefined); // null = "another address"
-  const home = picked === null ? undefined : (homes?.find((h) => h.url === picked) ?? homes?.[0]);
-  const asked = home?.url ?? oauthUrl;
-
-  // ---- Advanced token form ----
-  const [tokenUrl, setTokenUrl] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const home = homes?.find((h) => h.url === picked) ?? homes?.[0];
+  const [address, setAddress] = useState(state?.typed ? state.target ?? '' : '');
   const [token, setToken] = useState('');
-  const [tokenLoading, setTokenLoading] = useState(false);
-  const [tokenError, setTokenError] = useState<string | null>(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // ---- Mixed-content warnings ----
-  const oauthMixedContent = asked.length > 0 && detectMixedContent(asked); // [fork] or the chosen home's
-  const tokenMixedContent = tokenUrl.length > 0 && detectMixedContent(tokenUrl);
+  // what went wrong on one page is not said on the next
+  useEffect(() => setError(null), [step]);
+  // the page comes back out of the browser's memory while it still waits for Home Assistant's
+  useEffect(() => {
+    const shown = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener('pageshow', shown);
+    return () => window.removeEventListener('pageshow', shown);
+  }, []);
+  // the browser's bar takes the colour of the sky below it
+  useEffect(() => {
+    if (step !== 'welcome') return undefined;
+    setSkyThemeColor(dayPart(new Date().getHours()));
+    return () => setSkyThemeColor(null);
+  }, [step]);
 
-  // ---- Callback leg: store error (from init()) is shown on the form ----
-  const callbackFailed = isAuthCallback() && storeError;
+  const go = (next: StepState) => navigate(location.pathname, { state: next });
+
+  // ---- Callback leg: store error (from init()) is shown on the greeting ----
+  const callbackFailed = isAuthCallback() ? storeError : null;
+
+  /** The address as it can be used, or what is wrong with it on the page. */
+  function usable(url: string, mixed: 'onboarding.oauthMixedContent' | 'onboarding.tokenMixedContent'): string | null {
+    const clean = trimmed(url);
+    if (clean && !detectMixedContent(clean)) return clean;
+    setError(t(clean ? mixed : 'onboarding.errorMissingUrl'));
+    return null;
+  }
+
+  // ---- The typed address ----
+  function handleAddress(e: FormEvent) {
+    e.preventDefault();
+    const target = usable(address, 'onboarding.oauthMixedContent');
+    if (target) go({ step: 'how', target, typed: true });
+  }
 
   // ---- OAuth sign-in ----
-  async function handleOAuthSignIn(e: React.FormEvent) {
-    e.preventDefault();
-    setOauthError(null);
-
-    const trimmedUrl = asked.trim().replace(/\/+$/, '');
-    if (!trimmedUrl) {
-      setOauthError(t('onboarding.errorMissingUrl'));
-      return;
-    }
-    if (detectMixedContent(trimmedUrl)) {
-      setOauthError(t('onboarding.oauthMixedContent'));
-      return;
-    }
-
-    setOauthLoading(true);
+  async function handleOAuthSignIn() {
+    setError(null);
+    const target = usable(state?.target ?? '', 'onboarding.oauthMixedContent');
+    if (!target) return;
+    setBusy(true);
     try {
       // This triggers a redirect — page navigates away; never resolves on success.
-      await signInWithHomeAssistant(trimmedUrl);
+      await signInWithHomeAssistant(target);
     } catch (err) {
       if (err instanceof HAAuthError) {
-        setOauthError(t('onboarding.signInFailed'));
+        setError(t('onboarding.signInFailed'));
       } else if (err instanceof HAConnectionError) {
-        setOauthError(t('onboarding.connectionError', { message: err.message }));
+        setError(t('onboarding.connectionError', { message: err.message }));
       } else {
-        setOauthError(t('onboarding.oauthGenericError'));
+        setError(t('onboarding.oauthGenericError'));
       }
-      setOauthLoading(false);
+      setBusy(false);
     }
     // If redirect happens the component unmounts — no finally needed.
   }
 
   // ---- Token connect ----
-  async function handleTokenConnect(e: React.FormEvent) {
+  async function handleTokenConnect(e: FormEvent) {
     e.preventDefault();
-    setTokenError(null);
+    if (busy) return;
+    setError(null);
+    if (!address.trim()) return setError(t('onboarding.errorMissingUrl'));
+    if (!token.trim()) return setError(t('onboarding.errorMissingToken'));
+    const target = usable(address, 'onboarding.tokenMixedContent');
+    if (!target) return;
 
-    const trimmedUrl = tokenUrl.trim().replace(/\/+$/, '');
-    const trimmedToken = token.trim();
-
-    if (!trimmedUrl) {
-      setTokenError(t('onboarding.errorMissingUrl'));
-      return;
-    }
-    if (!trimmedToken) {
-      setTokenError(t('onboarding.errorMissingToken'));
-      return;
-    }
-    if (detectMixedContent(trimmedUrl)) {
-      setTokenError(t('onboarding.tokenMixedContent'));
-      return;
-    }
-
-    setTokenLoading(true);
+    setBusy(true);
     try {
-      await connect(trimmedUrl, trimmedToken);
+      await connect(target, token.trim());
       navigate('/', { replace: true });
     } catch (err) {
       if (err instanceof HAAuthError) {
-        setTokenError(t('onboarding.tokenRejected'));
+        setError(t('onboarding.tokenRejected'));
       } else if (err instanceof HAConnectionError) {
-        setTokenError(t('onboarding.connectionError', { message: (err as Error).message }));
+        setError(t('onboarding.connectionError', { message: err.message }));
       } else {
-        setTokenError(t('onboarding.tokenGenericError'));
+        setError(t('onboarding.tokenGenericError'));
       }
     } finally {
-      setTokenLoading(false);
+      setBusy(false);
     }
   }
 
@@ -156,201 +179,103 @@ export function Onboarding() {
     return <DashboardBootLoading label={isAuthCallback() ? t('onboarding.finishingSignIn') : t('onboarding.connecting')} />;
   }
 
-  return (
-    <div className="onboarding">
-      <div className="onboarding__bg" aria-hidden="true" />
-
-      <div className="onboarding__card stagger-rise">
-        <header className="onboarding__header">
-          <PulseLogo size={48} />
-          <h1 className="onboarding__title">HAPulse</h1>
-          <p className="onboarding__tagline">
-            {t('onboarding.tagline')}
-          </p>
-        </header>
-
-        {/* ---- Primary: OAuth sign-in ---- */}
-        <form className="onboarding__form" onSubmit={handleOAuthSignIn} noValidate>
-          {/* [fork] the homes to choose from; the address only without them or for another one */}
-          <SignInHomes
-            homes={homes}
-            home={home}
-            disabled={oauthLoading}
-            onPick={(url) => {
-              setPicked(url);
-              setOauthError(null);
-            }}
-          />
-          {homes && !home && <div className="onboarding__field">
-            {/* below the list the row "another address" names it */}
-            {!homes.length && <label htmlFor="ha-url-oauth" className="onboarding__label">
-              {t('onboarding.urlLabel')}
-            </label>}
-            <input
-              id="ha-url-oauth"
-              aria-label={homes.length ? t('onboarding.urlLabel') : undefined}
-              type="url"
-              className="onboarding__input"
-              placeholder={t('onboarding.urlPlaceholder')}
-              value={oauthUrl}
-              onChange={(e) => {
-                setOauthUrl(e.target.value);
-                setOauthError(null);
-              }}
-              autoComplete="url"
-              spellCheck={false}
-              disabled={oauthLoading}
-            />
-          </div>}
-
-          {oauthMixedContent && (
-            <div className="onboarding__warning" role="alert">
-              <AlertTriangle size={16} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span>{t('onboarding.mixedContentWarning')}</span>
-            </div>
-          )}
-
-          {/* Show store error if callback failed */}
-          {(oauthError || callbackFailed) && (
-            <div className="onboarding__error" role="alert">
-              {oauthError ?? storeError}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="onboarding__connect-btn"
-            disabled={oauthLoading || !homes /* [fork] */}
-          >
-            {oauthLoading ? (
-              <>
-                <span className="spinner" aria-hidden="true" />
-                {t('onboarding.oauthSubmitLoading')}
-              </>
-            ) : (
-              t('onboarding.oauthSubmit')
-            )}
-          </button>
-        </form>
-
-        <p className="onboarding__oauth-hint">
-          <Lock size={12} strokeWidth={2} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />
-          {t('onboarding.oauthHint')}
-        </p>
-
-        {/* ---- Advanced: long-lived access token ---- */}
-        <div className="onboarding__advanced">
-          <button
-            type="button"
-            className="onboarding__advanced-toggle"
-            aria-expanded={showAdvanced}
-            onClick={() => {
-              if (!tokenUrl && home) setTokenUrl(home.url); // [fork] nobody types the address of a chosen home
-              setShowAdvanced((v) => !v);
-            }}
-          >
-            <ChevronDown
-              size={15}
-              strokeWidth={2}
-              className={`onboarding__advanced-chevron${showAdvanced ? ' onboarding__advanced-chevron--open' : ''}`}
-              aria-hidden="true"
-            />
-            {t('onboarding.advancedToggle')}
-          </button>
-
-          {showAdvanced && (
-            <form
-              className="onboarding__form onboarding__advanced-form"
-              onSubmit={handleTokenConnect}
-              noValidate
-            >
-              <div className="onboarding__field">
-                <label htmlFor="ha-url-token" className="onboarding__label">
-                  {t('onboarding.urlLabel')}
-                </label>
-                <input
-                  id="ha-url-token"
-                  type="url"
-                  className="onboarding__input"
-                  placeholder={t('onboarding.urlPlaceholder')}
-                  value={tokenUrl}
-                  onChange={(e) => {
-                    setTokenUrl(e.target.value);
-                    setTokenError(null);
-                  }}
-                  autoComplete="url"
-                  spellCheck={false}
-                  disabled={tokenLoading}
-                />
-              </div>
-
-              {tokenMixedContent && (
-                <div className="onboarding__warning" role="alert">
-                  <AlertTriangle size={16} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
-                  <span>{t('onboarding.mixedContentWarning')}</span>
-                </div>
-              )}
-
-              <div className="onboarding__field">
-                <label htmlFor="ha-token" className="onboarding__label">
-                  {t('onboarding.tokenLabel')}
-                </label>
-                <input
-                  id="ha-token"
-                  type="password"
-                  className="onboarding__input"
-                  placeholder={t('onboarding.tokenPlaceholder')}
-                  value={token}
-                  onChange={(e) => {
-                    setToken(e.target.value);
-                    setTokenError(null);
-                  }}
-                  autoComplete="current-password"
-                  spellCheck={false}
-                  disabled={tokenLoading}
-                />
-              </div>
-
-              {tokenError && (
-                <div className="onboarding__error" role="alert">
-                  {tokenError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="onboarding__connect-btn onboarding__connect-btn--secondary"
-                disabled={tokenLoading}
-              >
-                {tokenLoading ? (
-                  <>
-                    <span className="spinner" aria-hidden="true" />
-                    {t('onboarding.tokenSubmitLoading')}
-                  </>
-                ) : (
-                  t('onboarding.tokenSubmit')
-                )}
-              </button>
-
-              <p className="onboarding__token-hint">
-                <Lock size={12} strokeWidth={2} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />
-                {t('onboarding.tokenHint')}
-              </p>
-            </form>
-          )}
-        </div>
-
-        <div className="onboarding__divider" aria-hidden="true">{t('onboarding.divider')}</div>
-
-        <button
-          type="button"
-          className="onboarding__demo-btn"
-          onClick={handleDemo}
-          disabled={oauthLoading || tokenLoading}
-        >
-          {t('onboarding.demoButton')}
-        </button>
-      </div>
+  const problem = error && <GuideProblem text={error} />;
+  /** `named`: the page's title does not say what the field is */
+  const addressField = (id: string, named: boolean) => (
+    <div className="guide-field">
+      {named && <label htmlFor={id}>{t('onboarding.urlLabel')}</label>}
+      <input id={id} type="url" aria-label={named ? undefined : t('onboarding.urlLabel')} placeholder={t('onboarding.urlPlaceholder')}
+        value={address} autoComplete="url" autoCapitalize="none" spellCheck={false} disabled={busy} autoFocus={!named}
+        onChange={(e) => {
+          setAddress(e.target.value);
+          setError(null);
+        }} />
     </div>
   );
+  const mixedContent = detectMixedContent(address.trim()) && !error && <GuideProblem warning text={t('onboarding.mixedContentWarning')} />;
+
+  const pages: Record<Step, () => Omit<GuidePageProps, 'id'>> = {
+    welcome: () => ({
+      title: t('onboarding.welcome'),
+      lead: t('onboarding.welcomeText'),
+      sky: true,
+      mark: <PulseLogo size={104} />,
+      children: <>
+        <SignInHomes homes={homes} home={home} onPick={(h) => setPicked(h.url)} />
+        {callbackFailed && <GuideProblem text={callbackFailed} />}
+      </>,
+      main: (
+        <GuideButton disabled={!homes} onClick={() => go(home ? { step: 'how', target: home.url } : { step: 'address' })}>
+          {t('onboarding.next')}
+        </GuideButton>
+      ),
+      second: (
+        <GuideButton kind="link" onClick={() => go({ step: 'elsewhere' })}>
+          {t(homes && !homes.length ? 'onboarding.moreWays' : 'onboarding.elsewhere')}
+        </GuideButton>
+      ),
+    }),
+    elsewhere: () => ({
+      title: t(homes && !homes.length ? 'onboarding.moreWays' : 'onboarding.elsewhereTitle'),
+      children: <>
+        <GuideRows rows={[
+          { title: t('onboarding.typeAddress'), Icon: Link, onClick: () => go({ step: 'address' }) },
+          {
+            title: t('onboarding.tokenSubmit'), Icon: KeyRound, onClick: () => {
+              if (!address && home) setAddress(home.url); // nobody types the address of a known home
+              go({ step: 'token' });
+            },
+          },
+          { title: t('onboarding.tryDemo'), Icon: House, onClick: handleDemo },
+        ]} />
+        <GuideNote text={t('onboarding.addressNote')} />
+      </>,
+    }),
+    address: () => ({
+      title: t('onboarding.typeAddress'),
+      children: (
+        <form id={FORM} onSubmit={handleAddress} noValidate>
+          {addressField('ha-url-oauth', false)}
+          {mixedContent}
+          {problem}
+          <GuideNote text={t('onboarding.addressNote')} />
+        </form>
+      ),
+      main: <GuideButton form={FORM}>{t('onboarding.next')}</GuideButton>,
+    }),
+    token: () => ({
+      title: t('onboarding.tokenSubmit'),
+      children: (
+        <form id={FORM} onSubmit={(e) => void handleTokenConnect(e)} noValidate>
+          {problem}
+          {addressField('ha-url-token', true)}
+          {mixedContent}
+          <div className="guide-field">
+            <label htmlFor="ha-token">{t('onboarding.tokenLabel')}</label>
+            <input id="ha-token" type="password" placeholder={t('onboarding.tokenPlaceholder')} value={token}
+              autoComplete="current-password" spellCheck={false} disabled={busy}
+              onChange={(e) => {
+                setToken(e.target.value);
+                setError(null);
+              }} />
+          </div>
+          <GuideNote text={t('onboarding.tokenHint')} />
+        </form>
+      ),
+      main: <GuideButton form={FORM} busy={busy}>{t('onboarding.signInNow')}</GuideButton>,
+    }),
+    how: () => ({
+      title: t('onboarding.howTitle'),
+      children: <>
+        {/* above the steps: it is what the page is about now */}
+        {problem}
+        <GuideSteps steps={[{ text: t('onboarding.howOpens') }, { text: t('onboarding.howName') }, { text: t('onboarding.howSaveBrowser') }]} />
+        <GuideNote text={t('onboarding.howBox')} />
+        <GuideNote text={t('onboarding.howWho')} />
+      </>,
+      main: <GuideButton busy={busy} onClick={() => void handleOAuthSignIn()}>{t('onboarding.signInNow')}</GuideButton>,
+    }),
+  };
+
+  return <GuidePage id={step} back={back} onBack={step === 'welcome' || busy ? undefined : () => navigate(-1)} {...pages[step]()} />;
 }
