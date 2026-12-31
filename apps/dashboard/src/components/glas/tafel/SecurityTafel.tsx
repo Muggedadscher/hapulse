@@ -129,7 +129,7 @@ export function SecurityTafel({
   }
 
   return (
-    <Card className="security-hero-card g-tafel">
+    <Card className="security-hero-card g-tafel" data-level="area" data-level-more={28}>
       <TafelHead
         icon={<AlarmIcon state={state} />}
         tone={alarmTone(state)}

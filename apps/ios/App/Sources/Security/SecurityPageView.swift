@@ -79,6 +79,8 @@ struct SecurityPageView: View {
             .rows(least: expanded.contains(id) ? count : min(SecurityPage.leastSensors, count), most: count, spread: CardFlex.spread)
         }
         return switch id {
+        case "security_hero": .stretch(28)
+        case "alarm_panel": rows(lists.alarm.map { Alarm.actions($0).count } ?? 0)
         case "nvr": NvrHomeCard.flex(nvr)
         case "people": rows(lists.people.count)
         case "locks": rows(lists.listedLocks.count)
@@ -206,6 +208,7 @@ private struct SecurityTafelCard: View {
                 if !tafel.faces.isEmpty { faces.padding(.top, 14) }
                 if !tafel.figures.isEmpty { figures.padding(.top, 12) }
             }
+            .hpFillsRow() // a little more room above and below, where the page's columns end on one line
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.securityPage.security_hero")
@@ -492,17 +495,27 @@ private struct SecurityCamerasCard: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var hasRooms: Bool { cameras.contains { ChipWindows.roomName($0.entityId, rooms: session.rooms) != nil } }
 
     var body: some View {
         let l = model.localizer
         SecuritySection(id: "cameras", head: SecurityHead(icon: "lucide.camera", title: l.t("home.security.camerasLabel"))) {
             TimelineView(.periodic(from: .now, by: 10)) { context in
                 let tick = Int(context.date.timeIntervalSince1970 / 10)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(cameras, id: \.entityId) { cam in tile(cam, tick: tick, l) }
                 }
             }
         }
+    }
+
+    /// Two or three share the row on the iPad (as many as fit would leave a hole beside them), more fill it.
+    private var columns: [GridItem] {
+        guard sizeClass == .regular, !typeSize.isAccessibilitySize, cameras.count <= 3 else { return [GridItem(.adaptive(minimum: 240), spacing: 12)] }
+        return Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, cameras.count))
     }
 
     private func tile(_ cam: HAEntity, tick: Int, _ l: Localizer) -> some View {
@@ -534,7 +547,8 @@ private struct SecurityCamerasCard: View {
                 .hpAnimation(HPMotion.snappy, value: moving)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(session.name(of: cam)).hpText(.subhead, weight: .semibold).foregroundStyle(.glas(.label)).lineLimit(1)
-                    if let room { Text(room).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1) }
+                    // beside a camera with a room one without keeps the line: tiles of one height
+                    if let room = room ?? (hasRooms ? " " : nil) { Text(verbatim: room).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(1) }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

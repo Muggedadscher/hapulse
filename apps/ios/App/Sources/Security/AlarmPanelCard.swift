@@ -14,6 +14,7 @@ struct AlarmPanelCard: View {
     /// open for the panel it was opened for (web `pendingAction`).
     @Binding var pad: AlarmCodeRequest?
     @Environment(\.poolInWindow) private var inWindow
+    @Environment(\.hpLevel) private var level
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     /// The call without a code that is on its way, so that a quick second tap does not send it twice. Every other mode
@@ -38,7 +39,8 @@ struct AlarmPanelCard: View {
         let marked = Alarm.marked(state, actions)
         VStack(alignment: .leading, spacing: place == .alone ? 20 : 10) {
             head(state, ticked: marked?.targetState == state, l)
-            VStack(spacing: 0) {
+            // on the page its rows share the room the grid gives the card
+            (level ? AnyLayout(HPSpreadRows()) : AnyLayout(VStackLayout(spacing: 0))) {
                 ForEach(Array(actions.enumerated()), id: \.element) { i, action in
                     mode(action, marked: action == marked, state: state, l)
                         .overlay(alignment: .top) {
@@ -139,6 +141,7 @@ struct AlarmPanelCard: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 52)
+            .hpFillsRow()
             .background {
                 if marked {
                     RoundedRectangle(cornerRadius: 20, style: .continuous)

@@ -110,6 +110,15 @@
   padding-block: calc(12px + var(--g-give, 0px) / 2);
 }
 
+:root[data-style='glas'] .alarm-list[data-level] > .alarm-btn {
+  min-height: calc(52px + var(--g-give, 0px));
+}
+
+/* the tafel beside the alarm card, like the music page's head */
+:root[data-style='glas'] .security-page [data-g-level] .security-hero-card.g-tafel {
+  padding-block: calc(16px + var(--g-give, 0px) / 2);
+}
+
 /* ---- Automations and scenes ---- */
 :root[data-style='glas'] [data-level] > .auto-cat-row,
 :root[data-style='glas'] [data-level] .auto-cat-row__open {
@@ -282,7 +291,11 @@
   height: calc(118px + var(--g-give, 0px));
 }
 
-/* three cameras share the row, as on the overview: two and one would leave a hole */
+/* two or three cameras share the row, as on the overview: two and one would leave a hole */
+:root[data-style='glas'] .security-page [data-g-level] .nvr-sec .nvr-camgrid:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 :root[data-style='glas'] .security-page [data-g-level] .nvr-sec .nvr-camgrid:has(> :nth-child(3):last-child) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
