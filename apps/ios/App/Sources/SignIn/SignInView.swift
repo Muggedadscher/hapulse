@@ -316,6 +316,8 @@ private struct SignInProblem: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .background(.glas(.redSoft), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                // The tint lies on the card's colour: on the page itself the text would stay below 4.5:1 (GLAS-DESIGN 2.5).
+                .background(.glas(.card), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityIdentifier("hp.signin.problem")
             // only iOS can switch it on again: it asks once
             if problem == .localNetwork {

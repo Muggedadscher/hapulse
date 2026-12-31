@@ -125,14 +125,15 @@
 :root[data-style='glas'] .guide-problem {
   padding: 14px;
   border-radius: 16px;
-  background: var(--danger-soft);
+  /* the tint lies on the card's colour: on the page itself the text would stay below 4.5:1 (GLAS-DESIGN §2.5) */
+  background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--g-card);
   color: var(--danger);
   font: 400 15px / 20px var(--g-font);
   animation: g-fade-in 250ms ease backwards;
 }
 
 :root[data-style='glas'] .guide-problem--warning {
-  background: var(--warning-soft);
+  background: linear-gradient(var(--warning-soft), var(--warning-soft)), var(--g-card);
   color: var(--warning);
 }
 
