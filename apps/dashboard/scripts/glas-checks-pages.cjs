@@ -3383,7 +3383,9 @@ module.exports = function pages(h) {
             const all = (sel, fn) => [...new Set([...document.querySelectorAll(sel)].map(fn))].join();
             const box = (soft, ink) => (el) => {
               const cs = getComputedStyle(el);
-              return `${cs.borderTopWidth} ${cs.borderTopLeftRadius} ${cs.backgroundColor === tok(soft, 'backgroundColor')} ${cs.color === tok(ink)} ${font(cs)}`;
+              // the tint lies on the card's colour (contrast on the page, GLAS-DESIGN §2.5)
+              const ground = cs.backgroundColor === tok('--g-card', 'backgroundColor') && cs.backgroundImage.includes(tok(soft, 'backgroundColor'));
+              return `${cs.borderTopWidth} ${cs.borderTopLeftRadius} ${ground} ${cs.color === tok(ink)} ${font(cs)}`;
             };
             const prominent = [...document.querySelectorAll('button, a')].filter((b) => getComputedStyle(b).backgroundColor === tok('--g-prominent', 'backgroundColor'));
             const main = document.querySelector('.guide__actions .btn--primary');
