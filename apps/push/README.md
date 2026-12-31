@@ -32,6 +32,11 @@ wenn die App geschlossen ist (ab iOS 18), ändert und beendet sie. Ein Schalter 
 | Backofen (Home Connect, erkannt an `platform` und `translation_key`) | er läuft (`run`) | er ist aus; „pause“ = Tür offen zählt bis zu 5 Minuten als an | einmal, wenn er vorgeheizt ist |
 | Garagentor (`cover` mit `garage` oder `gate`) | seit 10 Minuten offen | zu, danach noch 2 Minuten „Geschlossen“ | keiner |
 
+**Vor dem Erlauben steht eine Karte still.** iOS fragt bei den ersten Karten „Erlauben“, später „Immer erlauben“, und gibt die
+Adresse zum Ändern erst nach diesem Tipp heraus. Der Dienst kann daran nichts ändern, deshalb kommt der Backofen ohne
+Temperatur und Kurve auf den Bildschirm („Heizt vor“ und die laufende Zeit), beides folgt mit der ersten Änderung. Das Journal
+nennt den Moment: `live oven: can be changed N s after its beginning`.
+
 - Zwei Karten stapelt iOS. Vorn liegt das offene Tor mit „Schließen“, das geschlossene hinter dem Backofen (`relevance-score`).
 - „Vorgeheizt“ meldet der Ofen nur für etwa 6 Sekunden und nach jeder neuen Temperatur wieder; es zählt das erste Mal. Kommt es
   25 Minuten nicht (z. B. beim Auftauen), steht dort „Eingeschaltet“.

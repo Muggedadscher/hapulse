@@ -2,7 +2,7 @@
 // compares what a device should show with what got through and sends the difference. What fails is due again next time.
 
 import type { ApnsResult, ApnsSender } from './apns.js';
-import { type LiveCard } from './live.js';
+import type { LiveCard, LiveContent } from './live.js';
 import type { Device, LiveDevice, LiveDeviceCard, Store } from './store.js';
 import { renderText, type Text } from './text.js';
 
@@ -44,6 +44,14 @@ export interface LivePayloadOptions {
 /** With two cards iOS stacks them: an open door stays in front, its button within reach; closed, it goes behind the oven. */
 const rank = (card: LiveCard): number => (card.kind === 'oven' ? 60 : card.content.phase === 'closed' ? 50 : 70);
 
+/** What a new card may say. iOS gives out the address for changing it only once the person has tapped "Allow" (31.12.2026:
+ *  after eight minutes), and until then the card stands still: an oven's temperature would soon be wrong, so it comes with
+ *  the first change. */
+function startContent(card: LiveCard): LiveContent {
+  const { temp: _temp, curve: _curve, ...rest } = card.content;
+  return rest;
+}
+
 export function livePayload(card: LiveCard, o: LivePayloadOptions): Record<string, unknown> {
   const words = (t: Text) => renderText(t, o.device.locale, o.timeZone);
   const text = startText(card);
@@ -52,7 +60,7 @@ export function livePayload(card: LiveCard, o: LivePayloadOptions): Record<strin
     aps: {
       timestamp: sec(o.now),
       event: o.event,
-      'content-state': card.content,
+      'content-state': o.event === 'start' ? startContent(card) : card.content,
       ...(o.event === 'start'
         ? {
             'attributes-type': LIVE_ATTRIBUTES,
@@ -127,15 +135,16 @@ export class LivePost {
     if (!mine) {
       if (end || !live.start) return;
       const state = await this.#send(key, card, device, live.start, 'start');
+      // rev 0: the temperature is still missing on the card, so it is due as soon as the address is there
       // no answer from Apple = tried again; should both arrive, the app ends the second card with the same id
       if (state.state === 'gone') live.start = '';
-      else if (state.state === 'sent') live.cards[card.id] ??= { token: '', rev: card.rev, ...(card.readyAt ? { rang: true } : {}) };
+      else if (state.state === 'sent') live.cards[card.id] ??= { token: '', rev: card.kind === 'oven' ? 0 : card.rev, ...(card.readyAt ? { rang: true } : {}) };
       return;
     }
     if (!mine.token || (!end && mine.rev >= card.rev)) return;
     const { rev } = card;
     const ring = !end && card.readyAt !== undefined && !mine.rang && now - card.readyAt < RING_WITHIN_MS;
-    const state = await this.#send(key, card, device, mine.token, end ? 'end' : 'update', ring);
+    const state = await this.#send(key, card, device, mine.token, end ? 'end' : 'update', ring, mine.rev === 0);
     const after = live.cards[card.id];
     if (!after) return;
     if (state.state === 'gone') after.over = true;
@@ -145,7 +154,7 @@ export class LivePost {
     if (end) after.over = true;
   }
 
-  async #send(key: string, card: LiveCard, device: Device, token: string, event: LivePayloadOptions['event'], ring = false): Promise<ApnsResult> {
+  async #send(key: string, card: LiveCard, device: Device, token: string, event: LivePayloadOptions['event'], ring = false, first = false): Promise<ApnsResult> {
     const { apns, store, timeZone } = this.deps;
     const now = this.#now();
     this.#busy.add(key);
@@ -156,7 +165,7 @@ export class LivePost {
         token,
         live: true,
         // temperatures may wait and do not count to Apple's hourly limit; the moments that matter go at once
-        priority: event !== 'update' || ring || card.kind === 'garage' ? 10 : 5,
+        priority: event !== 'update' || ring || first || card.kind === 'garage' ? 10 : 5,
         expiration: sec(now + (event === 'end' ? 3_600_000 : 10 * 60_000)),
         payload: JSON.stringify(livePayload(card, { event, device, now, timeZone, ring })),
       });
