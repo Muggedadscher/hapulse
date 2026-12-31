@@ -314,12 +314,13 @@ function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: Card
           ? `, ${t('glas.energy.chartAriaStacked')}`
           : ''
     }.`,
+    blank ? t('energy.loading') : '',
     avg === null
       ? ''
       : t(data.period === 'day' ? 'glas.energy.chartAriaAvgHour' : 'glas.energy.chartAriaAvgDay', {
           value: one(avg, locale),
         }),
-    t('glas.energy.chartAriaKeys'),
+    blank ? '' : t('glas.energy.chartAriaKeys'),
   ]
     .filter(Boolean)
     .join(' ');

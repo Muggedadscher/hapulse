@@ -419,6 +419,7 @@ private struct EnergyChart: View {
         if p.hasBattery { text += ", " + l.t(p.hasSolar ? "glas.energy.chartAriaStackedBattery" : "glas.energy.chartAriaStackedGridBattery") }
         else if p.hasSolar, p.hasGrid { text += ", " + l.t("glas.energy.chartAriaStacked") }
         text += "."
+        if data.blank { return text + " " + l.t("energy.loading") }
         // the web adds "Pfeiltasten wählen einen Balken": with VoiceOver each bar is an element of its own
         if let average {
             text += " " + l.t(data.period == .day ? "glas.energy.chartAriaAvgHour" : "glas.energy.chartAriaAvgDay", ["value": .text(words.one(average))])

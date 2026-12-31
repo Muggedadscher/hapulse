@@ -1266,8 +1266,10 @@ final class ScreenshotTests: XCTestCase {
         }
         let before = places()
         try save(app, "energy-wait-de-light")
-        XCTAssertFalse(any["hp.energy.chart"].firstMatch.label.contains("je Stunde heute"), "the statistics came before the measurement")
-        XCTAssertTrue(waitFor(timeout: 30) { any["hp.energy.chart"].firstMatch.label.contains("je Stunde heute") }, "no statistics")
+        // the chart always says what it shows; the average would be missing in the first hour of a day
+        func loading() -> Bool { any["hp.energy.chart"].firstMatch.label.contains("werden geladen") }
+        XCTAssertTrue(loading(), "the statistics came before the measurement")
+        XCTAssertTrue(waitFor(timeout: 30) { !loading() }, "no statistics")
         settle()
         let after = places()
         XCTAssertGreaterThan(before.count, 4, "cards found: \(before.keys.sorted())")
