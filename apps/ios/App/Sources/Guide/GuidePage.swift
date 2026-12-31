@@ -90,6 +90,29 @@ extension GuidePage where Mark == EmptyView {
     }
 }
 
+extension View {
+    /// Once the page has finished sliding in (`onAppear` comes at the start of it). A keyboard that opens during the slide leaves
+    /// the button bar behind it (iPhone, 31.12.2026).
+    func onPageStands(_ action: @escaping () -> Void) -> some View {
+        background(PageStands(action: action).frame(width: 0, height: 0).accessibilityHidden(true))
+    }
+}
+
+private struct PageStands: UIViewControllerRepresentable {
+    let action: () -> Void
+
+    final class Controller: UIViewController {
+        var action: () -> Void = {}
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            action()
+        }
+    }
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) { controller.action = action }
+}
+
 /// A text with **strong** words, as the locales mark them.
 struct GuideText: View {
     let text: String

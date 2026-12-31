@@ -181,7 +181,7 @@ struct TwoFactorGuide: View {
             CodeField(code: $code, typing: $typing, wrong: flow.problem == .wrong, label: t("twoFactor.typeTitle"))
                 .disabled(busy)
                 .padding(.top, 24)
-            if noCode { problem(t("twoFactor.noCode")) }
+            if noCode { problem(t(other ? "twoFactor.noCodeApp" : "twoFactor.noCode")) }
             if flow.problem == .wrong { problem(t("twoFactor.wrong")) }
             if flow.problem == .unreachable { problem(t("twoFactor.unreachable")) }
         } main: {
@@ -205,7 +205,7 @@ struct TwoFactorGuide: View {
         .hpRowsMove(noCode)
         .hpRowsMove(flow.problem)
         .navigationBarBackButtonHidden(busy)
-        .onAppear { if other { typing = true } }
+        .onPageStands { if other { typing = true } }
         .onChange(of: code) { _, new in
             if !new.isEmpty {
                 noCode = false

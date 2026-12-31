@@ -2589,6 +2589,7 @@
   "twoFactor.typeTextApp": "Está agora na tua app de códigos. Depois do último algarismo, o resto é automático.",
   "twoFactor.turningOn": "A ativar…",
   "twoFactor.noCode": "Isso não era um código. Copia-o primeiro em “Palavras-passe” e toca outra vez em “Colar”.",
+  "twoFactor.noCodeApp": "Isso não era um código. Copia-o primeiro na tua app de códigos e toca outra vez em “Colar”.",
   "twoFactor.doneTextComputer": "A tua conta está protegida. Continuas com sessão iniciada neste computador.",
   "twoFactor.help": "Não funciona?",
   "twoFactor.helpTitle": "O que não funciona?",

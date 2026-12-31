@@ -2589,6 +2589,7 @@
   "twoFactor.typeTextApp": "Il se trouve maintenant dans votre app de codes. Après le dernier chiffre, le reste se fait tout seul.",
   "twoFactor.turningOn": "Activation…",
   "twoFactor.noCode": "Ce n’était pas un code. Copiez-le d’abord dans « Mots de passe », puis touchez de nouveau « Coller ».",
+  "twoFactor.noCodeApp": "Ce n’était pas un code. Copiez-le d’abord dans votre app de codes, puis touchez de nouveau « Coller ».",
   "twoFactor.doneTextComputer": "Votre compte est protégé. Vous restez connecté sur cet ordinateur.",
   "twoFactor.help": "Ça ne marche pas ?",
   "twoFactor.helpTitle": "Qu’est-ce qui ne marche pas ?",

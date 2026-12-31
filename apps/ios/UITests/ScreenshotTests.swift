@@ -353,8 +353,9 @@ final class ScreenshotTests: XCTestCase {
                 // the buttons scroll with the page here: both have to be reachable
                 let other = app.buttons["hp.signin.other"].firstMatch
                 settle()
-                for _ in 0..<4 where !other.isHittable { app.swipeUp(); settle() }
-                XCTAssertTrue(other.isHittable, "the other ways cannot be reached with large text")
+                // half a button in sight counts as hittable: the whole one has to be on the screen
+                for _ in 0..<5 where other.frame.maxY > app.frame.maxY - 8 { app.swipeUp(); settle() }
+                XCTAssertTrue(other.isHittable && other.frame.maxY <= app.frame.maxY - 8, "the other ways cannot be reached with large text")
                 try save(app, "\(name)-end")
             }
             app.terminate()
@@ -525,7 +526,11 @@ final class ScreenshotTests: XCTestCase {
         let title = app.descendants(matching: .any)[page].firstMatch
         XCTAssertTrue(main.exists && main.isHittable, "\(page): the main button is out of reach", line: line)
         XCTAssertLessThan(title.frame.maxY, main.frame.minY, "\(page): the main button stands on the title", line: line)
-        guard !app.keyboards.firstMatch.exists else { return }
+        let keys = app.keyboards.firstMatch
+        guard !keys.exists else {
+            // the keyboard has a window of its own: a button behind it still counts as hittable
+            return XCTAssertLessThanOrEqual(main.frame.maxY, keys.frame.minY, "\(page): the keyboard covers the main button", line: line)
+        }
         XCTAssertTrue(title.isHittable, "\(page): the title is covered", line: line)
         // the iPad shows the page as a column or a window in the middle of the screen
         let part = UIDevice.current.userInterfaceIdiom == .pad ? 0.55 : 0.75
@@ -5456,9 +5461,12 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "no way from the key to the code")
         settle()
 
+        checkGuide(app, "hp.twofactor.put", paste)
+
         // the key was copied, not a code: no wrong digits
         paste.tap()
         XCTAssertTrue(problem.waitForExistence(timeout: 10), "what is no code is not named")
+        XCTAssertTrue(problem.label.contains("Code-App"), "another app was chosen, the help names \(problem.label)")
         settle()
         try save(app, "twofactor-nocode-de-light")
 

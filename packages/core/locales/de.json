@@ -2589,6 +2589,7 @@
   "twoFactor.typeTextApp": "Er steht jetzt in deiner Code-App. Nach der letzten Ziffer geht der Rest von selbst.",
   "twoFactor.turningOn": "Wird eingeschaltet…",
   "twoFactor.noCode": "Das war kein Code. Kopiere ihn zuerst in „Passwörter“ und tippe dann noch einmal auf „Einsetzen“.",
+  "twoFactor.noCodeApp": "Das war kein Code. Kopiere ihn zuerst in deiner Code-App und tippe dann noch einmal auf „Einsetzen“.",
   "twoFactor.doneTextComputer": "Dein Konto ist geschützt. An diesem Computer bleibst du angemeldet.",
   "twoFactor.help": "Klappt nicht?",
   "twoFactor.helpTitle": "Was klappt nicht?",

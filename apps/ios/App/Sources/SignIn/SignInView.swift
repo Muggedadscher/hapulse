@@ -275,7 +275,7 @@ private struct SignInAddressField: View {
                 .accessibilityLabel(localizer.t("onboarding.urlLabel"))
                 .accessibilityIdentifier(identifier)
         }
-        .onAppear { if focused { typing = true } }
+        .onPageStands { if focused { typing = true } }
     }
 }
 

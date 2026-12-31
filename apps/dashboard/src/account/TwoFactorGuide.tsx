@@ -262,7 +262,7 @@ function Pages({ user, titleId, leave }: { user: HAUser; titleId: string; leave:
         step: stepOf(2),
         children: <>
           <CodeField value={code} onChange={typed} invalid={problem === 'wrong'} busy={working} focused={!pasting} inputRef={field} />
-          {noCode && <GuideProblem text={t('twoFactor.noCode')} />}
+          {noCode && <GuideProblem text={t(other ? 'twoFactor.noCodeApp' : 'twoFactor.noCode')} />}
           {problem === 'wrong' && <GuideProblem text={t('twoFactor.wrong')} />}
           {problem === 'unreachable' && <GuideProblem text={t('twoFactor.unreachable')} />}
           {pasting && !noCode && !problem && <GuideNote text={t('twoFactor.putAgain', apple)} />}

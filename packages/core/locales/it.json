@@ -2589,6 +2589,7 @@
   "twoFactor.typeTextApp": "Ora è nella tua app per i codici. Dopo l’ultima cifra il resto avviene da solo.",
   "twoFactor.turningOn": "Attivazione…",
   "twoFactor.noCode": "Non era un codice. Copialo prima in “Password”, poi tocca di nuovo “Incolla”.",
+  "twoFactor.noCodeApp": "Non era un codice. Copialo prima nella tua app per i codici, poi tocca di nuovo “Incolla”.",
   "twoFactor.doneTextComputer": "Il tuo account è protetto. Su questo computer resti collegato.",
   "twoFactor.help": "Non funziona?",
   "twoFactor.helpTitle": "Che cosa non funziona?",

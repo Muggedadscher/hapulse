@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "With a code when signing in",
   "twoFactor.later": "Later",
   "twoFactor.noCode": "That was not a code. Copy it in “Passwords” first, then tap “Paste” again.",
+  "twoFactor.noCodeApp": "That was not a code. Copy it in your code app first, then tap “Paste” again.",
   "twoFactor.noNameText": "Your {device} does not know your password yet. Sign in once more and tap **“Save”** when it asks.",
   "twoFactor.noNameTitle": "First the password, then the code",
   "twoFactor.off": "Off",

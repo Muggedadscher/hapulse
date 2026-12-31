@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "Con un codice all’accesso",
   "twoFactor.later": "Più tardi",
   "twoFactor.noCode": "Non era un codice. Copialo prima in “Password”, poi tocca di nuovo “Incolla”.",
+  "twoFactor.noCodeApp": "Non era un codice. Copialo prima nella tua app per i codici, poi tocca di nuovo “Incolla”.",
   "twoFactor.noNameText": "Il tuo {device} non conosce ancora la tua password. Accedi di nuovo e tocca **“Salva”** quando te lo chiede.",
   "twoFactor.noNameTitle": "Prima la password, poi il codice",
   "twoFactor.off": "Disattivata",

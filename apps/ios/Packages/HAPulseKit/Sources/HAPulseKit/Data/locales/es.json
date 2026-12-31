@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "Con un código al iniciar sesión",
   "twoFactor.later": "Más tarde",
   "twoFactor.noCode": "Eso no era un código. Cópialo primero en «Contraseñas» y vuelve a tocar «Pegar».",
+  "twoFactor.noCodeApp": "Eso no era un código. Cópialo primero en tu app de códigos y vuelve a tocar «Pegar».",
   "twoFactor.noNameText": "Tu {device} todavía no conoce tu contraseña. Vuelve a iniciar sesión y toca **«Guardar»** cuando te lo pregunte.",
   "twoFactor.noNameTitle": "Primero la contraseña, luego el código",
   "twoFactor.off": "Desactivado",

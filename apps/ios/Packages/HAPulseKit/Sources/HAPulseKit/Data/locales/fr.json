@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "Avec un code à la connexion",
   "twoFactor.later": "Plus tard",
   "twoFactor.noCode": "Ce n’était pas un code. Copiez-le d’abord dans « Mots de passe », puis touchez de nouveau « Coller ».",
+  "twoFactor.noCodeApp": "Ce n’était pas un code. Copiez-le d’abord dans votre app de codes, puis touchez de nouveau « Coller ».",
   "twoFactor.noNameText": "Votre {device} ne connaît pas encore votre mot de passe. Reconnectez-vous et touchez **« Enregistrer »** quand il le propose.",
   "twoFactor.noNameTitle": "D’abord le mot de passe, ensuite le code",
   "twoFactor.off": "Désactivée",

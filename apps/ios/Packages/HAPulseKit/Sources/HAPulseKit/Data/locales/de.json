@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "Mit einem Code beim Anmelden",
   "twoFactor.later": "Später",
   "twoFactor.noCode": "Das war kein Code. Kopiere ihn zuerst in „Passwörter“ und tippe dann noch einmal auf „Einsetzen“.",
+  "twoFactor.noCodeApp": "Das war kein Code. Kopiere ihn zuerst in deiner Code-App und tippe dann noch einmal auf „Einsetzen“.",
   "twoFactor.noNameText": "Dein {device} kennt dein Passwort noch nicht. Melde dich noch einmal an und tippe auf **„Sichern“**, wenn es danach fragt.",
   "twoFactor.noNameTitle": "Erst das Passwort, dann der Code",
   "twoFactor.off": "Aus",

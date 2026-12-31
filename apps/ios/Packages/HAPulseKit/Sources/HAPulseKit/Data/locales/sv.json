@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "Med en kod vid inloggning",
   "twoFactor.later": "Senare",
   "twoFactor.noCode": "Det var ingen kod. Kopiera den först i ”Lösenord” och tryck sedan på ”Klistra in” igen.",
+  "twoFactor.noCodeApp": "Det var ingen kod. Kopiera den först i din kodapp och tryck sedan på ”Klistra in” igen.",
   "twoFactor.noNameText": "Din {device} känner inte till ditt lösenord än. Logga in igen och tryck på **”Spara”** när den frågar.",
   "twoFactor.noNameTitle": "Först lösenordet, sedan koden",
   "twoFactor.off": "Av",

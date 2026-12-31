@@ -2728,6 +2728,7 @@
   "twoFactor.hintSub": "Com um código ao iniciar sessão",
   "twoFactor.later": "Mais tarde",
   "twoFactor.noCode": "Isso não era um código. Copia-o primeiro em “Palavras-passe” e toca outra vez em “Colar”.",
+  "twoFactor.noCodeApp": "Isso não era um código. Copia-o primeiro na tua app de códigos e toca outra vez em “Colar”.",
   "twoFactor.noNameText": "O teu {device} ainda não conhece a tua palavra-passe. Inicia sessão outra vez e toca em **“Guardar”** quando ele perguntar.",
   "twoFactor.noNameTitle": "Primeiro a palavra-passe, depois o código",
   "twoFactor.off": "Inativo",

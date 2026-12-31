@@ -2589,6 +2589,7 @@
   "twoFactor.typeTextApp": "Den finns nu i din kodapp. Efter sista siffran sköter sig resten självt.",
   "twoFactor.turningOn": "Slås på…",
   "twoFactor.noCode": "Det var ingen kod. Kopiera den först i ”Lösenord” och tryck sedan på ”Klistra in” igen.",
+  "twoFactor.noCodeApp": "Det var ingen kod. Kopiera den först i din kodapp och tryck sedan på ”Klistra in” igen.",
   "twoFactor.doneTextComputer": "Ditt konto är skyddat. Du förblir inloggad på den här datorn.",
   "twoFactor.help": "Fungerar det inte?",
   "twoFactor.helpTitle": "Vad fungerar inte?",

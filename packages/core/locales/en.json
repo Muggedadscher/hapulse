@@ -2589,6 +2589,7 @@
   "twoFactor.typeTextApp": "It is now in your code app. After the last digit, the rest happens by itself.",
   "twoFactor.turningOn": "Turning on…",
   "twoFactor.noCode": "That was not a code. Copy it in “Passwords” first, then tap “Paste” again.",
+  "twoFactor.noCodeApp": "That was not a code. Copy it in your code app first, then tap “Paste” again.",
   "twoFactor.doneTextComputer": "Your account is protected. You stay signed in on this computer.",
   "twoFactor.help": "Not working?",
   "twoFactor.helpTitle": "What is not working?",
