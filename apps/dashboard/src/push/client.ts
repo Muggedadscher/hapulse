@@ -1,7 +1,7 @@
 /**
  * [fork] The house's notification service (`apps/push`), which nginx serves under `/push/api/` next to the app: it tells
- * the iPhones and iPads with the HAPulse app what happened while the app is closed. A browser only chooses what is told
- * and looks after the devices. Every call carries this session's Home Assistant access token. Interface:
+ * the iPhones and iPads with the HAPulse app what happened while the app is closed. A browser only chooses what is told,
+ * looks after the devices and shows the messages the house assistant has passed on. Every call carries this session's Home Assistant access token. Interface:
  * apps/push/README.md; the app's side of it: HAPulseKit `PushService.swift`, `PushHTTP.swift`, `DemoPush.swift`.
  */
 
@@ -47,10 +47,24 @@ export interface PushDevice {
   seenAt: number;
 }
 
-/** The person's own page: what they chose and their devices. */
+/** A message from somebody in the house, sent by the house assistant. */
+export interface PushMessage {
+  /** the same as the notification's */
+  id: string;
+  /** who wrote */
+  from: string;
+  text: string;
+  /** ms since 1970 */
+  at: number;
+  read: boolean;
+}
+
+/** The person's own page: what they chose, their devices and their messages. */
 export interface PushMine {
   prefs: PushPrefs;
   devices: PushDevice[];
+  /** newest first */
+  messages: PushMessage[];
 }
 
 /** The admins' page. */
@@ -77,6 +91,8 @@ export interface PushService {
   /** Changes only what is in `changes`; answers with everything as it is then. */
   save(changes: Partial<PushPrefs>): Promise<PushPrefs>;
   forget(device: string): Promise<void>;
+  readMessages(ids: string[]): Promise<void>;
+  deleteMessage(id: string): Promise<void>;
   overview(): Promise<PushOverview>;
 }
 
@@ -115,9 +131,21 @@ function readDevices(v: unknown): PushDevice[] {
   }] : []));
 }
 
+/** An older service has none. */
+function readMessages(v: unknown): PushMessage[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter(isObject).flatMap((m) => (typeof m.id === 'string' && m.id && typeof m.text === 'string' ? [{
+    id: m.id,
+    from: typeof m.from === 'string' ? m.from : '',
+    text: m.text,
+    at: typeof m.at === 'number' ? m.at : 0,
+    read: m.read === true,
+  }] : []));
+}
+
 export function readMine(v: Json): PushMine {
   if (!isObject(v.prefs)) throw new PushError('failed');
-  return { prefs: readPrefs(v.prefs), devices: readDevices(v.devices) };
+  return { prefs: readPrefs(v.prefs), devices: readDevices(v.devices), messages: readMessages(v.messages) };
 }
 
 export function readOverview(v: Json): PushOverview {
@@ -160,20 +188,42 @@ const http: PushService = {
   mine: async () => readMine(await call('GET', 'me')),
   save: async (changes) => readPrefs((await call('PUT', 'prefs', { ...changes })).prefs),
   forget: async (id) => void (await call('DELETE', 'device', { id })),
+  readMessages: async (read) => void (await call('PUT', 'message', { read })),
+  deleteMessage: async (id) => void (await call('DELETE', 'message', { id })),
   overview: async () => readOverview(await call('GET', 'admin')),
 };
 
-/** The demo home's service: keeps the choices while the page is open and has the app's two devices. */
-export function demoPush(now = Date.now()): PushService {
+/** The same as the app's (`DemoPush.swift`), as minutes ago and text; only the newest is unread. */
+const DEMO_MESSAGES: Record<'de' | 'en', [number, string][]> = {
+  de: [
+    [12, 'Hallo Alice,\nder Hausakku meldet seit 11:41 Uhr nichts mehr. Im Protokoll steht „Keine Antwort vom Akku“. Ich habe nichts verstellt. Kannst du bitte nachsehen, wenn du Zeit hast?'],
+    [26 * 60, 'Im Bad wird es nicht warm.'],
+    [3 * 1440, 'Die Rollläden im Büro sind heute früh nicht hochgefahren.'],
+    [9 * 1440, 'Kannst du mir zeigen, wie ich das Licht im Flur länger anlasse?'],
+  ],
+  en: [
+    [12, 'Hi Alice,\nthe house battery has reported nothing since 11:41. The log says “No answer from the battery”. I have not changed anything. Could you have a look when you have time, please?'],
+    [26 * 60, 'The bathroom does not get warm.'],
+    [3 * 1440, 'The blinds in the office did not go up this morning.'],
+    [9 * 1440, 'Could you show me how to keep the hallway light on for longer?'],
+  ],
+};
+
+/** The demo home's service: keeps the choices while the page is open and has the app's two devices and messages. */
+export function demoPush(now = Date.now(), lang = 'en'): PushService {
   let prefs = PUSH_DEFAULTS;
   let devices: PushDevice[] = [
     { id: 'demo-own', name: 'iPhone', pad: false, user: 'Alice', state: 'active', seenAt: now - 5 * 60_000 },
     { id: 'demo-other', name: 'iPhone', pad: false, user: 'Bob', state: 'denied', seenAt: now - 26 * 3_600_000 },
   ];
+  let messages: PushMessage[] = DEMO_MESSAGES[lang === 'de' ? 'de' : 'en'].map(([ago, text], i) => (
+    { id: `message-demo-${i}`, from: 'Bob', text, at: now - ago * 60_000, read: i > 0 }));
   return {
-    mine: async () => ({ prefs, devices: devices.filter((d) => d.user === 'Alice') }),
+    mine: async () => ({ prefs, devices: devices.filter((d) => d.user === 'Alice'), messages }),
     save: async (changes) => (prefs = { ...prefs, ...changes }),
     forget: async (id) => void (devices = devices.filter((d) => d.id !== id)),
+    readMessages: async (ids) => void (messages = messages.map((m) => (ids.includes(m.id) ? { ...m, read: true } : m))),
+    deleteMessage: async (id) => void (messages = messages.filter((m) => m.id !== id)),
     overview: async () => ({ homeConnected: true, hasKey: true, lastAt: now - 48 * 60_000, problem: false, devices }),
   };
 }
@@ -181,4 +231,4 @@ export function demoPush(now = Date.now()): PushService {
 let demo: PushService | null = null;
 
 /** The service of the home on screen. */
-export const pushService = (): PushService => (useConnectionStore.getState().demo ? (demo ??= demoPush()) : http);
+export const pushService = (): PushService => (useConnectionStore.getState().demo ? (demo ??= demoPush(Date.now(), document.documentElement.lang)) : http);

@@ -47,10 +47,25 @@ export interface LiveDeviceCard {
   over?: boolean;
 }
 
+/** Words of the family to the one who looks after the house, kept until that person deletes them. */
+export interface StoredMessage {
+  /** The same as the notification's. */
+  id: string;
+  /** Home Assistant user id of the one person who may read it. */
+  to: string;
+  /** Name of the person who wrote. */
+  from: string;
+  text: string;
+  at: number;
+  read: boolean;
+}
+
 export interface StoreData {
   v: 1;
   devices: Device[];
   prefs: Record<string, Prefs>;
+  /** Oldest first. */
+  messages: StoredMessage[];
   /** Per user: rain warnings are off until then (epoch ms). */
   rainOffUntil: Record<string, number>;
   rules: RulesState;
@@ -66,8 +81,10 @@ export interface StoreData {
 /** An app that has not been opened for this long gets nothing more: its owner may have left the house for good. */
 export const DEVICE_EXPIRES_MS = 90 * 24 * 3_600_000;
 export const MAX_DEVICES_PER_USER = 20;
+/** Messages kept for one person; the oldest go first. */
+export const MAX_MESSAGES = 100;
 
-const empty = (): StoreData => ({ v: 1, devices: [], prefs: {}, rainOffUntil: {}, rules: emptyState(), live: emptyLive(), liveDevices: {}, last: null, problem: null });
+const empty = (): StoreData => ({ v: 1, devices: [], prefs: {}, messages: [], rainOffUntil: {}, rules: emptyState(), live: emptyLive(), liveDevices: {}, last: null, problem: null });
 
 export class Store {
   readonly data: StoreData;
@@ -96,6 +113,7 @@ export class Store {
         v: 1,
         devices: Array.isArray(d.devices) ? d.devices : [],
         prefs: Object.fromEntries(Object.entries(d.prefs ?? {}).map(([id, p]) => [id, sanitizePrefs(p)])),
+        messages: Array.isArray(d.messages) ? d.messages : [],
         rainOffUntil: d.rainOffUntil ?? {},
         rules: { ...base.rules, ...(d.rules ?? {}) },
         live: { ...base.live, ...(d.live ?? {}) },
@@ -132,6 +150,22 @@ export class Store {
 
   prefs(userId: string): Prefs {
     return sanitizePrefs(this.data.prefs[userId]);
+  }
+
+  /** A person's own messages, newest first. */
+  messages(userId: string): StoredMessage[] {
+    return this.data.messages.filter((m) => m.to === userId).reverse();
+  }
+
+  /** Only the newest stay. */
+  trimMessages(userId: string): void {
+    const old = new Set(this.messages(userId).slice(MAX_MESSAGES));
+    if (old.size) this.data.messages = this.data.messages.filter((m) => !old.has(m));
+  }
+
+  /** Somebody else's message is left alone. */
+  removeMessage(userId: string, id: string): void {
+    this.data.messages = this.data.messages.filter((m) => m.id !== id || m.to !== userId);
   }
 
   /** Adds or renews a device. An installation has one owner: whoever signed in last. */

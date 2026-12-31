@@ -169,7 +169,7 @@ describe('Glas stylesheets', () => {
       'styles/glas/cards.css', 'styles/glas/controls.css', 'styles/glas/detail.css', 'styles/glas/devices.css', 'styles/glas/door.css',
       'styles/glas/doorbell.css', 'styles/glas/edit.css', 'styles/glas/energy.css', 'styles/glas/feedback.css', 'styles/glas/gestures.css',
       'styles/glas/heating.css', 'styles/glas/home-cards.css', 'styles/glas/home-lists.css', 'styles/glas/home-start.css', 'styles/glas/home.css', 'styles/glas/humidifier.css',
-      'styles/glas/index.css', 'styles/glas/lists.css', 'styles/glas/material.css', 'styles/glas/menus.css', 'styles/glas/motion.css',
+      'styles/glas/index.css', 'styles/glas/lists.css', 'styles/glas/material.css', 'styles/glas/menus.css', 'styles/glas/messages.css', 'styles/glas/motion.css',
       'styles/glas/music.css', 'styles/glas/nvr.css', 'styles/glas/onboarding.css', 'styles/glas/overview-controls.css', 'styles/glas/pages.css',
       'styles/glas/pool.css', 'styles/glas/push.css', 'styles/glas/room-temperature.css', 'styles/glas/room.css', 'styles/glas/schedule.css', 'styles/glas/security.css',
       'styles/glas/settings-admin.css', 'styles/glas/settings.css', 'styles/glas/sheet-content.css', 'styles/glas/sheets.css', 'styles/glas/shell.css', 'styles/glas/state.css', 'styles/glas/system.css',

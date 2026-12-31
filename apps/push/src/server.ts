@@ -2,13 +2,15 @@
 // Every request except the pictures carries the Home Assistant access token of the person signed in to HAPulse
 // (`Authorization: Bearer …`); Home Assistant itself says who that is.
 //
-//   GET    /push/api/me                    → { prefs, devices, state }        what the page "Mitteilungen" shows
+//   GET    /push/api/me                    → { prefs, devices, state, messages }   the page "Mitteilungen", own messages
 //   PUT    /push/api/prefs     { … }       → { prefs }                        only the fields that change
 //   PUT    /push/api/device    { … }       → { device }                       the app signs its device in, on every start
 //   PUT    /push/api/live      { id, start? } | { id, card, token }  → 204    Apple's addresses for Live Activities
 //   DELETE /push/api/device    { id }      → 204                              own device (sign-out); an admin any
 //   POST   /push/api/test      { id }      → { ok, reason? }                  "Probe an dieses iPhone"
 //   POST   /push/api/message   { text }    → { ok, reason? }                  from the assistant, to the one person `messageTo`
+//   PUT    /push/api/message   { read: [id] } → 204                         own messages that have been read
+//   DELETE /push/api/message   { id }      → 204                              one own message
 //   POST   /push/api/action    { action: 'take', note } | { action: 'rain-off-today' } → 204
 //   GET    /push/api/admin                 → { …, last, key, devices }        admins only
 //   GET    /push/api/picture/<id>[/live]   → JPEG                             no token: the id is the secret
@@ -23,7 +25,7 @@ import { TTL, type Note } from './note.js';
 import type { Pictures } from './pictures.js';
 import { reachable, type Post } from './post.js';
 import { sanitizePrefs } from './prefs.js';
-import type { Device, Permission, Store } from './store.js';
+import { MAX_MESSAGES, type Device, type Permission, type Store, type StoredMessage } from './store.js';
 
 export const API_PREFIX = '/push/api/';
 export const MAX_BODY = 16 * 1024;
@@ -132,6 +134,8 @@ export const deviceState = (d: Device): DeviceState =>
 
 const deviceView = (d: Device) => ({ id: d.id, name: d.name, model: d.model, user: d.userName, state: deviceState(d), seenAt: d.seenAt });
 
+const messageView = ({ id, from, text, at, read }: StoredMessage) => ({ id, from, text, at, read });
+
 export function testNote(now: number): Note {
   return {
     id: `test-${now.toString(36)}`,
@@ -214,6 +218,7 @@ export function createPushServer(deps: ServerDeps): (req: IncomingMessage, res: 
           prefs: store.prefs(user.id),
           devices: store.data.devices.filter((d) => d.userId === user.id).map(deviceView),
           state: watch.state,
+          messages: store.messages(user.id).map(messageView),
         });
       case 'PUT prefs': {
         store.data.prefs[user.id] = sanitizePrefs(await readJson(req), store.prefs(user.id));
@@ -273,12 +278,33 @@ export function createPushServer(deps: ServerDeps): (req: IncomingMessage, res: 
         const open = devices.filter(reachable);
         if (!open.length) return sendJson(res, 200, { ok: false, reason: devices[0] ? deviceState(devices[0]) : 'no_device' });
         if (!open.some((d) => deps.apns.ready(d.env))) return sendJson(res, 200, { ok: false, reason: 'key' });
-        const note = messageNote(watch.personName(user.id) ?? user.name, words, now());
+        const from = watch.personName(user.id) ?? user.name;
+        const note = messageNote(from, words, now());
+        // kept before it goes out: a tap on the notification finds it
+        store.data.messages.push({ id: note.id, to: deps.messageTo, from, text: words, at: now(), read: false });
+        await store.save();
         const results = await Promise.all(open.map((d) => post.deliver(note, d, null, MESSAGE_TRY_MS)));
         const sent = results.filter((r) => r.state === 'sent').length;
+        // "not sent" on the card means nobody can read it either
+        if (sent) store.trimMessages(deps.messageTo);
+        else store.removeMessage(deps.messageTo, note.id);
+        await store.save();
         // who wrote and what stays out of the journal
         log(`message: ${sent} of ${open.length} device(s)`);
         return sendJson(res, 200, sent ? { ok: true } : { ok: false, reason: results.every((r) => r.state === 'gone') ? 'lost' : 'apple' });
+      }
+      case 'PUT message': {
+        const { read } = await readJson(req);
+        if (!Array.isArray(read) || read.length > MAX_MESSAGES) throw new HttpError(400, 'bad_read');
+        for (const m of store.data.messages) if (m.to === user.id && read.includes(m.id)) m.read = true;
+        await store.save();
+        return done();
+      }
+      case 'DELETE message': {
+        // gone already, or somebody else's: the same answer
+        store.removeMessage(user.id, text((await readJson(req)).id, 64));
+        await store.save();
+        return done();
       }
       case 'POST action': {
         const body = await readJson(req);

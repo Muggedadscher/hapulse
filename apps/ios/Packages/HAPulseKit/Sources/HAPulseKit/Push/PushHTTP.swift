@@ -74,6 +74,10 @@ public struct PushHTTP: PushService {
 
     public func take(note id: String) async throws { try await call("POST", "action", ["action": "take", "note": .string(id)]) }
 
+    public func read(messages ids: [String]) async throws { try await call("PUT", "message", ["read": .array(ids.map(JSONValue.string))]) }
+
+    public func delete(message id: String) async throws { try await call("DELETE", "message", ["id": .string(id)]) }
+
     public func quietRainToday() async throws { try await call("POST", "action", ["action": "rain-off-today"]) }
 
     public func overview() async throws -> Push.Overview {

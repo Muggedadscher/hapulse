@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F154 — 2026-12-30
+
+**Nachrichten nachlesen** · _Read messages again_
+
+### Neu / Added
+
+- Nachrichten, die der Assistent an dich weitergibt, stehen oben in den Benachrichtigungen, bis du sie löschst, höchstens die letzten 100. Nur du siehst deine  
+  _Messages the assistant passes on to you stand on top of the notifications until you delete them, at most the last 100. Only you see yours_
+- Ein roter Punkt zeigt ungelesene, auch am Profilbild und an der Glocke. In der App führt ein Tipp auf die Mitteilung zur Nachricht  
+  _A red dot marks unread ones, also at the avatar and the bell. In the app a tap on the notification leads to the message_
+
 ## F153 — 2026-12-30
 
 **Anmelden: Zuhause auswählen** · _Sign-in: choose your home_

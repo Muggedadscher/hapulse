@@ -134,7 +134,10 @@ public enum NotificationOrder {
 
     /// The time of a notification in words, nil without a valid time.
     public static func relativeText(_ l: Localizer, createdAt: String?, now: Date) -> String? {
-        guard let ms = createdMs(createdAt) else { return nil }
+        createdMs(createdAt).map { relativeText(l, ms: $0, now: now) }
+    }
+
+    public static func relativeText(_ l: Localizer, ms: Double, now: Date) -> String {
         let r = relative(seconds: (now.timeIntervalSince1970 * 1000 - ms) / 1000)
         return l.t(r.key, r.count.map { ["count": .number(Double($0))] } ?? [:])
     }

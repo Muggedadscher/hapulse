@@ -126,19 +126,48 @@ public enum Push {
         }
     }
 
-    /// The person's own page: what they chose and their devices.
+    /// A message of the family, sent by the house assistant to this person and kept to be read again.
+    public struct Message: Hashable, Sendable, Identifiable {
+        /// the same as the notification's
+        public var id: String
+        /// who wrote
+        public var from: String
+        public var text: String
+        /// ms since 1970
+        public var at: Double
+        public var read: Bool
+
+        public init(id: String, from: String, text: String, at: Double, read: Bool) {
+            self.id = id
+            self.from = from
+            self.text = text
+            self.at = at
+            self.read = read
+        }
+
+        init?(_ v: JSONValue) {
+            guard let id = v["id"]?.string, !id.isEmpty, let text = v["text"]?.string else { return nil }
+            self.init(id: id, from: v["from"]?.string ?? "", text: text, at: v["at"]?.number ?? 0, read: v["read"]?.bool ?? false)
+        }
+    }
+
+    /// The person's own page: what they chose, their devices and their messages, newest first.
     public struct Mine: Equatable, Sendable {
         public var prefs: Prefs
         public var devices: [Device]
+        public var messages: [Message]
 
-        public init(prefs: Prefs, devices: [Device]) {
+        public init(prefs: Prefs, devices: [Device], messages: [Message] = []) {
             self.prefs = prefs
             self.devices = devices
+            self.messages = messages
         }
 
         init?(_ v: JSONValue) {
             guard let prefs = v["prefs"], prefs.object != nil else { return nil }
-            self.init(prefs: Prefs(prefs), devices: (v["devices"]?.array ?? []).compactMap(Device.init))
+            // an older service has no messages
+            self.init(prefs: Prefs(prefs), devices: (v["devices"]?.array ?? []).compactMap(Device.init),
+                      messages: (v["messages"]?.array ?? []).compactMap(Message.init))
         }
     }
 
@@ -205,6 +234,9 @@ public protocol PushService: Sendable {
     func live(device id: String, card: String, token: String) async throws
     /// "Ich kümmere mich" on the notification `note`
     func take(note id: String) async throws
+    /// These messages have been read.
+    func read(messages ids: [String]) async throws
+    func delete(message id: String) async throws
     /// no more rain warnings today
     func quietRainToday() async throws
     func overview() async throws -> Push.Overview

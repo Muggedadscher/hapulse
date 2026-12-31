@@ -14,6 +14,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { Bell, Check, Pencil, Settings, UserRound } from 'lucide-react';
 import { useNotifications } from '../notifications/NotificationsPanel';
 import { NotificationsSheet } from './NotificationsSheet';
+import { usePushMessages } from '../../push/pushStore';
 import { UserMenuContext, DashboardNavContext } from '../../app/userMenuContext';
 import { useCanEditHere } from '../../app/glas/shellStore';
 import { useGlasMenu } from '../../app/glas/useGlasMenu';
@@ -34,7 +35,7 @@ export function AvatarMenu() {
   const menu = useGlasMenu();
   const { phase, open, close: closeMenu, buttonRef } = menu;
   const [sheetOpen, setSheetOpen] = useState(false);
-  const count = notifications.length;
+  const count = notifications.length + usePushMessages().filter((m) => !m.read).length;
 
   // a new route closes the sheet too (the menu closes itself)
   useEffect(() => {
