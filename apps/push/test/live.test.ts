@@ -222,6 +222,8 @@ describe('delivery', () => {
       attributes: { kind: 'oven', name: 'Backofen', since: NOW / 1000, locale: 'de-DE' }, alert: { title: 'Backofen heizt vor', body: 'Seit 16:42 Uhr.' },
     });
     expect(sent()[0]!.aps.alert.sound).toBeUndefined();
+    // the card stands still until the person allows it: no temperature that would soon be wrong
+    expect(sent()[0]!.aps['content-state']).toEqual({ phase: 'heating', program: 'top_bottom_heating' });
 
     set('sensor.ofen_temp', '80');
     run(20_000);
@@ -229,7 +231,7 @@ describe('delivery', () => {
     expect(apns.sent).toHaveLength(1);
     post.register('device-0001', { card: card()!.id, token: TOKEN });
     await post.sync();
-    expect(sent()[1]).toMatchObject({ token: TOKEN, priority: 5, aps: { event: 'update', 'content-state': { temp: 80 } } });
+    expect(sent()[1]).toMatchObject({ token: TOKEN, priority: 10, aps: { event: 'update', 'content-state': { temp: 80 } } });
     expect(sent()[1]!.aps.alert).toBeUndefined();
 
     set('sensor.ofen_vor', 'present');
@@ -247,6 +249,22 @@ describe('delivery', () => {
     await post.sync();
     expect(apns.sent).toHaveLength(5);
     expect(sent()[4]).toMatchObject({ priority: 10, aps: { event: 'end', 'dismissal-date': Math.floor(clock / 1000) } });
+  });
+
+  it('fills in the temperature with the first address, even if it has not changed; the next ones may wait', async () => {
+    post.register('device-0001', { start: START });
+    ovenOn();
+    await post.sync();
+    post.register('device-0001', { card: card()!.id, token: TOKEN });
+    await post.sync();
+    await post.sync();
+    expect(apns.sent).toHaveLength(2);
+    expect(sent()[1]).toMatchObject({ priority: 10, aps: { event: 'update', 'content-state': card()!.content } });
+    expect(sent()[1]!.aps['content-state'].temp).toBeTypeOf('number');
+    set('sensor.ofen_temp', '60');
+    run(20_000);
+    await post.sync();
+    expect(sent()[2]).toMatchObject({ priority: 5, aps: { 'content-state': { temp: 60 } } });
   });
 
   it('a device that tells its address only after the oven is off is still tidied up', async () => {
