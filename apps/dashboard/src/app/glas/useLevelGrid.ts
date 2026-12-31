@@ -20,6 +20,9 @@ import type { HeightRange, LevelResult } from '../../lib/levelGrid';
 const SPREAD = 14;
 /** Narrower, the energy figures and the security rows no longer fit on their line. */
 const NARROWEST = 290;
+/** While a page loads its cards still grow: only after this many ms they keep their columns, else what came first would
+ *  decide where they stand and the order would be another one each time. */
+const LOADING = 2000;
 
 export interface LevelGridOptions {
   /** Columns a card takes of `columns` (4: a full row). */
@@ -80,6 +83,7 @@ class LevelLayout {
   private readonly known = new WeakMap<HTMLElement, Map<number, Measured>>();
   private readonly rowHeights = new WeakMap<Element, { width: number; height: number }>();
   private before: { columns: number; at: Map<string, number> } | null = null;
+  private readonly since = performance.now();
   private frame = 0;
   private width = -1;
 
@@ -207,7 +211,8 @@ class LevelLayout {
       if (!both) return this.solve(cells, columns, total, new Set([...apart, unit[0]!]));
       heights.push(both);
     }
-    const kept = this.before?.columns === columns && this.before.at.size === units.length ? units.map((u) => this.before!.at.get(ids[u[0]!]!) ?? -1) : null;
+    const settled = performance.now() - this.since > LOADING;
+    const kept = settled && this.before?.columns === columns && this.before.at.size === units.length ? units.map((u) => this.before!.at.get(ids[u[0]!]!) ?? -1) : null;
     const at = levelPlace(units.map((_, k) => ({ span: spans[k]!, heights: heights[k]! })), columns, kept, wideBelow);
     return { units, spans, measured, at, columns };
   }

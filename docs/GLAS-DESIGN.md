@@ -554,6 +554,9 @@ Anordnung der Karten erkenne und auch zu viel Leerräume“.
 - **Den Rest gleichen Karten aus, denen man es nicht ansieht:** Listen zeigen so viele Zeilen, wie passen („x weitere“ darunter
   oder alles hinter dem Titel), Bilder und Diagramme werden etwas höher oder niedriger, eine Zeile wächst um höchstens
   14 px. Nie eine Karte strecken, damit sie passt.
+- **Fast auf einer Linie gibt es nicht:** Fangen zwei Karten nebeneinander höchstens 24 px versetzt an, beginnen sie auf einer
+  Linie, soweit die Karten darüber und darunter so viel ausgleichen können. Zwei Kameras in einer Reihe haben den Abstand der
+  Karten (20 px) und stehen damit genau über den zwei Spalten.
 - **Spalten:** höchstens vier, keine schmaler als 290 px; reicht die Breite für lange Wörter nicht, eine weniger. Auf dem iPad
   hochkant und dem Wandtablet zwei.
 - **Räume:** jede Kachelreihe reicht von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe, neben einer hohen Karte

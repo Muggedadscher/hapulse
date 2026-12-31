@@ -124,7 +124,7 @@ struct NvrHomeCard: View {
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 if count <= 4 {
-                    NvrTileGrid(client: client, cameras: sentinel.cameras, now: now, place: "home", columns: count, waiting: count)
+                    NvrTileGrid(client: client, cameras: sentinel.cameras, now: now, place: "home", columns: count, waiting: count, overColumns: true)
                 } else {
                     row(276, waiting: 4, edge: 20, clipped: true)
                 }
@@ -202,7 +202,7 @@ struct NvrSecuritySection: View {
                     }
                 } else {
                     NvrTileGrid(client: client, cameras: sentinel.cameras, now: now, place: "security", columns: columns(wide), small: true,
-                                waiting: sentinel.phase == .loading ? columns(wide) : 0)
+                                waiting: sentinel.phase == .loading ? columns(wide) : 0, overColumns: level)
                         .frame(maxWidth: wide && sentinel.cameras.count == 1 ? 440 : .infinity, alignment: .leading)
                 }
                 if !failed, !sentinel.recent.isEmpty {

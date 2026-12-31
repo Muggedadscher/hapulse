@@ -76,6 +76,23 @@ import Testing
         #expect(r.open == 0)
     }
 
+    @Test func nearlyLevelBecomesLevel() {
+        // the second cards would begin at 220 and 233: the rows above and below give the difference
+        let two = [Card(heights: [200...228]), Card(height: 213), Card(heights: [180...208]), Card(heights: [167...195])]
+        let r = LevelGrid.place(two, columns: 2)
+        check(two, r, "level")
+        #expect(r.open <= 1)
+        #expect(abs(r.slots[2].y - 233) < 0.05 && abs(r.slots[3].y - 233) < 0.05)
+        // three columns, and one that cannot give: what begins on one line stays there
+        let three = [Card(heights: [200...230]), Card(height: 210), Card(heights: [205...235]),
+                     Card(heights: [300...340]), Card(heights: [290...330]), Card(heights: [295...335])]
+        let t = LevelGrid.place(three, columns: 3)
+        check(three, t, "three")
+        #expect(Set(t.slots[3...].map { Int($0.y.rounded()) }).count == 1)
+        // nothing to give: another place for the cards if one is as good, else they stay as they are
+        #expect(LevelGrid.place([200, 213, 180, 167].map { Card(height: $0) }, columns: 2).open <= 1)
+    }
+
     @Test func fullRowsStandAlone() {
         let r = LevelGrid.place([Card(span: 4, height: 50), Card(height: 100), Card(height: 100), Card(span: 4, height: 30), Card(height: 70)], columns: 3)
         #expect(r.slots.map(\.y) == [0, 70, 70, 190, 240])

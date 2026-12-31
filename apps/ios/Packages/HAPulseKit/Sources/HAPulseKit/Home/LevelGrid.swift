@@ -214,7 +214,7 @@ public enum LevelGrid {
             var reach: [Int: [ClosedRange<Double>]] = [:]
             if let before {
                 let column = narrow.map { before[$0] }
-                if column.allSatisfy({ 0..<columns ~= $0 }), let plan = best(column, &reach), plan.open <= 1 { return build(plan) }
+                if column.allSatisfy({ 0..<columns ~= $0 }), let plan = best(column, &reach), plan.open <= 1 { return build(plan).result }
             }
             var found: [Plan] = []
             func take(_ column: [Int]) {
@@ -230,8 +230,8 @@ public enum LevelGrid {
             }
             shorten()
             let results = found.map { build($0) }
-            return zip(results, found).min { fine($0.0, $0.1) < fine($1.0, $1.1) }?.0
-                ?? build(Plan(column: narrow.map { _ in 0 }, line: 0, top: wideHeight, open: 0, cost: 0))
+            return zip(results, found).min { fine($0.0, $0.1) < fine($1.0, $1.1) }?.0.result
+                ?? build(Plan(column: narrow.map { _ in 0 }, line: 0, top: wideHeight, open: 0, cost: 0)).result
         }
 
         /// Every way to spread the cards, columns that begin alike in the order of their first card only.
@@ -329,9 +329,10 @@ public enum LevelGrid {
             return plan
         }
 
-        /// Beside what `best` counts: rows that are not shown and cards that stand above an earlier one.
-        private func fine(_ result: Result, _ plan: Plan) -> Double {
-            var cost = plan.cost
+        /// Beside what `best` counts: rows that are not shown, cards that stand above an earlier one, and cards that begin nearly level.
+        private func fine(_ built: (result: Result, steps: Int), _ plan: Plan) -> Double {
+            let result = built.result
+            var cost = plan.cost + Double(built.steps) * 0.5
             for (i, card) in cards.enumerated() where card.heights.count > 1 {
                 let shown = card.heights.lastIndex { $0.lowerBound <= result.slots[i].height + 0.5 } ?? 0
                 cost += Double(card.heights.count - 1 - shown) * 0.4
@@ -342,7 +343,7 @@ public enum LevelGrid {
             return cost
         }
 
-        private func build(_ plan: Plan) -> Result {
+        private func build(_ plan: Plan) -> (result: Result, steps: Int) {
             var slots = cards.map { Slot(column: 0, span: min($0.span, columns), columns: columns, y: 0, height: 0) }
             // the wide cards share what they give by how much each can
             let ratio = wideRange.upperBound > wideRange.lowerBound ? (plan.top - wideRange.lowerBound) / (wideRange.upperBound - wideRange.lowerBound) : 0
@@ -354,30 +355,113 @@ public enum LevelGrid {
             }
             var ends: [Double] = Set(plan.column.filter { $0 < covered }).count < covered ? [plan.top] : []
             var above = 0.0 // the narrow cards over the wide ones
+            var tracks: [Track] = []
             for c in 0..<columns {
                 let mine = narrow.indices.filter { plan.column[$0] == c }.map { narrow[$0] }
                 guard !mine.isEmpty else { continue }
                 let under = c < covered && wideBelow
                 let start = c < covered && !wideBelow ? plan.top + gap : 0
-                let heights = share(plan.line - start - (under ? plan.top + gap : 0) - gap * Double(mine.count - 1), mine.map { cards[$0] })
-                var y = start
-                for (i, height) in zip(mine, heights) {
-                    slots[i].column = c
-                    slots[i].y = y
-                    slots[i].height = height
-                    y += height + gap
-                }
+                let total = plan.line - start - (under ? plan.top + gap : 0) - gap * Double(mine.count - 1)
+                let ranges = share(total, mine.map { cards[$0] })
+                let track = Track(column: c, cards: mine, ranges: ranges, heights: spread(total, ranges), start: start)
+                tracks.append(track)
+                let y = start + track.heights.reduce(0, +) + gap * Double(mine.count)
                 if under { above = max(above, y) }
                 ends.append(under ? y + plan.top : y - gap)
             }
+            let steps = straighten(&tracks)
+            for track in tracks {
+                for (i, (y, height)) in zip(track.cards, zip(track.tops, track.heights)) {
+                    slots[i].column = track.column
+                    slots[i].y = y
+                    slots[i].height = height
+                }
+            }
             if above > 0 { for i in wide { slots[i].y += above } }
             let bottom = max(ends.max() ?? 0, covered > 0 ? above + plan.top : 0)
-            return Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom))
+            return (Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom)), steps)
         }
 
-        /// The cards of a column, together `total` high if they can: which number of rows each list shows (the most rows it can), then the rest
-        /// by how much each can give.
-        private func share(_ total: Double, _ cards: [Card]) -> [Double] {
+        /// A column of narrow cards.
+        private struct Track {
+            var column: Int
+            var cards: [Int]
+            /// What each may be high with the rows it shows.
+            var ranges: [ClosedRange<Double>]
+            var heights: [Double]
+            var start: Double
+            /// The card whose top is settled.
+            var held: Int?
+
+            var tops: [Double] { heights.indices.map { k in start + heights[..<k].reduce(0, +) + gap * Double(k) } }
+
+            /// Where card `k` can begin while the column keeps its end.
+            func window(_ k: Int) -> (low: Double, high: Double)? {
+                let now = tops[k]
+                if k == 0 || held == k { return (now, now) }
+                if held != nil { return nil }
+                let total = heights.reduce(0, +), from = start + gap * Double(k), up = ranges[..<k], down = ranges[k...]
+                return (from + max(up.reduce(0) { $0 + $1.lowerBound }, total - down.reduce(0) { $0 + $1.upperBound }),
+                        from + min(up.reduce(0) { $0 + $1.upperBound }, total - down.reduce(0) { $0 + $1.lowerBound }))
+            }
+
+            func moved(_ k: Int, to y: Double) -> [Double] {
+                if k == 0 || held == k { return heights }
+                let up = y - start - gap * Double(k)
+                return spread(up, Array(ranges[..<k])) + spread(heights.reduce(0, +) - up, Array(ranges[k...]))
+            }
+        }
+
+        /// Two cards side by side that begin this near each other look like a mistake.
+        private static let near = 24.0
+
+        private struct Step { var a: Int, k: Int, b: Int, m: Int, off: Double }
+
+        private func nearly(_ tracks: [Track]) -> [Step] {
+            let tops = tracks.map(\.tops)
+            var found: [Step] = []
+            for a in tops.indices {
+                for b in tops.indices where b > a {
+                    for (k, y) in tops[a].enumerated() {
+                        for (m, z) in tops[b].enumerated() where abs(y - z) > 0.5 && abs(y - z) <= Self.near {
+                            found.append(Step(a: a, k: k, b: b, m: m, off: abs(y - z)))
+                        }
+                    }
+                }
+            }
+            return found.sorted { ($0.off, $0.a, $0.b, $0.k) < ($1.off, $1.a, $1.b, $1.k) }
+        }
+
+        /// Cards of two columns that begin nearly level begin on one line, where the cards above and below them can give that
+        /// much. Returns how many still begin nearly level.
+        private func straighten(_ tracks: inout [Track]) -> Int {
+            var left = nearly(tracks), again = !left.isEmpty
+            while again {
+                again = false
+                for step in left {
+                    let one = tracks[step.a], other = tracks[step.b]
+                    guard let x = one.window(step.k), let z = other.window(step.m) else { continue }
+                    let low = max(x.low, z.low), high = min(x.high, z.high)
+                    if low > high + 0.01 { continue }
+                    let y = min(high, max(low, (one.tops[step.k] + other.tops[step.m]) / 2))
+                    var next = tracks
+                    next[step.a].heights = one.moved(step.k, to: y)
+                    next[step.b].heights = other.moved(step.m, to: y)
+                    let now = nearly(next)
+                    if now.count >= left.count { continue }
+                    if step.k > 0 { next[step.a].held = step.k }
+                    if step.m > 0 { next[step.b].held = step.m }
+                    tracks = next
+                    left = now
+                    again = !left.isEmpty
+                    break
+                }
+            }
+            return left.count
+        }
+
+        /// The cards of a column, together `total` high if they can: which number of rows each list shows (the most rows it can).
+        private func share(_ total: Double, _ cards: [Card]) -> [ClosedRange<Double>] {
             var best: (pick: [Int], cost: Double)?
             var pick = [Int](repeating: 0, count: cards.count)
             func step(_ k: Int, _ low: Double, _ high: Double, _ hidden: Double) {
@@ -397,10 +481,14 @@ public enum LevelGrid {
                 }
             }
             step(0, 0, 0, 0)
-            let ranges = zip(cards, best?.pick ?? pick).map { $0.heights[$1] }
-            let low = ranges.reduce(0) { $0 + $1.lowerBound }, room = ranges.reduce(0) { $0 + $1.upperBound - $1.lowerBound }
-            let ratio = room > 0 ? min(1, max(0, (total - low) / room)) : 0
-            return ranges.map { $0.lowerBound + ($0.upperBound - $0.lowerBound) * ratio }
+            return zip(cards, best?.pick ?? pick).map { $0.heights[$1] }
         }
+    }
+
+    /// `total` for all together, each gives by how much it can.
+    fileprivate static func spread(_ total: Double, _ ranges: [ClosedRange<Double>]) -> [Double] {
+        let low = ranges.reduce(0) { $0 + $1.lowerBound }, room = ranges.reduce(0) { $0 + $1.upperBound - $1.lowerBound }
+        let ratio = room > 0 ? min(1, max(0, (total - low) / room)) : 0
+        return ranges.map { $0.lowerBound + ($0.upperBound - $0.lowerBound) * ratio }
     }
 }

@@ -71,9 +71,11 @@ struct NvrTileGrid: View {
     let columns: Int
     var small = false
     var waiting = 0
+    /// Two over two columns of cards: the gap between those, so that the edges meet.
+    var overColumns = false
 
     var body: some View {
-        let gap: CGFloat = small ? 10 : 12
+        let gap: CGFloat = overColumns && columns == 2 ? CGFloat(HomeGrid.gap) : small ? 10 : 12
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: max(1, columns)), spacing: gap) {
             if cameras.isEmpty {
                 ForEach(0..<waiting, id: \.self) { _ in

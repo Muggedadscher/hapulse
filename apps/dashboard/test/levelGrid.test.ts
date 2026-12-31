@@ -67,6 +67,23 @@ describe('levelPlace', () => {
     expect(r.open).toBe(0);
   });
 
+  it('lets cards that begin nearly level begin on one line', () => {
+    // the second cards would begin at 220 and 233: the rows above and below give the difference
+    const r = levelPlace([card(200, 228), card(213, 213), card(180, 208), card(167, 195)], 2);
+    check([card(200, 228), card(213, 213), card(180, 208), card(167, 195)], r, 'level');
+    expect(r.open).toBeLessThanOrEqual(1);
+    expect(r.slots[2]!.y).toBeCloseTo(233, 1);
+    expect(r.slots[3]!.y).toBeCloseTo(233, 1);
+    // three columns, and one that cannot give: what begins on one line stays there
+    const three = [card(200, 230), card(210, 210), card(205, 235), card(300, 340), card(290, 330), card(295, 335)];
+    const t = levelPlace(three, 3);
+    check(three, t, 'three');
+    expect(new Set(t.slots.slice(3).map((s) => Math.round(s.y))).size).toBe(1);
+    // nothing to give: another place for the cards if one is as good, else they stay as they are
+    const fixed = levelPlace([card(200), card(213), card(180), card(167)], 2);
+    expect(fixed.open).toBeLessThanOrEqual(1);
+  });
+
   it('gives full rows a row of their own', () => {
     const r = levelPlace([card(50, 50, 4), card(100), card(100), card(30, 30, 4), card(70)], 3);
     expect(r.slots.map((s) => s.y)).toEqual([0, 70, 70, 190, 240]);

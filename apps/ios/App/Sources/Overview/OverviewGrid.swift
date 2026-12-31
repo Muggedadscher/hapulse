@@ -26,6 +26,9 @@ struct OverviewGrid: Layout {
     struct Cache {
         /// The columns the cards had before one of them changed: they keep them if they can.
         var before: (columns: Int, cards: [Int])?
+        /// While a page loads its cards still grow: only after two seconds they keep their columns, else what came first would
+        /// decide where they stand and the order would be another one each time.
+        var since = ContinuousClock.now
         var width: CGFloat = -1
         var columns = 0
         var spans: [Int] = []
@@ -43,7 +46,7 @@ struct OverviewGrid: Layout {
 
     func makeCache(subviews: Subviews) -> Cache { Cache() }
     // a card changed: measure again
-    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache(before: cache.before) }
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache(before: cache.before, since: cache.since) }
 
     private func arrange(_ width: CGFloat, _ subviews: Subviews, _ cache: inout Cache) {
         let columns = singleColumn ? 1 : min(maxColumns, HomeGrid.columns(width, narrowest: narrowest))
@@ -68,7 +71,8 @@ struct OverviewGrid: Layout {
 
     /// The columns end on one line. Do they not with as many as fit, one fewer, if no card becomes a full row by it.
     private func level(_ width: CGFloat, _ subviews: Subviews, _ flex: [CardFlex], _ cache: inout Cache) {
-        let cards = Array(zip(subviews, flex)), spans = cache.spans, before = cache.before
+        let cards = Array(zip(subviews, flex)), spans = cache.spans
+        let before = ContinuousClock.now - cache.since > .seconds(2) ? cache.before : nil
         // side by side only where each still has a column's width
         let halves = HomeGrid.columns(width) == HomeGrid.maxColumns ? self.halves : nil
         func attempt(_ columns: Int, apart: Set<Int> = []) -> (at: LevelGrid.Result, units: [[Int]]) {

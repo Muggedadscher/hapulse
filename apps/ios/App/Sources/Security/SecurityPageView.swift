@@ -515,7 +515,8 @@ private struct SecurityCamerasCard: View {
     /// Two or three share the row on the iPad (as many as fit would leave a hole beside them), more fill it.
     private var columns: [GridItem] {
         guard sizeClass == .regular, !typeSize.isAccessibilitySize, cameras.count <= 3 else { return [GridItem(.adaptive(minimum: 240), spacing: 12)] }
-        return Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, cameras.count))
+        // two stand over the page's two columns: with the gap between those the edges meet
+        return Array(repeating: GridItem(.flexible(), spacing: cameras.count == 2 ? CGFloat(HomeGrid.gap) : 12), count: max(1, cameras.count))
     }
 
     private func tile(_ cam: HAEntity, tick: Int, _ l: Localizer) -> some View {

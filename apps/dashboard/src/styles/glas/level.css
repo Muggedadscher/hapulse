@@ -291,9 +291,11 @@
   height: calc(118px + var(--g-give, 0px));
 }
 
-/* two or three cameras share the row, as on the overview: two and one would leave a hole */
+/* two or three cameras share the row, as on the overview: two and one would leave a hole. Two stand exactly over the
+   page's two columns, with the gap between the cards */
 :root[data-style='glas'] .security-page [data-g-level] .nvr-sec .nvr-camgrid:has(> :nth-child(2):last-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 :root[data-style='glas'] .security-page [data-g-level] .nvr-sec .nvr-camgrid:has(> :nth-child(3):last-child) {
@@ -317,6 +319,11 @@
 :root[data-style='glas'] .home-page [data-g-level] .nvr-home__body:not([data-cameras='more']) :is(.nvr-gl__cams, .nvr-gl__cams[data-several]) {
   grid-auto-columns: minmax(0, 1fr);
   gap: 14px;
+}
+
+/* two: the gap between the cards, so that they stand over the two columns below */
+:root[data-style='glas'] .home-page [data-g-level] .nvr-home__body[data-cameras='2'] :is(.nvr-gl__cams, .nvr-gl__cams[data-several]) {
+  gap: 20px;
 }
 
 :root[data-style='glas'] .home-page [data-g-level] .nvr-home__body:is([data-cameras='2'], [data-cameras='3'], [data-cameras='4']) .nvr-gl__cam {
