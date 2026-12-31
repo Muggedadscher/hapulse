@@ -23,7 +23,7 @@ import { integrationPath, systemRoute, SYSTEM_ACTIVITY, SYSTEM_BATTERIES, SYSTEM
 import { integrationLabel } from '../components/devices/deviceMeta';
 import { useBatteryTrends } from '../ha/batteryTrends';
 import { useDeviceModels, useHiddenEverywhere } from '../ha/useDevices';
-import { useGlasMasonry } from '../app/glas/useGlasMasonry';
+import { useLevelGrid } from '../app/glas/useLevelGrid';
 import { useGridColumns } from '../lib/useGridColumns';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { useMinute } from '../lib/useMinute';
@@ -82,6 +82,9 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
+
+// [fork] short cards that stand side by side in one of the two columns (app `SystemPage.isHalf`)
+const isHalf = (id: string) => id === 'batteries' || id === 'system_monitor';
 
 /** [fork] The demo house has no server that says its version. */
 const DEMO_VERSION = '2026.11.2';
@@ -154,7 +157,7 @@ export function System() {
     openSubPage(navigate, to, pathname);
   };
   const batteryList = { batteries, weeks, symbolOf: batterySymbol, selected: shownBattery?.id ?? null, onOpen: openBattery };
-  const limit = wide ? 10 : 5;
+  const limit = wide ? (editMode ? 10 : 20) : 5; // from two columns on as many as fit
 
   // Section visibility
   const tafelShown = editMode || (!hiddenSystemSections.includes('system_hero') && (wide || !mobileHiddenSystemSections.includes('system_hero')));
@@ -200,7 +203,7 @@ export function System() {
   });
 
   // [fork]
-  useGlasMasonry(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page], 632);
+  useLevelGrid(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page], { most: 2, half: isHalf });
 
   function renderWidget(id: SectionId): React.ReactNode { // [fork]
     switch (id) {

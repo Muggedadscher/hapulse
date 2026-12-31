@@ -426,7 +426,8 @@ liegt, nicht über dem Video.
 | Einblenden | Deckkraft = min(y/40, 1) (scroll-gekoppelt) | ab `scrollY > 8` auf 1 (.25 s ease) |
 | Titel | kleiner Titel 17/22 600, zentriert (top 8, Höhe 44, 72 px seitlich frei) | — (Kopf-Kapseln bleiben) |
 
-Genau **eine** Kante pro Ansicht; keine Trennlinie, keine Abdunklung. Auf der Kameraseite keine Kante.
+Auf der Übersicht trägt die Kante den Himmel dahinter statt des Seitengrunds (`data-g-sky`, §7.4), sonst liegt ein grauer
+Streifen mit harten Rändern darauf. Genau **eine** Kante pro Ansicht; keine Trennlinie, keine Abdunklung. Auf der Kameraseite keine Kante.
 
 ### 3.6 Medien: Verläufe und Abdunklung
 
@@ -514,8 +515,8 @@ Mindestgröße 11 px. Hierarchie über Stufen und Gewicht, nicht über freie px-
 | oben | 60 (mit Banner 120) | 92 (mit Banner 136) |
 | unten | 132 (Inhalt läuft unter die Tab-Leiste) | 72 |
 | Kachel-/Kartenabstand | 10 | Spalten 20, Zeilen 26 |
-| Spalten Übersicht | 1 (Karten), Kacheln 2 | nach Inhaltsbreite: ≥ 1180 → 4, ≥ 900 → 3, sonst 2 (HAPulse: < 560 → 1) |
-| Karten-Innenabstand | 16 (Hauptraum 18 16 16 20; Energie 6 16 16) | 16; Hauptraum 18 22; Energie 6 20 16; Listenkarten randlos, Zeilen 16–20 eingerückt |
+| Spalten Übersicht | 1 (Karten), Kacheln 2 | nach Inhaltsbreite 4, 3 oder 2, auf einer Linie endend (§5.4) |
+| Karten-Innenabstand | 16 (Energie 6 16 16) | 16; Energie 6 20 16; Listenkarten randlos, Zeilen 16–20 eingerückt |
 | Chips | Höhe 56, Abstand 10, Reihe bis an den Rand (Rand −16, Innenabstand 16) | Höhe 56, Abstand 10 |
 
 ### 5.2 Radien (konzentrisch)
@@ -543,6 +544,27 @@ Kamera-Tabs 20 − 3 = 17; Pool-Modus 22 − 3 = 19; Sheet 40 − 16 ≈ Gruppe 
 - Desktop-Skizze nutzt in Dialogen 40-px-Knöpfe und 36-px-Rundknöpfe → im Code **44 px Trefferfläche** (iPad ist Maßstab).
 - Abstand um Elemente mit Fläche ≈ 12, ohne Fläche ≈ 24.
 - `touch-action: manipulation` auf Bedienelementen; Langdruck-Ziele `-webkit-touch-callout: none; user-select: none`.
+
+### 5.4 Alles endet auf einer Linie (ab zwei Spalten)
+
+Entscheid Jannick, 30.12.2026 (F155), für jede Seite und jeden Raum, in App und Web. Anlass: „dass ich keine Ordnung in der
+Anordnung der Karten erkenne und auch zu viel Leerräume“.
+
+- **Alle Spalten eines Blocks enden unten auf einer Linie.** Die Karten sehen aus wie immer und behalten ihre Höhe; HAPulse
+  sucht aus, welche Karte in welcher Spalte steht. Eine Karte über die ganze Breite beendet einen Block.
+- **Den Rest gleichen Karten aus, denen man es nicht ansieht:** Listen zeigen so viele Zeilen, wie passen („x weitere“ darunter
+  oder alles hinter dem Titel), Bilder und Diagramme werden etwas höher oder niedriger, eine Zeile wächst um höchstens
+  14 px. Nie eine Karte strecken, damit sie passt.
+- **Fast auf einer Linie gibt es nicht:** Fangen zwei Karten nebeneinander höchstens 24 px versetzt an, beginnen sie auf einer
+  Linie, soweit die Karten darüber und darunter so viel ausgleichen können; alle Spalten dürfen dafür so viel tiefer enden. Zwei Kameras in einer Reihe haben den Abstand der
+  Karten (20 px) und stehen damit genau über den zwei Spalten.
+- **Spalten:** höchstens vier, keine schmaler als 290 px; reicht die Breite für lange Wörter nicht, eine weniger. Auf dem iPad
+  hochkant und dem Wandtablet zwei.
+- **Räume:** jede Kachelreihe reicht von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe, neben einer hohen Karte
+  (Heizplan, Kamera) stehen Abschnitte, die zusammen so hoch sind. Schmalste Kachel 200, Rollladen 270, Thermostat 300,
+  Karte 370. Eine einzelne Kachel im Raum bleibt bei 420.
+- **Beim Verschieben** legt man die Reihenfolge fest, nicht die Spalte. Im Bearbeiten-Modus und auf dem Handy stehen die Karten
+  streng in ihrer Reihenfolge.
 
 ---
 
@@ -792,16 +814,7 @@ seit F110 wie in der App).
 
 ### 7.8 Hauptraum-Karte
 
-Automatisch aktivster Raum (Licht ×10, Medien ×5, Bewegung ×3). **Immer schlicht** – kein Verlauf, kein Raumbild (E8).
-Seit F128 wie in der App (`styles/glas/overview-controls.css`); schmal oder breit entscheidet die Breite der Karte
-(ab 480), nicht die des Bildschirms.
-
-- **Titel** über der Karte = Raumname mit Chevron → Raum. In der Karte „Hauptraum · 14 Geräte“ 15/20 `label2`, rechts die
-  Messwerte als Kapseln 32 (`fill`, 15/20 600) → Detail des Sensors; passen sie nicht daneben, stehen sie darunter.
-- **Steuerzeile** (Abstand 8, Höhe 44): **Licht-Pille** (an: Gelb + `glyphDark`, „Licht 2 an“; aus: `fill`), **Zieltemperatur**
-  als Kapsel (`fill`, − / + je 44, Wert 17/22 600), **Pause** 44 rund rechts (Glyphe `blueInk`, nur beim Abspielen).
-- **Breit** zusätzlich „· 2 Lichter an“ und die **Lichter** des Raums: Kreis 52 (an Gelb + Glow, aus `fill`) schaltet, Name
-  13/600 (zwei Zeilen) + Zustand 13 → Detail; Steuerzeile 48, Pause als Pille `blueSoft` „Wiedergabe“.
+Entfällt seit F155 (Entscheid Jannick, 30.12.2026): Auf der Übersicht stehen keine Räume mehr.
 
 ### 7.9 Energie-Karte (exakt nach finaler Skizze, `g5e-*`)
 
@@ -921,14 +934,8 @@ neue Änderung leuchtet kurz auf. Ein Tipp öffnet das Gerät. Fünf Zeilen, „
 
 ### 7.17 Räume
 
-Seit F119 wie in der App: je Raum ein Abschnitt mit seinen Geräten als Kacheln (`GlasRoomSection`), Abstand 20.
-
-- **Überschrift** (min. 44, ganze Zeile öffnet den Raum): Name 22/28 700 ohne Symbol (F127), Chevron `label3`, rechts
-  „21,5° · 48 %“ 15 `label2`.
-- **Status:** was Aufmerksamkeit braucht, steht unter dem Namen („Fenster offen“, 13/18 600 `label`), ohne Symbol und Farbe.
-- **Kacheln:** wie §7.10, Lichter, Schalter, Lüfter und Medien des Raums, der Name ohne den Raumnamen. Ausgeblendete Geräte und
-  Einstellungen eines Geräts (z. B. Kindersicherung) fehlen.
-- Geräte ohne Raum stehen am Ende unter „Sonstiges“.
+Seit F155 nicht mehr auf der Übersicht (Entscheid Jannick, 30.12.2026: „ich kann doch über Räume“). Man erreicht sie über
+„Räume“ in der Leiste; die Anordnung der Raumseite steht in §5.4.
 
 ### 7.18 Sheet (Handy, alle Modals)
 
@@ -1132,9 +1139,9 @@ Ring `inset 0 0 0 2px accent` (Klima-Modi 1,5 px). Labels: Verb, Satzschreibung.
 - **Je Karte (Desktop, Leiste über der Karte, Abstand −2 0 10):** rechtsbündig ‹ › Verschieben (36 rund `fill`; Code 44) · **Auge** (Ausblenden; aktiv invertiert: `label` Fläche, `bg` Glyphe) ·
   **Handy-Ausblenden** (gleich). Ausgeblendete Karten Deckkraft .4. Ziehen zum Sortieren bleibt (6 px / 200 ms Touch / Tastatur).
 - **Größen sind fest** (Entscheid Jannick 29.12.2026, F148; löst S/M/L und „⋯ Anpassen“ ab): Hinweise, Lieblingsszenen,
-  Favoriten, Kameras, Räume und die Tafeln von Szenen und Automationen gehen über die ganze Breite; Hauptraum, die Tafeln
+  Favoriten, mehrere Kameras und die Tafeln von Szenen und Automationen gehen über die ganze Breite; eine einzelne Kamera, die Tafeln
   von Sicherheit und Energie, Haustür, Alarm, Schlösser, Garagentore, „Jetzt“ und Verbrauch über zwei Spalten; jede andere
-  Karte eine. Die Höhe ist die des Inhalts. Ein Abschnitt im Raum ist so breit, wie seine Kacheln es brauchen.
+  Karte eine. Die Höhe ist die des Inhalts. Welche Spalte eine Karte bekommt, entscheidet HAPulse (§5.4).
 - **Chips/Nav:** Auge-Badges an Chips (26) und Nav-Einträgen (32); Übersicht/Einstellungen nicht ausblendbar.
 - Badges erscheinen mit `bouncy`-Skalieren, versetzt; **kein Wackeln**; Links in Kartenköpfen sind im Modus ausgeblendet.
 
@@ -1293,6 +1300,19 @@ von HAPulse. Code `pages/Settings.tsx`, `components/settings/` (Baum und Suche r
 - **Erklärtexte** stehen als Fußnote 13/18 `label2` unter der Gruppe, gesperrte Bereiche tragen den Hinweis des Admins.
 
 ---
+
+### 7.36 Geführte Einrichtung (eine Sache pro Seite)
+
+Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 31.12.2026: „ganz einfach gehalten“, auch für ältere Leute).
+
+- **Seite:** randlos auf `bg`, oben links der runde Knopf (Zurück, auf der ersten Seite ×), in der Mitte „Schritt 1 von 2“
+  (15/20 600 `label2`). Titel 34/41 700, Text 20/25 `label2`. Ab 600 px eine Spalte von 480 (mit QR-Code 640) in der Mitte.
+- **Knöpfe:** unten fest, ein prominenter 50 hoch, darunter immer ein zweiter Platz von 50 (grau „Später“ oder Text im Akzent),
+  auch wenn er leer ist: Der Hauptknopf steht dadurch auf jeder Seite an derselben Stelle.
+- **Schritte:** Zahl in einem Kreis 36 auf `card` in `label` (Orange gibt es nur für Knöpfe, Links und Auswahl), Text 20/25, die
+  Wörter vom Bildschirm fett. Beispiele grau auf `fill`, damit sie nicht wie Knöpfe aussehen.
+- **Begrüßung und „Alles fertig“:** zentriert mit Zeichen 104 vor dem Himmel der Übersicht (§7.4). Alle anderen Seiten bleiben ruhig.
+- **Bewegung:** Die neue Seite kommt aus der Richtung, in die man geht, der Knopf bleibt stehen; reduziert wird überblendet.
 
 ## 8. Do & Don’t
 

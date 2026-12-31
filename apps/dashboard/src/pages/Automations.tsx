@@ -12,8 +12,9 @@ import { HeaderMenu, menuChoice, type HeaderMenuItem } from '../components/glas/
 import { NoResults } from '../components/glas/NoResults';
 import { SearchField } from '../components/glas/SearchField';
 import { leaveSubPage, openSubPage } from '../app/glas/subPage';
-import { useGlasMasonry } from '../app/glas/useGlasMasonry';
+import { useLevelGrid } from '../app/glas/useLevelGrid';
 import { useAutomationRuns } from '../ha/automationRuns';
+import { useMediaQuery } from '../lib/useMediaQuery'; // [fork]
 import { useMinute } from '../lib/useMinute';
 import { SortableGrid } from '../components/ui/SortableGrid';
 import { SortableItem } from '../components/ui/SortableItem';
@@ -38,7 +39,7 @@ import './Automations.css';
 /** [fork] All runs of the day, behind the activity's "Alle". */
 const ACTIVITY = '/automations/activity';
 /** [fork] Rows on the activity card. */
-const RECENT = 5;
+const RECENT = 12; // beside other cards as many as fit, else five (styles/glas/level.css)
 const NO_FILTER = { text: '', room: '', category: '' }; // [fork]
 
 // ── Column-span system (mirrors Home.tsx) ─────────────────────────────────────
@@ -136,7 +137,13 @@ export function Automations() {
     ? orderedIds
     : orderedIds.filter((id) => !hiddenAutomationSections.includes(id));
 
-  useGlasMasonry(pageRef, !onActivity && !editMode, [visibleIds.join(), filtering && found.length > 0, onActivity], 632); // [fork]
+  // [fork] taller than wide at most two columns; the groups found are in columns as well
+  const portrait = useMediaQuery('(orientation: portrait)');
+  const shownIds = filtering ? found.map((g) => g.id).join() : visibleIds.join();
+  useLevelGrid(pageRef, !onActivity && !editMode && shownIds !== '', [`${onActivity} ${filtering}`, shownIds, portrait], {
+    most: portrait ? 2 : 4,
+    span: (id) => (id === 'hero' ? 4 : 1),
+  });
 
   const labelOf = (id: string) => groupText(groups.find((g) => g.id === id)?.category ?? id, t); // [fork]
 
@@ -271,7 +278,7 @@ export function Automations() {
         ) : (
           <div className="overview-grid">
             {found.map((group) => (
-              <div key={group.id} className="overview-grid__cell">
+              <div key={group.id} className="overview-grid__cell" data-section={group.id}>
                 <AutomationGroupCard {...list} group={group} />
               </div>
             ))}

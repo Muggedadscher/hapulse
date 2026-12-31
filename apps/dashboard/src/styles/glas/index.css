@@ -32,9 +32,9 @@
 @import './automations.css';
 @import './settings.css';
 @import './settings-admin.css';
-@import './twofactor.css'; /* [fork] two-factor sign-in: its windows */
+@import './guide.css'; /* [fork] the pages of a guided setup: sign-in, the code for the account */
+@import './twofactor.css'; /* [fork] the code for the account: its boxes and the QR code */
 @import './push.css';
-@import './onboarding.css';
 @import './home.css';
 @import './home-start.css'; /* [fork] the overview while the home is on its way */
 @import './home-cards.css';
@@ -57,3 +57,4 @@
 @import './doorbell.css';
 /* after everything it moves for an upright tablet */
 @import './toptabs.css';
+@import './level.css'; /* [fork] the pages' columns end on one line; last, it changes the cards' heights */

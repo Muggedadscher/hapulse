@@ -87,9 +87,18 @@ struct EnergyPageView: View {
                                       hidden: editing ? [] : c.strings("hiddenEnergySections"),
                                       mobileHidden: editing ? [] : c.strings("mobileHiddenEnergySections"),
                                       compact: sizeClass == .compact)
-        let spans = ids.map { EnergyPage.span($0) }
+        let level = !editing && sizeClass == .regular && !typeSize.isAccessibilitySize
+        let flex = ids.map { id -> CardFlex in
+            switch id {
+            case "usage", "solar": data.bars.contains(where: \.hasData) ? .stretch(Double(EnergyCard.give)) : .fixed
+            case "battery": .stretch(Double(EnergyCard.give))
+            case "devices": .stretch(CardFlex.spread * Double(max(0, data.dashboard.devices.count - 1)))
+            default: .fixed
+            }
+        }
         // while editing in their order, so that a card moved with an arrow is seen to move
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: spans, fills: !editing) {
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: 2, spans: ids.map { _ in 1 }, flex: level ? flex : nil,
+                            halves: ids.map(EnergyPage.isHalf)) {
             ForEach(ids, id: \.self) { id in
                 PageEditCard(.energy, id, shown: ids, editing: editing, scope: "hp.energyPage") {
                     switch id {
@@ -109,6 +118,7 @@ struct EnergyPageView: View {
             }
             .reorderable()
         }
+        .environment(\.hpLevel, level)
         .pageReorder(.energy, shown: ids, editing: editing, session: session)
     }
 }

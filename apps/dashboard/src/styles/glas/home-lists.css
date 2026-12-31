@@ -284,99 +284,6 @@
 
 /* ---- Activity (ActivityCard, §7.16): the system page's list (system.css) ---- */
 
-/* ---- Rooms (RoomsQuickAccess → components/glas/home/GlasRoomSection.tsx, §7.17) ----
-   Each room a section on the page: its heading opens it, below it its devices as tiles (home-cards.css). A status
-   (window or door open, gate open, water, smoke) tints the circle and stands as a bold line below the name; a light on
-   makes the circle yellow. */
-
-:root[data-style='glas'] .home-page .rooms-quick-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-:root[data-style='glas'] .g-room__heading {
-  margin: 0 0 6px;
-}
-
-:root[data-style='glas'] .g-room__heading:last-child {
-  margin-bottom: 0;
-}
-
-/* the devices without a room */
-:root[data-style='glas'] .g-room__heading--rest {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-left: 4px;
-  color: var(--g-label);
-  font: 700 22px / 28px var(--g-font);
-  letter-spacing: normal;
-}
-
-:root[data-style='glas'] .g-room__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--g-label);
-  text-align: left;
-  cursor: pointer;
-  transition: opacity 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:root[data-style='glas'] .g-room__head:active {
-  opacity: 0.55;
-}
-
-:root[data-style='glas'] .g-room__text {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-:root[data-style='glas'] .g-room__title {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-:root[data-style='glas'] .g-room__name {
-  min-width: 0;
-  overflow: hidden;
-  font: 700 22px / 28px var(--g-font);
-  letter-spacing: normal;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .g-room__chevron {
-  flex: none;
-  color: var(--g-label-3);
-}
-
-:root[data-style='glas'] .g-room__status {
-  display: block;
-  overflow: hidden;
-  color: var(--g-label);
-  font: 600 13px / 18px var(--g-font);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:root[data-style='glas'] .g-room__climate {
-  flex: none;
-  color: var(--g-label-2);
-  font: 400 15px / 20px var(--g-font);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 /* ---- Hints (HintsCard, §7.6) ----
    Phone: a list card (circle 32 in the hint's colour, title 17, the places 13, chevron; separator from the text). From
    600 px a tile per hint, side by side from 290. In edit mode without a hint the card keeps its empty text in the
@@ -522,10 +429,6 @@
 @media (hover: hover) {
   :root[data-style='glas'] .home-page :is(.security-row__open, .g-waste__row):hover {
     background: var(--g-hover);
-  }
-
-  :root[data-style='glas'] .g-room__head:hover .g-room__chevron {
-    color: var(--g-label-2);
   }
 }
 

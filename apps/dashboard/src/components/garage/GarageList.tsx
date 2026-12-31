@@ -98,7 +98,7 @@ interface GarageListProps {
 export function GarageList({ garages, rooms }: GarageListProps) {
   const { request, stop, dialog } = useGarageAction();
   return (
-    <div className="garage-list">
+    <div className="garage-list" data-level="spread">
       {garages.map((g) => (
         <GarageRow
           key={g.entity_id}

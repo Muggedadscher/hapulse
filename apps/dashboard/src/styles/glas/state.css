@@ -93,15 +93,10 @@
   animation: g-msg-in 400ms var(--g-spring-smooth) backwards;
 }
 
-/* ---- Sign-in: a message fades in ---- */
-:root[data-style='glas'] .onboarding__error {
-  animation: g-fade-in 250ms ease backwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root[data-style='glas'] :is(.entity-detail__chart, .entity-detail__timeline, .en-bat__area, .en-bat__line, .g-bat-trend__area, .g-bat-trend__line),
   :root[data-style='glas'] .energy-page .energy-device__bar,
-  :root[data-style='glas'] :is(.g-avatar__dot, .assistant-msg--new, .onboarding__error) {
+  :root[data-style='glas'] :is(.g-avatar__dot, .assistant-msg--new, .guide-problem) {
     animation: none;
   }
 

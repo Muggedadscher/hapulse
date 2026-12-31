@@ -147,18 +147,21 @@ import Testing
         #expect(list.suffix(2).allSatisfy { $0.charge == nil && $0.level == nil && !$0.isLow })
     }
 
-    @Test func cardsFillTheColumns() {
-        #expect(SystemPage.order(stored: [], columns: 1) == SystemPage.cards)
-        #expect(SystemPage.order(stored: ["batteries"], columns: 3) == ["batteries"])
-        // tafel 340 with the monitor 130 below, activity and batteries beside (three), or below them (two)
-        let heights = ["system_hero": 340.0, "system_monitor": 130, "activity": 660, "batteries": 700]
-        func columns(_ n: Int) -> [String: Int] {
-            let ids = SystemPage.order(stored: [], columns: n)
-            let placed = HomeGrid.place(ids.map { (1, heights[$0]!) }, columns: n).slots.map(\.column)
-            return Dictionary(uniqueKeysWithValues: zip(ids, placed))
+    @Test func bothColumnsEndOnOneLine() {
+        #expect(SystemPage.order(stored: [], wide: false) == SystemPage.cards)
+        #expect(SystemPage.order(stored: ["batteries"], wide: true) == ["batteries"])
+        let ids = SystemPage.order(stored: [], wide: true)
+        // where the page is wide batteries and monitor stand side by side, else each has a column's width
+        let batteries = LevelGrid.rows(4, 10, low: 330, high: 666, spread: 14), monitor = [430.0...514]
+        let side = LevelGrid.units(halves: ids.map(SystemPage.isHalf))
+        #expect(side == [[0], [1], [2, 3]])
+        let activity = LevelGrid.Card(heights: LevelGrid.rows(3, 20, low: 218, high: 1170, spread: 14))
+        for (tail, note) in [([LevelGrid.Card(heights: LevelGrid.pair(batteries, monitor) ?? [])], "side by side"),
+                             ([LevelGrid.Card(heights: batteries), LevelGrid.Card(heights: monitor)], "below each other")] {
+            let r = LevelGrid.place([LevelGrid.Card(height: 340), activity] + tail, columns: 2)
+            #expect(r.open <= 1, "\(note)")
+            #expect(r.slots[0].column != r.slots[1].column, "\(note)")
         }
-        #expect(columns(3) == ["system_hero": 0, "system_monitor": 0, "activity": 1, "batteries": 2])
-        #expect(columns(2) == ["system_hero": 0, "system_monitor": 0, "activity": 0, "batteries": 1])
     }
 
     @Test func theStartInWords() {

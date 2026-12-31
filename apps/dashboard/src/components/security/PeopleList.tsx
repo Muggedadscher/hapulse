@@ -86,7 +86,7 @@ export function PeopleList({ people }: PeopleListProps) {
           </span>
         </div>
       </div>
-      <div className="people-list-card__list" ref={list}>
+      <div className="people-list-card__list" data-level="spread" ref={list}>
         {sorted.map((person) => (
           <PersonRow key={person.entity_id} person={person} url={url} tick={tick} />
         ))}

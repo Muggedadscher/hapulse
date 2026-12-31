@@ -6,6 +6,8 @@ import Foundation
 public enum ScenesPage {
     /// How many scenes the activity list shows (`SCENE_ACTIVITY_MAX`).
     public static let activityMax = 8
+    /// In a column of its own beside the rooms: as many of these as fit.
+    public static let recentBeside = 16
     /// The area id of the scenes without a room (`SCENE_GENERAL`).
     public static let general = "general"
 
@@ -90,6 +92,42 @@ public enum ScenesPage {
         default: 1
         }
     }
+
+    /// At most so many: two for the rooms, one for the activity.
+    public static let maxColumns = 3
+
+    /// The rooms that stand across both of the rooms' columns, below the others, so that these two end on one line: as few as
+    /// possible, those that fill their row best. A room's head with the gap above it is about as high as a row of tiles.
+    /// - Parameters:
+    ///   - rows: each room's rows of tiles in one column
+    ///   - scenes: how many scenes each room has
+    public static func wideRooms(rows: [Int], scenes: [Int]) -> Set<Int> {
+        guard rows.count > 1 else { return [] }
+        func even(without wide: Set<Int>) -> Bool {
+            let units = rows.indices.filter { !wide.contains($0) }.map { rows[$0] + 1 }
+            let total = units.reduce(0, +)
+            guard total % 2 == 0 else { return false }
+            return units.reduce(into: Set([0])) { sums, u in sums.formUnion(sums.map { $0 + u }) }.contains(total / 2)
+        }
+        func gaps(_ i: Int) -> Int { min(scenes[i] % 3 == 0 ? 0 : 3 - scenes[i] % 3, scenes[i] % 4 == 0 ? 0 : 4 - scenes[i] % 4) * 2 - scenes[i] % 2 }
+        if even(without: []) { return [] }
+        let one = rows.indices.map { Set([$0]) }.filter(even)
+        let sets = one.isEmpty ? rows.indices.flatMap { a in rows.indices.filter { $0 > a }.map { Set([a, $0]) } }.filter(even) : one
+        // among equals the last room: the wide ones stand at the end
+        return sets.min { l, r in
+            let a = l.reduce(0) { $0 + gaps($1) }, b = r.reduce(0) { $0 + gaps($1) }
+            return a != b ? a < b : (l.max() ?? 0) > (r.max() ?? 0)
+        } ?? []
+    }
+
+    /// The page's order with the wide rooms directly behind the last of the others.
+    public static func wideLast(_ ids: [String], _ wide: Set<String>) -> [String] {
+        guard let last = ids.lastIndex(where: { areaId(section: $0) != nil }) else { return ids }
+        return ids[...last].filter { !wide.contains($0) } + ids[...last].filter(wide.contains) + ids[(last + 1)...]
+    }
+
+    /// Tiles side by side in a wide room: three where they fill their rows, else as `tileColumns` says.
+    public static func wideTiles(_ scenes: Int, else columns: Int) -> Int { scenes % 3 == 0 && scenes % 4 != 0 ? 3 : columns }
 
     /// A column holds two tiles with their names at full size: two columns on an iPad in portrait, three in landscape.
     public static let minColumnWidth = 330.0

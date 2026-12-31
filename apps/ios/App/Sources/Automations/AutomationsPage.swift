@@ -97,14 +97,20 @@ struct AutomationsPage: View {
     private func page(_ items: [AutomationItem], _ today: [String: [AutomationRun]], _ words: AutomationWords) -> some View {
         let groups = Automations.groups(items, locale: words.locale)
         let c = session.settings
-        let recent = Automations.recent(items, limit: 5)
+        let level = !editing && sizeClass == .regular && !typeSize.isAccessibilitySize
+        // beside the groups the list grows with them
+        let recent = Automations.recent(items, limit: level ? 12 : 5)
         let ids = Automations.sections(groups, order: c.strings("automationSectionOrder"), hidden: c.strings("hiddenAutomationSections"),
                                        mobileHidden: c.strings("mobileHiddenAutomationSections"), compact: sizeClass == .compact, editing: editing)
             // nothing ran yet: no empty card
             .filter { $0 != Automations.activity || !recent.isEmpty }
         let spans = ids.map { Automations.span($0) }
         let byId = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0) })
-        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: maxColumns, spans: spans) {
+        let flex = ids.map { id -> CardFlex in
+            if id == Automations.activity { return .rows(least: min(3, recent.count), most: recent.count, spread: CardFlex.spread) }
+            return byId[id].map { .stretch(CardFlex.spread * Double($0.items.count)) } ?? .fixed
+        }
+        return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: maxColumns, spans: spans, flex: level ? flex : nil) {
             ForEach(ids, id: \.self) { id in
                 let group = byId[id]
                 // not `acts`: a disabled row is as pale as a hidden card, so rows and switches stop by themselves
@@ -120,6 +126,7 @@ struct AutomationsPage: View {
             }
             .reorderable()
         }
+        .environment(\.hpLevel, level)
         .pageReorder(.automations, shown: ids, editing: editing, session: session)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.scene.page.automations")
@@ -131,11 +138,13 @@ struct AutomationsPage: View {
             HPCardHead(words.l.t("automations.activity.title"), link: words.l.t("automations.activity.all")) { showsAll = true }
                 .padding(.horizontal, 4)
                 .padding(.vertical, -4) // on one line with the groups' heads (36) in the next column
-            HPListGroup(separatorInset: 60, surface: .card) {
-                ForEach(recent) { a in
-                    let run = today[a.id]?.first
-                    AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger,
-                                     time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", namesDay: run == nil, words: words)
+            HPRowsThatFit(least: min(3, recent.count), most: recent.count) { n in
+                HPListGroup(separatorInset: 60, surface: .card) {
+                    ForEach(recent.prefix(n)) { a in
+                        let run = today[a.id]?.first
+                        AutomationRunRow(id: a.id, name: a.name, trigger: run?.trigger,
+                                         time: run == nil ? words.when(a.lastRun) : a.lastRun.map(words.time) ?? "", namesDay: run == nil, words: words)
+                    }
                 }
             }
         }
@@ -383,6 +392,7 @@ private struct AutomationRow: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 60)
+        .hpFillsRow()
         .background { if selected { Rectangle().fill(.glas(.fill)) } }
         .hpZoomSource(zoomID)
         .accessibilityElement(children: .contain)

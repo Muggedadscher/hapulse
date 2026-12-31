@@ -65,7 +65,7 @@ export function AutomationGroupCard({ group: { category, items, active }, ...lis
             : t('automations.category.countAria', { active, total: items.length })}
         </span>
       </div>
-      <ul className="auto-cat-card__list" aria-label={t('automations.category.listAria', { category: title })}>
+      <ul className="auto-cat-card__list" data-level="spread" aria-label={t('automations.category.listAria', { category: title })}>
         {items.map((item) => (
           <AutomationRow key={item.id} item={item} {...list} />
         ))}

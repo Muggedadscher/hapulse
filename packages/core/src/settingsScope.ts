@@ -212,7 +212,10 @@ export function applyGlobalSettings(cur: ScopedState, payload: GlobalSettingsPay
     incoming.locksChipMigrated ??= false;
   }
   // Same for the hints section marker and the section order it belongs to (Glas Etappe 4, K76).
-  if (incoming.homeSectionOrder) incoming.hintsSectionMigrated ??= false;
+  if (incoming.homeSectionOrder) {
+    incoming.hintsSectionMigrated ??= false;
+    incoming.nvrOnTopMigrated ??= false;
+  }
   // A document written before the style fields existed carries none: the defaults, not values this device happened
   // to keep (e.g. from an imported export).
   incoming.uiStyle ??= DEFAULT_CUSTOMIZATION.uiStyle;

@@ -1,13 +1,13 @@
 import SwiftUI
 import HAPulseKit
 
-/// The HAPulse mark: a rounded square in the accent with the pulse line (web `PulseLogo`, default glyph) or the
-/// user's chosen symbol.
+/// The HAPulse mark: a rounded square in the accent with the house (web `PulseLogo`, standard symbol) or the symbol the
+/// home chose.
 public struct HPLogo: View {
     let size: CGFloat
     let symbol: String?
-    /// `symbol`: a Lucide symbol in place of the pulse line (web `PulseLogo icon=…`, the user's "Symbol").
-    public init(size: CGFloat = 36, symbol: String? = nil) {
+    /// `symbol`: the Lucide symbol of the home's choice (`AppBrand.lucide`), nil = the pulse line.
+    public init(size: CGFloat = 36, symbol: String? = AppBrand.lucide(AppBrand.standardIcon)) {
         self.size = size
         self.symbol = symbol
     }

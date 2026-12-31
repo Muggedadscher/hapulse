@@ -1,24 +1,5 @@
 import Foundation
 
-/// The overview's main room (web `HeroRoomCard`): the most active one.
-public enum MainRoom {
-    /// The room you act in stays the card's room this long. It would otherwise jump to the next one under the finger,
-    /// e.g. when the room's last light goes off.
-    public static let hold: TimeInterval = 60
-
-    /// Lights that are on count most, then music, then motion; the first of equal rooms wins.
-    public static func pick(_ rooms: [Room], held: String? = nil, _ entity: (String) -> HAEntity?) -> Room? {
-        if let held, let room = rooms.first(where: { $0.id == held }) { return room }
-        var best: (room: Room, score: Int)?
-        for room in rooms {
-            let s = Rooms.summary(room, entity: entity)
-            let score = s.lightsOn * 10 + (s.mediaPlaying ? 5 : 0) + (s.anyMotion ? 3 : 0)
-            if score > (best?.score ?? -1) { best = (room, score) }
-        }
-        return best?.room
-    }
-}
-
 /// The rooms of the climate card (web `ClimateCard`): a room's first thermostat and the room's temperature.
 public struct ClimateRoom: Equatable, Sendable, Identifiable {
     public var id: String

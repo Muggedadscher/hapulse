@@ -6,29 +6,30 @@ import Testing
 @Suite struct HomeSectionsTests {
     @Test func defaultOrderAndConditions() {
         let all = HomeSections.visible(order: [], hidden: [], mobileHidden: [], compact: true,
-                                       hasRooms: true, hasWaste: true, hasNvr: true, hasHints: true)
+                                       hasWaste: true, hasNvr: true, hasHints: true)
         #expect(all == HomeSections.ids)
         let none = HomeSections.visible(order: [], hidden: [], mobileHidden: [], compact: true,
-                                        hasRooms: false, hasWaste: false, hasNvr: false, hasHints: false)
-        #expect(none == ["scenes", "hero", "energy", "devices", "climate", "blinds", "security", "activity"])
+                                        hasWaste: false, hasNvr: false, hasHints: false)
+        #expect(none == ["scenes", "devices", "climate", "energy", "security", "blinds", "activity"])
     }
 
     @Test func storedOrderHiddenAndMobileHidden() {
-        let ids = HomeSections.visible(order: ["rooms", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: false,
-                                       hasRooms: true, hasWaste: false, hasNvr: false, hasHints: false)
-        #expect(ids == ["rooms", "scenes", "hero", "devices", "climate", "blinds", "security", "activity"])
-        let phone = HomeSections.visible(order: ["rooms", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: true,
-                                         hasRooms: true, hasWaste: false, hasNvr: false, hasHints: false)
+        let ids = HomeSections.visible(order: ["rooms", "activity", "hero", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: false,
+                                       hasWaste: false, hasNvr: false, hasHints: false)
+        // the rooms and the main room of an older order are gone
+        #expect(ids == ["activity", "scenes", "devices", "climate", "security", "blinds"])
+        let phone = HomeSections.visible(order: ["rooms", "activity", "hero", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: true,
+                                         hasWaste: false, hasNvr: false, hasHints: false)
         #expect(!phone.contains("activity"))
     }
 
     @Test func editingShowsEveryCard() {
         // hidden ones, on phones too, and those without content; a card the home cannot have stays out
-        let ids = HomeSections.visible(order: ["rooms", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: true,
-                                       hasRooms: false, hasWaste: false, hasNvr: false, hasHints: false, editing: true)
-        #expect(ids == ["rooms", "scenes", "hints", "hero", "energy", "devices", "climate", "blinds", "security", "activity"])
+        let ids = HomeSections.visible(order: ["rooms", "activity", "hero", "scenes"], hidden: ["energy"], mobileHidden: ["activity"], compact: true,
+                                       hasWaste: false, hasNvr: false, hasHints: false, editing: true)
+        #expect(ids == ["activity", "scenes", "hints", "devices", "climate", "energy", "security", "blinds"])
         let all = HomeSections.visible(order: [], hidden: HomeSections.ids, mobileHidden: [], compact: false,
-                                       hasRooms: true, hasWaste: true, hasNvr: true, hasHints: true, editing: true)
+                                       hasWaste: true, hasNvr: true, hasHints: true, editing: true)
         #expect(all == HomeSections.ids)
     }
 
@@ -88,9 +89,26 @@ import Testing
         #expect(HomeGrid.columns(.infinity) == 1)
     }
 
+    /// The width of a card tells whether the page used all columns that fit or one fewer.
+    @Test func aCardsWidthTellsTheColumns() {
+        for page in stride(from: 600.0, through: 1500, by: 7) {
+            let most = HomeGrid.columns(page)
+            for used in [most, most - 1] where used >= 1 {
+                let card = (page - HomeGrid.gap * Double(used - 1)) / Double(used)
+                #expect(HomeGrid.columns(card: card, most: most) == used, "\(page) pt, \(used) of \(most)")
+            }
+        }
+        #expect(HomeGrid.columns(card: 361, most: 1) == 1)
+    }
+
     @Test func fixedWidths() {
-        #expect(HomeSections.ids.filter { HomeGrid.span($0) == HomeGrid.maxColumns } == ["hints", "scenes", "devices", "nvr", "rooms"])
-        #expect(HomeSections.ids.filter { HomeGrid.span($0) == 2 } == ["hero"])
+        #expect(HomeSections.ids.filter { HomeGrid.span($0) == HomeGrid.maxColumns } == ["hints", "scenes", "devices"])
+        #expect(HomeSections.ids.filter { HomeGrid.span($0) == 2 } == ["nvr"])
+        #expect([0, 2, 3].allSatisfy { HomeGrid.span("nvr", cameras: $0) == HomeGrid.maxColumns })
+        // two columns: the camera's events stand beside it; without any it is one card among the others
+        #expect(HomeGrid.span("nvr", columns: 2, cameras: 1) == 2)
+        #expect(HomeGrid.span("nvr", columns: 2, cameras: 1, events: false) == 1)
+        #expect(HomeGrid.span("nvr", columns: 3, cameras: 1, events: false) == 2)
         #expect(["energy", "climate", "blinds", "security", "waste", "activity"].allSatisfy { HomeGrid.span($0) == 1 })
     }
 
@@ -105,35 +123,5 @@ import Testing
         let wide = HomeGrid.place([(1, 100), (2, 100), (2, 40), (1, 40)], columns: 2)
         #expect(wide.slots.map(\.y) == [0, 120, 240, 300])
         #expect(HomeGrid.place([], columns: 3).height == 0)
-    }
-
-    /// The security page: head, alarm and cameras are wide, the short lists after them stand beside them.
-    @Test func narrowCardsFillTheGap() {
-        let cards: [(span: Int, height: Double)] = [(2, 200), (2, 100), (4, 300), (1, 120), (2, 80), (1, 60), (1, 60), (1, 400)]
-        let r = HomeGrid.place(cards, columns: 3, fills: true)
-        #expect(r.slots.map(\.column) == [0, 0, 0, 2, 0, 2, 2, 2])
-        // the last one is too high for what is left above the cameras
-        #expect(r.slots.map(\.y) == [0, 220, 340, 0, 660, 140, 220, 660])
-        #expect(r.height == 1060)
-        // one card per row: nothing to fill, the order stays
-        let phone = HomeGrid.place(cards, columns: 1, fills: true), before = HomeGrid.place(cards, columns: 1)
-        #expect(phone.slots == before.slots && phone.height == before.height)
-        #expect(HomeGrid.place([], columns: 3, fills: true).height == 0)
-        // no two cards lie on each other, whatever the columns
-        for columns in 1...4 {
-            let slots = HomeGrid.place(cards, columns: columns, fills: true).slots
-            for (i, a) in slots.enumerated() {
-                #expect(a.column >= 0 && a.column + a.span <= columns)
-                for (j, b) in slots.enumerated() where j > i && a.column < b.column + b.span && b.column < a.column + a.span {
-                    #expect(a.y + cards[i].height + HomeGrid.gap <= b.y || b.y + cards[j].height + HomeGrid.gap <= a.y, "\(columns): \(i) and \(j)")
-                }
-            }
-        }
-    }
-
-    @Test func roomsStandAlone() {
-        #expect(HomeGrid.blocks(["hints", "energy", "rooms", "waste", "nvr"]) == [["hints", "energy"], ["rooms"], ["waste", "nvr"]])
-        #expect(HomeGrid.blocks(["rooms", "waste"]) == [["rooms"], ["waste"]])
-        #expect(HomeGrid.blocks([]) == [])
     }
 }

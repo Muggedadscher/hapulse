@@ -1,5 +1,5 @@
 /* [fork] Glas — the system page and the pages behind it, as in the native app (docs/GLAS-DESIGN.md §7.30): the head is a
-   tafel (tafel.css), the cards' frame pages.css, their masonry home.css, edit mode edit.css, the pages' frame and
+   tafel (tafel.css), the cards' frame pages.css, their columns level.css, edit mode edit.css, the pages' frame and
    groups settings.css. One list for all of them (components/system/SystemRow.tsx). */
 
 /* ---- The list: the card's whole surface, hairlines from the names on ---- */

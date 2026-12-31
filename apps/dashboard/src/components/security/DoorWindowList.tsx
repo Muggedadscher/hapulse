@@ -5,6 +5,7 @@ import type { HassEntity, Room } from '@hapulse/core';
 import { useT } from '../../i18n/useT';
 import { useEntityName } from '../../lib/entityName'; // [fork]
 import { getRoomName, relativeTime } from './roomUtils';
+import { LEVEL_REST, LevelRest } from '../glas/LevelRest'; // [fork]
 import { RowsMotion } from '../glas/RowsMotion'; // [fork]
 import { StateSpan } from '../glas/StateSpan'; // [fork]
 import './MotionList.css'; // shares the same list row styles
@@ -34,6 +35,7 @@ export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
   const t = useT();
   const nameOf = useEntityName(); // [fork]
   const list = useRef<HTMLDivElement>(null); // [fork]
+  const [all, setAll] = useState(false); // [fork]
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
 
   return (
     <>
-    <div className="motion-list" ref={list}>
+    <div className="motion-list" ref={list} data-level="rows" data-level-least={all ? sorted.length : 3} data-level-rest={LEVEL_REST}>{/* [fork] level */}
       {sorted.map((sensor) => {
         const status = contactStatus(sensor.state); // [fork]
         const isOpen = status === 'open';
@@ -77,6 +79,7 @@ export function DoorWindowList({ sensors, rooms }: DoorWindowListProps) {
         );
       })}
     </div>
+    <LevelRest count={sorted.length} onAll={() => setAll(true)} />{/* [fork] */}
     <RowsMotion of={list} order={sorted.map((s) => s.entity_id).join()} />{/* [fork] an opened door glides to the top */}
     </>
   );

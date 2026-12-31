@@ -15,6 +15,7 @@ import {
   connectToHA,
   startHASignIn,
   resumeHASession,
+  DEMO_ENERGY_PREFS, // [fork]
   DEMO_ENTITIES,
   DEMO_REGISTRIES,
   createDemoTicker,
@@ -28,6 +29,8 @@ import { forgetOverview } from '../lib/lastOverview'; // [fork]
 import { onboardingRedirectUrl } from '../app/basename';
 import { startHASettingsSync, stopHASettingsSync } from '../ha/settingsSync';
 import { startGlobalSettings, stopGlobalSettings } from '../ha/globalSettings'; // [fork]
+import { askEnergyStart, resetEnergyStart, setEnergyStart } from '../ha/energyStart'; // [fork]
+import { demoEnergyPrefs } from '../ha/demoEnergy'; // [fork]
 import { withDemoWeather } from '../ha/demoWeather'; // [fork]
 import { withDoorDemoEntities, withDoorDemoRegistries } from '../door/doorDemo'; // [fork] Türcontroller
 import { startDemoControl, stopDemoControl } from '../ha/demoControl'; // [fork] lab checks, demo only
@@ -260,6 +263,7 @@ async function wireConnection(
   _unsubEntities = conn.subscribeEntities((entities) => {
     scheduleEntitiesUpdate(entities);
   });
+  askEnergyStart(() => conn.fetchEnergyPrefs()); // [fork] the overview's energy card has its place from the start
   startTemperatureUnit(conn); // [fork] HA's unit for the climate cards (ha/temperatureUnit.ts)
 
   _unsubStatus = conn.onStatus((status) => {
@@ -404,6 +408,7 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
         setTwoFactor: (twoFactor) => set((s) => (s.currentUser ? { currentUser: { ...s.currentUser, twoFactor } } : s)),
       });
       startDemoTemperatureUnit(); // [fork]
+      setEnergyStart(demoEnergyPrefs(DEMO_ENERGY_PREFS)); // [fork]
 
       _stopDemoTicker = createDemoTicker(
         (entities) => {
@@ -438,6 +443,7 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
       clearPersistedConnection();
       clearHATokens();
       useEntityStore.getState().reset();
+      resetEnergyStart(); // [fork]
       set({ url: '', token: '', demo: false, mode: null, status: 'idle', error: undefined, currentUser: null });
     },
 

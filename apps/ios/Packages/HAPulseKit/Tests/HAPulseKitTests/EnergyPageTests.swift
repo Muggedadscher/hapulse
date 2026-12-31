@@ -136,7 +136,7 @@ import Testing
         #expect(run(["water", "hero", "now", "usage"]) == ["water", "hero", "battery", "usage", "solar", "devices"])
         #expect(run(nil, hidden: ["solar"], mobile: ["water"]) == ["hero", "battery", "usage", "devices", "water"])
         #expect(run(nil, hidden: ["solar"], mobile: ["water"], compact: true) == ["hero", "battery", "usage", "devices"])
-        #expect(["hero", "now", "usage", "battery", "solar", "devices", "water", "gas"].map(EnergyPage.span) == [2, 2, 2, 1, 1, 1, 1, 1])
+        #expect(["hero", "now", "battery", "usage", "solar", "devices", "water", "gas"].filter(EnergyPage.isHalf) == ["battery", "devices", "water", "gas"])
     }
 
     @Test func demoMonthsAsTheWeb() throws {

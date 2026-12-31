@@ -152,6 +152,8 @@ export interface CustomizationSettings {
   nvrSectionMigrated: boolean;
   /** Same one-time placement for the home hints (first). */
   hintsSectionMigrated: boolean;
+  /** Same one-time placement of the Sentinel card right below the hints (F155, all columns end on one line). */
+  nvrOnTopMigrated: boolean;
   /** [fork] Cards once set to L, as `<page>:<section>`. No effect since F148: sizes are fixed. */
   tallSections: string[];
   /** One-time sidebar reorder to Overview, Rooms, NVR, Pool, rest (see `migrateNavOrderV2`). */
@@ -238,6 +240,7 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   wasteSectionMigrated: false,
   nvrSectionMigrated: false,
   hintsSectionMigrated: false,
+  nvrOnTopMigrated: false,
   tallSections: [],
   navOrderV2Migrated: false,
   nvrCameraRooms: {},
@@ -389,6 +392,21 @@ export function migrateNvrSection(cust: CustomizationSettings): CustomizationSet
 }
 
 /**
+ * The cameras stand right below the hints, on every width (30.12.2026): an explicit order from before moves the card there
+ * once. Idempotent via the marker, so a later move is kept. 'hero' and 'rooms', no longer on the overview, stay in the list unread.
+ */
+export function migrateNvrOnTop(cust: CustomizationSettings): CustomizationSettings {
+  if (cust.nvrOnTopMigrated) return cust;
+  let homeSectionOrder = cust.homeSectionOrder;
+  if (homeSectionOrder.includes('nvr')) {
+    const rest = homeSectionOrder.filter((id) => id !== 'nvr');
+    const at = rest.indexOf('hints') + 1;
+    homeSectionOrder = [...rest.slice(0, at), 'nvr', ...rest.slice(at)];
+  }
+  return { ...cust, homeSectionOrder, nvrOnTopMigrated: true };
+}
+
+/**
  * One-time move of the sidebar order to Overview, Rooms, NVR, Pool, then the rest.
  *
  * `NAV_CONFIG` (AppLayout) already lists the items in that order, but a user who has
@@ -416,7 +434,7 @@ export function migrateNavOrderV2<T extends { navOrder: string[]; navOrderV2Migr
  * (`migrateUrlToken`); the global document never carries one, so applying it skips that step.
  */
 export function migrateCustomization(cust: CustomizationSettings, opts: { urlToken: boolean }): CustomizationSettings {
-  const sections = migrateHintsSection(migrateNvrSection(migrateWasteSection(migrateLocksChip(migrateGarageChip(migratePoolChip(cust))))));
+  const sections = migrateNvrOnTop(migrateHintsSection(migrateNvrSection(migrateWasteSection(migrateLocksChip(migrateGarageChip(migratePoolChip(cust)))))));
   return migrateNavOrderV2(opts.urlToken ? migrateUrlToken(sections) : sections);
 }
 

@@ -529,20 +529,20 @@
   white-space: nowrap;
 }
 
-/* from 700 px of room on the cover stands beside the controls */
-:root[data-style='glas'] .music-page:not([data-layout='column']) .g-mus-head[data-big] {
+/* where the page has the room the cover stands beside the controls */
+:root[data-style='glas'] .music-page[data-beside] .g-mus-head[data-big] {
   flex-direction: row;
   align-items: center;
   gap: 26px;
   padding: 22px 24px;
 }
 
-:root[data-style='glas'] .music-page:not([data-layout='column']) .g-mus-cover--head {
+:root[data-style='glas'] .music-page[data-beside] .g-mus-cover--head {
   width: 264px;
   height: 264px;
 }
 
-:root[data-style='glas'] .music-page:not([data-layout='column']) .g-mus-head__controls {
+:root[data-style='glas'] .music-page[data-beside] .g-mus-head__controls {
   flex: 1;
 }
 

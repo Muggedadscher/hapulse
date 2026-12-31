@@ -545,4 +545,12 @@ struct MusicServiceTests {
         try await eventuallyMain("sought") { (try? now()) == 60 }
         await s.stop()
     }
+
+    @Test func playersStandInEvenRows() {
+        #expect(Music.evenRows(3, most: 4) == [0..<3])
+        #expect(Music.evenRows(5, most: 4) == [0..<3, 3..<5])
+        #expect(Music.evenRows(8, most: 3) == [0..<3, 3..<6, 6..<8])
+        #expect(Music.evenRows(0, most: 3).isEmpty)
+        #expect(Music.evenRows(2, most: 0) == [0..<1, 1..<2])
+    }
 }

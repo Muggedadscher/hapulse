@@ -74,6 +74,31 @@
   }
 }
 
+/* ---- On a wide screen app/glas/useRoomGrid.ts places every title and tile: all rows reach both edges, what stands side by
+   side ends on one line. The boxes around them are gone; without the hook (phone, edit mode) nothing here applies ---- */
+:root[data-style='glas'] .room-page .overview-grid[data-g-room] {
+  position: relative;
+  display: block;
+}
+
+:root[data-style='glas'] .room-page .overview-grid[data-g-room] :is(.overview-grid__cell, .room-page__section, .room-page__card-grid, .room-page__wide-card-grid, .room-page__scene-grid) {
+  display: contents;
+}
+
+:root[data-style='glas'] .room-page .overview-grid[data-g-room] :is(.room-page__section > *, .room-page__card-grid > *, .room-page__wide-card-grid > *, .room-page__scene-grid > *) {
+  position: absolute;
+  max-width: none;
+}
+
+:root[data-style='glas'] .room-page .overview-grid[data-g-room] .scene-tile {
+  min-height: 76px;
+}
+
+/* a tile that fills its row: its surface does too */
+:root[data-style='glas'] .room-page .overview-grid[data-g-room] :is(.entity-card-press, .entity-unavailable) {
+  display: grid;
+}
+
 /* the heating plan is one card, not a tile */
 :root[data-style='glas'] .room-page__wide-card-grid > .heating-card {
   grid-column: 1 / -1;

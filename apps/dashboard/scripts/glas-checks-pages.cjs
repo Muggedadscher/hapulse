@@ -9,6 +9,7 @@
 // energy from its counter (`__hapulseDemo.energyLoads()`).
 
 const { blocks } = require('./glas-checks-blocks.cjs');
+const { levelView, levelOk } = require('./glas-checks-level.cjs');
 
 module.exports = function pages(h) {
   const { DE, DEVICES, ABORTED, settleAnimations, seedScript, run } = h;
@@ -587,7 +588,8 @@ module.exports = function pages(h) {
                   if (where === 'bare') {
                     return { ...base, ok: getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)'
                       && before.content === 'none' && tr.bottom <= r.top + 44.5 && !!body
-                      && body.top >= surface - 0.5 && body.top <= surface + 1.5 };
+                      // up to 14 below: a room's share of the common line (level.css)
+                      && body.top >= surface - 0.5 && body.top <= surface + 14 + 1.5 };
                   }
                   return { ...base, ok: getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)'
                     && before.content !== 'none' && before.backgroundColor !== 'rgba(0, 0, 0, 0)'
@@ -632,55 +634,24 @@ module.exports = function pages(h) {
         return out;
       });
 
-      // columns and alignment
-      const WANT = { 1920: [4, 4], 1440: [3, 4], 1100: [2, 2], 900: [2, 2] };
+      // columns: how many at which width, all ending on one line
+      // where cards begin: security, energy and system have two columns (short cards side by side in one), the scenes at most three
+      const TWO = { 1920: 2, 1440: 2, 1100: 2, 900: 2 };
+      const WANT = { all: { 1920: 4, 1440: 3, 1100: 2, 900: 2 }, '/scenes': { 1920: 3, 1440: 3, 1100: 2, 900: 0 },
+        '/security': TWO, '/energy': TWO, '/system': TWO };
       for (const w of [1920, 1440, 1100, 900]) {
-        for (const p of [...GRID, '/pool']) {
+        for (const p of GRID) {
           const { page, close } = await open('desktop', 'glas', p, { viewport: { width: w, height: 1000 } });
           try {
-            const got = await ev(page, () => {
-              const grid = document.querySelector('.page > .overview-grid');
-              const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
-              const wide = !!grid && ![...grid.children].some((c) => c.classList.contains('overview-grid__cell')
-                && ![...c.classList].some((k) => k.startsWith('overview-grid__cell--span-')));
-              // a headless card next to a card with a title above: same row = cells start on the same line
-              const HEADLESS = '.security-hero-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card';
-              const titled = [...document.querySelectorAll('.page .card')].filter((c) => getComputedStyle(c, '::before').content !== 'none'
-                && getComputedStyle(c).backgroundColor === 'rgba(0, 0, 0, 0)' && c.getClientRects().length);
-              const pairs = [];
-              // the grid item and the top of its grid area
-              const item = (el) => el.closest('.overview-grid__cell') || el;
-              const rowTop = (el) => {
-                const it = item(el);
-                return it.getBoundingClientRect().top - (it === el ? parseFloat(getComputedStyle(el).marginTop) || 0 : 0);
-              };
-              for (const h of document.querySelectorAll(`.page :is(${HEADLESS})`)) {
-                if (!h.getClientRects().length) continue;
-                const hr = item(h).getBoundingClientRect();
-                const top = rowTop(h);
-                const mate = titled.find((t) => Math.abs(rowTop(t) - top) < 1 && item(t).getBoundingClientRect().left !== hr.left);
-                const full = Math.abs(hr.width - item(h).parentElement.getBoundingClientRect().width) < 1;
-                pairs.push({ h: h.classList[1] || h.classList[0], mate: !!mate, full,
-                  d: mate ? Math.round(h.getBoundingClientRect().top - (mate.getBoundingClientRect().top + 50)) : null,
-                  top: Math.round(h.getBoundingClientRect().top - top) });
-              }
-              // security, three columns: people fill the column beside hero and alarm, above the full-width cameras
-              const top = (sel) => document.querySelector(sel)?.getBoundingClientRect().top;
-              const people = top('.security-page .people-list-card'), cams = top('.security-page__camera-section');
-              // energy: the battery fills the column beside the hero
-              const hero = document.querySelector('.energy-page .energy-hero')?.getBoundingClientRect();
-              const battery = top('.energy-page .energy-battery');
-              const gap = cols === 3 && ((people !== undefined && cams !== undefined && people > cams)
-                || (hero !== undefined && battery !== undefined && battery > hero.bottom));
-              return { cols, wide, gap, overflow: document.documentElement.scrollWidth > innerWidth + 0.5, pairs };
-            });
-            // a column of the scenes page holds two tiles, at least 330 wide: three at 1920 (as in the app)
-            const want = p === '/pool' ? null : p === '/scenes' ? Math.min(3, WANT[w][0]) : WANT[w][got.wide ? 1 : 0];
-            // with a mate the surface sits on its line; alone in its row (or full width) it keeps its place
-            const pairOk = got.pairs.every((x) => (x.mate ? Math.abs(x.d) <= 1 : x.top === 0 || !x.full));
-            const ok = (want === null || got.cols === want) && !got.overflow && !got.gap && pairOk;
-            const aligned = got.pairs.filter((x) => x.mate).map((x) => x.h);
-            res[`cols-${w}${p}`] = { ok, cols: got.cols, ...(got.wide ? { wide: true } : {}), aligned, ...(ok ? {} : got) };
+            const got = await ev(page, levelView, '.page > .overview-grid');
+            got.overflow = await ev(page, () => document.documentElement.scrollWidth > innerWidth + 0.5);
+            // the page's head has no title: it begins on the line of the titles beside it
+            got.head = await ev(page, () => [...document.querySelectorAll('.page :is(.security-hero-card, .energy-hero, .system-hero-card, .auto-hero-card, .scene-hero-card)')]
+              .map((h) => Math.round(h.getBoundingClientRect().top - (h.closest('.overview-grid__cell') || h).getBoundingClientRect().top)));
+            // 0: one column of full rows, a plain grid (the scenes' names would break in two)
+            const want = (WANT[p] || WANT.all)[w];
+            const ok = levelOk({ ...got, level: got.level || want === 0 }) && want === got.cols && !got.overflow && got.head.every((d) => d === 0);
+            res[`cols-${w}${p}`] = { ok, cols: got.cols, ...(ok ? {} : got) };
           } catch (e) {
             res[`cols-${w}${p}`] = { ok: false, error: String(e.message).slice(0, 160) };
           }
@@ -1453,8 +1424,8 @@ module.exports = function pages(h) {
     };
     /** Section titles of a room in their order. */
     const roomSections = (page) => ev(page, () => [...document.querySelectorAll('.room-page__section')]
-      .filter((e) => e.getClientRects().length)
-      .map((e) => e.querySelector('.section-label, .g-card-head__title')?.textContent.trim()));
+      .map((e) => e.querySelector('.section-label, .g-card-head__title')) // the sections have no box of their own (useRoomGrid)
+      .filter((e) => e && e.getClientRects().length).map((e) => e.textContent.trim()));
 
     await block('pagesKeep', async (keepPart) => {
       const res = {};
@@ -2556,7 +2527,7 @@ module.exports = function pages(h) {
 
             await ev(page, () => window.__hapulseDemo.placeEntity('automation.evening_lights', 'living_room'));
             await step('start', async () => {}, async () => ({ figures: await figures(), cards: (await texts('.auto-cat-card')).length,
-              recent: (await texts('.auto-feed-card .g-sys-row')).length, bars: (await texts('.auto-hero-card .g-hours__bars')).length }));
+              recent: await page.locator('.auto-feed-card .g-sys-row').filter({ visible: true }).count(), bars: (await texts('.auto-hero-card .g-hours__bars')).length }));
             await step('tap', async () => {
               const sw = row('Humidity Alert').locator('.auto-row-toggle');
               await sw.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -2614,7 +2585,7 @@ module.exports = function pages(h) {
             const line = getComputedStyle(rows[1], '::before');
             return {
               rows: Math.min(...[...document.querySelectorAll('.auto-cat-row')].map((r) => box(r).height)) >= 59.5,
-              recent: Math.min(...[...document.querySelectorAll('.auto-feed-card .g-sys-row')].map((r) => box(r).height)) >= 55.5,
+              recent: Math.min(...[...document.querySelectorAll('.auto-feed-card .g-sys-row')].filter((r) => r.getClientRects().length > 0).map((r) => box(r).height)) >= 55.5,
               text: Math.round(box(rows[0].querySelector('.auto-cat-row__name')).left - box(rows[0]).left) === 16,
               lines: line.left === '16px' && line.content !== 'none' && getComputedStyle(rows[0], '::before').content === 'none',
               edges: [lb.left - cb.left, cb.right - lb.right, cb.bottom - lb.bottom].every((d) => Math.abs(d) <= 1.5),
@@ -2631,7 +2602,7 @@ module.exports = function pages(h) {
             const look = await automationsLook(page);
             const g = await automationsRun(page);
             const fine = {
-              start: g.start.dom.figures === '16,14,2,6' && g.start.dom.cards === 6 && g.start.dom.recent === 5 && g.start.dom.bars === 1,
+              start: g.start.dom.figures === '16,14,2,6' && g.start.dom.cards === 6 && (device === 'phone' ? g.start.dom.recent === 5 : g.start.dom.recent >= 3) /* as many as fit (useLevelGrid) */ && g.start.dom.bars === 1,
               tap: g.tap.sent.join() === 'automation.turn_on {"entity_id":"automation.comfort_humidity"}' && g.tap.dom === '16,15,1,6',
               space: g.space.sent.join() === 'automation.turn_off {"entity_id":"automation.away_mode"}' && g.space.dom === '16,14,2,6',
               search: g.search.dom === 'Evening Lights,Morning Lights',
@@ -2726,7 +2697,7 @@ module.exports = function pages(h) {
             const fcard = feed.closest('.scene-feed-card');
             const fcb = fcard.getBoundingClientRect();
             const flb = feed.getBoundingClientRect();
-            const feedRows = [...feed.querySelectorAll('.scene-feed-row')];
+            const feedRows = [...feed.querySelectorAll('.scene-feed-row')].filter((r) => r.getClientRects().length > 0);
             const fname = feedRows[0].querySelector('.scene-feed-row__name');
             const froom = getComputedStyle(feedRows[0].querySelector('.scene-feed-row__room'));
             return {
@@ -2785,10 +2756,13 @@ module.exports = function pages(h) {
             && st.hero.lastUsed === `${DE['scenes.hero.lastUsed']} Cooking Mode Kitchen · ${hourAgo}`
             && st.hero.stats.length === 2 && /^\d+ /.test(st.hero.stats[0]) && st.hero.stats[0].replace(/^\d+ /, '') === usedToday
             && st.hero.stats[1] === `5 ${DE['scenes.hero.roomLabel.other']}`
-            && st.feed.map((f) => f.split('|')[0]).join() === 'Cooking Mode,Movie Night,Focus Mode,Bright Mode,Welcome Home,Wake Up,Morning Coffee,Sleep'
+            // with two columns and more as many rows as fit (useLevelGrid), and the room with three scenes, twice as wide, last
+            && (device === 'phone' ? st.feed.length === 8 : st.feed.length >= 3)
+            && 'Cooking Mode,Movie Night,Focus Mode,Bright Mode,Welcome Home,Wake Up,Morning Coffee,Sleep'.startsWith(st.feed.map((f) => f.split('|')[0]).join())
             && st.feed[0] === `Cooking Mode|Kitchen|${hourAgo}`
-            && st.rooms.join(' // ') === ['Bedroom / 2 / Sleep / Wake Up', 'Hallway / 2 / Away Mode / Welcome Home', 'Kitchen / 2 / Cooking Mode / Morning Coffee',
+            && [...st.rooms].sort().join(' // ') === ['Bedroom / 2 / Sleep / Wake Up', 'Hallway / 2 / Away Mode / Welcome Home', 'Kitchen / 2 / Cooking Mode / Morning Coffee',
               'Living Room / 3 / Movie Night / Bright Mode / Relax Mode', 'Office / 2 / Focus Mode / Meeting'].join(' // ')
+            && st.rooms.findIndex((x) => x.startsWith('Living Room')) === (device === 'phone' ? 3 : 4)
             && g.tap.sent.join() === 'scene.turn_on {"entity_id":"scene.living_room_relax"} {}' && lastUsed(g.tap, 'Relax Mode')
             && first(g.tap) === `Relax Mode|Living Room|${DE['scenes.time.justNow']}`
             && g.enter.sent.join() === 'scene.turn_on {"entity_id":"scene.office_meeting"} {}' && lastUsed(g.enter, 'Meeting')
@@ -2798,7 +2772,7 @@ module.exports = function pages(h) {
             && st.subs.length === 11 && st.subs.every((x) => /^\d+ Geräte?$/.test(x));
           const measured = !!look && !look.error && look.radius === '22px' && look.border === '0px' && look.bg
             && look.h >= 64 && look.circle === '36x36' && look.name === '600 15px/20px' && look.tones
-            && look.cols === 2 && look.surface === 'none' && look.gridTop === 50
+            && look.cols === (device === 'phone' ? 2 : 3) && look.surface === 'none' && look.gridTop >= 50 && look.gridTop <= (device === 'phone' ? 50 : 64) /* its share of the line */
             && look.feedRows >= 56 && look.feedTextStart === 60 && look.sep === 'linear-gradient 60px 0px' && look.firstSep === 'none'
             && look.edges.join() === '0,0,0' && look.top && !look.feedScrolls && look.feedName
             && /^13px\/18px rgba\(0, 0, 0, 0\) true$/.test(look.feedRoom) && look.statsCut === 0;
@@ -2868,7 +2842,7 @@ module.exports = function pages(h) {
             const card = (name) => {
               const c = document.querySelector(`.system-page .${name}`);
               const list = c.querySelector('.g-sys-list');
-              const items = [...list.querySelectorAll('.g-sys-item')];
+              const items = [...list.querySelectorAll('.g-sys-item')].filter((i) => i.getClientRects().length > 0);
               const cb = c.getBoundingClientRect();
               const lb = list.getBoundingClientRect();
               return {
@@ -3269,14 +3243,13 @@ module.exports = function pages(h) {
           res[`${device}-settings`] = { ok: fine && measured, glas: g, glasManaged: m, ...(ran ? {} : { errors: [g.error, got.glasManaged && got.glasManaged.error] }),
             look: measured ? { ok: true } : look };
         }
-        // Onboarding (T1–T6): logged out, without the demo: "/" leads to the onboarding (T6); logo, name and tagline
-        // (T1); the sign-in without a URL, then on a page served over HTTPS (a test origin the context serves from the build) with an HTTP URL the mixed-content
-        // warning and error, and with an HTTPS URL the way to Home Assistant's login page (T2, intercepted); the token
-        // way opens and closes, refuses a missing token and the HTTP URL on HTTPS, and a refused connection shows the
-        // loader, then the error (T3, T5); the demo starts (T4). Then the measures (K98): the card without a frame,
-        // one prominent action as a capsule 50, the other buttons capsules 50 without a frame (grey, tinted), the
-        // fields of K94, warning and error as tinted areas without a frame, "Erweitert" without a frame from the
-        // fields' edge, hairlines around "Oder".
+        // Onboarding (T1–T6): logged out, without the demo: "/" leads to the onboarding (T6), one step per page: the greeting
+        // with logo and "Weiter" (T1); without a list of homes the address, empty, then on a page served over HTTPS (a
+        // test origin the context serves from the build) with an HTTP URL the mixed-content warning and error, and with an
+        // HTTPS URL over the explanation to Home Assistant's login page (T2, intercepted); the token way refuses a
+        // missing token and the HTTP URL on HTTPS, and a refused connection shows the loader, then the error (T3, T5);
+        // the browser's back button goes back a page; the demo starts (T4). Then the measures: one prominent action per
+        // page as a capsule 50 at the same height, fields 50 on the card, warning and error as tinted areas without a frame.
         if (keepPart('onboarding')) {
           const HTTPS = 'https://hapulse.test';
           const HA = 'https://192.0.2.10:8123'; // documentation address (RFC 5737), never reached
@@ -3300,7 +3273,7 @@ module.exports = function pages(h) {
               if (m.type() === 'error' && !ABORTED.test(m.text()) && !REFUSED.test(m.text())) errors.push('console: ' + m.text().slice(0, 200));
             });
             await page.goto(origin === 'https' ? `${HTTPS}/onboarding` : `${url}/`, { waitUntil: 'load' });
-            await page.waitForSelector('.onboarding__card', { timeout: 15000 });
+            await page.waitForSelector('.guide', { timeout: 15000 });
             await sleep(600);
             await settleAnimations(page);
             const close = async () => {
@@ -3310,29 +3283,40 @@ module.exports = function pages(h) {
             return { page, close };
           };
           const alert = (page, sel) => ev(page, (s) => [...document.querySelectorAll(s)].map((e) => [e.textContent.trim(), e.getAttribute('role')].join('|')), sel);
-          const submit = '.onboarding__connect-btn:not(.onboarding__connect-btn--secondary)';
-          const toggle = '.onboarding__advanced-toggle';
+          const main = '.guide__actions .btn--primary';
+          const error = '.guide-problem:not(.guide-problem--warning)';
+          const warning = '.guide-problem--warning';
+          const tap = async (page, sel) => {
+            await page.locator(sel).click();
+            await sleep(500);
+          };
+          const row = (key) => `.guide-rows__row:has-text(${JSON.stringify(DE[key])})`;
+          const at = (page) => ev(page, () => document.querySelector('.guide').dataset.page);
           const steps = async (page) => {
             const r = {};
             // T6, T1
             r.guard = await ev(page, () => location.pathname);
-            r.head = await ev(page, () => [!!document.querySelector('.onboarding__header svg'),
-              document.querySelector('.onboarding__title').textContent.trim(), document.querySelector('.onboarding__tagline').textContent.trim()]);
-            // T2: no URL, then an HTTP URL on an HTTP page (no warning), typing clears the error
-            await page.locator(submit).click();
-            await sleep(200);
-            r.emptyUrl = await alert(page, '.onboarding__form:not(.onboarding__advanced-form) .onboarding__error');
+            r.head = await ev(page, () => [!!document.querySelector('.guide__mark svg'), document.querySelector('.guide__title').textContent]);
+            // T2: no URL, then an HTTP URL on an HTTP page (no warning), typing clears the error; the explanation; back
+            await tap(page, main);
+            await tap(page, main);
+            r.emptyUrl = await alert(page, error);
             await page.locator('#ha-url-oauth').fill('http://192.0.2.10:8123');
             await sleep(200);
-            r.httpPage = [await page.locator('.onboarding__warning').count(), await page.locator('.onboarding__error').count()];
-            // T3: open, no token, a refused connection (T5: the loader while it connects), close
-            await page.locator(toggle).click();
-            await sleep(200);
-            r.advanced = [await page.locator(toggle).getAttribute('aria-expanded'), await page.locator('.onboarding__advanced-form input').count()];
+            r.httpPage = [await page.locator(warning).count(), await page.locator(error).count()];
+            await tap(page, main);
+            r.way = [await at(page), await page.locator('.guide-steps > li').count()];
+            await page.goBack();
+            await sleep(500);
+            r.way.push(await at(page), await page.locator('#ha-url-oauth').inputValue());
+            await tap(page, '.guide__bar .g-back');
+            r.way.push(await at(page));
+            // T3: no token, a refused connection (T5: the loader while it connects)
+            await tap(page, '.guide__actions .guide-btn--link');
+            await tap(page, row('onboarding.tokenSubmit'));
             await page.locator('#ha-url-token').fill('http://127.0.0.1:1');
-            await page.locator('.onboarding__connect-btn--secondary').click();
-            await sleep(200);
-            r.noToken = await alert(page, '.onboarding__advanced-form .onboarding__error');
+            await tap(page, main);
+            r.noToken = await alert(page, error);
             await page.locator('#ha-token').fill('abc');
             await ev(page, () => {
               window.__onbLoader = [];
@@ -3341,46 +3325,50 @@ module.exports = function pages(h) {
                 if (l && !window.__onbLoader.includes(l.textContent.trim())) window.__onbLoader.push(l.textContent.trim());
               }).observe(document.body, { childList: true, subtree: true });
             });
-            await page.locator('.onboarding__connect-btn--secondary').click();
-            await page.waitForSelector('.onboarding__advanced-form .onboarding__error', { timeout: 10000 });
+            await page.locator(main).click();
+            await page.waitForSelector(error, { timeout: 10000 });
             await sleep(200);
-            r.refused = [...await alert(page, '.onboarding__advanced-form .onboarding__error'), ...await ev(page, () => window.__onbLoader)];
-            await page.locator(toggle).click();
-            await sleep(200);
-            r.collapsed = [await page.locator(toggle).getAttribute('aria-expanded'), await page.locator('.onboarding__advanced-form').count()];
+            r.refused = [...await alert(page, error), ...await ev(page, () => window.__onbLoader)];
+            await tap(page, '.guide__bar .g-back');
             // T4
-            await page.locator('.onboarding__demo-btn').click();
+            await page.locator(row('onboarding.tryDemo')).click();
             await page.waitForFunction(() => window.__hapulseDemo && document.querySelector('.home-page'), null, { timeout: 15000 });
             r.demo = await ev(page, () => [location.pathname, JSON.parse(localStorage.getItem('hapulse:connection') || '{}').demo]);
             return r;
           };
-          const httpsSteps = async (page, measure) => {
+          const httpsSteps = async (page) => {
             const r = {};
-            // T2 on HTTPS: the warning, the error
-            await page.locator('#ha-url-oauth').fill('http://192.0.2.10:8123');
-            await sleep(200);
-            r.mixed = await alert(page, '.onboarding__warning');
-            await page.locator(submit).click();
-            await sleep(200);
-            r.mixedError = await alert(page, '.onboarding__error');
+            const look = [await onboardingLook(page)];
             // T3 on HTTPS: the token form's warning and error
-            await page.locator(toggle).click();
-            await sleep(200);
+            await tap(page, '.guide__actions .guide-btn--link');
+            await tap(page, row('onboarding.tokenSubmit'));
             await page.locator('#ha-url-token').fill('http://192.0.2.10:8123');
             await page.locator('#ha-token').fill('abc');
-            await page.locator('.onboarding__connect-btn--secondary').click();
             await sleep(200);
-            r.tokenMixed = [await page.locator('.onboarding__warning').count(), ...await alert(page, '.onboarding__advanced-form .onboarding__error')];
-            const look = measure ? await onboardingLook(page) : null;
+            r.tokenMixed = await alert(page, warning);
+            look.push(await onboardingLook(page));
+            await tap(page, main);
+            r.tokenMixed.push(...await alert(page, error));
+            look.push(await onboardingLook(page));
+            // T2 on HTTPS: the warning, the error
+            await tap(page, '.guide__bar .g-back');
+            await tap(page, row('onboarding.typeAddress'));
+            await page.locator('#ha-url-oauth').fill('http://192.0.2.10:8123');
+            await sleep(200);
+            r.mixed = await alert(page, warning);
+            await tap(page, main);
+            r.mixed.push(...await alert(page, error));
             // T2: an HTTPS URL leads to Home Assistant's login page with this app as the client
             await page.locator('#ha-url-oauth').fill(HA + '/');
-            await page.locator(submit).click();
+            await tap(page, main);
+            look.push(await onboardingLook(page));
+            await page.locator(main).click();
             await page.waitForURL(`${HA}/auth/authorize**`, { timeout: 10000 });
             const u = new URL(page.url());
             r.oauth = [u.origin + u.pathname, u.searchParams.get('client_id'), u.searchParams.get('redirect_uri'), u.searchParams.get('response_type')];
             return { r, look };
           };
-          /** Glas: the page's look with the token form open, warnings and errors on screen. */
+          /** The measures of the page on screen. */
           const onboardingLook = (page) => ev(page, () => {
             const tok = (n, prop = 'color') => {
               const d = document.createElement('div');
@@ -3392,39 +3380,25 @@ module.exports = function pages(h) {
             };
             const font = (cs) => `${cs.fontWeight} ${cs.fontSize}/${cs.lineHeight}`;
             const h = (el) => Math.round(el.getBoundingClientRect().height);
-            const card = getComputedStyle(document.querySelector('.onboarding__card'));
-            const btn = (el) => {
+            const all = (sel, fn) => [...new Set([...document.querySelectorAll(sel)].map(fn))].join();
+            const box = (soft, ink) => (el) => {
               const cs = getComputedStyle(el);
-              return `${h(el)} ${cs.borderTopLeftRadius} ${cs.borderTopWidth} ${font(cs)}`;
+              // the tint lies on the card's colour (contrast on the page, GLAS-DESIGN §2.5)
+              const ground = cs.backgroundColor === tok('--g-card', 'backgroundColor') && cs.backgroundImage.includes(tok(soft, 'backgroundColor'));
+              return `${cs.borderTopWidth} ${cs.borderTopLeftRadius} ${ground} ${cs.color === tok(ink)} ${font(cs)}`;
             };
-            const prominent = [...document.querySelectorAll('button')].filter((b) => getComputedStyle(b).backgroundColor === tok('--g-prominent', 'backgroundColor'));
-            const main = document.querySelector('.onboarding__connect-btn:not(.onboarding__connect-btn--secondary)');
-            const second = document.querySelector('.onboarding__connect-btn--secondary');
-            const demo = document.querySelector('.onboarding__demo-btn');
-            const box = (el, soft, ink) => {
-              const cs = getComputedStyle(el);
-              return `${cs.borderTopWidth} ${cs.borderTopLeftRadius} ${cs.backgroundColor === tok(soft, 'backgroundColor')} ${cs.color === tok(ink)} ${font(cs)}`;
-            };
-            const field = document.querySelector('#ha-url-oauth');
-            const tg = document.querySelector('.onboarding__advanced-toggle');
-            const adv = getComputedStyle(document.querySelector('.onboarding__advanced'));
-            const form = getComputedStyle(document.querySelector('.onboarding__advanced-form'));
-            const line = getComputedStyle(document.querySelector('.onboarding__divider'), '::before');
+            const prominent = [...document.querySelectorAll('button, a')].filter((b) => getComputedStyle(b).backgroundColor === tok('--g-prominent', 'backgroundColor'));
+            const main = document.querySelector('.guide__actions .btn--primary');
+            const cs = getComputedStyle(main);
             return {
-              card: `${card.borderTopColor} ${card.borderTopLeftRadius}`,
-              prominent: prominent.length === 1 && prominent[0] === main && getComputedStyle(main).color === tok('--g-on-prominent'),
-              main: btn(main),
-              second: `${btn(second)} ${getComputedStyle(second).backgroundColor === tok('--g-fill', 'backgroundColor')} ${getComputedStyle(second).color === tok('--g-label')}`,
-              demo: `${btn(demo)} ${getComputedStyle(demo).backgroundColor === tok('--accent-soft', 'backgroundColor')} ${getComputedStyle(demo).color === tok('--accent')}`,
-              fields: [...new Set([...document.querySelectorAll('.onboarding__input')].map((f) => {
-                const cs = getComputedStyle(f);
-                return `${h(f)} ${cs.borderTopWidth} ${cs.borderTopColor} ${cs.backgroundColor === tok('--g-fill', 'backgroundColor')} ${cs.fontSize}`;
-              }))],
-              warnings: [...new Set([...document.querySelectorAll('.onboarding__warning')].map((w) => box(w, '--warning-soft', '--warning')))],
-              errors: [...new Set([...document.querySelectorAll('.onboarding__error')].map((e) => box(e, '--danger-soft', '--danger')))],
-              advanced: `${adv.borderTopWidth} ${adv.overflow} ${form.borderTopWidth} ${form.backgroundColor}`,
-              toggle: `${font(getComputedStyle(tg))} ${getComputedStyle(tg).color === tok('--g-label-2')} ${h(tg)} ${Math.round(tg.getBoundingClientRect().left - field.getBoundingClientRect().left)}`,
-              line: `${line.height} ${line.backgroundColor === tok('--line', 'backgroundColor')}`,
+              main: `${prominent.length === 1 && prominent[0] === main} ${cs.color === tok('--g-on-prominent')} ${h(main)} ${cs.borderTopLeftRadius} ${cs.borderTopWidth} ${font(cs)}`,
+              top: Math.round(main.getBoundingClientRect().top),
+              fields: all('.guide-field > input', (f) => {
+                const c = getComputedStyle(f);
+                return `${h(f)} ${c.borderTopWidth} ${c.borderTopLeftRadius} ${c.backgroundColor === tok('--g-card', 'backgroundColor')} ${c.fontSize}`;
+              }),
+              warnings: all('.guide-problem--warning', box('--warning-soft', '--warning')),
+              errors: all('.guide-problem:not(.guide-problem--warning)', box('--danger-soft', '--danger')),
             };
           });
           const got = {};
@@ -3436,7 +3410,7 @@ module.exports = function pages(h) {
               try {
                 if (origin === 'http') Object.assign(got[style], await steps(page));
                 else {
-                  const o = await httpsSteps(page, true);
+                  const o = await httpsSteps(page);
                   Object.assign(got[style], o.r);
                   if (o.look) look = o.look;
                 }
@@ -3449,20 +3423,16 @@ module.exports = function pages(h) {
           const g = got.glas;
           const ran = !g.error;
           const refused = DE['onboarding.connectionError'].replace('{message}', '');
-          const fine = ran && g.guard === '/onboarding' && g.head.join('|') === `true|HAPulse|${DE['onboarding.tagline']}`
+          const fine = ran && g.guard === '/onboarding' && g.head.join('|') === `true|${DE['onboarding.welcome']}`
             && g.emptyUrl.join() === `${DE['onboarding.errorMissingUrl']}|alert` && g.httpPage.join() === '0,0'
-            && g.advanced.join() === 'true,2' && g.noToken.join() === `${DE['onboarding.errorMissingToken']}|alert`
-            && g.refused[0].startsWith(refused) && g.refused.slice(1).join() === DE['onboarding.connecting']
-            && g.collapsed.join() === 'false,0' && g.demo.join() === '/,true'
-            && g.mixed.join() === `${DE['onboarding.mixedContentWarning']}|alert` && g.mixedError.join() === `${DE['onboarding.oauthMixedContent']}|alert`
-            && g.tokenMixed.join() === `2,${DE['onboarding.tokenMixedContent']}|alert`
+            && g.way.join() === 'how,3,address,http://192.0.2.10:8123,welcome' && g.noToken.join() === `${DE['onboarding.errorMissingToken']}|alert`
+            && g.refused[0].startsWith(refused) && g.refused.slice(1).join() === DE['onboarding.connecting'] && g.demo.join() === '/,true'
+            && g.mixed.join() === `${DE['onboarding.mixedContentWarning']}|alert,${DE['onboarding.oauthMixedContent']}|alert`
+            && g.tokenMixed.join() === `${DE['onboarding.mixedContentWarning']}|alert,${DE['onboarding.tokenMixedContent']}|alert`
             && g.oauth.join() === `${HA}/auth/authorize,${HTTPS}/,${HTTPS}/onboarding?auth_callback=1,code`;
-          const L = look || {};
-          const measured = !!look && L.card === 'rgba(0, 0, 0, 0) 26px' && L.prominent && L.main === '50 25px 0px 600 17px/22px'
-            && L.second === '50 25px 0px 600 17px/22px true true' && L.demo === '50 25px 0px 600 17px/22px true true'
-            && L.fields.join() === '44 4px rgba(0, 0, 0, 0) true 17px'
-            && L.warnings.join() === '0px 12px true true 400 13px/18px' && L.errors.join() === '0px 12px true true 400 15px/20px'
-            && L.advanced === '0px visible 0px rgba(0, 0, 0, 0)' && L.toggle === '400 15px/20px true 44 0' && L.line === '0.5px true';
+          const tint = '0px 16px true true 400 15px/20px';
+          const measured = !!look && look.every((L) => L.main === 'true true 50 25px 0px 600 17px/22px' && L.top === look[0].top)
+            && look[1].fields === '50 0px 16px true 17px' && look[1].warnings === tint && look[2].errors === tint;
           res[`${device}-onboarding`] = { ok: fine && measured, glas: g, look: measured ? { ok: true } : look };
         }
       }

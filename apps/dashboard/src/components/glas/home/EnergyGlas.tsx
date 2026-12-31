@@ -9,12 +9,14 @@
  * to come as stubs; below it the battery line (EnergyBatteryLine). Tap or hover a bar for the
  * bubble; arrow keys, Home and End walk the bars, Esc closes. Data from `useEnergyWindow`; without an energy setup in
  * Home Assistant the card shows the setup prompt it shares with the energy page (EnergyNotConfigured, §7.9 "Leer").
+ * Until the first statistics are in, the card stands in its place without its values (`data-blank`), as high as with
+ * them: nothing moves when they come (ha/energyStart.ts knows from the start whether energy is set up).
  */
 
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Sun } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { barPercent, energyAverage, energyAxis, formatNumber, hiddenTicks } from '@hapulse/core';
+import { barPercent, energyAverage, energyAxis, formatNumber, hiddenTicks, isEnergyConfigured } from '@hapulse/core';
 import type { GlasEnergyBar, GlasEnergyPeriod } from '@hapulse/core';
 import { EnergyNotConfigured } from '../../energy/EnergyNotConfigured';
 import { EnergyBatteryLine } from '../../energy/fork/EnergyBatteryLine';
@@ -22,7 +24,8 @@ import { Card } from '../../ui/Card';
 import { HomeCardHead } from './HomeCardHead';
 import { Segment } from '../Segment';
 import { energyFigure } from './energyFigure';
-import { useEnergyWindow } from '../../../ha/useEnergyWindow';
+import { blankEnergyWindow, useEnergyWindow } from '../../../ha/useEnergyWindow';
+import { useEnergyStart } from '../../../ha/energyStart';
 import type { EnergyWindowData } from '../../../ha/useEnergyWindow';
 import { useConnectionStore } from '../../../stores/connectionStore';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
@@ -177,14 +180,23 @@ export function EnergyGlas() {
   const [period, setPeriod] = useState<GlasEnergyPeriod>('day');
   const [switched, setSwitched] = useState(false);
   const { state, data, stale } = useEnergyWindow(period);
+  const prefs = useEnergyStart((s) => s.prefs);
+  const configured = !!prefs && isEnergyConfigured(prefs);
+  const missing = !data;
+  const blank = useMemo(
+    () => (missing && prefs && configured ? blankEnergyWindow(period, prefs) : null),
+    [missing, prefs, configured, period],
+  );
 
   // Not set up in Home Assistant: the setup prompt (§7.9).
-  if (state === 'not-configured') return <EnergyGlasSetup />;
-  // While loading for the first time (and after an error without anything to show), render nothing.
-  if (!data) return null;
+  if (state === 'not-configured' || (!data && prefs !== undefined && !configured)) return <EnergyGlasSetup />;
+  const shown = data ?? blank;
+  // Not known whether there is anything to show: nothing.
+  if (!shown) return null;
   return (
     <EnergyGlasCard
-      data={data}
+      data={shown}
+      blank={!data}
       stale={stale}
       period={period}
       switched={switched}
@@ -209,13 +221,15 @@ function EnergyGlasSetup() {
 
 interface CardProps {
   data: EnergyWindowData;
+  /** Only the places of the values (their texts are made up). */
+  blank: boolean;
   stale: boolean;
   period: GlasEnergyPeriod;
   switched: boolean;
   onPeriod: (period: GlasEnergyPeriod) => void;
 }
 
-function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) {
+function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: CardProps) {
   const t = useT();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -233,7 +247,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
   const avg = energyAverage(bars);
   const hidden = hiddenTicks(axis, avg);
   const avgPct = avg === null ? 0 : Math.min(100, (avg / axis.top) * 100);
-  const kinds = bars.map(kindOf);
+  const kinds = bars.map((b) => (blank ? 'stub' : kindOf(b)));
   const reachable = kinds.flatMap((k, i) => (k === 'stub' ? [] : [i]));
   const selIndex = sel && sel.period === data.period ? sel.index : null;
   const hovIndex = hov && hov.period === data.period ? hov.index : null;
@@ -300,12 +314,13 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
           ? `, ${t('glas.energy.chartAriaStacked')}`
           : ''
     }.`,
+    blank ? t('energy.loading') : '',
     avg === null
       ? ''
       : t(data.period === 'day' ? 'glas.energy.chartAriaAvgHour' : 'glas.energy.chartAriaAvgDay', {
           value: one(avg, locale),
         }),
-    t('glas.energy.chartAriaKeys'),
+    blank ? '' : t('glas.energy.chartAriaKeys'),
   ]
     .filter(Boolean)
     .join(' ');
@@ -334,7 +349,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
   const litBar = lit === null ? undefined : bars[lit];
 
   return (
-    <div className="g-energy" data-stale={stale ? 'true' : undefined}>
+    <div className="g-energy" data-stale={stale ? 'true' : undefined} data-blank={blank ? 'true' : undefined}>
       <HomeCardHead title={t('home.energy.title')} onOpen={() => void navigate('/energy')} />
 
       <Card className="g-energy__card">
@@ -349,7 +364,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
         <div className="g-energy__data">
           <div key={data.period} className={switched ? 'g-energy__fig g-energy__fig--swap' : 'g-energy__fig'}>
             <div className="g-energy__total">
-              <span className="g-energy__num">{figure(dashboard.homeConsumption, locale)}</span>
+              <span className="g-energy__num" aria-hidden={blank || undefined}>{figure(dashboard.homeConsumption, locale)}</span>
               <span className="g-energy__unit">
                 kWh <span className="g-energy__unit-word">{t('glas.energy.consumption')}</span>
               </span>
@@ -364,7 +379,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
                       <span className="g-energy__dot" aria-hidden="true">
                         ·
                       </span>
-                      <span className="g-energy__compare">{compare}</span>
+                      <span className="g-energy__compare" aria-hidden={blank || undefined}>{compare}</span>
                     </span>
                   )}
                   {solarSource && (
@@ -374,7 +389,9 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
                       </span>
                       <span className="g-energy__pv">
                         <Sun className="g-energy__sun" size={15} strokeWidth={2.25} aria-hidden="true" />
-                        <span className="g-energy__pv-value">{figure(dashboard.solarProduced, locale)} kWh</span>{' '}
+                        <span className="g-energy__pv-value" aria-hidden={blank || undefined}>
+                          {figure(dashboard.solarProduced, locale)} kWh
+                        </span>{' '}
                         <span className="g-energy__pv-label">{t('home.energy.solarProduced')}</span>
                       </span>
                     </span>
@@ -384,7 +401,7 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
             )}
           </div>
 
-          <div className="g-energy__chart">
+          <div className="g-energy__chart" data-level="area" data-level-more="40">
             {axis.ticks.map((v, k) => (
               <React.Fragment key={k}>
                 <span
@@ -551,9 +568,9 @@ function EnergyGlasCard({ data, stale, period, switched, onPeriod }: CardProps) 
                 {t('energy.sources.legendSolar')}
               </span>
             )}
-            {avg !== null && (
+            {(avg !== null || blank) && (
               <span className="g-energy__avg-text" aria-hidden="true">
-                {t(data.period === 'day' ? 'glas.energy.avgHour' : 'glas.energy.avgDay', { value: one(avg, locale) })}
+                {t(data.period === 'day' ? 'glas.energy.avgHour' : 'glas.energy.avgDay', { value: one(avg ?? 1, locale) })}
               </span>
             )}
           </div>

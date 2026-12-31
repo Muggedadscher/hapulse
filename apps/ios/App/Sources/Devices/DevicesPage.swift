@@ -141,12 +141,11 @@ struct DevicesPage: View {
         if tiles {
             ForEach(rooms) { section($0, l) }
         } else if columns > 1 {
-            HStack(alignment: .top, spacing: 16) {
-                ForEach(Array(DeviceColumns.split(rooms, into: columns).enumerated()), id: \.offset) { _, column in
-                    VStack(alignment: .leading, spacing: 20) { ForEach(column) { section($0, l) } }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                }
+            // the columns end on one line, every row with a little more room
+            OverviewGrid(maxColumns: columns, flex: rooms.map { .stretch(CardFlex.spread * Double($0.devices.count)) }) {
+                ForEach(rooms) { section($0, l) }
             }
+            .environment(\.hpLevel, true)
         } else {
             ForEach(rooms) { section($0, l) }
         }
@@ -170,7 +169,13 @@ struct DevicesPage: View {
     private func section(_ s: DeviceSearch.Section, _ l: Localizer) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             DevicesHead(title: s.name ?? "", count: s.devices.count, l: l)
-            list(s.devices, l, withRoom: false)
+            if columns > 1, !tiles, !unassigned {
+                HPListGroup(separatorInset: 60, surface: .card) {
+                    ForEach(s.devices) { DeviceRow(device: $0, withRoom: false, place: nil) }
+                }
+            } else {
+                list(s.devices, l, withRoom: false)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.devices.section.\(s.id ?? "none")")
@@ -198,7 +203,7 @@ struct DevicesPage: View {
             // lazy, without a room there can be hundreds: each row brings its part of the group's surface
             LazyVStack(spacing: 0) {
                 ForEach(devices) { d in
-                    DeviceRow(device: d, withRoom: withRoom, first: d.id == devices.first?.id, last: d.id == devices.last?.id)
+                    DeviceRow(device: d, withRoom: withRoom, place: (first: d.id == devices.first?.id, last: d.id == devices.last?.id))
                 }
             }
         }
@@ -276,21 +281,6 @@ struct DevicesSourceWatch: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onChange(of: DevicesSource(session), initial: true) { _, source in changed(source) }
-    }
-}
-
-/// The rooms in columns, each below the shortest one so far, so they read from left to right.
-enum DeviceColumns {
-    static func split(_ sections: [DeviceSearch.Section], into count: Int) -> [[DeviceSearch.Section]] {
-        var columns = Array(repeating: [DeviceSearch.Section](), count: max(1, count))
-        var heights = Array(repeating: 0, count: columns.count)
-        for s in sections {
-            let i = heights.indices.min { heights[$0] < heights[$1] } ?? 0
-            columns[i].append(s)
-            // in rows: the head with its gap counts about as much as one
-            heights[i] += s.devices.count + 1
-        }
-        return columns
     }
 }
 
@@ -525,8 +515,8 @@ struct DeviceFace {
 private struct DeviceRow: View {
     let device: DeviceModel
     let withRoom: Bool
-    let first: Bool
-    let last: Bool
+    /// In a lazy list the row brings its part of the group's surface; nil: it stands in an `HPListGroup`.
+    let place: (first: Bool, last: Bool)?
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -540,8 +530,9 @@ private struct DeviceRow: View {
         Button { nav.showDeviceWindow(device, from: zoomID) } label: {
             HPListRow(device.name, subtitle: line.compactMap { $0 }.joined(separator: " · "), icon: face.icon, tone: face.tone,
                       minHeight: 52, dimmed: face.unavailable || face.hidden) { RowChevron() }
+                .hpFillsRow()
                 .background { if selected { Rectangle().fill(.glas(.fill)) } }
-                .lazyGroupRow(first: first, last: last, separatorInset: 60)
+                .modifier(LazyPlace(place: place))
         }
         .buttonStyle(.plain)
         .hpPointer(.row)
@@ -549,6 +540,18 @@ private struct DeviceRow: View {
         .hpZoomSource(zoomID)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("hp.devices.device.\(device.id)")
+    }
+}
+
+private struct LazyPlace: ViewModifier {
+    let place: (first: Bool, last: Bool)?
+
+    func body(content: Content) -> some View {
+        if let place {
+            content.lazyGroupRow(first: place.first, last: place.last, separatorInset: 60)
+        } else {
+            content.contentShape(Rectangle())
+        }
     }
 }
 

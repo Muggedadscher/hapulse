@@ -7,13 +7,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { Boxes, ChevronLeft, Cpu, DoorOpen, Eye, Inbox, LayoutGrid, List, ListFilter } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
-import { deviceColumns, deviceSearch, deviceSections, formatNumber } from '@hapulse/core';
+import { deviceSearch, deviceSections, formatNumber } from '@hapulse/core';
 import type { DeviceFilter, DeviceModel } from '@hapulse/core';
 import { leaveSubPage, openSubPage } from '../app/glas/subPage';
+import { useLevelGrid } from '../app/glas/useLevelGrid';
 import { DeviceDetailsModal } from '../components/devices/DeviceDetailsModal';
 import { DeviceRow, DeviceTile } from '../components/devices/DeviceItem';
 import { integrationLabel } from '../components/devices/deviceMeta';
 import { HeaderMenu, menuChoice } from '../components/glas/HeaderMenu';
+import { LevelCards } from '../components/glas/LevelCards';
 import { NoResults } from '../components/glas/NoResults';
 import { SearchField } from '../components/glas/SearchField';
 import { DevicesTafel } from '../components/glas/tafel/DevicesTafel';
@@ -85,6 +87,9 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
   const search = useMemo(() => deviceSearch(devices, (i) => integrationLabel(t, i), locale), [devices, t, locale]);
   const hasHidden = hidden.some((d) => !unassigned || d.areaName === null);
   const filtering = filter.text.trim() !== '' || filter.room !== '' || filter.integration !== '';
+  // the rooms in columns that end on one line
+  const level = columns > 1 && !tiles && !unassigned && !filtering && state !== 'loading' && devices.length > 0;
+  useLevelGrid(pageRef, level, [level, columns], { most: columns, from: 0 });
   const number = (n: number) => formatNumber(n, locale, { maxDecimals: 0 });
 
   const list = (title: string, found: DeviceModel[], withRoom = false) => {
@@ -99,7 +104,7 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
           <div className="devices-tiles">{found.map((d) => <DeviceTile key={d.id} {...item(d)} />)}</div>
         ) : (
           <Card className="devices-list">
-            <SystemList label={title}>{found.map((d) => <DeviceRow key={d.id} {...item(d)} withRoom={withRoom} />)}</SystemList>
+            <SystemList label={title} spread={level}>{found.map((d) => <DeviceRow key={d.id} {...item(d)} withRoom={withRoom} />)}</SystemList>
           </Card>
         )}
       </section>
@@ -112,11 +117,11 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
     const rest = sections.find((s) => s.name === null)?.devices.length ?? 0;
     return (
       <>
-        <div className="devices-columns" data-tiles={tiles || undefined}>
-          {deviceColumns(withRoom, tiles ? 1 : columns).map((column, i) => (
-            <div key={i} className="devices-column">{column.map((s) => list(s.name!, s.devices))}</div>
-          ))}
-        </div>
+        {level ? (
+          <LevelCards cards={Object.fromEntries(withRoom.map((s) => [`room_${s.id}`, list(s.name!, s.devices)]))} />
+        ) : (
+          <div className="devices-column">{withRoom.map((s) => list(s.name!, s.devices))}</div>
+        )}
         {rest > 0 && (
           <Card className="devices-list">
             <SystemList>

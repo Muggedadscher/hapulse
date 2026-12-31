@@ -1,28 +1,38 @@
 /**
- * [fork] What the overview showed the last time, on this device only: whom it greets and the main room's name, so both
- * stand there at once while the home is still on its way (as in the native app). Forgotten with the sign-out.
+ * [fork] What the overview showed the last time, on this device only: whom it greets, which stands there at once while the
+ * home is still on its way, how many cameras there are, for their place until Sentinel answers, and the energy card's
+ * comparison with yesterday, for the lines it needs (as in the native app). Forgotten with the sign-out.
  */
 
 const KEY = 'hapulse:start';
 
 export interface LastOverview {
   name?: string | undefined;
-  room?: string | undefined;
+  cameras?: number | undefined;
+  /** in whole percent; null: there was nothing to compare with */
+  change?: number | null | undefined;
 }
 
 export function lastOverview(): LastOverview {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown> | null;
     const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : undefined);
-    return { name: text(stored?.['name']), room: text(stored?.['room']) };
+    const cameras = stored?.['cameras'];
+    const change = stored?.['change'];
+    return {
+      name: text(stored?.['name']),
+      cameras: typeof cameras === 'number' && cameras > 0 ? cameras : undefined,
+      change: typeof change === 'number' || change === null ? change : undefined,
+    };
   } catch {
     return {};
   }
 }
 
+/** Keeps what is given, the rest stays. */
 export function keepOverview(shown: LastOverview): void {
   try {
-    const next = JSON.stringify(shown);
+    const next = JSON.stringify({ ...lastOverview(), ...shown });
     if (localStorage.getItem(KEY) !== next) localStorage.setItem(KEY, next);
   } catch {
     // no storage: the next start is grey a little longer

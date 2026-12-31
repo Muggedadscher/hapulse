@@ -81,7 +81,7 @@ interface LocksListProps {
 
 export function LocksList({ locks, rooms }: LocksListProps) {
   return (
-    <div className="locks-list">
+    <div className="locks-list" data-level="spread">
       {locks.map((lock) => (
         <LockRow
           key={lock.entity_id}

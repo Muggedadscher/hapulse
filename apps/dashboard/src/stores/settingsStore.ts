@@ -27,7 +27,7 @@ import {
 } from '@hapulse/core';
 import type { CustomizationSettings, GlobalSettingsPayload, SharedSecrets, UserSettingsPayload } from '@hapulse/core';
 export type { CustomizationSettings } from '@hapulse/core';
-export { migrateGarageChip, migrateLocksChip, migrateHintsSection } from '@hapulse/core';
+export { migrateGarageChip, migrateLocksChip, migrateHintsSection, migrateNvrOnTop } from '@hapulse/core';
 
 interface SettingsState {
   /** Color identity (aurora/sunset/ocean/forest). */
@@ -39,7 +39,7 @@ interface SettingsState {
   userName?: string | undefined;
   /** Custom sidebar wordmark, shown instead of "HAPulse" when set. */
   appName?: string | undefined;
-  /** Sidebar logo glyph id (see PulseLogo's APP_ICON_IDS). Undefined/unrecognised → the default heartbeat. */
+  /** Sidebar logo glyph id (see PulseLogo's APP_ICON_IDS). Undefined/unrecognised → the house. */
   appIcon?: string | undefined;
   /** If true, the sidebar logo glyph is omitted (wordmark only). */
   appIconHidden: boolean;

@@ -33,7 +33,9 @@ export async function getHistory(
       const soc = Number.isNaN(current) ? 71 : current;
       // [fork] the window's history reaches back days: a cycle per day before today
       const e = new Date(endMs);
-      if (day < new Date(e.getFullYear(), e.getMonth(), e.getDate()).getTime()) return demoBatteryDays(startMs, endMs, soc);
+      if (day < new Date(e.getFullYear(), e.getMonth(), e.getDate()).getTime())
+        // on full 5 minutes, as the counters are: beside them the correction would now and then look like charging
+        return demoBatteryDays(startMs - (startMs % 300_000), endMs, soc);
       return demoBatterySoc(day, endMs, soc).filter((p) => p.t >= startMs);
     }
     return demoHistory(entityId, startMs, endMs, Number.isNaN(current) ? 20 : current);

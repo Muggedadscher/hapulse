@@ -34,9 +34,11 @@ interface SceneRoomCardProps {
   to: string | null;
   items: SceneItem[];
   active: ReadonlySet<string>;
+  /** Tiles side by side where the page has columns that end on one line. */
+  tiles?: number | undefined;
 }
 
-export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, to, items, active }: SceneRoomCardProps) {
+export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, to, items, active, tiles }: SceneRoomCardProps) {
   const t = useT();
   const title = (
     <>
@@ -52,7 +54,7 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, to, items, activ
   );
   return (
     <Card className="scene-room-card">
-      <div className="scene-room-card__header">
+      <div className="scene-room-card__header" data-level="area" data-level-more={12}>
         {to ? (
           <Link className="scene-room-card__title-row g-scene-room__link" to={to}>
             {title}
@@ -66,7 +68,7 @@ export function SceneRoomCard({ roomName, roomIcon, roomHaIcon, to, items, activ
         </span>
       </div>
 
-      <div className="scene-room-card__grid">
+      <div className="scene-room-card__grid" data-tiles={tiles}>
         {items.map(({ scene, name, index }) => (
           <SceneTile
             key={scene.entity_id}

@@ -13,11 +13,7 @@
   --pool-radius: 22px;
 }
 
-:root[data-style='glas'] :is(.pool-layout, .pool-column, .pool-details__cards) {
-  gap: 20px;
-}
-
-:root[data-style='glas'] .pool-columns {
+:root[data-style='glas'] :is(.pool-layout, .pool-details__cards) {
   gap: 20px;
 }
 
@@ -26,7 +22,7 @@
 }
 
 @media (min-width: 900px) {
-  :root[data-style='glas'] :is(.pool-layout, .pool-column) {
+  :root[data-style='glas'] .pool-layout {
     gap: 26px;
   }
 }

@@ -16,6 +16,9 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     private var twoFactor: Bool?
     private var twoFactorFlow = 0
     private let energyPrefs: JSONValue
+    /// Statistics take this long (`-hp-energy-wait`, tests).
+    private var statisticsDelay: Duration?
+    func delayStatistics(_ d: Duration) { statisticsDelay = d }
     private var door: DemoDoor?
     private var music: DemoMusic
     static let musicPath = "/api/hassio_ingress/demo/"
@@ -161,6 +164,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
 
     /// Any other six digits switch the demo's two-factor sign-in on.
     static let wrongCode = "000000"
+    /// Only this code is right, as with the real one (tests).
+    func acceptOnly(_ code: String) { rightCode = code }
+    private var rightCode: String?
+
     /// Home Assistant was restarted: it no longer knows the setup under way (tests).
     func forgetTwoFactorSetup() { twoFactorFlow += 100 }
 
@@ -271,6 +278,16 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         guard let m = try? HAClient.decode(text) else { return }
         let id = m["id"] ?? .null
         func ok(_ result: JSONValue = .null) async { await send(["id": id, "type": "result", "success": true, "result": result]) }
+        if let statisticsDelay, m["type"] == "recorder/statistics_during_period", m["waited"] == nil {
+            var again = m.object ?? [:]
+            again["waited"] = true
+            // on its own, the connection goes on meanwhile
+            Task { [again] in
+                try? await Task.sleep(for: statisticsDelay)
+                if let text = try? HAClient.encode(again) { await receive(text) }
+            }
+            return
+        }
         switch m["type"]?.string {
         case "auth":
             if m["access_token"]?.string == Self.token {
@@ -293,7 +310,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
             // like the real one: a setup it no longer knows gets no answer at all
             if let flow = m["flow_id"]?.string, flow != "demo\(twoFactorFlow)" { return }
             let code = m["user_input"]?["code"]?.string
-            if let code, code != Self.wrongCode {
+            if let code, code != Self.wrongCode, code == rightCode ?? code {
                 twoFactor = true
                 twoFactorFlow += 1
                 await ok(.object(["type": "create_entry"]))
@@ -623,7 +640,8 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         let soc = states["sensor.demo_battery_soc"]?["state"]?.string.flatMap(Double.init) ?? 71
         let cal = Calendar.current
         let points = BatteryHistory.localHour(s, 0, cal) < BatteryHistory.localHour(e, 0, cal)
-            ? BatteryHistory.demoDays(start: s, now: e, nowSoc: soc, calendar: cal)
+            // on full 5 minutes, as the counters are: beside them the correction would now and then look like charging
+            ? BatteryHistory.demoDays(start: s - s % 300_000, now: e, nowSoc: soc, calendar: cal)
             : BatteryHistory.demoDay(start: BatteryHistory.localHour(s, 0, cal), now: e, nowSoc: soc, calendar: cal).filter { $0.t >= s }
         return .array(points.map { .object(["s": .string(HANumber.stateText($0.v)), "lu": .number(Double($0.t) / 1000)]) })
     }

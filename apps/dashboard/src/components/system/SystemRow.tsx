@@ -7,9 +7,11 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 
-export function SystemList({ label, children }: { label?: string | undefined; children: ReactNode }) {
+/** `least`: beside other cards it shows as many rows as end on their line, at least so many (app/glas/useLevelGrid.ts);
+ *  `spread`: all of them, a little higher. */
+export function SystemList({ label, least, spread, children }: { label?: string | undefined; least?: number | undefined; spread?: boolean; children: ReactNode }) {
   return (
-    <ul className="g-sys-list" aria-label={label}>
+    <ul className="g-sys-list" aria-label={label} data-level={least ? 'rows' : spread ? 'spread' : undefined} data-level-least={least}>
       {children}
     </ul>
   );
@@ -40,14 +42,16 @@ interface SystemRowProps {
   /** "5 weitere anzeigen" */
   action?: boolean;
   id?: string;
+  /** stays below however many rows of the list fit */
+  keep?: boolean;
   /** new while the list is on screen: the row glows for a moment, again with every other text */
   glow?: string | undefined;
   onOpen: () => void;
 }
 
-export function SystemRow({ icon, round, tone, ring, name, sub, subTone, value, valueTone, valueLabel, bar, chevron, faded, selected, action, id, glow, onOpen }: SystemRowProps) {
+export function SystemRow({ icon, round, tone, ring, name, sub, subTone, value, valueTone, valueLabel, bar, chevron, faded, selected, action, id, keep, glow, onOpen }: SystemRowProps) {
   return (
-    <li className="g-sys-item" data-lead={ring ? 'ring' : icon ? (round ? 'round' : 'icon') : undefined}>
+    <li className="g-sys-item" data-level-keep={keep ? '' : undefined} data-lead={ring ? 'ring' : icon ? (round ? 'round' : 'icon') : undefined}>
       <button
         type="button"
         className={action ? 'g-sys-row g-sys-row--action' : 'g-sys-row'}

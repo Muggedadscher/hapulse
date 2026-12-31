@@ -133,18 +133,6 @@ export function deviceSections(devices: readonly DeviceModel[]): DeviceSection[]
   return [...byRoom.values()];
 }
 
-/** The rooms in columns, each below the shortest one so far, so they read from left to right. */
-export function deviceColumns(sections: readonly DeviceSection[], count: number): DeviceSection[][] {
-  const columns = Array.from({ length: Math.max(1, count) }, () => ({ sections: [] as DeviceSection[], rows: 0 }));
-  for (const s of sections) {
-    const shortest = columns.reduce((a, b) => (b.rows < a.rows ? b : a));
-    shortest.sections.push(s);
-    // the head with its gap counts about as much as a row
-    shortest.rows += s.devices.length + 1;
-  }
-  return columns.map((c) => c.sections);
-}
-
 /** What the person set; '' = all. */
 export interface DeviceFilter {
   text: string;

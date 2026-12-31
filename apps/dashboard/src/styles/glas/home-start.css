@@ -60,7 +60,7 @@
   gap: 9px;
 }
 
-:root[data-style='glas'] :is(.g-start__title, .g-start__name) {
+:root[data-style='glas'] .g-start__title {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -88,27 +88,6 @@
 
 :root[data-style='glas'] .g-start__line > .g-start__bar:last-child {
   margin-left: auto;
-}
-
-:root[data-style='glas'] .g-start__line--about {
-  gap: 6px;
-}
-
-:root[data-style='glas'] .g-start__line--about > .g-start__bar:first-child {
-  flex: 0 1 142px;
-  margin-right: auto;
-}
-
-:root[data-style='glas'] .g-start__line--about > .g-start__bar:last-child {
-  margin-left: 0;
-}
-
-:root[data-style='glas'] .g-start__line--controls {
-  gap: 8px;
-}
-
-:root[data-style='glas'] .g-start__line--controls > .g-start__bar:not(:last-child) {
-  flex: 0 1 auto;
 }
 
 /* the weather's place under the greeting: as high as its line, so nothing below moves when it comes */

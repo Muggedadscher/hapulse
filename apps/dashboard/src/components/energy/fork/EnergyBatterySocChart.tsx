@@ -107,7 +107,7 @@ export function SocChart({
   });
   const label = range ? range.aria : last ? t('energy.battery.chartAria', { value: pct(last.v) }) : t('energy.battery.noData');
   return (
-    <div ref={box} className={className ? `en-bat__chart g-scrub ${className}` : 'en-bat__chart g-scrub'} {...handlers} role="img" aria-label={label}>
+    <div ref={box} className={className ? `en-bat__chart g-scrub ${className}` : 'en-bat__chart g-scrub'} {...(range ? {} : { 'data-level': 'area', 'data-level-more': 40 })} {...handlers} role="img" aria-label={label}>
       {width > axisW && (
         <svg width={width} height={chartH + LABELS_H} aria-hidden="true">
           {[0, 50, 100].map((p) => (

@@ -58,6 +58,7 @@
     "navOrder": [],
     "navOrderV2Migrated": false,
     "nvrCameraRooms": {},
+    "nvrOnTopMigrated": false,
     "nvrSectionMigrated": false,
     "poolChipMigrated": false,
     "reduceTransparency": false,

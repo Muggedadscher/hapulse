@@ -2,26 +2,60 @@ import SwiftUI
 import HAPulseKit
 import HAPulseUI
 
-/// What the overview showed the last time, on this device only: whom it greets and the main room's name, so both stand
-/// there at once while the home is still on its way. Forgotten with the sign-out.
+/// What the overview showed the last time, on this device only: whom it greets, which stands there at once while the home is
+/// still on its way, how many cameras there are, for their place until Sentinel answers, the energy card's comparison with
+/// yesterday, for the lines it needs, and in how many columns the cards stood. Forgotten with the sign-out.
 enum LastOverview {
     static let nameKey = "hp.start.name"
-    static let roomKey = "hp.start.room"
+    static let camerasKey = "hp.start.cameras"
+    /// whole percent, or `none`: there was nothing to compare with
+    static let changeKey = "hp.start.change"
+    private static let none = "none"
+    /// by how many columns fit (upright, landscape): how many there were
+    private static let columnsKey = "hp.start.columns"
+    /// the main room's name, until 12/2026
+    private static let roomKey = "hp.start.room"
 
     static var name: String? { UserDefaults.standard.string(forKey: nameKey) }
-    static var room: String? { UserDefaults.standard.string(forKey: roomKey) }
+    static var cameras: Int { max(1, UserDefaults.standard.integer(forKey: camerasKey)) }
 
-    static func keep(name: String?, room: String?) {
-        UserDefaults.standard.set(name, forKey: nameKey)
-        UserDefaults.standard.set(room, forKey: roomKey)
+    static var change: Int? {
+        let kept = UserDefaults.standard.string(forKey: changeKey)
+        return kept == none ? nil : kept.flatMap { Int($0) } ?? EnergyStore.usualChange
     }
 
-    static func forget() { keep(name: nil, room: nil) }
+    static func keep(name: String?) {
+        UserDefaults.standard.set(name, forKey: nameKey)
+        UserDefaults.standard.removeObject(forKey: roomKey)
+    }
+
+    static func keep(cameras: Int) { UserDefaults.standard.set(cameras, forKey: camerasKey) }
+
+    static func keep(change: Int?) { UserDefaults.standard.set(change.map { String($0) } ?? none, forKey: changeKey) }
+
+    static func columns(of most: Int) -> Int {
+        (UserDefaults.standard.dictionary(forKey: columnsKey)?["\(most)"] as? Int).map { min(max(1, $0), most) } ?? most
+    }
+
+    static func keep(columns: Int, of most: Int) {
+        var kept = UserDefaults.standard.dictionary(forKey: columnsKey) ?? [:]
+        kept["\(most)"] = columns
+        UserDefaults.standard.set(kept, forKey: columnsKey)
+    }
+
+    static func forget() {
+        keep(name: nil)
+        UserDefaults.standard.removeObject(forKey: camerasKey)
+        UserDefaults.standard.removeObject(forKey: changeKey)
+        UserDefaults.standard.removeObject(forKey: columnsKey)
+    }
 }
 
 /// The overview while the home is on its way: the shape of the page in grey where the weather, the chips and the cards
 /// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
 struct OverviewPlaceholder: View {
+    /// As many as the cards stood in the last time.
+    let columns: Int
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,11 +67,10 @@ struct OverviewPlaceholder: View {
                 bar(158, 15)
                 chips
             }
-            // the main room as wide as it will be, so the page does not jump
-            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: [hero, 1, 1]) {
-                section(LastOverview.room) { mainRoom }
-                section(nil) { rows }
-                section(nil) { rows }
+            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: [1, 1, 1]) {
+                section { rows }
+                section { rows }
+                section { rows }
             }
         }
         .modifier(Breathing(on: !reduceMotion && !hpScene))
@@ -46,8 +79,6 @@ struct OverviewPlaceholder: View {
         .accessibilityLabel(model.localizer.t("onboarding.connecting"))
         .accessibilityIdentifier("hp.home.start")
     }
-
-    private var hero: Int { HomeGrid.span("hero") }
 
     private var chips: some View {
         // wider than the page like the real row, which scrolls
@@ -72,36 +103,13 @@ struct OverviewPlaceholder: View {
         }
     }
 
-    private func section(_ title: String?, @ViewBuilder _ content: () -> some View) -> some View {
+    private func section(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Group {
-                if let title {
-                    HPRoomHead(name: title, icon: "lucide.house", status: nil, climate: nil, tone: nil, label: title) {}
-                        .environment(\.hpPlainHeads, true)
-                } else {
-                    bar(120, 18).padding(.leading, 4).frame(minHeight: 44)
-                }
-            }
+            bar(120, 18).padding(.leading, 4).frame(minHeight: 44)
             content()
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        }
-    }
-
-    private var mainRoom: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 6) {
-                bar(nil, 12).frame(maxWidth: 142)
-                Spacer(minLength: 20)
-                bar(82, 32)
-                bar(80, 32)
-            }
-            HStack(spacing: 8) {
-                bar(nil, 44)
-                bar(nil, 44)
-                Circle().fill(.glas(.fill)).frame(width: 44, height: 44).padding(.leading, 12)
-            }
         }
     }
 

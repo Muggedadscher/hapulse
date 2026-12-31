@@ -11,6 +11,8 @@ struct SettingsAccountPage: View {
     @Environment(WindowNav.self) private var nav
     /// "Zwei-Faktor ausschalten?"
     @State private var asksOff = false
+    /// "Abmelden?": signing in again takes the password and maybe a code
+    @State private var asksLeave = false
 
     var body: some View {
         let l = model.localizer
@@ -23,6 +25,10 @@ struct SettingsAccountPage: View {
         .task { _ = try? await session.twoFactor.refresh() }
         .sheet(isPresented: $asksOff) {
             QuestionSheet(title: l.t("twoFactor.offTitle"), question: l.t("twoFactor.offBody"), confirm: l.t("twoFactor.turnOff")) { turnOff() }
+                .hpFeedback()
+        }
+        .sheet(isPresented: $asksLeave) {
+            QuestionSheet(title: l.t("settings.account.signOutTitle"), question: l.t("settings.account.signOutBody"), confirm: leaveText(l)) { leave() }
                 .hpFeedback()
         }
     }
@@ -103,7 +109,8 @@ struct SettingsAccountPage: View {
                         .padding(.vertical, 10)
                 }
                 Button(role: app.connection == .account ? .destructive : nil) {
-                    Task { await app.signOut() }
+                    // nothing to lose in the demo
+                    if app.isDemo { leave() } else { asksLeave = true }
                 } label: {
                     Text(leaveText(l))
                         .hpText(.body)
@@ -118,6 +125,8 @@ struct SettingsAccountPage: View {
             }
         }
     }
+
+    private func leave() { Task { await app.signOut() } }
 
     private func turnOff() {
         Task {

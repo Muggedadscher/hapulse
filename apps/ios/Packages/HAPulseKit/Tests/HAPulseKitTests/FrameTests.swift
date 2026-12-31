@@ -87,11 +87,12 @@ import Testing
     }
 
     @Test func appMark() {
-        #expect(AppBrand.iconId(nil, hidden: false) == "pulse")
-        #expect(AppBrand.iconId("", hidden: false) == "pulse")
+        #expect(AppBrand.iconId(nil, hidden: false) == "home")
+        #expect(AppBrand.iconId("", hidden: false) == "home")
         #expect(AppBrand.iconId("leaf", hidden: false) == "leaf")
-        #expect(AppBrand.iconId("leaf", hidden: true) == "pulse")
-        #expect(AppBrand.iconId("rocket", hidden: false) == "pulse")
+        #expect(AppBrand.iconId("leaf", hidden: true) == "home")
+        #expect(AppBrand.iconId("rocket", hidden: false) == "home")
+        #expect(AppBrand.iconId("pulse", hidden: false) == "pulse")
         #expect(AppBrand.lucide("home") == "lucide.house")
         #expect(AppBrand.lucide("pulse") == nil)
         for id in AppBrand.iconIds where id != "pulse" { #expect(IconLibrary.icon(AppBrand.lucide(id)!) != nil, "\(id)") }

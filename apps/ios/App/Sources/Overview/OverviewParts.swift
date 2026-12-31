@@ -184,7 +184,7 @@ private struct ClimateChip: View {
     var body: some View {
         let l = model.localizer
         let sources = session.settings.customization["roomTemperatureSource"]
-        let rooms = ClimateRoom.list(RoomsOverview.rooms(session), source: { sources?[$0]?.string }) { session.entities[$0] }
+        let rooms = ClimateRoom.list(OverviewRooms.list(session), source: { sources?[$0]?.string }) { session.entities[$0] }
         if let span = ClimateSpan(rooms) {
             HPSummaryChip(icon: "lucide.thermometer", title: l.t("home.climate.title"), value: span.text(l),
                           state: span.heating ? .active(.orange) : span.cooling ? .active(.blue) : .normal) { nav.show(.climate, from: "chip.climate") }
@@ -572,79 +572,13 @@ struct FavoritesSection: View {
     }
 }
 
-/// The overview's rooms as in Apple Home: per room a heading that opens the room (its symbol, an open window or door,
-/// the climate: what the web's `GlasRoomTile` says) and the room's switchable devices; last, without a link, the
-/// devices without a room.
-struct RoomsOverview: View {
-    struct Shown: Equatable {
-        let rooms: [Room]
-        let devices: [ShellDevice]
-    }
-
-    let rooms: [Room]
-    let devices: [ShellDevice]
-    @Environment(AppModel.self) private var model
-
+/// The rooms whose climate and blinds the overview shows; the rooms themselves have their own page (Jannick, 30.12.2026).
+enum OverviewRooms {
     /// The rooms with devices in the stored order (`roomsWithDevices`; hidden rooms stay, like the web's overview).
     @MainActor
-    static func rooms(_ session: HomeSession) -> [Room] {
+    static func list(_ session: HomeSession) -> [Room] {
         let withDevices = session.rooms.filter { !$0.domains.isEmpty }
         return RoomSections.applyStoredOrder(withDevices.map(\.id), session.settings.strings("roomOrder"))
             .compactMap { id in withDevices.first { $0.id == id } }
-    }
-
-    var body: some View {
-        let l = model.localizer
-        let byRoom = Dictionary(grouping: devices, by: \.roomId)
-        // not lazy: with a lazy stack the iPad's accessibility tree, which VoiceOver reads too, once held only the first
-        // room although all were drawn (24.12.2026, UI tests); a house has few rooms, and the edit grid measures its cards
-        VStack(alignment: .leading, spacing: 20) { list(byRoom, l) }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hp.rooms")
-    }
-
-    @ViewBuilder
-    private func list(_ byRoom: [String?: [ShellDevice]], _ l: Localizer) -> some View {
-        ForEach(rooms) { room in
-            VStack(alignment: .leading, spacing: 6) {
-                RoomsOverviewHead(room: room)
-                if let list = byRoom[room.id] { grid(list) }
-            }
-        }
-        if let rest = byRoom[nil] {
-            VStack(alignment: .leading, spacing: 6) {
-                HPCardHead(l.t("room.section.label.misc"))
-                grid(rest)
-            }
-        }
-    }
-
-    private func grid(_ list: [ShellDevice]) -> some View {
-        HPTileGrid {
-            ForEach(list) { DeviceTileCell(device: $0, name: $0.shortName, place: "room") }
-        }
-    }
-}
-
-/// A room's heading. It reads the room's entities itself, so a new temperature draws this line, not all rooms.
-private struct RoomsOverviewHead: View {
-    let room: Room
-    @Environment(AppModel.self) private var model
-    @Environment(HomeSession.self) private var session
-    @Environment(WindowNav.self) private var nav
-
-    var body: some View {
-        let look = RoomTileLook(room, session: session)
-        let lines = look.lines(model.localizer, name: room.name)
-        HPRoomHead(name: room.name, icon: "lucide.\(look.iconName)", status: lines.isStatus ? lines.line2 : nil,
-                   // without a climate line 1 counts the devices, which stand right below
-                   climate: look.temperature != nil || look.humidity != nil ? lines.line1 : nil,
-                   tone: look.tone.map(\.cardTone), label: lines.accessibilityLabel) {
-            // back from the room leads to the overview again (like the web and Apple Home)
-            nav.openRoom(room.id)
-        }
-        .hpZoomSource(zoomRoom(room.id))
-        .roomMenu(room) { nav.openRoom(room.id) }
-        .accessibilityIdentifier("hp.roomhead.\(room.id)")
     }
 }

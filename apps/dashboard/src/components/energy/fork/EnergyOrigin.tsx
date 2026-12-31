@@ -143,7 +143,7 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
   const lit = under !== null && bars[under]!.hasData && !bars[under]!.future ? under : null;
 
   return (
-    <div ref={seen /* the columns grow once the card is in view */} className="en-chart">
+    <div ref={seen /* the columns grow once the card is in view */} className="en-chart" data-level="area" data-level-more="40">
       <div className="en-chart__area" role="img" aria-label={label}>
         {axis.ticks.map((v, k) => (
           <React.Fragment key={k}>
