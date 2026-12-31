@@ -222,6 +222,7 @@ struct TwoFactorGuide: View {
             session.feel(.failure)
             code = ""
             flow.forgetProblem()
+            typing = false // the message needs the room of the keyboard
             noCode = true
             return
         }

@@ -5469,6 +5469,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(problem.label.contains("Code-App"), "another app was chosen, the help names \(problem.label)")
         settle()
         try save(app, "twofactor-nocode-de-light")
+        XCTAssertLessThanOrEqual(problem.frame.maxY, paste.frame.minY, "the message runs behind the main button")
 
         // typed: the last digit switches it on; a wrong code is named and goes, the right one is through
         field.tap()
