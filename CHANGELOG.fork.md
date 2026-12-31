@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F159 — 2026-12-31
+
+**Zurück von der Anmeldeseite** · _Back from the sign-in page_
+
+### Behoben / Fixed
+
+- Wer auf der Anmeldeseite von Home Assistant im Browser zurückgeht, kann sich gleich noch einmal anmelden. Bisher blieb HAPulse bei „Verbindung wird hergestellt…“ stehen  
+  _If you go back in the browser from Home Assistant’s sign-in page, you can sign in again right away. Until now HAPulse stayed at “Connecting…”_
+
 ## F158 — 2026-12-31
 
 **Einfacher anmelden und Konto schützen** · _Signing in and protecting your account made easy_

@@ -368,6 +368,15 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
 
       set({ status: 'connecting', error: undefined });
 
+      // [fork] Back from Home Assistant's page: the browser may bring this page back as it was left, still connecting,
+      // while nothing connects any more. What was stored for the callback stays, "forward" can still finish the sign-in.
+      const returned = (e: PageTransitionEvent) => {
+        if (!e.persisted) return;
+        window.removeEventListener('pageshow', returned);
+        set({ status: 'idle' });
+      };
+      window.addEventListener('pageshow', returned);
+
       try {
         // startHASignIn triggers window.location.assign → page navigates away.
         // This call never resolves; it either throws (bad URL) or the page unloads.
@@ -380,6 +389,7 @@ export const useConnectionStore = create<ConnectionState & ConnectionActions>()(
         });
       } catch (err) {
         // Only reaches here if getAuth throws before redirecting (bad URL etc.)
+        window.removeEventListener('pageshow', returned); // [fork]
         clearPersistedConnection();
         let errorMsg = 'Could not start sign-in';
         if (err instanceof HAAuthError) {
