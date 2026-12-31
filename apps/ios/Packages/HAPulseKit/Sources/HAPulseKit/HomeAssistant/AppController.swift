@@ -158,6 +158,14 @@ public final class AppController {
         return page
     }
 
+    /// Before the page that explains the sign-in: is what was typed an address at all?
+    public func accepts(address: String) -> Bool {
+        guard !busy else { return false }
+        problemWay = .page
+        problem = HAURL.normalize(address) == nil ? .missingURL : nil
+        return problem == nil
+    }
+
     /// The user corrects what they typed: what was wrong with it no longer stands beside it.
     public func clearProblem() {
         guard !busy else { return }

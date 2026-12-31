@@ -391,8 +391,10 @@ export {
   localDay,
   readTwoFactorAnswer,
   signInHost,
+  totpCode,
   twoFactorAskDue,
   twoFactorDigits,
+  twoFactorLateCodes,
   twoFactorState,
 } from './twoFactor.js';
 export type { RawTwoFactorUser, TwoFactorAnswer, TwoFactorSetup, TwoFactorState } from './twoFactor.js';

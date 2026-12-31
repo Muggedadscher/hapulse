@@ -3,149 +3,165 @@ import AuthenticationServices
 import HAPulseKit
 import HAPulseUI
 
-/// Sign-in, as iOS apps open: symbol, name, the home to choose (or its address) and one main button (Home Assistant's own
-/// sign-in page, the password never reaches HAPulse); the long-lived token (a sheet) and the demo home are small text
-/// buttons below.
+/// The way in, one step per page (Jannick, 31.12.2026: easy for people who are not at home with technology): a greeting
+/// with the home already chosen, then what iOS and Home Assistant's own sign-in page are about to ask (the password never
+/// reaches HAPulse). Address, long-lived token and demo home stand behind "Ich möchte zu einem anderen Zuhause".
 struct SignInView: View {
+    enum Step: Hashable { case elsewhere, address, token, how }
+
     let app: AppController
     let localizer: Localizer
     @Environment(\.webAuthenticationSession) private var webAuth
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
-    @State private var address = ""
-    /// "Andere Adresse" is chosen (its field stands below the homes)
-    @State private var other = false
+    @State private var path: [Step] = []
+    /// the last address typed here comes back after signing out
+    @State private var address = LaunchOptions.current.scene == nil ? UserDefaults.standard.string(forKey: SignInView.addressKey) ?? "" : ""
     /// the home chosen; nil = the first one
     @State private var chosen: String?
-    @State private var tokenOpen = false
+    /// signing in with the typed address, not with the chosen home
+    @State private var typed = false
+    /// Home Assistant's page is through, the app connects: nobody should think it is asking for the sign-in again
+    @State private var finishing = false
+
+    private static let addressKey = "hp.signin.address"
 
     private func t(_ key: String) -> String { localizer.t(key) }
 
     private var homes: [SignInHome] { app.homes ?? [] }
-    private var home: SignInHome? { other ? nil : homes.first { $0.url == chosen } ?? homes.first }
-    /// what the page signs in to
-    private var target: String { home?.url ?? address }
-
-    /// On the phone the buttons stand at the bottom edge, in the thumb's reach. On the iPad they belong to the column
-    /// in the middle, and with the accessibility text sizes they scroll with it (they would fill the screen).
-    private var pinned: Bool { sizeClass == .compact && !typeSize.isAccessibilitySize }
+    private var home: SignInHome? { homes.first { $0.url == chosen } ?? homes.first }
+    private var device: [String: I18nArg] { ["device": .text(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")] }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 32) {
-                VStack(spacing: 14) {
-                    HPLogo(size: 76)
-                    Text("HAPulse")
-                        .hpText(.largeTitle)
-                        .foregroundStyle(.glas(.label))
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("hp.scene.signin")
+        NavigationStack(path: $path) {
+            welcome
+                .navigationDestination(for: Step.self) { step in
+                    switch step {
+                    case .elsewhere: elsewhere
+                    case .address: addressPage
+                    case .token: TokenSignIn(app: app, localizer: localizer, address: $address)
+                    case .how: how
+                    }
                 }
-                VStack(spacing: 12) {
-                    if app.homes == nil {
-                        SignInField(label: t("onboarding.homesLabel")) {
-                            ProgressView().frame(maxWidth: .infinity).accessibilityLabel(t("common.loading"))
-                        }
-                    } else if !homes.isEmpty {
-                        SignInHomeList(homes: homes, home: home, localizer: localizer) { picked in
-                            chosen = picked?.url
-                            other = picked == nil
-                            app.clearProblem()
-                        }
-                        .disabled(app.busy)
-                    }
-                    if app.homes != nil, home == nil {
-                        SignInAddressField(localizer: localizer, address: $address, identifier: "hp.signin.url",
-                                           labelled: homes.isEmpty) {
-                            if !app.busy { Task { await signIn() } }
-                        }
-                    }
-                    if app.problemWay == .page, let problem = app.problem {
-                        SignInProblem(problem: problem, localizer: localizer)
-                    }
-                    Text(t("onboarding.oauthHint"))
-                        .hpText(.footnote)
-                        .foregroundStyle(.glas(.label2))
-                        .multilineTextAlignment(.center)
-                }
-                if !pinned { actions }
-            }
-            .hpRowsMove(app.problemWay == .page ? app.problem : nil)
-            .hpRowsMove(other) // the found homes (or the field) take the loader's place at once, a fade would lay one over the other
-            .padding(.horizontal, 24)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 440)
-            .frame(maxWidth: .infinity)
         }
-        // in the middle while it fits, from the top when it has to scroll
-        .defaultScrollAnchor(.center, for: .alignment)
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if pinned { actions.padding(.horizontal, 24).padding(.bottom, 8) }
+        .tint(AccentStyle(.accentInk))
+        .overlay {
+            if finishing { BootLoading(label: t("onboarding.finishingSignIn")).transition(.opacity) }
         }
-        .background(.glas(.bg))
+        .hpAnimation(HPMotion.state, value: finishing)
         .task { await app.loadHomes() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await app.loadHomes() } }
         }
-        // a problem of the token way is visible only in its form
-        .onChange(of: app.problem, initial: true) { _, problem in
-            if problem != nil, app.problemWay == .token { tokenOpen = true }
-        }
-        .onChange(of: address) {
-            app.clearProblem()
-            // homes that arrive late do not take the place of an address being typed
-            if homes.isEmpty { other = true }
-        }
-        .sheet(isPresented: $tokenOpen) {
-            TokenSignIn(app: app, localizer: localizer, address: $address)
-        }
+        // what went wrong on one page is not said on the next
+        .onChange(of: path) { app.clearProblem() }
+        .onChange(of: address) { app.clearProblem() }
+        .sensoryFeedback(trigger: app.problem) { _, new in new == nil ? nil : .error }
     }
 
-    private var actions: some View {
-        VStack(spacing: 10) {
-            Button {
-                Task { await signIn() }
-            } label: {
-                SignInButtonLabel(text: t(app.running == .page ? "onboarding.oauthSubmitLoading" : "onboarding.oauthSubmit"),
-                                  running: app.running == .page)
-            }
-            .disabled(app.homes == nil)
-            .buttonStyle(.glassProminent)
-            .tint(AccentStyle(.prominent)) // the app's accent, not the system blue (outside the frame nothing tints it)
-            .buttonBorderShape(typeSize.isAccessibilitySize ? .roundedRectangle(radius: 28) : .capsule)
-            .accessibilityIdentifier("hp.signin.submit")
-            VStack(spacing: 0) {
-                smallButton("onboarding.tokenSubmit", "hp.signin.tokenopen") {
-                    if let home { address = home.url } // nobody types the address of a chosen home
-                    tokenOpen = true
+    // MARK: the pages
+
+    private var welcome: some View {
+        GuidePage(title: t("onboarding.welcome"), id: "hp.scene.signin", lead: t("onboarding.welcomeText"), sky: true) {
+            HPLogo(size: 104)
+        } content: {
+            VStack(spacing: 12) {
+                if app.homes == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 56).accessibilityLabel(t("common.loading"))
+                } else if !homes.isEmpty {
+                    SignInHomeList(homes: homes, home: home, localizer: localizer) { chosen = $0.url }
                 }
-                smallButton("onboarding.demoButton", "hp.signin.demo") { Task { await app.startDemo() } }
+                // here also what became of a saved token at the start
+                if let problem = app.problem { SignInProblem(problem: problem, localizer: localizer) }
             }
+            .padding(.top, 30)
+        } main: {
+            WideButton(title: t("onboarding.next")) {
+                typed = homes.isEmpty
+                path = [typed ? .address : .how]
+            }
+            .disabled(app.homes == nil || app.busy)
+            .accessibilityIdentifier("hp.signin.next")
+        } second: {
+            GuideLink(title: t(homes.isEmpty ? "onboarding.moreWays" : "onboarding.elsewhere")) { path = [.elsewhere] }
+                .disabled(app.busy)
+                .accessibilityIdentifier("hp.signin.other")
         }
-        .disabled(app.busy)
     }
 
-    private func smallButton(_ key: String, _ identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(t(key))
-                .hpText(.subhead)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.accentPart(.accentInk))
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+    private var elsewhere: some View {
+        GuidePage(title: t(homes.isEmpty ? "onboarding.moreWays" : "onboarding.elsewhereTitle"), id: "hp.signin.elsewhere") {
+            GuideRows(rows: [
+                .init(title: t("onboarding.typeAddress"), icon: "lucide.link", id: "hp.signin.addressopen") { path.append(.address) },
+                .init(title: t("onboarding.tokenSubmit"), icon: "lucide.key-round", id: "hp.signin.tokenopen") {
+                    if address.isEmpty, let home { address = home.url } // nobody types the address of a known home
+                    path.append(.token)
+                },
+                .init(title: t("onboarding.tryDemo"), icon: "lucide.house", id: "hp.signin.demo") { Task { await app.startDemo() } },
+            ])
+            .disabled(app.busy)
+            GuideNote(t("onboarding.addressNote")).padding(.top, 18)
+            problem.padding(.top, 18)
+        } main: {
+            Color.clear.accessibilityHidden(true)
+        } second: {
+            Color.clear.accessibilityHidden(true)
         }
-        .buttonStyle(.borderless)
-        .accessibilityIdentifier(identifier)
+    }
+
+    private var addressPage: some View {
+        GuidePage(title: t("onboarding.typeAddress"), id: "hp.signin.addresspage") {
+            SignInAddressField(localizer: localizer, address: $address, identifier: "hp.signin.url", labelled: false, focused: true, submit: toHow)
+                .padding(.top, 20)
+            problem.padding(.top, 12)
+            GuideNote(t("onboarding.addressNote")).padding(.top, 18)
+        } main: {
+            WideButton(title: t("onboarding.next"), action: toHow)
+                .accessibilityIdentifier("hp.signin.addressnext")
+        } second: {
+            Color.clear.accessibilityHidden(true)
+        }
+        .hpRowsMove(app.problem)
+    }
+
+    private func toHow() {
+        guard app.accepts(address: address) else { return }
+        typed = true
+        path.append(.how)
+    }
+
+    private var how: some View {
+        GuidePage(title: t("onboarding.howTitle"), id: "hp.signin.how") {
+            // above the steps: it is what the page is about now
+            problem.padding(.top, 16)
+            GuideSteps(.init(localizer.t("onboarding.howAsk", device)), .init(t("onboarding.howName")), .init(localizer.t("onboarding.howSave", device)))
+            GuideNote(t("onboarding.howBox")).padding(.top, 22)
+            GuideNote(t("onboarding.howWho")).padding(.top, 12)
+        } main: {
+            WideButton(title: t("onboarding.signInNow"), busy: app.running == .page) { Task { await signIn() } }
+                .accessibilityIdentifier("hp.signin.submit")
+        } second: {
+            Color.clear.accessibilityHidden(true)
+        }
+        .hpRowsMove(app.problem)
+        .navigationBarBackButtonHidden(app.running == .page)
+    }
+
+    @ViewBuilder
+    private var problem: some View {
+        if app.problemWay == .page, let problem = app.problem {
+            SignInProblem(problem: problem, localizer: localizer)
+        }
     }
 
     private func signIn() async {
+        let target = typed ? address : home?.url ?? address
         guard let page = await app.beginSignIn(address: target) else { return }
+        if typed, LaunchOptions.current.scene == nil { UserDefaults.standard.set(address, forKey: Self.addressKey) }
         do {
             let callback = try await webAuth.authenticate(using: page, callbackURLScheme: "hapulse", preferredBrowserSession: nil)
+            finishing = true
             await app.finishSignIn(callback: callback)
+            finishing = false
         } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
             app.cancelSignIn()
         } catch {
@@ -154,65 +170,44 @@ struct SignInView: View {
     }
 }
 
-/// The way with a long-lived access token: address (what is typed on the page stands here too) and token.
+/// The way with a long-lived access token: address (what is typed on its page stands here too) and token.
 private struct TokenSignIn: View {
     let app: AppController
     let localizer: Localizer
     @Binding var address: String
     @State private var token = ""
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private func t(_ key: String) -> String { localizer.t(key) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    SignInAddressField(localizer: localizer, address: $address, identifier: "hp.signin.tokenurl", submit: submit)
-                    SignInField(label: t("onboarding.tokenLabel")) {
-                        SecureField(t("onboarding.tokenPlaceholder"), text: $token)
-                            .textContentType(.password)
-                            .submitLabel(.go)
-                            .onSubmit(submit)
-                            .accessibilityLabel(t("onboarding.tokenLabel"))
-                            .accessibilityIdentifier("hp.signin.token")
-                    }
-                    if app.problemWay == .token, let problem = app.problem {
-                        SignInProblem(problem: problem, localizer: localizer)
-                    }
-                    Button(action: submit) {
-                        SignInButtonLabel(text: t(app.running == .token ? "onboarding.tokenSubmitLoading" : "onboarding.tokenSubmit"),
-                                          running: app.running == .token)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(AccentStyle(.prominent))
-                    .buttonBorderShape(typeSize.isAccessibilitySize ? .roundedRectangle(radius: 28) : .capsule)
-                    .accessibilityIdentifier("hp.signin.tokensubmit")
-                    .padding(.top, 8)
-                    Text(t("onboarding.tokenHintApp"))
-                        .hpText(.footnote)
-                        .foregroundStyle(.glas(.label2))
-                        .multilineTextAlignment(.center)
+        GuidePage(title: t("onboarding.tokenSubmit"), id: "hp.signin.tokenpage") {
+            VStack(spacing: 16) {
+                if app.problemWay == .token, let problem = app.problem {
+                    SignInProblem(problem: problem, localizer: localizer)
                 }
-                .disabled(app.busy)
-                .hpRowsMove(app.problemWay == .token ? app.problem : nil)
-                .padding(24)
-                .onChange(of: token) { app.clearProblem() }
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-            .containerBackground(.glas(.bg), for: .navigation)
-            .navigationTitle(t("onboarding.tokenLabel"))
-            .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t("common.close"), systemImage: "xmark") { dismiss() }
-                        .disabled(app.busy)
+                SignInAddressField(localizer: localizer, address: $address, identifier: "hp.signin.tokenurl", submit: submit)
+                SignInField(label: t("onboarding.tokenLabel")) {
+                    SecureField(t("onboarding.tokenPlaceholder"), text: $token)
+                        .textContentType(.password)
+                        .submitLabel(.go)
+                        .onSubmit(submit)
+                        .accessibilityLabel(t("onboarding.tokenLabel"))
+                        .accessibilityIdentifier("hp.signin.token")
                 }
+                GuideNote(t("onboarding.tokenHintApp"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .disabled(app.busy)
+            .padding(.top, 20)
+        } main: {
+            WideButton(title: t("onboarding.signInNow"), busy: app.running == .token, action: submit)
+                .accessibilityIdentifier("hp.signin.tokensubmit")
+        } second: {
+            Color.clear.accessibilityHidden(true)
         }
-        .interactiveDismissDisabled(app.busy)
+        .hpRowsMove(app.problem)
+        .onChange(of: token) { app.clearProblem() }
+        .navigationBarBackButtonHidden(app.running == .token)
     }
 
     private func submit() {
@@ -221,47 +216,38 @@ private struct TokenSignIn: View {
     }
 }
 
-/// The homes to choose from, as iOS lists a choice: a check mark on the chosen one, "Andere Adresse" last (`nil`).
+/// The homes to choose from, as iOS lists a choice: a check mark on the chosen one.
 private struct SignInHomeList: View {
     let homes: [SignInHome]
     let home: SignInHome?
     let localizer: Localizer
-    let pick: (SignInHome?) -> Void
+    let pick: (SignInHome) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(localizer.t("onboarding.homesLabel"))
-                .hpText(.footnote, weight: .semibold)
-                .foregroundStyle(.glas(.label2))
-                .padding(.leading, 16)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(homes) { h in
-                    row(h.name, icon: "lucide.house", on: h == home, id: "hp.signin.home") { pick(h) }
-                    HPSeparator(leading: 60)
+        VStack(spacing: 0) {
+            ForEach(homes) { h in
+                if h != homes.first { HPSeparator(leading: 60) }
+                Button { pick(h) } label: {
+                    HPListRow(h.name, icon: "lucide.house", minHeight: 56, bare: true) {
+                        HPIcon("lucide.check", size: 20, strokeWidth: 2.5)
+                            .foregroundStyle(.accentPart(.accentInk))
+                            .opacity(h == home ? 1 : 0)
+                            .hpStateFade(h == home)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
                 }
-                row(localizer.t("onboarding.otherAddress"), icon: "lucide.link", on: home == nil, id: "hp.signin.other") { pick(nil) }
+                .buttonStyle(.plain)
+                .hpPointer(.row)
+                .accessibilityAddTraits(h == home ? .isSelected : [])
+                .accessibilityIdentifier("hp.signin.home")
             }
-            .background(.glas(.card), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
+        .multilineTextAlignment(.leading)
+        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(localizer.t("onboarding.homesLabel"))
         .sensoryFeedback(.selection, trigger: home)
-    }
-
-    private func row(_ title: String, icon: String, on: Bool, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HPListRow(title, icon: icon, minHeight: 50, bare: true) {
-                HPIcon("lucide.check", size: 20, strokeWidth: 2.5)
-                    .foregroundStyle(.accentPart(.accentInk))
-                    .opacity(on ? 1 : 0)
-                    .hpStateFade(on)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .hpPointer(.row)
-        .accessibilityAddTraits(on ? .isSelected : [])
-        .accessibilityIdentifier(id)
     }
 }
 
@@ -269,9 +255,12 @@ private struct SignInAddressField: View {
     let localizer: Localizer
     @Binding var address: String
     let identifier: String
-    /// without: it stands below the row that names it
+    /// without: the page's title names it
     var labelled = true
+    /// the keyboard comes with the page
+    var focused = false
     let submit: () -> Void
+    @FocusState private var typing: Bool
 
     var body: some View {
         SignInField(label: labelled ? localizer.t("onboarding.urlLabel") : nil) {
@@ -281,10 +270,12 @@ private struct SignInAddressField: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.go)
+                .focused($typing)
                 .onSubmit(submit)
                 .accessibilityLabel(localizer.t("onboarding.urlLabel"))
                 .accessibilityIdentifier(identifier)
         }
+        .onAppear { if focused { typing = true } }
     }
 }
 
@@ -311,22 +302,6 @@ private struct SignInField<Field: View>: View {
     }
 }
 
-private struct SignInButtonLabel: View {
-    let text: String
-    let running: Bool
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if running { ProgressView().tint(AccentStyle(.onProminent)) }
-            // dark on the orange, as the web and the logo have it (white had too little contrast)
-            Text(text).hpText(.headline).foregroundStyle(.accentPart(.onProminent))
-        }
-        .hpStateFade(running)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-    }
-}
-
 /// A problem as the web shows it: a tinted surface inside its form.
 private struct SignInProblem: View {
     let problem: AppController.Problem
@@ -335,10 +310,11 @@ private struct SignInProblem: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(text)
-                .hpText(.footnote)
+                .hpText(.subhead)
                 .foregroundStyle(.glas(.redInk))
+                .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
+                .padding(14)
                 .background(.glas(.redSoft), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityIdentifier("hp.signin.problem")
             // only iOS can switch it on again: it asks once

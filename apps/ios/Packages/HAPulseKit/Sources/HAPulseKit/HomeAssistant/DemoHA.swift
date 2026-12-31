@@ -164,6 +164,10 @@ public actor DemoHA: HATransport, HAConfigHTTP {
 
     /// Any other six digits switch the demo's two-factor sign-in on.
     static let wrongCode = "000000"
+    /// Only this code is right, as with the real one (tests).
+    func acceptOnly(_ code: String) { rightCode = code }
+    private var rightCode: String?
+
     /// Home Assistant was restarted: it no longer knows the setup under way (tests).
     func forgetTwoFactorSetup() { twoFactorFlow += 100 }
 
@@ -306,7 +310,7 @@ public actor DemoHA: HATransport, HAConfigHTTP {
             // like the real one: a setup it no longer knows gets no answer at all
             if let flow = m["flow_id"]?.string, flow != "demo\(twoFactorFlow)" { return }
             let code = m["user_input"]?["code"]?.string
-            if let code, code != Self.wrongCode {
+            if let code, code != Self.wrongCode, code == rightCode ?? code {
                 twoFactor = true
                 twoFactorFlow += 1
                 await ok(.object(["type": "create_entry"]))

@@ -2454,7 +2454,13 @@ describe('iOS export', () => {
     const hosts = ['https://ha.example.org', 'https://HA.Example.org:8123/lovelace', 'http://192.0.2.5:8123'].map((url) => ({ url, host: core.signInHost(url) }));
     const days = ['2026-12-27T00:00:00Z', '2026-12-27T23:59:59Z', '2027-01-01T00:00:00Z', '2026-03-05T12:00:00Z']
       .map((at) => ({ at, day: core.localDay(new Date(at)), due: (['on', 'off', 'unavailable', undefined] as const).map((s) => [undefined, '2026-12-26', '2026-12-27'].map((asked) => core.twoFactorAskDue(s, asked, new Date(at)))) }));
-    writeJson(join(FIX, 'twofactor.json'), { users, answers, codes, links, hosts, days });
+    // the RFC's own secret among them: "287082" is its answer for the first step
+    const key = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', moment = 1_798_000_000_000, at30 = Math.floor(moment / 30_000);
+    const totp1 = [[key, 1], [key, 37037036], [key, 666666666], ['JBSWY3DPEHPK3PXP', at30], ['jbsw y3dp ehpk 3pxp', at30], [key.repeat(4), at30], ['', 1], ['ABC1', 1]]
+      .map(([secret, step]) => ({ secret, step, code: core.totpCode(secret as string, step as number) }));
+    const late = [-6, -5, -4, -1, 0, 1, 2].map((d) => core.totpCode(key, at30 + d)).concat('', '000000')
+      .map((typed) => ({ secret: key, typed, now: moment, tries: core.twoFactorLateCodes(typed, key, new Date(moment)) }));
+    writeJson(join(FIX, 'twofactor.json'), { users, answers, codes, links, hosts, days, totp: totp1, late });
   });
 
   it('golden: homes of the sign-in page', () => {

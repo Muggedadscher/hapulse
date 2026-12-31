@@ -325,7 +325,7 @@ final class WindowNav {
         overviewWindow = window
     }
     /// The window of the two-factor sign-in: the reminder, or its setup from the notice or the settings.
-    var twoFactor: TwoFactorSheet.Phase?
+    var twoFactor: TwoFactorGuide.Start?
     /// The bin whose window is open on the overview: here, as turning the iPad builds the page anew.
     var openBin: OpenBin?
     /// The window with all bins, behind the card's title.
