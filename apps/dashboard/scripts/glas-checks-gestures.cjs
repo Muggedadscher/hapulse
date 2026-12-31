@@ -649,30 +649,30 @@ module.exports = function gestures(h) {
       const res = {};
       const n = await open('phone', 'glas', '/');
       await openNotes(n.page);
-      await until(n.page, () => !!document.querySelector('.modal-panel [data-g-swipe]'));
+      await until(n.page, () => !!document.querySelector('.modal-panel .g-notes__list [data-g-swipe]'));
       await settleAnimations(n.page);
-      const notes = await rows(n.page, '.modal-panel [data-g-swipe]');
+      const notes = await rows(n.page, '.modal-panel .g-notes__list [data-g-swipe]');
       await swipe(n.page, notes[0], -100);
-      const opened = (await rows(n.page, '.modal-panel [data-g-swipe]'))[0];
+      const opened = (await rows(n.page, '.modal-panel .g-notes__list [data-g-swipe]'))[0];
       await tapAt(n.page, { x: opened.right + opened.moved / 2, y: opened.y + opened.h / 2 });
       await sleep(600);
       await settleAnimations(n.page);
       res.notes = { before: notes.length, opened: { state: opened.state, moved: opened.moved, text: opened.act && opened.act.text },
-        after: (await rows(n.page, '.modal-panel [data-g-swipe]')).length,
+        after: (await rows(n.page, '.modal-panel .g-notes__list [data-g-swipe]')).length,
         hint: await ev(n.page, () => { const e = document.querySelector('.modal-panel .g-notes__hint'); return !!e && __g.visible(e) && e.textContent; }) };
       await n.close();
 
       const d = await open('desktop', 'glas', '/');
       await d.page.locator('.header-cluster .notifications-trigger').click();
-      await until(d.page, () => !!document.querySelector('.notifications-panel [data-g-swipe]'));
+      await until(d.page, () => !!document.querySelector('.notifications-panel__list [data-g-swipe]'));
       await settleAnimations(d.page);
-      const pop = await rows(d.page, '.notifications-panel [data-g-swipe]');
+      const pop = await rows(d.page, '.notifications-panel__list [data-g-swipe]');
       await swipe(d.page, pop[0], -40, { at: 0.5 });
-      const short = (await rows(d.page, '.notifications-panel [data-g-swipe]'))[0];
+      const short = (await rows(d.page, '.notifications-panel__list [data-g-swipe]'))[0];
       await swipe(d.page, pop[0], -60, { at: 0.5 });
-      const desk = (await rows(d.page, '.notifications-panel [data-g-swipe]'))[0];
+      const desk = (await rows(d.page, '.notifications-panel__list [data-g-swipe]'))[0];
       res.popover = { short: short.state, state: desk.state, moved: desk.moved, popover: await ev(d.page, () => !!document.querySelector('.notifications-panel')),
-        rows: (await rows(d.page, '.notifications-panel [data-g-swipe]')).length,
+        rows: (await rows(d.page, '.notifications-panel__list [data-g-swipe]')).length,
         hint: await ev(d.page, () => { const e = document.querySelector('.notifications-panel .g-notes__hint'); return !!e && __g.visible(e); }) };
       await d.close();
 

@@ -41,78 +41,78 @@
   },
   {
     "locale": "en",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Messages"
   },
   {
     "locale": "en",
-    "key": "heatingPlan.cancel",
-    "out": "Cancel"
+    "key": "globalSettings.favorite.remove",
+    "out": "Remove from favorites"
   },
   {
     "locale": "en",
-    "key": "hints.leak",
-    "out": "Water detected"
+    "key": "hints.empty",
+    "out": "Nothing is out of the ordinary right now."
   },
   {
     "locale": "en",
-    "key": "home.climate.lowerAria",
-    "out": "Lower setpoint"
+    "key": "home.chipmodals.weather.today",
+    "out": "Today"
   },
   {
     "locale": "en",
-    "key": "home.section.showMobile.energy",
-    "out": "Show Energy on mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Show Activity on mobile"
   },
   {
     "locale": "en",
-    "key": "manage.devices.search",
-    "out": "Search name or ID"
+    "key": "manage.devices.noRoom",
+    "out": "No room"
   },
   {
     "locale": "en",
-    "key": "music.section.show.nowPlaying",
-    "out": "Show Now Playing"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Hide Players on mobile"
   },
   {
     "locale": "en",
-    "key": "notify.person",
-    "out": "Person at a camera"
+    "key": "notify.live",
+    "out": "Live Activities"
   },
   {
     "locale": "en",
-    "key": "nvr.hero.sub",
-    "out": "System status"
+    "key": "nvr.hero.recording",
+    "out": "Recording"
   },
   {
     "locale": "en",
-    "key": "nvr.talk.on",
-    "out": "Microphone on"
+    "key": "nvr.talk.micOff",
+    "out": "Microphone is off"
   },
   {
     "locale": "en",
-    "key": "pool.schedule.noWindows",
-    "out": "No times set"
+    "key": "pool.schedule.editor.save",
+    "out": "Save schedule"
   },
   {
     "locale": "en",
-    "key": "scenes.hero.totalLabel",
-    "out": "Total scenes"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Room"
   },
   {
     "locale": "en",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Show Overview on mobile"
+    "key": "security.section.showMobile.locks",
+    "out": "Show Locks on mobile"
   },
   {
     "locale": "en",
-    "key": "settings.page.account",
-    "out": "Account and connection"
+    "key": "settings.language.systemHint",
+    "out": "The app follows the language of your iPhone or iPad. To choose another one for HAPulse only, open the app's iOS settings."
   },
   {
     "locale": "en",
-    "key": "twoFactor.later",
-    "out": "Later"
+    "key": "twoFactor.doneTitle",
+    "out": "Two-factor is on"
   },
   {
     "locale": "en",
@@ -1370,78 +1370,78 @@
   },
   {
     "locale": "de",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Nachrichten"
   },
   {
     "locale": "de",
-    "key": "heatingPlan.cancel",
-    "out": "Abbrechen"
+    "key": "globalSettings.favorite.remove",
+    "out": "Aus Favoriten entfernen"
   },
   {
     "locale": "de",
-    "key": "hints.leak",
-    "out": "Wasser erkannt"
+    "key": "hints.empty",
+    "out": "Gerade weicht nichts ab."
   },
   {
     "locale": "de",
-    "key": "home.climate.lowerAria",
-    "out": "Sollwert senken"
+    "key": "home.chipmodals.weather.today",
+    "out": "Heute"
   },
   {
     "locale": "de",
-    "key": "home.section.showMobile.energy",
-    "out": "Energie auf Mobilgeräten einblenden"
+    "key": "home.section.showMobile.activity",
+    "out": "Aktivität auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "manage.devices.search",
-    "out": "Name oder ID suchen"
+    "key": "manage.devices.noRoom",
+    "out": "Ohne Raum"
   },
   {
     "locale": "de",
-    "key": "music.section.show.nowPlaying",
-    "out": "Wiedergabe einblenden"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Player auf Mobilgeräten ausblenden"
   },
   {
     "locale": "de",
-    "key": "notify.person",
-    "out": "Person an der Kamera"
+    "key": "notify.live",
+    "out": "Live-Anzeigen"
   },
   {
     "locale": "de",
-    "key": "nvr.hero.sub",
-    "out": "Systemstatus"
+    "key": "nvr.hero.recording",
+    "out": "Aufnahme aktiv"
   },
   {
     "locale": "de",
-    "key": "nvr.talk.on",
-    "out": "Mikrofon an"
+    "key": "nvr.talk.micOff",
+    "out": "Mikrofon ist aus"
   },
   {
     "locale": "de",
-    "key": "pool.schedule.noWindows",
-    "out": "Keine Zeiten festgelegt"
+    "key": "pool.schedule.editor.save",
+    "out": "Zeitplan speichern"
   },
   {
     "locale": "de",
-    "key": "scenes.hero.totalLabel",
-    "out": "Szenen insgesamt"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Raum"
   },
   {
     "locale": "de",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Übersicht auf Mobilgeräten einblenden"
+    "key": "security.section.showMobile.locks",
+    "out": "Schlösser auf Mobilgeräten einblenden"
   },
   {
     "locale": "de",
-    "key": "settings.page.account",
-    "out": "Konto und Verbindung"
+    "key": "settings.language.systemHint",
+    "out": "Die App folgt der Sprache deines iPhone oder iPad. Eine eigene Sprache nur für HAPulse wählst du in den iOS-Einstellungen der App."
   },
   {
     "locale": "de",
-    "key": "twoFactor.later",
-    "out": "Später"
+    "key": "twoFactor.doneTitle",
+    "out": "Zwei-Faktor ist an"
   },
   {
     "locale": "de",
@@ -2699,78 +2699,78 @@
   },
   {
     "locale": "es",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Mensajes"
   },
   {
     "locale": "es",
-    "key": "heatingPlan.cancel",
-    "out": "Cancelar"
+    "key": "globalSettings.favorite.remove",
+    "out": "Quitar de favoritos"
   },
   {
     "locale": "es",
-    "key": "hints.leak",
-    "out": "Agua detectada"
+    "key": "hints.empty",
+    "out": "Ahora mismo no hay nada fuera de lo normal."
   },
   {
     "locale": "es",
-    "key": "home.climate.lowerAria",
-    "out": "Bajar consigna"
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoy"
   },
   {
     "locale": "es",
-    "key": "home.section.showMobile.energy",
-    "out": "Mostrar Energía en móvil"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostrar Actividad en móvil"
   },
   {
     "locale": "es",
-    "key": "manage.devices.search",
-    "out": "Buscar nombre o ID"
+    "key": "manage.devices.noRoom",
+    "out": "Sin habitación"
   },
   {
     "locale": "es",
-    "key": "music.section.show.nowPlaying",
-    "out": "Mostrar Reproduciendo"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Ocultar Reproductores en móvil"
   },
   {
     "locale": "es",
-    "key": "notify.person",
-    "out": "Persona en la cámara"
+    "key": "notify.live",
+    "out": "Actividades en directo"
   },
   {
     "locale": "es",
-    "key": "nvr.hero.sub",
-    "out": "Estado del sistema"
+    "key": "nvr.hero.recording",
+    "out": "Grabando"
   },
   {
     "locale": "es",
-    "key": "nvr.talk.on",
-    "out": "Micrófono activado"
+    "key": "nvr.talk.micOff",
+    "out": "El micrófono está desactivado"
   },
   {
     "locale": "es",
-    "key": "pool.schedule.noWindows",
-    "out": "Sin horarios definidos"
+    "key": "pool.schedule.editor.save",
+    "out": "Guardar programación"
   },
   {
     "locale": "es",
-    "key": "scenes.hero.totalLabel",
-    "out": "Escenas en total"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Estancia"
   },
   {
     "locale": "es",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostrar Resumen en móvil"
+    "key": "security.section.showMobile.locks",
+    "out": "Mostrar Cerraduras en móvil"
   },
   {
     "locale": "es",
-    "key": "settings.page.account",
-    "out": "Cuenta y conexión"
+    "key": "settings.language.systemHint",
+    "out": "La app usa el idioma de tu iPhone o iPad. Para elegir otro solo para HAPulse, abre los ajustes de iOS de la app."
   },
   {
     "locale": "es",
-    "key": "twoFactor.later",
-    "out": "Más tarde"
+    "key": "twoFactor.doneTitle",
+    "out": "El doble factor está activado"
   },
   {
     "locale": "es",
@@ -4028,78 +4028,78 @@
   },
   {
     "locale": "fr",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Messages"
   },
   {
     "locale": "fr",
-    "key": "heatingPlan.cancel",
-    "out": "Annuler"
+    "key": "globalSettings.favorite.remove",
+    "out": "Retirer des favoris"
   },
   {
     "locale": "fr",
-    "key": "hints.leak",
-    "out": "Fuite d’eau détectée"
+    "key": "hints.empty",
+    "out": "Rien d'inhabituel pour le moment."
   },
   {
     "locale": "fr",
-    "key": "home.climate.lowerAria",
-    "out": "Baisser la consigne"
+    "key": "home.chipmodals.weather.today",
+    "out": "Aujourd’hui"
   },
   {
     "locale": "fr",
-    "key": "home.section.showMobile.energy",
-    "out": "Afficher Énergie sur mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Afficher Activité sur mobile"
   },
   {
     "locale": "fr",
-    "key": "manage.devices.search",
-    "out": "Rechercher un nom ou un ID"
+    "key": "manage.devices.noRoom",
+    "out": "Sans pièce"
   },
   {
     "locale": "fr",
-    "key": "music.section.show.nowPlaying",
-    "out": "Afficher Lecture en cours"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Masquer Lecteurs sur mobile"
   },
   {
     "locale": "fr",
-    "key": "notify.person",
-    "out": "Personne devant la caméra"
+    "key": "notify.live",
+    "out": "Activités en direct"
   },
   {
     "locale": "fr",
-    "key": "nvr.hero.sub",
-    "out": "État du système"
+    "key": "nvr.hero.recording",
+    "out": "Enregistrement"
   },
   {
     "locale": "fr",
-    "key": "nvr.talk.on",
-    "out": "Micro activé"
+    "key": "nvr.talk.micOff",
+    "out": "Le micro est désactivé"
   },
   {
     "locale": "fr",
-    "key": "pool.schedule.noWindows",
-    "out": "Aucune plage définie"
+    "key": "pool.schedule.editor.save",
+    "out": "Enregistrer"
   },
   {
     "locale": "fr",
-    "key": "scenes.hero.totalLabel",
-    "out": "Scènes au total"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Pièce"
   },
   {
     "locale": "fr",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Afficher Aperçu sur mobile"
+    "key": "security.section.showMobile.locks",
+    "out": "Afficher Serrures sur mobile"
   },
   {
     "locale": "fr",
-    "key": "settings.page.account",
-    "out": "Compte et connexion"
+    "key": "settings.language.systemHint",
+    "out": "L'app suit la langue de ton iPhone ou iPad. Pour en choisir une autre pour HAPulse seulement, ouvre les réglages iOS de l'app."
   },
   {
     "locale": "fr",
-    "key": "twoFactor.later",
-    "out": "Plus tard"
+    "key": "twoFactor.doneTitle",
+    "out": "La double authentification est activée"
   },
   {
     "locale": "fr",
@@ -5357,78 +5357,78 @@
   },
   {
     "locale": "it",
-    "key": "glas.more.system.healthy",
-    "out": "Normale"
+    "key": "glas.messages.title",
+    "out": "Messaggi"
   },
   {
     "locale": "it",
-    "key": "heatingPlan.cancel",
-    "out": "Annulla"
+    "key": "globalSettings.favorite.remove",
+    "out": "Rimuovi dai preferiti"
   },
   {
     "locale": "it",
-    "key": "hints.leak",
-    "out": "Acqua rilevata"
+    "key": "hints.empty",
+    "out": "Al momento non c’è nulla fuori dal normale."
   },
   {
     "locale": "it",
-    "key": "home.climate.lowerAria",
-    "out": "Abbassa il setpoint"
+    "key": "home.chipmodals.weather.today",
+    "out": "Oggi"
   },
   {
     "locale": "it",
-    "key": "home.section.showMobile.energy",
-    "out": "Mostra Energia su mobile"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostra Attività su mobile"
   },
   {
     "locale": "it",
-    "key": "manage.devices.search",
-    "out": "Cerca nome o ID"
+    "key": "manage.devices.noRoom",
+    "out": "Senza stanza"
   },
   {
     "locale": "it",
-    "key": "music.section.show.nowPlaying",
-    "out": "Mostra In riproduzione"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Nascondi Lettori su mobile"
   },
   {
     "locale": "it",
-    "key": "notify.person",
-    "out": "Persona davanti alla telecamera"
+    "key": "notify.live",
+    "out": "Attività in tempo reale"
   },
   {
     "locale": "it",
-    "key": "nvr.hero.sub",
-    "out": "Stato del sistema"
+    "key": "nvr.hero.recording",
+    "out": "Registrazione"
   },
   {
     "locale": "it",
-    "key": "nvr.talk.on",
-    "out": "Microfono attivo"
+    "key": "nvr.talk.micOff",
+    "out": "Il microfono è disattivato"
   },
   {
     "locale": "it",
-    "key": "pool.schedule.noWindows",
-    "out": "Nessun orario impostato"
+    "key": "pool.schedule.editor.save",
+    "out": "Salva pianificazione"
   },
   {
     "locale": "it",
-    "key": "scenes.hero.totalLabel",
-    "out": "Scene in totale"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Stanza"
   },
   {
     "locale": "it",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostra Panoramica su mobile"
+    "key": "security.section.showMobile.locks",
+    "out": "Mostra Serrature su mobile"
   },
   {
     "locale": "it",
-    "key": "settings.page.account",
-    "out": "Account e connessione"
+    "key": "settings.language.systemHint",
+    "out": "L'app segue la lingua del tuo iPhone o iPad. Per sceglierne un'altra solo per HAPulse, apri le impostazioni iOS dell'app."
   },
   {
     "locale": "it",
-    "key": "twoFactor.later",
-    "out": "Più tardi"
+    "key": "twoFactor.doneTitle",
+    "out": "La verifica a due fattori è attiva"
   },
   {
     "locale": "it",
@@ -6686,78 +6686,78 @@
   },
   {
     "locale": "pt",
-    "key": "glas.more.system.healthy",
-    "out": "Normal"
+    "key": "glas.messages.title",
+    "out": "Mensagens"
   },
   {
     "locale": "pt",
-    "key": "heatingPlan.cancel",
-    "out": "Cancelar"
+    "key": "globalSettings.favorite.remove",
+    "out": "Remover dos favoritos"
   },
   {
     "locale": "pt",
-    "key": "hints.leak",
-    "out": "Água detetada"
+    "key": "hints.empty",
+    "out": "De momento não há nada fora do normal."
   },
   {
     "locale": "pt",
-    "key": "home.climate.lowerAria",
-    "out": "Baixar o valor definido"
+    "key": "home.chipmodals.weather.today",
+    "out": "Hoje"
   },
   {
     "locale": "pt",
-    "key": "home.section.showMobile.energy",
-    "out": "Mostrar Energia em dispositivos móveis"
+    "key": "home.section.showMobile.activity",
+    "out": "Mostrar Atividade em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "manage.devices.search",
-    "out": "Procurar nome ou ID"
+    "key": "manage.devices.noRoom",
+    "out": "Sem divisão"
   },
   {
     "locale": "pt",
-    "key": "music.section.show.nowPlaying",
-    "out": "Mostrar A reproduzir"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Ocultar Leitores em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "notify.person",
-    "out": "Pessoa na câmara"
+    "key": "notify.live",
+    "out": "Atividades em direto"
   },
   {
     "locale": "pt",
-    "key": "nvr.hero.sub",
-    "out": "Estado do sistema"
+    "key": "nvr.hero.recording",
+    "out": "A gravar"
   },
   {
     "locale": "pt",
-    "key": "nvr.talk.on",
-    "out": "Microfone ligado"
+    "key": "nvr.talk.micOff",
+    "out": "O microfone está desligado"
   },
   {
     "locale": "pt",
-    "key": "pool.schedule.noWindows",
-    "out": "Sem horários definidos"
+    "key": "pool.schedule.editor.save",
+    "out": "Guardar agendamento"
   },
   {
     "locale": "pt",
-    "key": "scenes.hero.totalLabel",
-    "out": "Cenas no total"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Divisão"
   },
   {
     "locale": "pt",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Mostrar Visão geral em dispositivos móveis"
+    "key": "security.section.showMobile.locks",
+    "out": "Mostrar Fechaduras em dispositivos móveis"
   },
   {
     "locale": "pt",
-    "key": "settings.page.account",
-    "out": "Conta e ligação"
+    "key": "settings.language.systemHint",
+    "out": "A app segue o idioma do teu iPhone ou iPad. Para escolher outro só para o HAPulse, abre as definições iOS da app."
   },
   {
     "locale": "pt",
-    "key": "twoFactor.later",
-    "out": "Mais tarde"
+    "key": "twoFactor.doneTitle",
+    "out": "Os dois fatores estão ativos"
   },
   {
     "locale": "pt",
@@ -8015,78 +8015,78 @@
   },
   {
     "locale": "sv",
-    "key": "glas.more.system.healthy",
-    "out": "Normalt"
+    "key": "glas.messages.title",
+    "out": "Meddelanden"
   },
   {
     "locale": "sv",
-    "key": "heatingPlan.cancel",
-    "out": "Avbryt"
+    "key": "globalSettings.favorite.remove",
+    "out": "Ta bort från favoriter"
   },
   {
     "locale": "sv",
-    "key": "hints.leak",
-    "out": "Vatten upptäckt"
+    "key": "hints.empty",
+    "out": "Just nu är allt som vanligt."
   },
   {
     "locale": "sv",
-    "key": "home.climate.lowerAria",
-    "out": "Sänk börvärde"
+    "key": "home.chipmodals.weather.today",
+    "out": "Idag"
   },
   {
     "locale": "sv",
-    "key": "home.section.showMobile.energy",
-    "out": "Visa Energi på mobil"
+    "key": "home.section.showMobile.activity",
+    "out": "Visa Aktivitet på mobil"
   },
   {
     "locale": "sv",
-    "key": "manage.devices.search",
-    "out": "Sök namn eller ID"
+    "key": "manage.devices.noRoom",
+    "out": "Utan rum"
   },
   {
     "locale": "sv",
-    "key": "music.section.show.nowPlaying",
-    "out": "Visa Nu spelas"
+    "key": "music.section.hideMobile.otherPlayers",
+    "out": "Dölj Spelare på mobil"
   },
   {
     "locale": "sv",
-    "key": "notify.person",
-    "out": "Person vid kameran"
+    "key": "notify.live",
+    "out": "Liveaktiviteter"
   },
   {
     "locale": "sv",
-    "key": "nvr.hero.sub",
-    "out": "Systemstatus"
+    "key": "nvr.hero.recording",
+    "out": "Spelar in"
   },
   {
     "locale": "sv",
-    "key": "nvr.talk.on",
-    "out": "Mikrofonen på"
+    "key": "nvr.talk.micOff",
+    "out": "Mikrofonen är av"
   },
   {
     "locale": "sv",
-    "key": "pool.schedule.noWindows",
-    "out": "Inga tider inställda"
+    "key": "pool.schedule.editor.save",
+    "out": "Spara schema"
   },
   {
     "locale": "sv",
-    "key": "scenes.hero.totalLabel",
-    "out": "Scener totalt"
+    "key": "scenes.hero.roomLabel.one",
+    "out": "Rum"
   },
   {
     "locale": "sv",
-    "key": "security.section.showMobile.securityHero",
-    "out": "Visa Översikt på mobil"
+    "key": "security.section.showMobile.locks",
+    "out": "Visa Lås på mobil"
   },
   {
     "locale": "sv",
-    "key": "settings.page.account",
-    "out": "Konto och anslutning"
+    "key": "settings.language.systemHint",
+    "out": "Appen följer språket på din iPhone eller iPad. Vill du välja ett annat bara för HAPulse öppnar du appens iOS-inställningar."
   },
   {
     "locale": "sv",
-    "key": "twoFactor.later",
-    "out": "Senare"
+    "key": "twoFactor.doneTitle",
+    "out": "Tvåfaktor är på"
   },
   {
     "locale": "sv",

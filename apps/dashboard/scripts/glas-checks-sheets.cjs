@@ -527,8 +527,9 @@ module.exports = function sheets(h) {
       out.sheetsTabsGlassOk = !res.tabsOpen.reachable && res.tabsAfter.reachable && res.glass.length === 0 && res.opaqueBlur.length === 0;
     });
 
-    // 9. Notifications on the phone (K57): times, ×, "Dismiss all" keeps the sheet open on the empty state, the focus
-    //    goes back to the avatar.
+    // 9. Notifications on the phone (K57): times, ×, "Dismiss all" keeps the sheet open and the messages in it, the focus
+    //    goes back to the avatar. The messages: the newest three, one unread; read once the sheet was closed; all four,
+    //    each deleted with its × (the focus goes on to the next), then the empty state.
     await block('sheetsNotifications', async () => {
       const w = await open('phone', 'glas', '/');
       await tap(w.page, '.g-avatar__btn');
@@ -546,10 +547,30 @@ module.exports = function sheets(h) {
       await sleep(80);
       await settleAnimations(w.page);
       const back = await ev(w.page, () => ({ ...__s.rest(null), onAvatar: document.activeElement === document.querySelector('.g-avatar__btn') }));
+      const label = await ev(w.page, () => document.querySelector('.g-avatar__btn').getAttribute('aria-label'));
+      const dot = await ev(w.page, () => !!document.querySelector('.g-avatar__dot'));
+      await tap(w.page, '.g-avatar__btn');
+      await tap(w.page, `.g-avatar-menu__item:has-text("${DE['glas.avatar.notifications']}")`);
+      await settleAnimations(w.page);
+      const again = await ev(w.page, () => __s.notes());
+      await w.page.locator('.g-msgs__all').click();
+      await settleAnimations(w.page);
+      const all = await ev(w.page, () => __s.notes());
+      const focus = [];
+      for (let i = 0; i < 4; i++) {
+        await w.page.locator('.g-msgs__delete').first().focus();
+        await w.page.keyboard.press('Enter');
+        await sleep(150);
+        focus.push(await ev(w.page, () => (document.activeElement.matches('.g-msgs__delete') ? 'next' : document.activeElement.getAttribute('role'))));
+      }
+      await settleAnimations(w.page);
+      const empty = await ev(w.page, () => __s.notes());
       await w.close();
-      out.sheetsNotifications = { first, one, none, back };
-      out.sheetsNotificationsOk = first.rows === 3 && first.times === 3 && /3/.test(first.subtitle) && one.rows === 2
-        && none.open && none.rows === 0 && none.empty && none.height < first.height && back.clean && back.onAvatar;
+      out.sheetsNotifications = { first, one, none, back, label, dot, again, all, focus, empty };
+      out.sheetsNotificationsOk = first.rows === 3 && first.times === 3 && /4/.test(first.subtitle) && one.rows === 2
+        && first.messages === 3 && first.dots === 1 && none.open && none.rows === 0 && !none.empty && none.messages === 3
+        && again.height < first.height && empty.height < again.height && back.clean && back.onAvatar && !dot && again.dots === 0 && again.messages === 3
+        && all.messages === 4 && focus.join() === 'next,next,next,dialog' && empty.empty && empty.messages === 0;
     });
 
     // 10. Text fields in windows at 16 px at least (K54; the demo lock has no code field); reduced motion: only opacity,
@@ -1324,7 +1345,8 @@ module.exports = function sheets(h) {
       notes() {
         const p = this.panel();
         if (!p) return { open: false };
-        return { open: true, rows: p.querySelectorAll('.g-notes__row').length, times: p.querySelectorAll('.g-notes__time').length,
+        return { open: true, messages: p.querySelectorAll('.g-msgs__delete').length, dots: p.querySelectorAll('.g-msgs__dot').length,
+          rows: p.querySelectorAll('.g-notes__row').length, times: p.querySelectorAll('.g-notes__time').length,
           empty: !!p.querySelector('.empty-state'), subtitle: (p.querySelector('.g-sheet-header__subtitle') || {}).textContent || '',
           height: p.getBoundingClientRect().height };
       },

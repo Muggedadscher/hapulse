@@ -14,6 +14,8 @@ public enum PushRoute: Equatable, Sendable {
     case windows
     case overview
     case detail(String)
+    /// the notifications window at this message
+    case message(String)
 
     /// So long after the ring somebody may still stand at the door: then the ring window opens, later the recording.
     public static let ringFresh: TimeInterval = 5 * 60
@@ -37,8 +39,8 @@ public enum PushRoute: Equatable, Sendable {
         case .person: return note.cameraId.map { .camera($0, at: note.at - 5000, event: note.at) }
         case .camera: return note.cameraId.map { .camera($0, at: nil, event: nil) }
         case .fault: return note.entityId.map(PushRoute.detail)
-        // the words stand in the notification itself
-        case .message, .test: return nil
+        case .message: return .message(note.id)
+        case .test: return nil
         }
     }
 }

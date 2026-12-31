@@ -421,7 +421,8 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Dienst übersetzt je Gerät). Der Dienst schaltet nie etwas: Öffnen und Antworten macht die App mit dem Zugang des Menschen,
   Öffnen nur nach Face ID. Bilder gehen nie über Apple, das Gerät holt sie über eine zufällige Adresse vom Dienst. Aufbau,
   Einrichtung und Schnittstelle: `apps/push/README.md`. Die Seiten zum Einstellen haben App (`App/Sources/Push`) und Web
-  (`apps/dashboard/src/push`) gleich; ohne Dienst zeigt sie keiner von beiden.
+  (`apps/dashboard/src/push`) gleich; ohne Dienst zeigt sie keiner von beiden. Nachrichten vom Haus-Assistenten hebt der
+  Dienst auf (höchstens 100, nur für den Empfänger); beide zeigen sie oben in den Benachrichtigungen (`MessagesSection`).
 
 - **Haus-Assistent** (`apps/assistant`, seit 02.12.2026, Etappe 3 von 4: lesen, Änderungen nur als Vorschlag mit Freigabe; HTTP-Dienst mit Anmeldung über das HA-Token
   der HAPulse-Sitzung, nginx leitet `/assistant/api/` weiter). Seite „Assistent“ (`/assistant`, `pages/Assistant.tsx`; Aufrufe

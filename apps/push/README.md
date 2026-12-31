@@ -52,7 +52,7 @@ wenn die App geschlossen ist (ab iOS 18), ändert und beendet sie. Ein Schalter 
 | `live.ts`, `livepost.ts` | Live-Anzeigen: wann welche Karte (ohne Netz und Uhr) und der Abgleich mit den Geräten |
 | `pictures.ts` | Bilder: nur im Speicher, höchstens 6 Stunden, unter einer zufälligen Adresse |
 | `server.ts` | Schnittstelle für die App |
-| `store.ts` | `state.json` (600): Geräte, Einstellungen, Gemeldetes |
+| `store.ts` | `state.json` (600): Geräte, Einstellungen, Nachrichten, Gemeldetes |
 
 Bauen und prüfen (im Hauptordner): `npm run typecheck -w @hapulse/push`, `npm test -w @hapulse/push`,
 `npm run build -w @hapulse/push` → `dist/serve.js`, eine Datei ohne `node_modules`.
@@ -64,19 +64,29 @@ Anmeldung mit dem Home-Assistant-Token der HAPulse-Sitzung (`Authorization: Bear
 
 | Aufruf | Antwort |
 |---|---|
-| `GET me` | `prefs`, eigene `devices`, `state` (`home`, `cameras`: `connected`, `connecting`, `off`) |
+| `GET me` | `prefs`, eigene `devices`, `state` (`home`, `cameras`: `connected`, `connecting`, `off`), eigene `messages` (`id`, `from`, `text`, `at`, `read`; neueste zuerst) |
 | `PUT prefs` | geänderte Felder: `ring`, `ringPicture`, `ringSound` (`gong`, `standard`, `off`), `ringRepliesOff`, `rain`, `waste`, `person`, `faults`, `live` |
 | `PUT device` | `id`, `token` (hex, leer ohne Erlaubnis), `env` (`production`, `sandbox`), `name`, `model` (`iphone`, `ipad`), `permission` (`allowed`, `quiet`, `denied`, `unasked`), `critical`, `locale`, `origin` (Adresse von HAPulse, für die Bilder) |
 | `PUT live` `{id, start}` oder `{id, card, token}` | 204; Apples Adressen für Live-Anzeigen: `start` zum Starten, `token` zum Ändern der Karte `card` (leer = weggewischt) |
 | `DELETE device` `{id}` | 204; ein Admin darf jedes Gerät entfernen |
 | `POST test` `{id}` | `ok` oder `reason`: `denied`, `unasked`, `lost`, `key`, `apple` |
-| `POST message` `{text}` | eine Nachricht aus dem Haus-Assistenten an die eine Person aus `PUSH_MESSAGE_TO`, mit dem Namen der angemeldeten Person als Absender. `ok` oder `reason`: `no_device`, `denied`, `unasked`, `lost`, `key`, `apple`. 404 `no_recipient` ohne Empfänger, 400 bei leerem Text oder über 600 Zeichen, 429 nach zehn Nachrichten einer Person in einer Stunde. Wer schreibt und was, steht nicht im Protokoll |
+| `POST message` `{text}` | eine Nachricht aus dem Haus-Assistenten an die eine Person aus `PUSH_MESSAGE_TO`, mit dem Namen der angemeldeten Person als Absender. `ok` oder `reason`: `no_device`, `denied`, `unasked`, `lost`, `key`, `apple`. 404 `no_recipient` ohne Empfänger, 400 bei leerem Text oder über 600 Zeichen, 429 nach zehn Nachrichten einer Person in einer Stunde. Wer schreibt und was, steht nicht im Protokoll. Die Nachricht bleibt zum Nachlesen gespeichert, siehe unten |
+| `PUT message` `{read: [id]}` | 204; eigene Nachrichten als gelesen merken |
+| `DELETE message` `{id}` | 204; eine eigene Nachricht löschen. Fremde und unbekannte bleiben ohne Hinweis unberührt |
 | `POST action` | `{action:"take", note}` = „Ich kümmere mich“; `{action:"rain-off-today"}` |
 | `GET admin` | nur Admins: `state`, `key`, `last`, `problem`, alle `devices` |
 | `GET picture/<id>`, `…/live` | JPEG, Aufnahmezeit in `X-Taken-At`; `live` nur zwei Minuten nach dem Klingeln. Ohne Anmeldung: Die Erweiterung der App, die das Bild lädt, hat keine; die Adresse ist der Schlüssel. |
 
 Der Dienst schaltet nichts im Haus. Türen und Antworten der Klingel steuert die App selbst mit dem Zugang des Menschen.
 In der Mitteilung stehen unter `hp` die Angaben für die große Ansicht (`NoteData` in `note.ts`).
+
+## Nachrichten nachlesen
+
+Nachrichten aus dem Haus-Assistenten stehen in `state.json`, damit der Empfänger sie in App und Web wieder lesen kann. Nur er
+bekommt sie (`messages` in `GET me`), auch ein anderer Admin nicht. Sie bleiben, bis er sie löscht, höchstens die neuesten 100
+(`MAX_MESSAGES`). Kam eine Nachricht auf keinem Gerät an, wird sie wieder entfernt: der Absender liest dann „nicht gesendet“.
+Eine Sicherung des Servers enthält gelöschte Nachrichten, bis sie abläuft. Ein älterer Stand des Dienstes kennt sie nicht und
+verwirft sie beim nächsten Speichern.
 
 ## Schlüssel von Apple
 

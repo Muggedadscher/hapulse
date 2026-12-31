@@ -24,6 +24,8 @@ private actor FakeService: PushService {
     var refuses = false
     private(set) var saves: [JSONObject] = []
     private var prefs = Push.Prefs()
+    private(set) var messages: [Push.Message] = []
+    func keep(_ m: [Push.Message]) { messages = m }
     var problem: Push.Problem?
     func refuse(_ on: Bool) { refuses = on }
     func fail(_ p: Push.Problem?) { problem = p }
@@ -31,7 +33,7 @@ private actor FakeService: PushService {
     func live(device id: String, card: String, token: String) async throws {}
     func mine() async throws -> Push.Mine {
         if let problem { throw problem }
-        return .init(prefs: prefs, devices: [])
+        return .init(prefs: prefs, devices: [], messages: messages)
     }
     func save(_ changes: JSONObject) async throws -> Push.Prefs {
         saves.append(changes)
@@ -43,6 +45,14 @@ private actor FakeService: PushService {
     func forget(device id: String) async throws {}
     func test(device id: String) async throws -> Push.TestResult { .ok }
     func take(note id: String) async throws { if let problem { throw problem } }
+    func read(messages ids: [String]) async throws {
+        if let problem { throw problem }
+        for i in messages.indices where ids.contains(messages[i].id) { messages[i].read = true }
+    }
+    func delete(message id: String) async throws {
+        if let problem { throw problem }
+        messages.removeAll { $0.id == id }
+    }
     func quietRainToday() async throws { if let problem { throw problem } }
     func overview() async throws -> Push.Overview { throw problem ?? .failed }
 }
@@ -109,12 +119,13 @@ private actor FakeService: PushService {
 
     @Test func asksAndReads() async throws {
         let (service, rest) = http([
-            (200, #"{"prefs":{"ring":true,"ringSound":"off","person":true},"devices":[{"id":"a","name":"iPad von Lena","model":"ipad","user":"Lena","state":"denied","seenAt":5}],"state":{"home":"connected"}}"#),
-            (200, #"{"prefs":{"rain":false}}"#), (204, ""), (200, #"{"ok":false,"reason":"lost"}"#), (200, #"{"ok":true}"#), (204, ""), (204, ""), (204, ""),
+            (200, #"{"prefs":{"ring":true,"ringSound":"off","person":true},"devices":[{"id":"a","name":"iPad von Lena","model":"ipad","user":"Lena","state":"denied","seenAt":5}],"messages":[{"id":"m2","from":"Lena","text":"Zwei\nZeilen","at":7,"read":false},{"id":"","text":"x"},{"id":"m1"}],"state":{"home":"connected"}}"#),
+            (200, #"{"prefs":{"rain":false}}"#), (204, ""), (200, #"{"ok":false,"reason":"lost"}"#), (200, #"{"ok":true}"#), (204, ""), (204, ""), (204, ""), (204, ""), (204, ""),
             (200, #"{"state":{"home":"off"},"key":{"production":false,"sandbox":true},"last":{"at":9,"kind":"ring"},"problem":null,"devices":[]}"#)])
         let mine = try await service.mine()
         #expect(mine.prefs.ringSound == .off && mine.prefs.person && mine.prefs.waste)
         #expect(mine.devices == [.init(id: "a", name: "iPad von Lena", pad: true, user: "Lena", state: .denied, seenAt: 5)])
+        #expect(mine.messages == [.init(id: "m2", from: "Lena", text: "Zwei\nZeilen", at: 7, read: false)])
         #expect(try await service.save(["rain": false]).rain == false)
         try await service.forget(device: "a")
         #expect(try await service.test(device: "a") == .lost)
@@ -122,15 +133,18 @@ private actor FakeService: PushService {
         try await service.take(note: "leak-1")
         try await service.live(device: "a", start: "ab12")
         try await service.live(device: "a", card: "oven-1", token: "")
+        try await service.read(messages: ["m2"])
+        try await service.delete(message: "m2")
         let o = try await service.overview()
         #expect(!o.homeConnected && o.hasKey && o.lastAt == 9 && !o.problem)
         let asked = await rest.asked
-        #expect(asked.map(\.line) == ["GET", "PUT", "DELETE", "POST", "POST", "POST", "PUT", "PUT", "GET"].enumerated().map { i, m in
-            "\(m) https://haus.example.org/push/api/\(["me", "prefs", "device", "test", "test", "action", "live", "live", "admin"][i])"
+        #expect(asked.map(\.line) == ["GET", "PUT", "DELETE", "POST", "POST", "POST", "PUT", "PUT", "PUT", "DELETE", "GET"].enumerated().map { i, m in
+            "\(m) https://haus.example.org/push/api/\(["me", "prefs", "device", "test", "test", "action", "live", "live", "message", "message", "admin"][i])"
         })
         #expect(asked.allSatisfy { $0.token == "token-1" })
         #expect(asked[2].body == ["id": "a"] && asked[5].body == ["action": "take", "note": "leak-1"] && asked[0].body == nil)
         #expect(asked[6].body == ["id": "a", "start": "ab12"] && asked[7].body == ["id": "a", "card": "oven-1", "token": ""])
+        #expect(asked[8].body == ["read": ["m2"]] && asked[9].body == ["id": "m2"])
     }
 
     @Test func tellsApartWhatWentWrong() async {
@@ -203,6 +217,66 @@ private actor FakeService: PushService {
         #expect(store.phase == .absent)
         store.reset()
         #expect(store.phase == .unknown)
+    }
+}
+
+@MainActor
+@Suite struct PushMessagesTests {
+    private func message(_ id: String, _ at: Double, read: Bool = false) -> Push.Message { .init(id: id, from: "Lena", text: id, at: at, read: read) }
+
+    @Test func readAndDeletedAtOnceAndBackWhenRefused() async {
+        let service = FakeService(), store = PushStore()
+        await service.keep([message("c", 3), message("b", 2), message("a", 1, read: true)])
+        await store.load(service, owner: "lena")
+        #expect(store.messages.map(\.id) == ["c", "b", "a"])
+        let first = store.markRead(service, ["c", "a", "x"]) // "b" was not on screen
+        #expect(store.messages.map(\.read) == [true, false, true])
+        await first?.value
+        #expect(await service.messages.map(\.read) == [true, false, true])
+        #expect(store.markRead(service, ["c", "a"]) == nil)
+        await service.fail(.failed)
+        await store.markRead(service, ["b"])?.value
+        #expect(store.messages.map(\.read) == [true, false, true])
+        #expect(await !store.delete(service, "b"))
+        #expect(store.messages.map(\.id) == ["c", "b", "a"]) // at its old place
+        await service.fail(nil)
+        #expect(await store.delete(service, "b"))
+        #expect(store.messages.map(\.id) == ["c", "a"])
+        #expect(await service.messages.map(\.id) == ["c", "a"])
+        #expect(await !store.delete(service, "b"))
+    }
+
+    @Test func anAnswerOnItsWayBringsNothingBack() async {
+        let service = FakeService(), store = PushStore()
+        let all = [message("b", 2), message("a", 1)]
+        await service.keep(all)
+        await store.load(service, owner: "lena")
+        await store.delete(service, "a")
+        await store.markRead(service, ["b"])?.value
+        await service.keep(all) // what the service answered a moment ago
+        await store.load(service, owner: "lena")
+        #expect(store.messages == [message("b", 2, read: true)])
+    }
+
+    @Test func anotherPersonSeesNothingOfThem() async {
+        let service = FakeService(), store = PushStore()
+        await service.keep([message("a", 1)])
+        await store.load(service, owner: "lena")
+        #expect(store.messages.count == 1 && store.owner == "lena")
+        await service.fail(.failed) // what is on screen stays
+        await store.load(service, owner: "lena")
+        #expect(store.messages.count == 1)
+        await store.load(service, owner: "paul")
+        #expect(store.messages.isEmpty && store.owner == "paul" && store.phase == .failed)
+    }
+
+    @Test func theDemoHasSome() async throws {
+        let service = DemoPush(locale: .de)
+        let before = try await service.mine().messages
+        #expect(before.count == 4 && before.map(\.read) == [false, true, true, true] && before.map(\.at) == before.map(\.at).sorted(by: >))
+        try await service.read(messages: [before[0].id])
+        try await service.delete(message: before[1].id)
+        #expect(try await service.mine().messages.map(\.read) == [true, true, true])
     }
 }
 
@@ -283,7 +357,7 @@ private actor FakeService: PushService {
         #expect(PushRoute.of(note(.waste), now: now) == .overview)
         #expect(PushRoute.of(note(.fault) { $0.entityId = "binary_sensor.f" }, now: now) == .detail("binary_sensor.f"))
         #expect(PushRoute.of(note(.person), now: now) == nil && PushRoute.of(note(.test), now: now) == nil)
-        #expect(PushRoute.of(note(.message), now: now) == nil && PushAction.of(note(.message)).isEmpty)
+        #expect(PushRoute.of(note(.message), now: now) == .message("n") && PushAction.of(note(.message)).isEmpty)
     }
 
     @Test func buttonsWithoutTheApp() async {
