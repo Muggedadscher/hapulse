@@ -79,6 +79,21 @@ describe('levelPlace', () => {
     const t = levelPlace(three, 3);
     check(three, t, 'three');
     expect(new Set(t.slots.slice(3).map((s) => Math.round(s.y))).size).toBe(1);
+    // the security page of the iPad, upright: one column has nothing left to give, so both end 6 lower
+    const ipad = [card(178.5, 206.5), card(184.5, 198.5), card(226, 240), card(119.5, 133.5), card(119.5, 133.5), card(185, 213)];
+    for (const before of [undefined, [0, 1, 0, 1, 0, 1]]) {
+      const s = levelPlace(ipad, 2, before);
+      check(ipad, s, 'ipad');
+      expect(s.open).toBeLessThanOrEqual(1);
+      const tops = [0, 1].map((c) => s.slots.filter((x) => x.column === c).map((x) => x.y));
+      for (const a of tops[0]!) for (const b of tops[1]!) expect(Math.abs(a - b) <= 0.5 || Math.abs(a - b) > 24, `${a} beside ${b}`).toBe(true);
+      expect(s.slots[0]!.column, 'the first card on the left').toBe(0);
+      if (before) {
+        expect(s.slots[2]!.y).toBeCloseTo(204.5, 1);
+        expect(s.slots[3]!.y).toBeCloseTo(204.5, 1);
+        expect(s.height).toBeCloseTo(570, 1);
+      }
+    }
     // nothing to give: another place for the cards if one is as good, else they stay as they are
     const fixed = levelPlace([card(200), card(213), card(180), card(167)], 2);
     expect(fixed.open).toBeLessThanOrEqual(1);

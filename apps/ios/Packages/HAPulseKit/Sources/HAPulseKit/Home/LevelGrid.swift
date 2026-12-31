@@ -330,20 +330,60 @@ public enum LevelGrid {
         }
 
         /// Beside what `best` counts: rows that are not shown, cards that stand above an earlier one, and cards that begin nearly level.
-        private func fine(_ built: (result: Result, steps: Int), _ plan: Plan) -> Double {
+        private func fine(_ built: Built, _ plan: Plan) -> Double {
             let result = built.result
-            var cost = plan.cost + Double(built.steps) * 0.5
+            var cost = plan.cost + Double(built.steps) * 2 + built.lower * 0.02
             for (i, card) in cards.enumerated() where card.heights.count > 1 {
                 let shown = card.heights.lastIndex { $0.lowerBound <= result.slots[i].height + 0.5 } ?? 0
                 cost += Double(card.heights.count - 1 - shown) * 0.4
             }
             for (a, first) in narrow.enumerated() {
-                for later in narrow[(a + 1)...] where result.slots[later].y < result.slots[first].y - 1 { cost += 0.15 }
+                let slot = result.slots[first]
+                for later in narrow[(a + 1)...] {
+                    let next = result.slots[later]
+                    if next.y < slot.y - 1 {
+                        cost += 0.15
+                    } else if next.y <= slot.y + 1, next.column < slot.column {
+                        cost += 0.1 // on one line: the earlier one on the left
+                    }
+                }
             }
             return cost
         }
 
-        private func build(_ plan: Plan) -> (result: Result, steps: Int) {
+        private struct Built {
+            var result: Result
+            /// How many cards begin nearly level with one beside them.
+            var steps: Int
+            /// How much lower the columns end because of that.
+            var lower: Double
+        }
+
+        private struct Filled {
+            var tracks: [Track] = []
+            /// How far a column misses the line.
+            var off = 0.0
+            var steps = 0
+            var lack: [Double] = []
+        }
+
+        /// The narrow cards of each column down to `line`.
+        private func filled(_ plan: Plan, to line: Double) -> Filled {
+            var out = Filled()
+            for c in 0..<columns {
+                let mine = narrow.indices.filter { plan.column[$0] == c }.map { narrow[$0] }
+                guard !mine.isEmpty else { continue }
+                let start = c < covered && !wideBelow ? plan.top + gap : 0
+                let total = line - start - (c < covered && wideBelow ? plan.top + gap : 0) - gap * Double(mine.count - 1)
+                let ranges = share(total, mine.map { cards[$0] }), heights = spread(total, ranges)
+                out.tracks.append(Track(column: c, cards: mine, ranges: ranges, heights: heights, start: start))
+                out.off = max(out.off, abs(heights.reduce(0, +) - total))
+            }
+            (out.steps, out.lack) = straighten(&out.tracks)
+            return out
+        }
+
+        private func build(_ plan: Plan) -> Built {
             var slots = cards.map { Slot(column: 0, span: min($0.span, columns), columns: columns, y: 0, height: 0) }
             // the wide cards share what they give by how much each can
             let ratio = wideRange.upperBound > wideRange.lowerBound ? (plan.top - wideRange.lowerBound) / (wideRange.upperBound - wideRange.lowerBound) : 0
@@ -355,22 +395,19 @@ public enum LevelGrid {
             }
             var ends: [Double] = Set(plan.column.filter { $0 < covered }).count < covered ? [plan.top] : []
             var above = 0.0 // the narrow cards over the wide ones
-            var tracks: [Track] = []
-            for c in 0..<columns {
-                let mine = narrow.indices.filter { plan.column[$0] == c }.map { narrow[$0] }
-                guard !mine.isEmpty else { continue }
-                let under = c < covered && wideBelow
-                let start = c < covered && !wideBelow ? plan.top + gap : 0
-                let total = plan.line - start - (under ? plan.top + gap : 0) - gap * Double(mine.count - 1)
-                let ranges = share(total, mine.map { cards[$0] })
-                let track = Track(column: c, cards: mine, ranges: ranges, heights: spread(total, ranges), start: start)
-                tracks.append(track)
-                let y = start + track.heights.reduce(0, +) + gap * Double(mine.count)
-                if under { above = max(above, y) }
-                ends.append(under ? y + plan.top : y - gap)
+            var filled = filled(plan, to: plan.line), lower = 0.0
+            // cards still begin nearly level: the columns may end that little lower, if all of them reach it
+            if filled.steps > 0, plan.open <= 1 {
+                for more in filled.lack {
+                    let next = self.filled(plan, to: plan.line + more)
+                    if next.off <= plan.open + 0.5, next.steps < filled.steps { (filled, lower) = (next, more) }
+                }
             }
-            let steps = straighten(&tracks)
-            for track in tracks {
+            for track in filled.tracks {
+                let under = track.column < covered && wideBelow
+                let end = track.start + track.heights.reduce(0, +) + gap * Double(track.cards.count)
+                if under { above = max(above, end) }
+                ends.append(under ? end + plan.top : end - gap)
                 for (i, (y, height)) in zip(track.cards, zip(track.tops, track.heights)) {
                     slots[i].column = track.column
                     slots[i].y = y
@@ -379,7 +416,7 @@ public enum LevelGrid {
             }
             if above > 0 { for i in wide { slots[i].y += above } }
             let bottom = max(ends.max() ?? 0, covered > 0 ? above + plan.top : 0)
-            return (Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom)), steps)
+            return Built(result: Result(slots: slots, height: bottom, open: bottom - (ends.min() ?? bottom)), steps: filled.steps, lower: lower)
         }
 
         /// A column of narrow cards.
@@ -433,8 +470,8 @@ public enum LevelGrid {
         }
 
         /// Cards of two columns that begin nearly level begin on one line, where the cards above and below them can give that
-        /// much. Returns how many still begin nearly level.
-        private func straighten(_ tracks: inout [Track]) -> Int {
+        /// much. `steps`: how many still begin nearly level; `lack`: how much lower the columns would have to end for them.
+        private func straighten(_ tracks: inout [Track]) -> (steps: Int, lack: [Double]) {
             var left = nearly(tracks), again = !left.isEmpty
             while again {
                 again = false
@@ -457,7 +494,12 @@ public enum LevelGrid {
                     break
                 }
             }
-            return left.count
+            let lack = left.compactMap { step -> Double? in
+                guard let x = tracks[step.a].window(step.k), let z = tracks[step.b].window(step.m) else { return nil }
+                let more = max(x.low, z.low) - min(x.high, z.high)
+                return more > 0.01 && more <= Self.near ? more : nil
+            }
+            return (left.count, lack.sorted())
         }
 
         /// The cards of a column, together `total` high if they can: which number of rows each list shows (the most rows it can).

@@ -89,6 +89,21 @@ import Testing
         let t = LevelGrid.place(three, columns: 3)
         check(three, t, "three")
         #expect(Set(t.slots[3...].map { Int($0.y.rounded()) }).count == 1)
+        // the security page of the iPad, upright: one column has nothing left to give, so both end 6 lower
+        let ipad = [178.5...206.5, 184.5...198.5, 226...240, 119.5...133.5, 119.5...133.5, 185...213].map { Card(heights: [$0]) }
+        for before in [nil, [0, 1, 0, 1, 0, 1]] {
+            let s = LevelGrid.place(ipad, columns: 2, before: before)
+            check(ipad, s, "ipad")
+            #expect(s.open <= 1)
+            for a in s.slots where a.column == 0 {
+                for b in s.slots where b.column == 1 { #expect(abs(a.y - b.y) <= 0.5 || abs(a.y - b.y) > 24, "\(a.y) beside \(b.y)") }
+            }
+            #expect(s.slots[0].column == 0, "the first card on the left")
+            if before != nil {
+                #expect(abs(s.slots[2].y - 204.5) < 0.05 && abs(s.slots[3].y - 204.5) < 0.05)
+                #expect(abs(s.height - 570) < 0.05)
+            }
+        }
         // nothing to give: another place for the cards if one is as good, else they stay as they are
         #expect(LevelGrid.place([200, 213, 180, 167].map { Card(height: $0) }, columns: 2).open <= 1)
     }
