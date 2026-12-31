@@ -5091,13 +5091,13 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         openSettings("look", app)
         try save(app, "manage-look-de-light")
-        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, star = app.buttons["hp.manage.look.symbol.star"].firstMatch
         reveal(blue, app)
         blue.tap()
         XCTAssertTrue(waitFor { blue.isSelected }, "the colour was not taken")
-        reveal(house, app)
-        house.tap()
-        XCTAssertTrue(waitFor { house.isSelected }, "the symbol was not taken")
+        reveal(star, app)
+        star.tap()
+        XCTAssertTrue(waitFor { star.isSelected }, "the symbol was not taken")
         app.swipeDown()
         let name = app.textFields["hp.manage.look.name"].firstMatch
         name.tap()
@@ -5195,15 +5195,15 @@ final class ScreenshotTests: XCTestCase {
             (here.exists ? here : there).buttons.firstMatch.tap()
         }
         openSettings("look", app, ["-hp-icon", "follow"])
-        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
         // each tap rests on its own here: a second one right behind it would meet the message of the first
         reveal(blue, app)
         blue.tap()
         confirm("the icon is blue")
-        reveal(house, app)
-        house.tap()
-        confirm("the icon is a house")
-        XCTAssertTrue(blue.isSelected && house.isSelected, "the choice was not taken")
+        reveal(pulse, app)
+        pulse.tap()
+        confirm("the icon is the pulse")
+        XCTAssertTrue(blue.isSelected && pulse.isSelected, "the choice was not taken")
         settle()
         try save(app, "home-icon-page-de-light")
         XCUIDevice.shared.press(.home)
@@ -5211,13 +5211,13 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "home-icon-de-light")
         app.activate()
-        let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
+        let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
         XCTAssertTrue(orange.waitForExistence(timeout: 10))
         settle() // the app is still growing out of its icon; a tap on its way is lost
         orange.tap()
         confirm("the icon is orange")
-        reveal(pulse, app)
-        pulse.tap()
+        reveal(house, app)
+        house.tap()
         confirm("the standard icon is back")
         app.terminate()
     }

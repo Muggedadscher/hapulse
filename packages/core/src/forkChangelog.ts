@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 157,
+    date: '2026-12-31',
+    title: { de: 'Das Haus als Symbol', en: 'The house as symbol' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'HAPulse zeigt jetzt überall das Haus, solange kein anderes Symbol gewählt ist: bei der Anmeldung, im Browser und als App-Icon. Die Pulslinie steht weiter unter „Name und Farbe“ zur Wahl',
+            en: 'HAPulse now shows the house everywhere unless another symbol is chosen: at sign-in, in the browser and as the app icon. The pulse line can still be chosen under “Name and color”',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 156,
     date: '2026-12-31',
     title: { de: 'Übersicht: Kein grauer Streifen beim Scrollen', en: 'Overview: no grey band while scrolling' },
@@ -770,7 +787,7 @@ export const FORK_RELEASES: ForkRelease[] = [
           },
           {
             de: '„Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“',
-            en: '“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
+            en: '“Name and color” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
           },
         ],
       },

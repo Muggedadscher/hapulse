@@ -43,7 +43,7 @@ private enum HomeIcon {
     /// to the front the next time.
     static func show(_ name: String?) async {
         let app = UIApplication.shared
-        guard !changing, app.supportsAlternateIcons, app.alternateIconName != name, app.applicationState == .active else { return }
+        guard !changing, app.supportsAlternateIcons, !AppBrand.homeScreenShows(name, current: app.alternateIconName), app.applicationState == .active else { return }
         changing = true
         defer { changing = false }
         do {

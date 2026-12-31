@@ -1,8 +1,11 @@
 import React from 'react';
 import { Home, Sparkles, Zap, Star, Heart, Flame, Leaf, type LucideIcon } from 'lucide-react';
 
-/** Alternate icons a user can pick for the sidebar logo, keyed by id.
- *  'pulse' is the default heartbeat glyph and is drawn separately below
+/** [fork] The symbol of a home that chose none (Jannick, 31.12.2026: the house, before that the heartbeat). */
+export const STANDARD_ICON = 'home';
+
+/** Icons a user can pick for the logo, keyed by id.
+ *  'pulse' is the heartbeat glyph and is drawn separately below
  *  (it isn't a lucide icon), so it isn't listed here. */
 export const APP_ICON_ALTERNATES: Record<string, LucideIcon> = {
   home: Home,
@@ -14,10 +17,13 @@ export const APP_ICON_ALTERNATES: Record<string, LucideIcon> = {
   leaf: Leaf,
 };
 
-/** Every selectable icon id, 'pulse' (the default) first. Shared by
+/** Every selectable icon id, the standard one first. Shared by
  *  PulseLogo's own rendering and the icon picker in Settings. */
-export const APP_ICON_IDS = ['pulse', ...Object.keys(APP_ICON_ALTERNATES)] as const;
+export const APP_ICON_IDS = [STANDARD_ICON, 'pulse', ...Object.keys(APP_ICON_ALTERNATES).filter((id) => id !== STANDARD_ICON)] as const; // [fork]
 export type AppIconId = (typeof APP_ICON_IDS)[number];
+
+/** [fork] The symbol to show: the standard one for none or an unknown one. */
+export const appIconId = (icon: string | undefined): AppIconId => (icon && (APP_ICON_IDS as readonly string[]).includes(icon) ? icon : STANDARD_ICON);
 
 interface PulseLogoProps {
   size?: number;
@@ -25,18 +31,18 @@ interface PulseLogoProps {
   wordmark?: boolean;
   /** Text shown next to the icon when `wordmark` is true. Defaults to "HAPulse". */
   name?: string;
-  /** Which glyph to show. Falls back to 'pulse' for an unrecognised id. Defaults to 'pulse'. */
+  /** Which glyph to show. The house for none or an unrecognised id. */
   icon?: string | undefined;
   /** If true, the icon is omitted entirely (wordmark only, when shown). */
   hideIcon?: boolean;
 }
 
 /**
- * HAPulse logomark — rounded square with a heartbeat/pulse line in accent color
- * by default, or a user-chosen lucide icon in the same square.
+ * HAPulse logomark — rounded square in accent color with the house by default,
+ * or the symbol the home chose (a lucide icon or the heartbeat line).
  */
-export function PulseLogo({ size = 36, wordmark = false, name = 'HAPulse', icon = 'pulse', hideIcon = false }: PulseLogoProps) {
-  const Alternate = APP_ICON_ALTERNATES[icon];
+export function PulseLogo({ size = 36, wordmark = false, name = 'HAPulse', icon, hideIcon = false }: PulseLogoProps) {
+  const Alternate = APP_ICON_ALTERNATES[appIconId(icon)]; // [fork]
 
   return (
     <span

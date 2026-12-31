@@ -14,15 +14,15 @@ import { useIsManaged, useSettingsLocked } from '../../ha/managedHooks';
 import { resolveMode } from '../../theme/themes';
 import { useT } from '../../i18n/useT';
 import type { TKey } from '../../i18n/useT';
-import { APP_ICON_ALTERNATES, APP_ICON_IDS } from '../ui/PulseLogo';
+import { APP_ICON_ALTERNATES, APP_ICON_IDS, appIconId } from '../ui/PulseLogo';
 import type { AppIconId } from '../ui/PulseLogo';
 import { Card } from '../ui/Card';
 import { ClearButton } from './ClearButton';
 import { SettingsGroup, useRadioKeys } from './parts';
 
 const ICON_LABELS: Record<AppIconId, TKey> = {
-  pulse: 'settings.appearance.appIcon.pulse',
   home: 'settings.appearance.appIcon.home',
+  pulse: 'settings.appearance.appIcon.pulse',
   sparkles: 'settings.appearance.appIcon.sparkles',
   zap: 'settings.appearance.appIcon.zap',
   star: 'settings.appearance.appIcon.star',
@@ -41,8 +41,6 @@ const ACCENT_LABELS: Record<AccentPresetId, TKey> = {
   teal: 'settings.accent.teal',
   green: 'settings.accent.green',
 };
-
-const iconOf = (id: string | undefined): AppIconId => ((APP_ICON_IDS as readonly string[]).includes(id ?? '') ? (id as AppIconId) : 'pulse');
 
 function Glyph({ id, size, strokeWidth }: { id: AppIconId; size: number; strokeWidth: number }) {
   const Icon = APP_ICON_ALTERNATES[id] ?? Activity;
@@ -66,7 +64,7 @@ function Preview() {
   const t = useT();
   const managed = useIsManaged();
   const name = useSettingsStore((s) => s.appName);
-  const icon = useSettingsStore((s) => iconOf(s.appIcon));
+  const icon = useSettingsStore((s) => appIconId(s.appIcon));
   const hidden = useSettingsStore((s) => s.appIconHidden);
   return (
     <Card className="g-look">
@@ -160,11 +158,11 @@ function SymbolGroup() {
   const setAppIcon = useSettingsStore((s) => s.setAppIcon);
   const setHidden = useSettingsStore((s) => s.setAppIconHidden);
   const tiles: (AppIconId | 'none')[] = [...APP_ICON_IDS, 'none'];
-  const chosen = tiles.indexOf(hidden ? 'none' : iconOf(appIcon));
+  const chosen = tiles.indexOf(hidden ? 'none' : appIconId(appIcon));
   const keys = useRadioKeys(tiles.length, chosen);
   const choose = (id: AppIconId | 'none') => {
     setHidden(id === 'none');
-    if (id !== 'none') setAppIcon(id === 'pulse' ? undefined : id);
+    if (id !== 'none') setAppIcon(id);
   };
   return (
     <SettingsGroup icon={<Shapes size={18} strokeWidth={2} />} title={t('settings.appearance.appIcon.label')} foot={t('manage.name.foot')}>
