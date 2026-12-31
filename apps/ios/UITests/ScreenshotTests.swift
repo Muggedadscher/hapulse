@@ -4700,7 +4700,8 @@ final class ScreenshotTests: XCTestCase {
             }
             XCUIDevice.shared.press(.home)
             let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", title)).firstMatch
-            XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification for \(kind)")
+            // right after a start of the simulator iOS took up to 28 s to show its first one
+            XCTAssertTrue(banner.waitForExistence(timeout: 45), "no notification for \(kind)")
             Thread.sleep(forTimeInterval: 0.8) // it fades in
             let shot = XCUIScreen.main.screenshot() // stored after the finger: the banner goes after some 5 s
             let action = board.buttons[button].firstMatch
@@ -4739,7 +4740,7 @@ final class ScreenshotTests: XCTestCase {
         if question.waitForExistence(timeout: 4) { question.buttons.element(boundBy: question.buttons.count - 1).tap() }
         XCUIDevice.shared.press(.home)
         let banner = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "NotificationShortLookView", "Bob")).firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 15), "no notification")
+        XCTAssertTrue(banner.waitForExistence(timeout: 45), "no notification") // as in `testNotifications`
         banner.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "the app did not open")
         XCTAssertTrue(any["hp.scene.notifications"].firstMatch.waitForExistence(timeout: 10), "the notifications did not open")
