@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 159,
+    date: '2026-12-31',
+    title: { de: 'Zurück von der Anmeldeseite', en: 'Back from the sign-in page' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Wer auf der Anmeldeseite von Home Assistant im Browser zurückgeht, kann sich gleich noch einmal anmelden. Bisher blieb HAPulse bei „Verbindung wird hergestellt…“ stehen',
+            en: 'If you go back in the browser from Home Assistant’s sign-in page, you can sign in again right away. Until now HAPulse stayed at “Connecting…”',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 158,
     date: '2026-12-31',
     title: { de: 'Einfacher anmelden und Konto schützen', en: 'Signing in and protecting your account made easy' },

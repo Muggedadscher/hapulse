@@ -3248,7 +3248,7 @@ module.exports = function pages(h) {
         // test origin the context serves from the build) with an HTTP URL the mixed-content warning and error, and with an
         // HTTPS URL over the explanation to Home Assistant's login page (T2, intercepted); the token way refuses a
         // missing token and the HTTP URL on HTTPS, and a refused connection shows the loader, then the error (T3, T5);
-        // the browser's back button goes back a page; the demo starts (T4). Then the measures: one prominent action per
+        // the browser's back button goes back a page, also from Home Assistant's; the demo starts (T4). Then the measures: one prominent action per
         // page as a capsule 50 at the same height, fields 50 on the card, warning and error as tinted areas without a frame.
         if (keepPart('onboarding')) {
           const HTTPS = 'https://hapulse.test';
@@ -3368,6 +3368,42 @@ module.exports = function pages(h) {
             r.oauth = [u.origin + u.pathname, u.searchParams.get('client_id'), u.searchParams.get('redirect_uri'), u.searchParams.get('response_type')];
             return { r, look };
           };
+          /**
+           * Back from Home Assistant's page out of the browser's memory (back/forward cache): Playwright switches it off and
+           * the headless shell has none, so this runs in a full Chromium of its own. [came out of the memory, page, button
+           * usable, a second try reaches Home Assistant's page]
+           */
+          const cacheSteps = async () => {
+            if (browser.browserType().name() !== 'chromium') return ['skipped'];
+            const own = await browser.browserType().launch({ channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache'] });
+            try {
+              const ctx = await own.newContext({ ...DEVICES[device], locale: 'de-DE' });
+              await ctx.addInitScript(seedScript({ demo: false, mode, style: 'glas', strength: 'clear' }));
+              await ctx.addInitScript(() => window.addEventListener('pageshow', (e) => { window.__kept = e.persisted; }));
+              const page = await ctx.newPage();
+              // a server that answers is needed (a routed page is not kept): the build itself under its other name
+              const ha = url.includes('127.0.0.1') ? url.replace('127.0.0.1', 'localhost') : url.replace('localhost', '127.0.0.1');
+              await page.goto(`${url}/onboarding`, { waitUntil: 'load' });
+              await tap(page, main);
+              await page.locator('#ha-url-oauth').fill(ha);
+              await tap(page, main);
+              const leave = async () => {
+                await page.locator(main).click({ timeout: 5000 });
+                await page.waitForURL((u) => u.pathname === '/auth/authorize', { timeout: 10000 });
+              };
+              await leave();
+              await page.waitForLoadState();
+              await page.evaluate(() => history.back()).catch(() => {});
+              await page.waitForURL(`${url}/onboarding`, { timeout: 10000, waitUntil: 'commit' });
+              await sleep(1000);
+              const r = await ev(page, () => [window.__kept, document.querySelector('.guide')?.dataset.page ?? document.querySelector('.dash-boot__label')?.textContent,
+                document.querySelector('.guide__actions .btn--primary')?.disabled === false]);
+              if (r[2]) await leave().then(() => r.push(true), () => r.push(false));
+              return r;
+            } finally {
+              await own.close();
+            }
+          };
           /** The measures of the page on screen. */
           const onboardingLook = (page) => ev(page, () => {
             const tok = (n, prop = 'color') => {
@@ -3419,6 +3455,7 @@ module.exports = function pages(h) {
               }
               await close();
             }
+            got[style].cache = await cacheSteps().catch((e) => [String(e.message).slice(0, 200)]);
           }
           const g = got.glas;
           const ran = !g.error;
@@ -3429,7 +3466,8 @@ module.exports = function pages(h) {
             && g.refused[0].startsWith(refused) && g.refused.slice(1).join() === DE['onboarding.connecting'] && g.demo.join() === '/,true'
             && g.mixed.join() === `${DE['onboarding.mixedContentWarning']}|alert,${DE['onboarding.oauthMixedContent']}|alert`
             && g.tokenMixed.join() === `${DE['onboarding.mixedContentWarning']}|alert,${DE['onboarding.tokenMixedContent']}|alert`
-            && g.oauth.join() === `${HA}/auth/authorize,${HTTPS}/,${HTTPS}/onboarding?auth_callback=1,code`;
+            && g.oauth.join() === `${HA}/auth/authorize,${HTTPS}/,${HTTPS}/onboarding?auth_callback=1,code`
+            && ['true,how,true,true', 'skipped'].includes(g.cache.join());
           const tint = '0px 16px true true 400 15px/20px';
           const measured = !!look && look.every((L) => L.main === 'true true 50 25px 0px 600 17px/22px' && L.top === look[0].top)
             && look[1].fields === '50 0px 16px true 17px' && look[1].warnings === tint && look[2].errors === tint;
