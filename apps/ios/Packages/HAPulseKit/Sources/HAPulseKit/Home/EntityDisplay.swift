@@ -85,8 +85,8 @@ public enum EntityDisplay {
         }
         // a unit that is present (any JSON but null) makes a number a value with unit
         if let unit = e.attributes["unit_of_measurement"], unit != .null, let n = JSCompare.parseFloat(state) {
-            // a narrow no-break space (U+202F) between number and unit, as the web writes it
-            return "\(NumberFormat.format(n, locale: locale ?? "en"))\u{202F}\(JSString.of(unit))"
+            // a no-break space (U+00A0) between number and unit, as the web writes it
+            return "\(NumberFormat.format(n, locale: locale ?? "en"))\u{00A0}\(JSString.of(unit))"
         }
         if numericDomains.contains(e.domain), isPlainNumber(state), let n = JSCompare.parseFloat(state) {
             return NumberFormat.format(n, locale: locale ?? "en", maxDecimals: 2)

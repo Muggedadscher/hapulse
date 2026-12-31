@@ -271,7 +271,7 @@ struct OverviewPage: View {
                 if ready {
                     sections(l, now: now).environment(\.hpPlainHeads, true)
                 } else {
-                    OverviewPlaceholder()
+                    OverviewPlaceholder(columns: app.isDemo ? columns : LastOverview.columns(of: columns))
                 }
             }
             .hpArrives(ready)
@@ -393,7 +393,7 @@ struct OverviewPage: View {
         return OverviewGrid(singleColumn: columns == 1, spans: spans, flex: level ? flex : nil) {
             ForEach(sections, id: \.self) { id in
                 PageEditCard(.home, id, shown: sections, editing: editing, scope: "hp.home", acts: Self.acting.contains(id)) {
-                    switch id {
+                    Group { switch id {
                     case "hints":
                         if hints.isEmpty {
                             emptyCard("hints.title", "lucide.bell", "hints.empty", l)
@@ -463,6 +463,13 @@ struct OverviewPage: View {
                             }
                         }
                     default: EmptyView()
+                    } }
+                    .onGeometryChange(for: Int?.self) { card in
+                        // for the placeholder of the next start; a card of one column tells how many there are
+                        guard level, HomeGrid.span(id) == 1, card.size.width > 0 else { return nil }
+                        return HomeGrid.columns(card: card.size.width, most: columns)
+                    } action: { shown in
+                        if let shown, !app.isDemo { LastOverview.keep(columns: shown, of: columns) }
                     }
                 }
             }

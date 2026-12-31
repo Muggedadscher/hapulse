@@ -39,7 +39,7 @@ interface SettingsState {
   userName?: string | undefined;
   /** Custom sidebar wordmark, shown instead of "HAPulse" when set. */
   appName?: string | undefined;
-  /** Sidebar logo glyph id (see PulseLogo's APP_ICON_IDS). Undefined/unrecognised → the default heartbeat. */
+  /** Sidebar logo glyph id (see PulseLogo's APP_ICON_IDS). Undefined/unrecognised → the house. */
   appIcon?: string | undefined;
   /** If true, the sidebar logo glyph is omitted (wordmark only). */
   appIconHidden: boolean;

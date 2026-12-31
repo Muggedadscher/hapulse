@@ -52,7 +52,7 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
-    version: 157,
+    version: 158,
     date: '2026-12-31',
     title: { de: 'Einfacher anmelden und Konto schützen', en: 'Signing in and protecting your account made easy' },
     app: 'same',
@@ -84,6 +84,32 @@ export const FORK_RELEASES: ForkRelease[] = [
           {
             de: 'Ein Code, der beim Einsetzen gerade abgelaufen ist, wird trotzdem angenommen',
             en: 'A code that has just expired while you were inserting it is accepted all the same',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 157,
+    date: '2026-12-31',
+    title: { de: 'Das Haus als Symbol', en: 'The house as symbol' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'HAPulse zeigt jetzt überall das Haus, solange kein anderes Symbol gewählt ist: bei der Anmeldung, im Browser und als App-Icon. Die Pulslinie steht weiter unter „Name und Farbe“ zur Wahl',
+            en: 'HAPulse now shows the house everywhere unless another symbol is chosen: at sign-in, in the browser and as the app icon. The pulse line can still be chosen under “Name and color”',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Die Texte im Fenster der Benachrichtigungen sind auch über bunten Karten gut zu lesen',
+            en: 'The text in the notifications window is easy to read over colorful cards, too',
           },
         ],
       },
@@ -808,7 +834,7 @@ export const FORK_RELEASES: ForkRelease[] = [
           },
           {
             de: '„Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“',
-            en: '“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
+            en: '“Name and color” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”',
           },
         ],
       },

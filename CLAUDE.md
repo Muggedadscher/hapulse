@@ -187,7 +187,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   Rausnehmen/Neu-Integrieren: **`docs/NVR-INTEGRATION.md`**.
 - **App-Icons / PWA**: „Name und Farbe“ in den Einstellungen steuert auch Favicon, iOS-Touch-Icon und Web-App-Manifest
   (`app/appIcon.ts` → `syncAppIcon`, in `DashboardApp` neben dem Titel-Sync): Symbol und Akzentfarbe wie beim Icon der
-  nativen App, eine freie Farbe vom früheren Regler nimmt die nächste der acht (Core `nearestAccentPreset`). Je Symbol und
+  nativen App (ohne Wahl das Haus: `STANDARD_ICON`, in der App `AppBrand.standardIcon`), eine freie Farbe vom früheren Regler nimmt die nächste der acht (Core `nearestAccentPreset`). Je Symbol und
   Farbe liegt ein Satz unter `apps/dashboard/public/icons/` (`<symbol>.…` in Orange, sonst `<farbe>-<symbol>.…`: svg,
   webmanifest, PNG in 180/192/512), erzeugt mit `apps/dashboard/scripts/gen-app-icons.mjs`, eingecheckt. Neues Symbol in
   `APP_ICON_ALTERNATES` → auch in `SYMBOLS` des Skripts eintragen und es laufen lassen (`test/appIcon.test.ts` prüft, dass
@@ -401,7 +401,7 @@ Bei einer reinen Fehlerkorrektur, die nichts neu gestaltet, reicht Schritt 4.
   `--only sheetsHeatingSetup` (Demo-Schlafzimmer). Einrichtung in Home Assistant, Aufrufe und Regeln der Karte:
   **`docs/HEIZPLAN.md`**.
 
-- **Geführte Einrichtung** (F157): Anmelden (`pages/Onboarding.tsx`) und „Konto extra schützen“ (Zwei-Faktor, `src/account/`)
+- **Geführte Einrichtung** (F158): Anmelden (`pages/Onboarding.tsx`) und „Konto extra schützen“ (Zwei-Faktor, `src/account/`)
   in App und Web mit einer Sache pro Seite, ohne Fachwörter, für Menschen ohne Technik-Wissen (Jannick, 31.12.2026). Bausteine:
   Web `components/guide/` (`GuidePage`, `GuideWindow`, Glas `styles/glas/guide.css`), App `App/Sources/Guide`. Der orange
   Hauptknopf steht auf jeder Seite an derselben Stelle, darunter ist immer Platz für einen zweiten. Fett in Texten = `**…**` im

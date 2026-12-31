@@ -3,14 +3,16 @@ import HAPulseKit
 import HAPulseUI
 
 /// What the overview showed the last time, on this device only: whom it greets, which stands there at once while the home is
-/// still on its way, how many cameras there are, for their place until Sentinel answers, and the energy card's comparison with
-/// yesterday, for the lines it needs. Forgotten with the sign-out.
+/// still on its way, how many cameras there are, for their place until Sentinel answers, the energy card's comparison with
+/// yesterday, for the lines it needs, and in how many columns the cards stood. Forgotten with the sign-out.
 enum LastOverview {
     static let nameKey = "hp.start.name"
     static let camerasKey = "hp.start.cameras"
     /// whole percent, or `none`: there was nothing to compare with
     static let changeKey = "hp.start.change"
     private static let none = "none"
+    /// by how many columns fit (upright, landscape): how many there were
+    private static let columnsKey = "hp.start.columns"
     /// the main room's name, until 12/2026
     private static let roomKey = "hp.start.room"
 
@@ -31,16 +33,29 @@ enum LastOverview {
 
     static func keep(change: Int?) { UserDefaults.standard.set(change.map { String($0) } ?? none, forKey: changeKey) }
 
+    static func columns(of most: Int) -> Int {
+        (UserDefaults.standard.dictionary(forKey: columnsKey)?["\(most)"] as? Int).map { min(max(1, $0), most) } ?? most
+    }
+
+    static func keep(columns: Int, of most: Int) {
+        var kept = UserDefaults.standard.dictionary(forKey: columnsKey) ?? [:]
+        kept["\(most)"] = columns
+        UserDefaults.standard.set(kept, forKey: columnsKey)
+    }
+
     static func forget() {
         keep(name: nil)
         UserDefaults.standard.removeObject(forKey: camerasKey)
         UserDefaults.standard.removeObject(forKey: changeKey)
+        UserDefaults.standard.removeObject(forKey: columnsKey)
     }
 }
 
 /// The overview while the home is on its way: the shape of the page in grey where the weather, the chips and the cards
 /// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
 struct OverviewPlaceholder: View {
+    /// As many as the cards stood in the last time.
+    let columns: Int
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,7 +67,7 @@ struct OverviewPlaceholder: View {
                 bar(158, 15)
                 chips
             }
-            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, spans: [1, 1, 1]) {
+            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: [1, 1, 1]) {
                 section { rows }
                 section { rows }
                 section { rows }

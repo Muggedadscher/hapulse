@@ -448,7 +448,7 @@ Zeit der UI-Tests (gemessen 27. und 28.12.2026, `scripts/ui-times.py <Lauf>/ipho
     Karten sind dort größer, ohne Symbol und selbst antippbar (`hpPlainHeads`), ein Symbol bleibt nur als Zustand (rot).
     Die Chips haben zwei Zeilen (`HPSummaryChip`); „Klima“ gibt es nur in der App, er lässt sich nicht verschieben oder
     ausblenden, weil die gemeinsame Einstellung `homeChips` ihn nicht kennt.
-  - Anmeldung (`SignInView`, seit F157 geführt, Jannick 31.12.2026: „ganz einfach“, auch für ältere Leute): eine Sache pro
+  - Anmeldung (`SignInView`, seit F158 geführt, Jannick 31.12.2026: „ganz einfach“, auch für ältere Leute): eine Sache pro
     Seite, ein oranger Hauptknopf immer an derselben Stelle. Willkommen mit dem gewählten Zuhause, dann was iOS und Home
     Assistant gleich fragen; Adresse, Token und Demo hinter „Ich möchte zu einem anderen Zuhause“. Den Himmel der Übersicht
     haben nur die erste und die letzte Seite.

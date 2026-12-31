@@ -963,7 +963,7 @@ public final class HomeSession {
         editShared { s in
             s["appIconHidden"] = .bool(symbol == nil)
             // hidden keeps the one chosen before, as on the web
-            if let symbol { s["appIcon"] = symbol == HomeManagement.symbols[0] ? nil : .string(symbol) }
+            if let symbol { s["appIcon"] = .string(symbol) }
         }
         return true
     }

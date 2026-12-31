@@ -2,7 +2,8 @@
 /**
  * The app's icons on the Home Screen: one for every symbol and accent colour of "Name und Farbe"
  * (App/Resources/Assets.xcassets/Icon-<colour>-<symbol>.appiconset). `AppBrand.homeIcon` names them, `HomeIcon` sets them.
- * Orange with the pulse is the standard icon `AppIcon` and is not drawn here. The glyphs are those of the web's icons
+ * Orange with the house is the standard icon: `AppIcon` is a copy of it, and its own set stays for phones that chose it
+ * before it was the standard one (`AppBrand.homeScreenShows`). The glyphs are those of the web's icons
  * (apps/dashboard/public/icons/*.svg, from gen-app-icons.mjs there), the colours those of the app (`glasAccent`); orange
  * keeps the gold of the web's icons.
  *
@@ -10,7 +11,7 @@
  * Needs headless Chromium (`chromium` on PATH, or CHROMIUM=<path>). The pictures are checked in.
  */
 import { execFile } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,13 +22,13 @@ const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const CATALOG = join(ROOT, 'apps/ios/App/Resources/Assets.xcassets');
 // HomeManagement.accents and .symbols
 const COLOURS = { orange: undefined, red: 3, pink: 349, purple: 280, indigo: 241, blue: 211, teal: 189, green: 135 };
-const SYMBOLS = ['pulse', 'home', 'sparkles', 'zap', 'star', 'heart', 'flame', 'leaf'];
+const SYMBOLS = ['home', 'pulse', 'sparkles', 'zap', 'star', 'heart', 'flame', 'leaf'];
 const GOLD = '#e8a84b', DARK = '#1c1610';
 const run = promisify(execFile);
 const work = mkdtempSync(join(tmpdir(), 'hapulse-icons-'));
 
 for (const old of readdirSync(CATALOG).filter((d) => /^Icon-.*\.appiconset$/.test(d))) rmSync(join(CATALOG, old), { recursive: true });
-const jobs = Object.entries(COLOURS).flatMap(([colour, hue]) => SYMBOLS.map((symbol) => ({ colour, hue, symbol }))).filter((j) => j.colour !== 'orange' || j.symbol !== 'pulse');
+const jobs = Object.entries(COLOURS).flatMap(([colour, hue]) => SYMBOLS.map((symbol) => ({ colour, hue, symbol })));
 
 async function draw({ colour, hue, symbol }) {
   const name = `Icon-${colour}-${symbol}`, dir = join(CATALOG, `${name}.appiconset`), page = join(work, `${name}.html`);
@@ -53,4 +54,5 @@ try {
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
+copyFileSync(join(CATALOG, 'Icon-orange-home.appiconset/Icon-orange-home.png'), join(CATALOG, 'AppIcon.appiconset/AppIcon-1024.png'));
 console.log(`${readdirSync(CATALOG).filter((d) => d.startsWith('Icon-')).length} icons`);

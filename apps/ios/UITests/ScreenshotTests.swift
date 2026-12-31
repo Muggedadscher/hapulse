@@ -581,9 +581,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         XCTAssertFalse(any["hp.favorites"].exists, "an empty favourites section is shown")
         XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
-        // from its room: the overview shows no rooms
+        // from its room, whose tiles leave the room's name out: the overview shows no rooms
         openRoom("Badezimmer", app)
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch
         let add = app.buttons["Zu Favoriten"].firstMatch
         longPress(tile, until: add, app)
         XCTAssertTrue(add.exists, "context menu has no favourite action")
@@ -2770,6 +2770,7 @@ final class ScreenshotTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 20), "\(action) missing in \(id)")
             button.tap()
             XCTAssertTrue(app.alerts.buttons[question].firstMatch.waitForExistence(timeout: 5), "\(action) did not ask")
+            settle()
             try save(app, "detail-\(id.split(separator: ".")[0])-ask-de-light")
             app.alerts.buttons["Abbrechen"].firstMatch.tap()
             app.terminate()
@@ -3305,6 +3306,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(room, app)
         room.tap()
         XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 10), "\(name) did not open")
+        settle() // the page grows out of its card
     }
 
     /// Editing the system page (the demo user is an admin): "Bearbeiten" shows a bar on every card; a card moves one place,
@@ -3619,7 +3621,8 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
+        openRoom("Badezimmer", app)
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch
         reveal(tile, app)
         tile.press(forDuration: 1.2)
         let hide = app.buttons["Ausblenden"].firstMatch
@@ -5122,13 +5125,13 @@ final class ScreenshotTests: XCTestCase {
         let any = app.descendants(matching: .any)
         openSettings("look", app)
         try save(app, "manage-look-de-light")
-        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, star = app.buttons["hp.manage.look.symbol.star"].firstMatch
         reveal(blue, app)
         blue.tap()
         XCTAssertTrue(waitFor { blue.isSelected }, "the colour was not taken")
-        reveal(house, app)
-        house.tap()
-        XCTAssertTrue(waitFor { house.isSelected }, "the symbol was not taken")
+        reveal(star, app)
+        star.tap()
+        XCTAssertTrue(waitFor { star.isSelected }, "the symbol was not taken")
         app.swipeDown()
         let name = app.textFields["hp.manage.look.name"].firstMatch
         name.tap()
@@ -5226,15 +5229,15 @@ final class ScreenshotTests: XCTestCase {
             (here.exists ? here : there).buttons.firstMatch.tap()
         }
         openSettings("look", app, ["-hp-icon", "follow"])
-        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
+        let blue = app.buttons["hp.manage.look.color.blue"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
         // each tap rests on its own here: a second one right behind it would meet the message of the first
         reveal(blue, app)
         blue.tap()
         confirm("the icon is blue")
-        reveal(house, app)
-        house.tap()
-        confirm("the icon is a house")
-        XCTAssertTrue(blue.isSelected && house.isSelected, "the choice was not taken")
+        reveal(pulse, app)
+        pulse.tap()
+        confirm("the icon is the pulse")
+        XCTAssertTrue(blue.isSelected && pulse.isSelected, "the choice was not taken")
         settle()
         try save(app, "home-icon-page-de-light")
         XCUIDevice.shared.press(.home)
@@ -5242,13 +5245,13 @@ final class ScreenshotTests: XCTestCase {
         settle()
         try save(app, "home-icon-de-light")
         app.activate()
-        let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, pulse = app.buttons["hp.manage.look.symbol.pulse"].firstMatch
+        let orange = app.buttons["hp.manage.look.color.orange"].firstMatch, house = app.buttons["hp.manage.look.symbol.home"].firstMatch
         XCTAssertTrue(orange.waitForExistence(timeout: 10))
         settle() // the app is still growing out of its icon; a tap on its way is lost
         orange.tap()
         confirm("the icon is orange")
-        reveal(pulse, app)
-        pulse.tap()
+        reveal(house, app)
+        house.tap()
         confirm("the standard icon is back")
         app.terminate()
     }
@@ -5426,7 +5429,12 @@ final class ScreenshotTests: XCTestCase {
 
         // typed: the last digit switches it on; a wrong code is named and goes, the right one is through
         field.tap()
-        field.typeText("482")
+        // on the digit keys: `typeText` lets the keyboard go for a moment, which the picture then shows (31.12.2026)
+        if app.keyboards.keys["4"].firstMatch.waitForExistence(timeout: 5) {
+            for digit in ["4", "8", "2"] { app.keyboards.keys[digit].firstMatch.tap() }
+        } else {
+            field.typeText("482") // no keyboard on screen (hardware keyboard)
+        }
         settle()
         try save(app, "twofactor-typing-de-light")
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "000000")

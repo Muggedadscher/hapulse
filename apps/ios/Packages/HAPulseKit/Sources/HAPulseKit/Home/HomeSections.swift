@@ -104,6 +104,13 @@ public enum HomeGrid {
         return min(maxColumns, max(1, Int((width + gap) / (narrowest + gap))))
     }
 
+    /// How many columns the cards stand in, by the width of one that takes a single column: of the `most` that fit the page
+    /// can have used one fewer, so that they end on one line (`LevelGrid`).
+    public static func columns(card width: Double, most: Int) -> Int {
+        guard most > 1 else { return most }
+        return (width + gap) / (minColumnWidth + gap) < 1 + 1 / Double(most) ? most : most - 1
+    }
+
     /// Columns a section takes of `columns`: hints, scenes, favourites and several cameras are full rows. A single camera is two
     /// columns wide with its events below; with two columns that is the row, its events beside the picture, and without any
     /// it stands among the others, so nothing stays empty beside it.

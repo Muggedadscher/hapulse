@@ -26,10 +26,11 @@ test('the nearest colour, as in the app', () => {
   expect([40, 359, 200, NaN].map(nearestAccentPreset)).toEqual(['orange', 'red', 'blue', 'orange']);
 });
 
-test('no symbol, a hidden and an unknown one show the pulse in the colour', () => {
-  expect(appIconSet({ appIconHidden: false })).toBe('pulse');
-  expect(appIconSet({ appIcon: 'home', appIconHidden: true, accentHue: 211 })).toBe('blue-pulse');
-  expect(appIconSet({ appIcon: 'nope', appIconHidden: false, accentHue: 211 })).toBe('blue-pulse');
+test('no symbol, a hidden and an unknown one show the house in the colour', () => {
+  expect(appIconSet({ appIconHidden: false })).toBe('home');
+  expect(appIconSet({ appIcon: 'pulse', appIconHidden: false })).toBe('pulse');
+  expect(appIconSet({ appIcon: 'star', appIconHidden: true, accentHue: 211 })).toBe('blue-home');
+  expect(appIconSet({ appIcon: 'nope', appIconHidden: false, accentHue: 211 })).toBe('blue-home');
 });
 
 test('a changed colour changes favicon, touch icon and manifest', () => {

@@ -6,7 +6,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
-## F157 — 2026-12-31
+## F158 — 2026-12-31
 
 **Einfacher anmelden und Konto schützen** · _Signing in and protecting your account made easy_
 
@@ -25,6 +25,20 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 
 - Ein Code, der beim Einsetzen gerade abgelaufen ist, wird trotzdem angenommen  
   _A code that has just expired while you were inserting it is accepted all the same_
+
+## F157 — 2026-12-31
+
+**Das Haus als Symbol** · _The house as symbol_
+
+### Geändert / Changed
+
+- HAPulse zeigt jetzt überall das Haus, solange kein anderes Symbol gewählt ist: bei der Anmeldung, im Browser und als App-Icon. Die Pulslinie steht weiter unter „Name und Farbe“ zur Wahl  
+  _HAPulse now shows the house everywhere unless another symbol is chosen: at sign-in, in the browser and as the app icon. The pulse line can still be chosen under “Name and color”_
+
+### Behoben / Fixed
+
+- Die Texte im Fenster der Benachrichtigungen sind auch über bunten Karten gut zu lesen  
+  _The text in the notifications window is easy to read over colorful cards, too_
 
 ## F156 — 2026-12-31
 
@@ -408,7 +422,7 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 - „Einstellungen für alle“ zeigt, für wen sie gelten und wer zuletzt etwas geändert hat. Die Sicherung steht für Admins jetzt dort  
   _“Settings for everyone” shows whom they apply to and who changed something last. For admins the backup is there now_
 - „Name und Farbe“ auf einer Seite: Name, Akzentfarbe und Symbol mit einer kleinen Vorschau. Die Akzentfarbe stand bisher unter „Darstellung“  
-  _“Name and colour” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”_
+  _“Name and color” on one page: name, accent colour and symbol with a small preview. The accent colour used to be under “Appearance”_
 
 ### Behoben / Fixed
 

@@ -7,7 +7,7 @@ public enum HomeManagement {
     public static let nameLimit = 40
 
     /// The symbols to choose from, in the web's order; the first is the standard one.
-    public static let symbols = ["pulse", "home", "sparkles", "zap", "star", "heart", "flame", "leaf"]
+    public static let symbols = AppBrand.iconIds
 
     /// The accent colours to choose from (web `ACCENT_PRESETS`); nil = orange, the standard.
     public static let accents: [(id: String, hue: Double?)] = [
