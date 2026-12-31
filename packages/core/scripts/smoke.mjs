@@ -1102,8 +1102,8 @@ const TEMP_SENSOR = {
   state: '21.34',
   attributes: { unit_of_measurement: '°C' },
 };
-// The narrow no-break space between number and unit comes from upstream (U+202F).
-assertEqual(formatEntityState(TEMP_SENSOR, 'fr', label), '21,3 °C', // [fork] French decimal comma
+// The narrow no-break space between number and unit is the ordinary one (U+00A0), as in every other value.
+assertEqual(formatEntityState(TEMP_SENSOR, 'fr', label), '21,3 °C', // [fork] French decimal comma
   'numeric value untouched despite the label');
 
 const UNAVAILABLE = { ...CLIMATE_ENTITY, state: 'unavailable' };
@@ -1507,9 +1507,9 @@ assertEqual(formatNumber(-0.04, 'de'), '0', 'formatNumber: no "-0"');
 assertEqual(formatNumber(1.5, 'xx-invalid'), '1.5', 'formatNumber: an invalid locale falls back to English');
 {
   const s = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes, last_changed: '', last_updated: '', context: { id: '', parent_id: null, user_id: null } });
-  assertEqual(formatEntityState(s('sensor.t', '21.34', { unit_of_measurement: '°C' }), 'de'), '21,3 °C', 'formatEntityState de decimal comma');
-  assertEqual(formatEntityState(s('sensor.t', '21.34', { unit_of_measurement: '°C' })), '21.3 °C', 'formatEntityState without locale stays English');
-  assertEqual(formatEntityState(s('sensor.e', '1240.07', { unit_of_measurement: 'kWh' }), 'de'), '1.240,1 kWh', 'formatEntityState de grouping');
+  assertEqual(formatEntityState(s('sensor.t', '21.34', { unit_of_measurement: '°C' }), 'de'), '21,3 °C', 'formatEntityState de decimal comma');
+  assertEqual(formatEntityState(s('sensor.t', '21.34', { unit_of_measurement: '°C' })), '21.3 °C', 'formatEntityState without locale stays English');
+  assertEqual(formatEntityState(s('sensor.e', '1240.07', { unit_of_measurement: 'kWh' }), 'de'), '1.240,1 kWh', 'formatEntityState de grouping');
   assertEqual(formatEntityState(s('sensor.x', '-3.5'), 'de'), '-3,5', 'formatEntityState unit-less numeric keeps the minus (was dropped by humanizeState)');
   assertEqual(formatEntityState(s('counter.c', '7'), 'de'), '7', 'formatEntityState counter');
   assertEqual(formatEntityState(s('input_select.m', '1'), 'de', () => 'label'), 'label', 'formatEntityState: non-value domains still go through the label');

@@ -22,4 +22,19 @@ extension XCUIElement {
         RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         return true
     }
+    /// `isHittable`, asked only once the element stands still: while it moves, XCTest cannot tell and fails the test
+    /// ("Failed to determine hittability", two full runs on 31.12.2026). If it still moves after three seconds, it is not in reach.
+    @MainActor
+    var inReach: Bool {
+        guard exists else { return false }
+        let end = Date().addingTimeInterval(3)
+        var last: CGRect?
+        repeat {
+            guard let now = try? snapshot().frame else { return false }
+            if now == last { return isHittable }
+            last = now
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        } while Date() < end
+        return false
+    }
 }

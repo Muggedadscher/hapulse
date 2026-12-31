@@ -15,6 +15,11 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 - HAPulse zeigt jetzt überall das Haus, solange kein anderes Symbol gewählt ist: bei der Anmeldung, im Browser und als App-Icon. Die Pulslinie steht weiter unter „Name und Farbe“ zur Wahl  
   _HAPulse now shows the house everywhere unless another symbol is chosen: at sign-in, in the browser and as the app icon. The pulse line can still be chosen under “Name and color”_
 
+### Behoben / Fixed
+
+- Die Texte im Fenster der Benachrichtigungen sind auch über bunten Karten gut zu lesen  
+  _The text in the notifications window is easy to read over colorful cards, too_
+
 ## F156 — 2026-12-31
 
 **Übersicht: Kein grauer Streifen beim Scrollen** · _Overview: no grey band while scrolling_

@@ -488,7 +488,7 @@ private struct EnergyBatteryLine: View {
                 .hpAnimation(HPMotion.smooth, value: now.soc)
         }
         .padding(1.5)
-        .frame(width: 20, height: 20)
+        .hpSymbolFrame(20)
         .accessibilityHidden(true)
     }
 

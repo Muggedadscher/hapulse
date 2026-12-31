@@ -89,6 +89,18 @@ import Testing
         #expect(HomeGrid.columns(.infinity) == 1)
     }
 
+    /// The width of a card tells whether the page used all columns that fit or one fewer.
+    @Test func aCardsWidthTellsTheColumns() {
+        for page in stride(from: 600.0, through: 1500, by: 7) {
+            let most = HomeGrid.columns(page)
+            for used in [most, most - 1] where used >= 1 {
+                let card = (page - HomeGrid.gap * Double(used - 1)) / Double(used)
+                #expect(HomeGrid.columns(card: card, most: most) == used, "\(page) pt, \(used) of \(most)")
+            }
+        }
+        #expect(HomeGrid.columns(card: 361, most: 1) == 1)
+    }
+
     @Test func fixedWidths() {
         #expect(HomeSections.ids.filter { HomeGrid.span($0) == HomeGrid.maxColumns } == ["hints", "scenes", "devices"])
         #expect(HomeSections.ids.filter { HomeGrid.span($0) == 2 } == ["nvr"])

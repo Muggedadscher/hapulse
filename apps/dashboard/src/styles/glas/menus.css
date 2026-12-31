@@ -253,6 +253,8 @@
 :root[data-style='glas'] .notifications-panel {
   --g-surface-tint: var(--g-tint-menu);
   --g-surface-shadow: var(--g-shadow-popover);
+  /* secondary text on glass: 4.5:1 also over a chart (GLAS-DESIGN §2.5) */
+  --g-label-2: var(--g-glass-label-2);
   width: 392px;
   max-width: calc(100vw - 32px);
   padding: 8px;

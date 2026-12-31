@@ -66,6 +66,15 @@ export const FORK_RELEASES: ForkRelease[] = [
           },
         ],
       },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Die Texte im Fenster der Benachrichtigungen sind auch über bunten Karten gut zu lesen',
+            en: 'The text in the notifications window is easy to read over colorful cards, too',
+          },
+        ],
+      },
     ],
   },
   {
