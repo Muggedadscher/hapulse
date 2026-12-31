@@ -1435,6 +1435,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
         let manual = any["hp.battery.mode.manual"].firstMatch
         XCTAssertTrue(manual.waitForExistence(timeout: 5), "no manual mode")
+        settle() // while the window still opens, asking for `isHittable` fails instead of answering no
         for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         // on the iPad the row can peek out at the window's lower edge: hittable for XCTest, but the tap does nothing
         for _ in 0..<3 {
@@ -1511,6 +1512,7 @@ final class ScreenshotTests: XCTestCase {
         let window = any["hp.battery.window"].firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10), "the battery's window did not open")
         let manual = any["hp.battery.mode.manual"].firstMatch
+        settle() // while the window still opens, asking for `isHittable` fails instead of answering no
         for _ in 0..<6 where !manual.isHittable { window.swipeUp() }
         manual.tap()
         let how = any["hp.battery.how"].firstMatch
