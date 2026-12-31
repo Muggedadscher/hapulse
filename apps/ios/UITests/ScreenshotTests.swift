@@ -550,9 +550,9 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
         XCTAssertFalse(any["hp.favorites"].exists, "an empty favourites section is shown")
         XCTAssertFalse(any["hp.scenes"].exists, "an empty scenes section is shown")
-        // from its room: the overview shows no rooms
+        // from its room, whose tiles leave the room's name out: the overview shows no rooms
         openRoom("Badezimmer", app)
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch
         let add = app.buttons["Zu Favoriten"].firstMatch
         longPress(tile, until: add, app)
         XCTAssertTrue(add.exists, "context menu has no favourite action")
@@ -3274,6 +3274,7 @@ final class ScreenshotTests: XCTestCase {
         reveal(room, app)
         room.tap()
         XCTAssertTrue(any["hp.scene.room"].waitForExistence(timeout: 10), "\(name) did not open")
+        settle() // the page grows out of its card
     }
 
     /// Editing the system page (the demo user is an admin): "Bearbeiten" shows a bar on every card; a card moves one place,
@@ -3588,7 +3589,8 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-hp-scene", "shell", "-hp-locale", "de", "-hp-scheme", "light"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["hp.scene.shell"].waitForExistence(timeout: 20), "overview did not appear")
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht' AND label CONTAINS 'Badezimmer'")).firstMatch
+        openRoom("Badezimmer", app)
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Spiegellicht'")).firstMatch
         reveal(tile, app)
         tile.press(forDuration: 1.2)
         let hide = app.buttons["Ausblenden"].firstMatch
