@@ -120,7 +120,7 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
+  right: 16px;
   left: 60px;
   height: 0.5px;
   background: var(--g-sep);
