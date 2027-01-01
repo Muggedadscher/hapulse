@@ -3,11 +3,13 @@ import HAPulseKit
 import HAPulseUI
 
 /// What the overview showed the last time, on this device only: whom it greets, which stands there at once while the home is
-/// still on its way, how many cameras there are, for their place until Sentinel answers, the energy card's comparison with
-/// yesterday, for the lines it needs, and in how many columns the cards stood. Forgotten with the sign-out.
+/// still on its way, how many cameras there are and whether they saw something, for their place until Sentinel answers, the
+/// energy card's comparison with yesterday, for the lines it needs, and in how many columns the cards stood. Forgotten with
+/// the sign-out.
 enum LastOverview {
     static let nameKey = "hp.start.name"
     static let camerasKey = "hp.start.cameras"
+    private static let noEventsKey = "hp.start.noEvents"
     /// whole percent, or `none`: there was nothing to compare with
     static let changeKey = "hp.start.change"
     private static let none = "none"
@@ -34,6 +36,9 @@ enum LastOverview {
     static var poolChart: Bool { UserDefaults.standard.bool(forKey: poolChartKey) }
     static func keep(poolChart: Bool) { UserDefaults.standard.set(poolChart, forKey: poolChartKey) }
 
+    static var events: Bool { !UserDefaults.standard.bool(forKey: noEventsKey) }
+    static func keep(events: Bool) { UserDefaults.standard.set(!events, forKey: noEventsKey) }
+
     static func keep(cameras: Int) { UserDefaults.standard.set(cameras, forKey: camerasKey) }
 
     static func keep(change: Int?) { UserDefaults.standard.set(change.map { String($0) } ?? none, forKey: changeKey) }
@@ -51,6 +56,7 @@ enum LastOverview {
     static func forget() {
         keep(name: nil)
         UserDefaults.standard.removeObject(forKey: camerasKey)
+        UserDefaults.standard.removeObject(forKey: noEventsKey)
         UserDefaults.standard.removeObject(forKey: changeKey)
         UserDefaults.standard.removeObject(forKey: columnsKey)
         UserDefaults.standard.removeObject(forKey: poolChartKey)

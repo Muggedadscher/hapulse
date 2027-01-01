@@ -50,8 +50,10 @@ interface QueueState {
   of: string | null;
   queue: MAQueueSnapshot | null;
   upNext: MAQueueItem[];
+  /** its first answer is there, or has failed */
+  read: boolean;
 }
-const NO_QUEUE: QueueState = { of: null, queue: null, upNext: [] };
+const NO_QUEUE: QueueState = { of: null, queue: null, upNext: [], read: false };
 
 export interface MusicModel {
   all: Speaker[];
@@ -75,6 +77,8 @@ export interface MusicModel {
   play: (item: MAMediaItem, how?: PlayHow) => void;
 
   queue: QueueState;
+  /** titles of the queue that are still on their way: as many as the last time */
+  coming: number;
   queueChanges: number;
   queueChanged: () => void;
 
@@ -97,6 +101,9 @@ export interface MusicModel {
 /** The library's shelves as last read (not the favorites), for the time until they are read again. */
 let keptShelves: { of: string; shelves: MusicFinds } | null = null;
 export const lastShelves = (configEntryId: string | null): MusicFinds | null => (keptShelves && keptShelves.of === configEntryId ? keptShelves.shelves : null);
+
+/** How many titles were ahead in a player's queue, for their places until it is read again. */
+const keptAhead = new Map<string, number>();
 
 /** `wants`: the parts of the page that need Music Assistant and are shown. */
 export function useMusic(wants: { library: boolean; queue: boolean }): MusicModel {
@@ -156,14 +163,20 @@ export function useMusic(wants: { library: boolean; queue: boolean }): MusicMode
     setQueue((q) => (q.of === queuePlayer ? q : { ...NO_QUEUE, of: queuePlayer }));
     readUpNext(queuePlayer, MUSIC_AHEAD).then(
       (answer) => {
-        if (current) setQueue({ of: queuePlayer, queue: answer?.queue ?? null, upNext: answer?.titles ?? [] });
+        if (!current) return;
+        keptAhead.set(queuePlayer, answer?.titles.length ?? 0);
+        setQueue({ of: queuePlayer, queue: answer?.queue ?? null, upNext: answer?.titles ?? [], read: true });
       },
-      (err: unknown) => console.warn('[HAPulse] music assistant: get_queue failed:', err), // what is shown stays
+      (err: unknown) => {
+        console.warn('[HAPulse] music assistant: get_queue failed:', err);
+        if (current) setQueue((q) => ({ ...q, read: true })); // what is shown stays
+      },
     );
     return () => {
       current = false;
     };
   }, [queuePlayer, playing, queueChanges, refreshes]);
+  const coming = queuePlayer && !(queue.of === queuePlayer && queue.read) ? keptAhead.get(queuePlayer) ?? MUSIC_AHEAD : 0;
   const queueChanged = useCallback(() => setQueueChanges((n) => n + 1), []);
 
   // ---- library ----
@@ -240,7 +253,7 @@ export function useMusic(wants: { library: boolean; queue: boolean }): MusicMode
 
   return {
     ...speakers, choose, hold, send, move, play,
-    queue, queueChanges, queueChanged,
+    queue, coming, queueChanges, queueChanged,
     library, configEntryId, shelves, libraryPhase, favorites, setFavorites,
     query, setQuery, found: search.found, foundFor: search.for, searchPhase: search.phase,
     retry: useCallback(() => setRefreshes((n) => n + 1), []),

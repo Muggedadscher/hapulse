@@ -1331,7 +1331,8 @@ final class ScreenshotTests: XCTestCase {
                  waits: { any["hp.detail.history.waits"].firstMatch.exists }),
             Case(name: "pool", scene: ["-hp-scene", "pool"], places: ["hp.pool.chart", "hp.pool.admin.pump"],
                  waits: { (any["hp.pool.chart"].firstMatch.value as? String ?? "").contains("geladen") }),
-            Case(name: "music", scene: ["-hp-scene", "music"], places: [], waits: { any["hp.musicPage.waits"].firstMatch.exists }),
+            Case(name: "music", scene: ["-hp-scene", "music"], places: ["hp.musicPage.head", "hp.musicPage.queue", "hp.musicPage.zones", "hp.musicPage.players"],
+                 waits: { any["hp.musicPage.waits"].firstMatch.exists || any["hp.musicPage.queue.waits"].firstMatch.exists }),
         ]
         for c in cases {
             app.launchArguments = c.scene + ["-hp-locale", "de", "-hp-scheme", "light", "-hp-energy-wait", "12"]
@@ -2865,12 +2866,17 @@ final class ScreenshotTests: XCTestCase {
             app.launchArguments = ["-hp-scene", "room", "-hp-room", "living_room", "-hp-detail", id, "-hp-locale", "de", "-hp-scheme", "light"]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["hp.detail.range"].waitForExistence(timeout: 20), "no history in \(id)")
+            drawn()
+        }
+        func drawn() {
+            XCTAssertTrue(waitFor { !app.descendants(matching: .any)["hp.detail.history.waits"].firstMatch.exists }, "the history does not come")
         }
         open("sensor.living_room_temperature")
         try save(app, "history-sensor-de-light")
         let month = app.buttons["30D"].firstMatch
         month.tap()
         XCTAssertTrue(waitFor { month.isSelected }, "30D not chosen")
+        drawn()
         try save(app, "history-sensor-30d-de-light")
         // measured values have no activity
         XCTAssertFalse(app.staticTexts["Aktivität"].exists)

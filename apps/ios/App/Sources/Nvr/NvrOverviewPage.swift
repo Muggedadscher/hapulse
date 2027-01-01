@@ -63,6 +63,7 @@ struct NvrOverviewPage: View {
         .refreshable { [store] in if let client { await Task { await store.refresh(client) }.value } }
         .hpArrives(store.phase == .ready)
         .followsSentinel(every: 10)
+        .keepsEvents(store)
         .sheet(item: $sheet) { which in
             switch which {
             case .setup:
@@ -136,7 +137,7 @@ struct NvrOverviewPage: View {
                             NvrTafelCard(tafel: SentinelTafel(cameras: store.cameras, stats: stats, now: now, l), blank: blank)
                         }
                         cameras(client, now, l, waiting: blank ? LastOverview.cameras : 0)
-                        if blank || !store.recent.isEmpty {
+                        if blank ? LastOverview.events : !store.recent.isEmpty {
                             NvrEventsSection(client: client, events: store.recent, several: store.cameras.count > 1, now: now, place: "nvr", waiting: blank)
                         }
                         let layout = sizeClass == .regular && !typeSize.isAccessibilitySize

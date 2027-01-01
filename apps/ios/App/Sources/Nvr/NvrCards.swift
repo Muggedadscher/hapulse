@@ -62,6 +62,7 @@ struct NvrHomeCard: View {
         .onChange(of: sentinel.phase == .ready ? sentinel.cameras.count : 0, initial: true) { _, count in
             if count > 0 { LastOverview.keep(cameras: count) }
         }
+        .keepsEvents(sentinel)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr.home")
     }

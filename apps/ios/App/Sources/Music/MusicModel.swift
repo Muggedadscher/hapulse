@@ -33,6 +33,8 @@ final class MusicModel {
     private(set) var queue: MusicAssistant.Queue?
     private(set) var upNext: [MusicAssistant.QueueItem] = []
     private(set) var queueOf: String?
+    /// Its first answer is there, or has failed.
+    private var queueRead = false
     /// Counts what this page put into a queue: it is read again then.
     private(set) var queueChanges = 0
     /// Counts the pulls that ask for everything anew.
@@ -135,15 +137,25 @@ final class MusicModel {
     /// Reads the queue of `player`; nil = it has none to show. A failure keeps what is shown for the same player.
     func readQueue(_ player: String?, _ session: HomeSession) async {
         guard let player else {
-            (queue, upNext, queueOf) = (nil, [], nil)
+            (queue, upNext, queueOf, queueRead) = (nil, [], nil, false)
             return
         }
-        if queueOf != player { (queue, upNext, queueOf) = (nil, [], player) }
-        guard let answer = try? await session.musicUpNext(player, count: Self.ahead), !Task.isCancelled, queueOf == player else {
-            return
+        if queueOf != player { (queue, upNext, queueOf, queueRead) = (nil, [], player, false) }
+        do {
+            let answer = try await session.musicUpNext(player, count: Self.ahead)
+            guard !Task.isCancelled, queueOf == player else { return }
+            session.musicAhead[player] = answer?.titles.count ?? 0
+            if let answer { (queue, upNext) = (answer.queue, answer.titles) }
+            queueRead = true
+        } catch {
+            if !Task.isCancelled, queueOf == player { queueRead = true }
         }
-        queue = answer.queue
-        upNext = answer.titles
+    }
+
+    /// Places for the titles of `player` while its queue is on the way: as many as the last time.
+    func titlesToCome(_ player: String?, _ session: HomeSession) -> Int {
+        guard let player, queueOf != player || !queueRead else { return 0 }
+        return session.musicAhead[player] ?? Self.ahead
     }
 
     // MARK: library

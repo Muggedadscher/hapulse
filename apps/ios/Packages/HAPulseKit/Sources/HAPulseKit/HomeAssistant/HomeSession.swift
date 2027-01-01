@@ -71,6 +71,8 @@ public final class HomeSession {
     /// opens again, and are read anew behind it.
     @ObservationIgnored public let poolRuntimes = PoolRuntimeStore()
     @ObservationIgnored public var musicShelves: [MusicAssistant.Kind: [MusicAssistant.Item]] = [:]
+    /// How many titles were ahead in a player's queue, for their places until it is read again.
+    @ObservationIgnored public var musicAhead: [String: Int] = [:]
     @ObservationIgnored private var energyAsked = false
     @ObservationIgnored private var energyTask: Task<Void, Never>?
     @ObservationIgnored private var began: ContinuousClock.Instant?

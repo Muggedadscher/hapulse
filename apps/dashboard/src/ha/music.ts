@@ -104,7 +104,10 @@ const codeOf = (err: unknown): unknown => (typeof err === 'object' && err !== nu
  * from 0); Home Assistant before 2026.12 refuses that field and is asked again without it.
  */
 async function readQueue(playerId: string, titles = 0, offset = 0): Promise<MAQueueSnapshot | null> {
-  if (isDemo()) return demoMusicQueue(demoPlayer(playerId), titles, offset);
+  if (isDemo()) {
+    await demoHeld();
+    return demoMusicQueue(demoPlayer(playerId), titles, offset);
+  }
   try {
     return parseMAQueue(await ask('get_queue', titles > 0 ? { limit: titles, offset } : {}, playerId), playerId);
   } catch (err) {

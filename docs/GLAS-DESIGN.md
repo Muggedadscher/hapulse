@@ -1322,8 +1322,9 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
   grauer Platz (`fill`, Radius 6) in der Größe des echten Werts. Danach bewegt sich nichts. Ladekreise, Ladetexte und
   Ladebalken gibt es auf Seiten nicht mehr, der Ladetext bleibt für die Sprachausgabe.
 - **Zweites Öffnen:** die letzten Werte stehen sofort da und werden still erneuert (je Verbindung, nur solange HAPulse offen ist).
-- **Keine Karte auf Verdacht:** Was es nur manchmal gibt (Laufzeit des Pools im Winter), bekommt einen Platz nur, wenn es
-  beim letzten Mal da war.
+- **Keine Karte auf Verdacht:** Was es nur manchmal gibt (Laufzeit des Pools im Winter, Ereignisse der Kameras), bekommt einen
+  Platz nur, wenn es beim letzten Mal da war. „Als Nächstes“ der Musik: so viele Zeilen wie beim letzten Mal, beim ersten Mal
+  so viele, wie passen.
 - Ganze Formen ohne Text (Kacheln, Diagramm) atmen, bei reduzierter Bewegung nicht.
 - Web: `components/glas/waits.ts` + `styles/glas/waits.css`, App: `Placeholder.swift` (`valueToCome`, `waits`, `GreyLine`).
 

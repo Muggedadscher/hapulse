@@ -1,7 +1,7 @@
 /**
  * [fork] The NVR page until Sentinel has answered, as in the native app (NvrOverviewPage.swift, `blank`): its cards stand
  * in their places, the figures, pictures and events grey (styles/glas/nvr.css, `.nvr-waits`), so nothing moves when they
- * come. As many cameras as the last time; cameras another part of HAPulse has loaded already show at once.
+ * come. As many cameras as the last time, the events only if there were some; cameras another part of HAPulse has loaded already show at once.
  */
 
 import { Cctv, Zap } from 'lucide-react';
@@ -22,7 +22,8 @@ const EVENTS = Array.from({ length: 8 }, (_, i) => i);
 export function NvrWaiting({ cameras }: { cameras: SentinelCamera[] }) {
   const t = useT();
   const stats = usual(Date.now());
-  const places = Array.from({ length: lastOverview().cameras ?? 1 }, (_, i) => i);
+  const last = lastOverview();
+  const places = Array.from({ length: last.cameras ?? 1 }, (_, i) => i);
   return (
     <div className="nvr-layout nvr-overview nvr-waits">
       <p className="g-waits-said" role="status">{t('nvr.loading')}</p>
@@ -39,7 +40,7 @@ export function NvrWaiting({ cameras }: { cameras: SentinelCamera[] }) {
             </div>
           )}
         </section>
-        <section className="nvr-section nvr-gl-page__events">
+        {last.events !== false && <section className="nvr-section nvr-gl-page__events">
           <h2 className="nvr-section__label">
             <span className="nvr-section__icon" aria-hidden="true"><Zap size={18} strokeWidth={2} /></span>
             {t('nvr.events.title')}
@@ -59,7 +60,7 @@ export function NvrWaiting({ cameras }: { cameras: SentinelCamera[] }) {
               ))}
             </ul>
           </div>
-        </section>
+        </section>}
       </div>
       <div className="nvr-grid" aria-hidden="true">
         <HistogramCard histogram={[]} />

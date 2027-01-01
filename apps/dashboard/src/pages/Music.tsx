@@ -170,9 +170,9 @@ export function Music() {
   const { zones, players, unreachable, queue } = music;
   const playing = isShown('now_playing') && card('now_playing', <MusicHead speaker={head} music={music} onPlaces={() => setOpen('places')} />);
   const rooms = isShown('zones') && (editMode || zones.length > 0) && card('zones', <MusicZones music={music} />);
-  // without Music Assistant there is no queue
-  const upNext = isShown('queue') && (editMode ? music.configEntryId !== null : queue.upNext.length > 0)
-    && card('queue', <MusicUpNext music={music} count={layout === 'column' ? 3 : editMode ? 4 : MUSIC_AHEAD} onAll={() => setOpen('queue')} />);
+  // without Music Assistant there is no queue; while it is read its place stands there
+  const upNext = isShown('queue') && (editMode ? music.configEntryId !== null : music.coming > 0 || queue.upNext.length > 0)
+    && card('queue', <MusicUpNext music={music} count={layout === 'column' ? 3 : editMode ? 4 : MUSIC_AHEAD} coming={editMode ? 0 : music.coming} onAll={() => setOpen('queue')} />);
   // without a queue the other players are a row across, side by side
   const across = !editMode && layout !== 'column' && rooms && !upNext ? Math.max(1, Math.floor(width / 300)) : undefined;
   const others = isShown('other_players') && (editMode || players.length + unreachable.length > 0)

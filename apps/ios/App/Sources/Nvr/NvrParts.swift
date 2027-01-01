@@ -202,6 +202,15 @@ struct NvrEventsSection: View {
     }
 }
 
+extension View {
+    /// Whether there are events, for their place on the cameras' page the next time.
+    func keepsEvents(_ sentinel: SentinelOverviewStore) -> some View {
+        onChange(of: sentinel.phase == .ready ? !sentinel.recent.isEmpty : nil, initial: true) { _, seen in
+            if let seen { LastOverview.keep(events: seen) }
+        }
+    }
+}
+
 /// The latest events beside a single camera, as many as fill the place without a gap: six in two rows, else fewer.
 struct NvrEventTiles: View {
     let client: SentinelClient

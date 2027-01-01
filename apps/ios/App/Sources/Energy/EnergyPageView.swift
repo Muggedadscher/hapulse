@@ -46,7 +46,7 @@ struct EnergyPageView: View {
             // the window steers the battery: a refused command shows its notice over the sheet
             BatteryWindow(prefs: open.prefs) { openBattery = nil }.hpFeedback()
         }
-        .pageEditButton($editing, available: filled, scope: "hp.energyPage")
+        .pageEditButton($editing, available: ready, scope: "hp.energyPage")
         // a keyboard shortcut can change the page under the open sheet
         .onChange(of: nav.selection) {
             openBattery = nil
@@ -65,11 +65,6 @@ struct EnergyPageView: View {
 
     private var ready: Bool {
         if case .ready = phase(.now) { true } else { false }
-    }
-
-    /// With its figures.
-    private var filled: Bool {
-        if case .ready(let data, _) = phase(.now) { !data.blank } else { false }
     }
 
     private var connected: Bool {

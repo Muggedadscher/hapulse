@@ -38,7 +38,7 @@ export function setDemoEnergyHold(on: boolean): void {
   }
 }
 
-/** Resolves at once, or when a check lets a held load go: also the history, the activity and the music library. */
+/** Resolves at once, or when a check lets a held load go: also the history, the activity, the music library and its queues. */
 export function demoHeld(): Promise<void> {
   return held ?? Promise.resolve();
 }

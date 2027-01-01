@@ -12,6 +12,7 @@ import type { SentinelClient } from './api';
 import { useNvrConfig } from './config';
 import { NvrPoller } from './poller';
 import type { NvrPollScope } from './poller';
+import { keepOverview } from '../lib/lastOverview';
 
 export type NvrStatus = 'idle' | 'loading' | 'ready' | 'error';
 export type { NvrPollScope } from './poller';
@@ -64,6 +65,7 @@ export const useNvrStore = create<NvrState>()((set, get) => ({
         client.getJson<{ buckets: number[] }>(`api/events-histogram?${tz}`).catch(() => ({ buckets: [] as number[] })),
       ]);
       if (get().key !== client.key) return; // config changed mid-flight
+      keepOverview({ events: recent.length > 0 ? undefined : false });
       set({ status: 'ready', cameras, recent, stats, histogram: hist.buckets ?? [], loadedAt: Date.now(), errorStatus: null });
     } catch (e) {
       if (get().key !== client.key) return;
