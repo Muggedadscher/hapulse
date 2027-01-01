@@ -91,6 +91,11 @@ public enum EntityHistory {
         return !real.isEmpty && real.allSatisfy { number($0.state) != nil }
     }
 
+    /// What `isNumeric` will say of this entity, before its history is there.
+    public static func measures(_ e: HAEntity) -> Bool {
+        missing(e.state) ? e.attributes["unit_of_measurement"]?.string?.isEmpty == false : number(e.state) != nil
+    }
+
     public enum Tone: String, Sendable { case active, neutral, unavailable }
 
     /// States drawn as "off"; everything else is active (web `NEUTRAL_STATES`).

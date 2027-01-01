@@ -22,6 +22,8 @@ struct DeviceHistory: View {
     }
 
     private var range: HistoryRange { picked ?? session.settings.historyRange }
+    /// Measured values: a chart, and no activity below it.
+    private var measures: Bool { EntityHistory.measures(entity) }
     private var connected: Bool { if case .connected = session.status { true } else { false } }
 
     var body: some View {
@@ -40,10 +42,33 @@ struct DeviceHistory: View {
                     .opacity(store.loading && loaded.range != range ? 0.45 : 1)
                     .animation(.default, value: store.loading)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 56).accessibilityLabel(l.t("common.loading"))
+                    let now = Date.now
+                    HPHistoryPlace(chart: measures, time: now.addingTimeInterval(-range.seconds)...now, locale: Locale(identifier: l.locale.rawValue))
+                        .waits(l.t("common.loading"))
+                        .accessibilityIdentifier("hp.detail.history.waits")
                 }
             }
             // measured values have no activity in Home Assistant
+            if loaded == nil, !measures {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(l.t("entityDetail.activity")).hpText(.title3).foregroundStyle(.glas(.label)).accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: 6) {
+                        GreyLine(110, 12).padding(.vertical, 3)
+                        VStack(spacing: 0) {
+                            ForEach(0..<3, id: \.self) { i in
+                                HStack(spacing: 12) {
+                                    Circle().fill(.glas(.fill)).frame(width: 8, height: 8)
+                                    GreyLine([64, 48, 72][i], 12)
+                                    Spacer(minLength: 8)
+                                    GreyLine(60, 12)
+                                }
+                                .frame(height: 44)
+                            }
+                        }
+                    }
+                    .waits(l.t("common.loading"))
+                }
+            }
             if let loaded, !loaded.numeric, let entries = loaded.entries {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(l.t("entityDetail.activity")).hpText(.title3).foregroundStyle(.glas(.label)).accessibilityAddTraits(.isHeader)

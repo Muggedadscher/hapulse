@@ -8,7 +8,8 @@ import HAPulseUI
 /// (`Shell/PageEditing.swift`). The web's "Now" card and the
 /// battery's controls come later. While another period loads, the last one stays dimmed; not set up in Home
 /// Assistant, the page says so.
-/// The statistics come again every hour (the web loads them once a visit).
+/// The cards stand there from the first moment, without their values until the statistics are in; whoever comes back finds
+/// the last figures (`HomeSession.energyPage`). The statistics come again every hour.
 struct EnergyPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
@@ -18,7 +19,6 @@ struct EnergyPageView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// like the web, not kept: "Heute" when the page opens
     @State private var period: EnergyPagePeriod = .today
-    @State private var store = EnergyPageStore()
     /// The battery's window, opened by the battery card: the page keeps it, so it stays when the card goes.
     @State private var openBattery: OpenBattery?
     /// Edit mode (web `uiStore.editMode`).
@@ -29,7 +29,7 @@ struct EnergyPageView: View {
         TimelineView(.everyMinute) { context in
             let now = max(context.date, Date.now)
             PageScroll {
-                switch store.phase(period, now: now) {
+                switch phase(now) {
                 case .loading:
                     note(l.t("energy.loading"))
                 case .failed:
@@ -46,21 +46,30 @@ struct EnergyPageView: View {
             // the window steers the battery: a refused command shows its notice over the sheet
             BatteryWindow(prefs: open.prefs) { openBattery = nil }.hpFeedback()
         }
-        .pageEditButton($editing, available: ready, scope: "hp.energyPage")
+        .pageEditButton($editing, available: filled, scope: "hp.energyPage")
         // a keyboard shortcut can change the page under the open sheet
         .onChange(of: nav.selection) {
             openBattery = nil
         }
         .task(id: Request(period: period, connected: connected)) {
             guard connected else { return }
-            await store.run(session, period)
+            await session.energyPage.run(session, period)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.energyPage")
     }
 
+    private func phase(_ now: Date) -> EnergyPageStore.Phase {
+        session.energyPage.phase(period, start: session.energyStart, entities: session.entities.entities, now: now)
+    }
+
     private var ready: Bool {
-        if case .ready = store.phase(period, now: .now) { true } else { false }
+        if case .ready = phase(.now) { true } else { false }
+    }
+
+    /// With its figures.
+    private var filled: Bool {
+        if case .ready(let data, _) = phase(.now) { !data.blank } else { false }
     }
 
     private var connected: Bool {
@@ -90,7 +99,7 @@ struct EnergyPageView: View {
         let level = !editing && sizeClass == .regular && !typeSize.isAccessibilitySize
         let flex = ids.map { id -> CardFlex in
             switch id {
-            case "usage", "solar": data.bars.contains(where: \.hasData) ? .stretch(Double(EnergyCard.give)) : .fixed
+            case "usage", "solar": data.blank || data.bars.contains(where: \.hasData) ? .stretch(Double(EnergyCard.give)) : .fixed
             case "battery": .stretch(Double(EnergyCard.give))
             case "devices": .stretch(CardFlex.spread * Double(max(0, data.dashboard.devices.count - 1)))
             default: .fixed
@@ -106,9 +115,9 @@ struct EnergyPageView: View {
                     case "battery": EnergyBatteryCard(prefs: data.prefs, now: now) { openBattery = OpenBattery(prefs: data.prefs) }
                     case "usage": EnergyUsageCard(data: data)
                     case "solar": EnergySolarCard(data: data)
-                    case "devices": EnergyDevicesCard(dashboard: data.dashboard)
-                    case "water": EnergyMeterCard(kind: .water, dashboard: data.dashboard)
-                    case "gas": EnergyMeterCard(kind: .gas, dashboard: data.dashboard)
+                    case "devices": EnergyDevicesCard(dashboard: data.dashboard, blank: data.blank)
+                    case "water": EnergyMeterCard(kind: .water, dashboard: data.dashboard, blank: data.blank)
+                    case "gas": EnergyMeterCard(kind: .gas, dashboard: data.dashboard, blank: data.blank)
                     default: EmptyView()
                     }
                 }

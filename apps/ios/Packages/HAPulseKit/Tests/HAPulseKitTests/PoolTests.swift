@@ -577,6 +577,7 @@ import Testing
         #expect(store.phase == .loading)
         await store.load(s)
         #expect(store.phase == .ready && store.days.count == 14 && store.days.last?.value == 5.47)
+        #expect(PoolRuntimeStore.blank().map(\.start) == store.days.map(\.start) && !PoolRuntimeStore.blank().contains(where: \.hasData))
         #expect(store.days.dropLast().allSatisfy { $0.hasData && (3...9).contains($0.value) })
         // the counter goes on
         var e = try #require(s.entities[Pool.ID.runtimeToday])

@@ -1310,6 +1310,49 @@ final class ScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// What stands on a page while its data are on their way is as large as what comes: nothing moves when it is there.
+    @MainActor
+    func testPlacesWhileLoading() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        struct Case {
+            let name: String, scene: [String]
+            /// there from the first moment, and still there and in the same place at the end
+            let places: [String]
+            let waits: () -> Bool
+        }
+        let cases = [
+            Case(name: "energy-page", scene: ["-hp-scene", "energy"],
+                 places: ["hp.energyPage.hero", "hp.energyPage.battery", "hp.energyPage.usage", "hp.energyPage.solar", "hp.energyPage.devices"],
+                 waits: { any["hp.energyPage.chart"].firstMatch.label.contains("werden geladen") }),
+            Case(name: "nvr", scene: ["-hp-scene", "nvr", "-hp-nvr", "calm"], places: ["hp.nvr.tafel", "hp.nvr.cameras"],
+                 waits: { !any["hp.nvr.camera.1"].firstMatch.exists }),
+            Case(name: "history", scene: ["-hp-scene", "sheet", "-hp-detail", "sensor.living_room_temperature"], places: ["hp.detail.range", "hp.detail.attributes"],
+                 waits: { any["hp.detail.history.waits"].firstMatch.exists }),
+            Case(name: "pool", scene: ["-hp-scene", "pool"], places: ["hp.pool.chart", "hp.pool.admin.pump"],
+                 waits: { (any["hp.pool.chart"].firstMatch.value as? String ?? "").contains("geladen") }),
+            Case(name: "music", scene: ["-hp-scene", "music"], places: [], waits: { any["hp.musicPage.waits"].firstMatch.exists }),
+        ]
+        for c in cases {
+            app.launchArguments = c.scene + ["-hp-locale", "de", "-hp-scheme", "light", "-hp-energy-wait", "12"]
+            app.launch()
+            XCTAssertTrue(waitFor(timeout: 20) { c.waits() }, "\(c.name): nothing waits")
+            settle()
+            let before = c.places.map { ($0, any[$0].firstMatch.exists ? any[$0].firstMatch.frame : nil) }
+            try save(app, "\(c.name)-wait-de-light")
+            XCTAssertTrue(c.waits(), "\(c.name): the data came before the measurement")
+            XCTAssertTrue(waitFor(timeout: 40) { !c.waits() }, "\(c.name): no data")
+            settle()
+            for (id, was) in before {
+                // further down than the page has built: nothing to compare
+                guard let was, any[id].firstMatch.exists else { continue }
+                let now = any[id].firstMatch.frame
+                XCTAssertLessThan(max(abs(now.minX - was.minX), abs(now.minY - was.minY)), 1.5, "\(c.name): \(id) moved from \(was) to \(now)")
+            }
+            app.terminate()
+        }
+    }
+
     /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
     /// dark and with the largest text.
     @MainActor
@@ -1426,7 +1469,7 @@ final class ScreenshotTests: XCTestCase {
         details.buttons.firstMatch.tap()
         let home = any["hp.energyPage.home"].firstMatch
         XCTAssertTrue(home.waitForExistence(timeout: 20), "Details did not open the energy page")
-        XCTAssertTrue(home.label.contains("kWh"), "the tafel says \(home.label)")
+        XCTAssertTrue(waitFor { home.label.contains("kWh") }, "the tafel says \(home.label)")
         for id in ["hp.energyPage.battery", "hp.energyPage.usage", "hp.energyPage.figure.cost"] {
             XCTAssertTrue(any[id].firstMatch.waitForExistence(timeout: 10), "no \(id)")
         }

@@ -62,7 +62,15 @@ public final class HomeSession {
     static let readyLimit: Duration = .seconds(2)
     /// Home Assistant's energy settings as they were at the start: the overview's energy card stands in its place before
     /// the statistics are in. nil: not set up, or no answer yet.
-    public private(set) var energyAtStart: EnergyPrefs?
+    public var energyAtStart: EnergyPrefs? { energyStart.flatMap { $0.prefs.isConfigured ? $0.prefs : nil } }
+    /// The same for the energy page.
+    public private(set) var energyStart: EnergyStart?
+    /// The energy page's figures, for as long as this home is open.
+    @ObservationIgnored public let energyPage = EnergyPageStore()
+    /// The pool page's days and the music library's first entries, for the same reason: they stand there when the page
+    /// opens again, and are read anew behind it.
+    @ObservationIgnored public let poolRuntimes = PoolRuntimeStore()
+    @ObservationIgnored public var musicShelves: [MusicAssistant.Kind: [MusicAssistant.Item]] = [:]
     @ObservationIgnored private var energyAsked = false
     @ObservationIgnored private var energyTask: Task<Void, Never>?
     @ObservationIgnored private var began: ContinuousClock.Instant?
@@ -1510,13 +1518,13 @@ public final class HomeSession {
         energyTask?.cancel()
         energyTask = Task { [weak self] in
             guard let session = self else { return }
-            var prefs: EnergyPrefs?
-            do { prefs = try await session.energyPrefs() } catch {
+            var start: EnergyStart?
+            do { start = try await session.energySetup() } catch {
                 guard Self.retryWorthy(error) else { return } // disconnected: the next connect asks again
                 session.log.error("energy/get_prefs failed: \(error)")
             }
             guard !Task.isCancelled else { return }
-            session.energyAtStart = prefs
+            session.energyStart = start
             session.energyAsked = true
             session.checkReady()
         }

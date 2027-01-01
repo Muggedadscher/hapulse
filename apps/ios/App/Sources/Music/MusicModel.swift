@@ -162,6 +162,7 @@ final class MusicModel {
         // one kind that fails (a provider that is offline) does not take the others away
         library = lists.isEmpty ? .failed : .ready
         shelves = lists
+        if !favorites { session.musicShelves = lists }
     }
 
     var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }

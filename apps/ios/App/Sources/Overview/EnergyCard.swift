@@ -140,17 +140,6 @@ struct FigureLine<Words: View>: View {
     }
 }
 
-extension View {
-    /// The place of a text whose value is not there yet: grey, as wide and as high as the text. The value then stands there at
-    /// once, it does not count up from a made-up one.
-    fileprivate func valueToCome(_ blank: Bool) -> some View {
-        opacity(blank ? 0 : 1)
-            .overlay { if blank { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.glas(.fill)).padding(.vertical, 2) } }
-            .accessibilityHidden(blank)
-            .id(blank)
-    }
-}
-
 /// The value axis beside the energy bars (overview and energy page): it grows with the type size up to `largest`, so the
 /// bars keep more than half the width of a phone; VoiceOver and the text beside the chart say the values in full size.
 enum ChartAxis {

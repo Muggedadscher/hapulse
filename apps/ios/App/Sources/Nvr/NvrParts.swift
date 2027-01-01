@@ -166,6 +166,8 @@ struct NvrEventsSection: View {
     let now: Double
     let place: String
     var titled = true
+    /// Sentinel has not answered yet: grey pictures
+    var waiting = false
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -175,6 +177,16 @@ struct NvrEventsSection: View {
             if titled { NvrHead(icon: "lucide.zap", title: model.localizer.t("nvr.events.title")) }
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 10) {
+                    if waiting {
+                        ForEach(0..<8, id: \.self) { _ in
+                            VStack(alignment: .leading, spacing: 0) {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.glas(.fill)).frame(width: 150, height: 112)
+                                Text(verbatim: "08:08").hpText(.subhead).valueToCome(true).padding(.top, 6)
+                                Text(verbatim: "Person").hpText(.footnote).valueToCome(true)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
                     ForEach(events, id: \.stripID) { NvrEventItem(client: client, event: $0, several: several, now: now, place: place) }
                 }
                 .scrollTargetLayout()

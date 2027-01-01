@@ -74,6 +74,8 @@ private struct EnergyHead: View {
     let icon: String
     let title: String
     var sub: String?
+    /// `sub` is a value still to come
+    var blank = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -107,7 +109,7 @@ private struct EnergyHead: View {
     }
 
     private func subText(_ sub: String) -> some View {
-        Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(sub)
+        Text(verbatim: sub).hpText(.subhead).foregroundStyle(.glas(.label2)).lineLimit(1).hpCounting(sub).valueToCome(blank)
     }
 }
 
@@ -171,6 +173,7 @@ struct EnergyTafelCard: View {
                 .hpText(.figure).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .hpCounting(w.energy(d.homeConsumption))
+                .valueToCome(data.blank)
             if d.hasSolar {
                 HStack(spacing: 6) {
                     HPIcon("lucide.sun", size: 15, strokeWidth: 2).foregroundStyle(.glas(.yellowInk)).accessibilityHidden(true)
@@ -178,12 +181,13 @@ struct EnergyTafelCard: View {
                      + Text(l.t("home.energy.solarProduced")).foregroundStyle(.glas(.label2)))
                         .monospacedDigit()
                         .hpCounting(w.energy(d.solarProduced))
+                        .valueToCome(data.blank)
                 }
                 .hpText(.subhead)
                 .padding(.top, 2)
             }
             if let compare = w.compare(data.change, data.period) {
-                Text(verbatim: compare).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(compare)
+                Text(verbatim: compare).hpText(.footnote).foregroundStyle(.glas(.label2)).hpCounting(compare).valueToCome(data.blank)
             }
         }
         .accessibilityElement(children: .combine)
@@ -240,6 +244,7 @@ struct EnergyTafelCard: View {
                 .hpText(.title1, weight: .semibold).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .hpCounting(f.value)
+                .valueToCome(data.blank)
         }
         .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -293,7 +298,7 @@ struct EnergyUsageCard: View {
         if d.hasSolar { rows.append(ShareRow(kind: .solar, label: l.t("energy.usage.fromSolar"), pct: s.homePct.solar)) }
         if d.hasBattery { rows.append(ShareRow(kind: .battery, label: l.t("energy.usage.fromBattery"), pct: s.homePct.battery)) }
         if d.hasGrid { rows.append(ShareRow(kind: .grid, label: l.t("energy.usage.fromGrid"), pct: s.homePct.grid)) }
-        let any = data.bars.contains { $0.hasData }
+        let any = data.blank || data.bars.contains { $0.hasData }
         return EnergySection(id: "usage") {
             EnergyHead(icon: "lucide.zap", title: l.t("energy.usage.title"), sub: l.t("energy.scope.\(data.period.rawValue)"))
         } content: {
@@ -302,13 +307,13 @@ struct EnergyUsageCard: View {
                     Text(l.t("energy.sources.empty")).hpText(.subhead).foregroundStyle(.glas(.label2))
                 } else {
                     if own && s.home > 0 {
-                        BigShare(text: w.percent(s.homePct.own), label: l.t("energy.usage.own"))
-                        ShareList(rows: rows, w: w).padding(.top, 8)
+                        BigShare(text: w.percent(s.homePct.own), label: l.t("energy.usage.own"), blank: data.blank)
+                        ShareList(rows: rows, w: w, blank: data.blank).padding(.top, 8)
                     }
                     OriginChart(bars: data.bars.map { b in
                         OriginChart.Column(parts: [(.grid, b.flows.gridHome), (.battery, b.flows.batteryHome), (.solar, b.flows.solarHome)],
                                            total: b.flows.home, bar: b)
-                    }, period: data.period, average: true, label: l.t("energy.usage.chartAria", ["parts": .text(w.list(rows.map(\.label)))]))
+                    }, period: data.period, blank: data.blank, average: true, label: l.t("energy.usage.chartAria", ["parts": .text(w.list(rows.map(\.label)))]))
                     .padding(.top, 8)
                 }
             }
@@ -334,17 +339,17 @@ struct EnergySolarCard: View {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if s.produced > 0 {
-                    BigShare(text: w.percent(s.solarPct.selfUsed), label: l.t("energy.solarShare.self"))
-                    ShareList(rows: rows, w: w).padding(.top, 8)
+                    BigShare(text: w.percent(s.solarPct.selfUsed), label: l.t("energy.solarShare.self"), blank: data.blank)
+                    ShareList(rows: rows, w: w, blank: data.blank).padding(.top, 8)
                 } else {
                     Text(l.t("energy.solarShare.none")).hpText(.subhead).foregroundStyle(.glas(.label2))
                 }
-                if data.bars.contains(where: \.hasData) {
+                if data.blank || data.bars.contains(where: \.hasData) {
                     OriginChart(bars: data.bars.map { b in
                         let f = b.flows
                         return OriginChart.Column(parts: [(.grid, f.solarGrid), (.battery, f.solarBattery), (.solar, f.solarHome)],
                                                   total: f.solarGrid + f.solarBattery + f.solarHome, bar: b)
-                    }, period: data.period, average: false, label: l.t("energy.solarShare.chartAria", ["parts": .text(w.list(rows.map(\.label)))]))
+                    }, period: data.period, blank: data.blank, average: false, label: l.t("energy.solarShare.chartAria", ["parts": .text(w.list(rows.map(\.label)))]))
                     .padding(.top, 8)
                 }
             }
@@ -356,9 +361,10 @@ struct EnergySolarCard: View {
 private struct BigShare: View {
     let text: String
     let label: String
+    let blank: Bool
 
     var body: some View {
-        FigureLine(text) { Text(label).hpText(.headline) }
+        FigureLine(text, blank: blank) { Text(label).hpText(.headline) }
             .accessibilityIdentifier("hp.energyPage.big")
     }
 }
@@ -366,6 +372,7 @@ private struct BigShare: View {
 private struct ShareList: View {
     let rows: [ShareRow]
     let w: EnergyPageWords
+    let blank: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -376,7 +383,7 @@ private struct ShareList: View {
                         .frame(width: 8, height: 8)
                         .accessibilityHidden(true)
                     Text(verbatim: r.label).frame(maxWidth: .infinity, alignment: .leading)
-                    Text(verbatim: w.percent(r.pct)).monospacedDigit().hpCounting(w.percent(r.pct))
+                    Text(verbatim: w.percent(r.pct)).monospacedDigit().hpCounting(w.percent(r.pct)).valueToCome(blank)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -398,6 +405,8 @@ private struct OriginChart: View {
 
     let bars: [Column]
     let period: EnergyPagePeriod
+    /// Only stubs: the values are still to come.
+    let blank: Bool
     let average: Bool
     let label: String
     @Environment(AppModel.self) private var model
@@ -447,17 +456,18 @@ private struct OriginChart: View {
             // room for the top value's label, which stands centred on the top line
             .padding(.top, 10)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(label)
+            .accessibilityLabel(blank ? label + " " + l.t("energy.loading") : label)
             .accessibilityIdentifier("hp.energyPage.chart")
             marks(w)
-            if let avg {
+            if let words = blank && average ? 1 : avg {
                 let key = switch period {
                 case .today: "energy.chart.avgHour"
                 case .week, .month: "energy.chart.avgDay"
                 case .year: "energy.chart.avgMonth"
                 }
-                Text(l.t(key, ["value": .text(l.number(avg, maxDecimals: 1, minDecimals: 1))]))
+                Text(l.t(key, ["value": .text(l.number(words, maxDecimals: 1, minDecimals: 1))]))
                     .hpText(.footnote).foregroundStyle(.glas(.label2))
+                    .valueToCome(blank)
                     .padding(.top, 2)
             }
         }
@@ -490,8 +500,8 @@ private struct OriginChart: View {
             .hpScrub { x in scrubbed = x.flatMap(index) }
             .hpScrubFeedback(scrubbed)
             .hpAnimation(.spring(duration: 0.35), value: scrubbed)
-            // a new period grows its columns anew
-            .id(period)
+            // a new period and the first values grow their columns anew
+            .id("\(period.rawValue)\(blank)")
             axis(step: step, top: top, average: avg, height: height, l)
         }
     }
@@ -550,7 +560,7 @@ private struct OriginChart: View {
                 let hidden = ChartAxis.touches(v, average, top: top, height: height, line: scaledLine)
                 Text(verbatim: l.number(v, maxDecimals: 2) + (k == 2 ? " kWh" : ""))
                     .fixedSize()
-                    .opacity(hidden ? 0 : 1)
+                    .opacity(hidden || blank ? 0 : 1)
                     .alignmentGuide(.bottom) { $0[VerticalAlignment.center] }
                     .offset(y: -height * v / top)
             }
@@ -601,6 +611,7 @@ private struct Line: Shape {
 /// "Geräte" (web `EnergyDevicesCard`): each device's consumption with a bar relative to the largest.
 struct EnergyDevicesCard: View {
     let dashboard: EnergyDashboard
+    let blank: Bool
     @Environment(AppModel.self) private var model
     @Environment(\.hpLevel) private var level
 
@@ -609,7 +620,7 @@ struct EnergyDevicesCard: View {
         let w = EnergyPageWords(l)
         let most = max(0.001, dashboard.devices.map(\.consumed).max() ?? 0)
         EnergySection(id: "devices") {
-            EnergyHead(icon: "lucide.plug", title: l.t("energy.devices.title"), sub: w.energy(dashboard.devicesTotal) + " kWh")
+            EnergyHead(icon: "lucide.plug", title: l.t("energy.devices.title"), sub: w.energy(dashboard.devicesTotal) + " kWh", blank: blank)
         } content: {
             if dashboard.devices.isEmpty {
                 Text(l.t("energy.devices.empty")).hpText(.subhead).foregroundStyle(.glas(.label2))
@@ -622,8 +633,8 @@ struct EnergyDevicesCard: View {
                             Capsule().fill(.glas(.fill)).frame(height: 6)
                                 .overlay(alignment: .leading) {
                                     GeometryReader { g in
-                                        Capsule().fill(.accentPart(.accent)).frame(width: g.size.width * max(0, min(1, d.consumed / most)))
-                                            .hpAnimation(HPMotion.smooth, value: d.consumed / most)
+                                        Capsule().fill(.accentPart(.accent)).frame(width: blank ? 0 : g.size.width * max(0, min(1, d.consumed / most)))
+                                            .hpAnimation(HPMotion.smooth, value: blank ? 0 : d.consumed / most)
                                     }
                                     .hpDrawsAcross()
                                 }
@@ -632,6 +643,7 @@ struct EnergyDevicesCard: View {
                             Text(verbatim: w.energy(d.consumed) + " kWh").hpText(.footnote, weight: .semibold)
                                 .foregroundStyle(.glas(.label2)).monospacedDigit()
                                 .hpCounting(w.energy(d.consumed))
+                                .valueToCome(blank)
                                 .gridColumnAlignment(.trailing)
                         }
                         .accessibilityElement(children: .combine)
@@ -648,6 +660,7 @@ struct EnergyMeterCard: View {
     enum Kind { case water, gas }
     let kind: Kind
     let dashboard: EnergyDashboard
+    let blank: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -661,13 +674,14 @@ struct EnergyMeterCard: View {
         let id = kind == .water ? "water" : "gas"
         if kind == .water && d.water.count > 1 {
             EnergySection(id: id) {
-                EnergyHead(icon: icon, title: title, sub: total)
+                EnergyHead(icon: icon, title: title, sub: total, blank: blank)
             } content: {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(d.water, id: \.id) { m in
                         HStack {
                             Text(verbatim: Self.meterName(m.id)).foregroundStyle(.glas(.label2)).frame(maxWidth: .infinity, alignment: .leading)
                             Text(verbatim: w.energy(m.consumed) + " " + unit).fontWeight(.semibold).foregroundStyle(.glas(.label)).monospacedDigit()
+                                .valueToCome(blank)
                         }
                         .hpText(.subhead)
                         .accessibilityElement(children: .combine)
@@ -678,7 +692,7 @@ struct EnergyMeterCard: View {
             EnergySection(id: id) {
                 EnergyHead(icon: icon, title: title)
             } content: {
-                Text(verbatim: total).hpText(.title2, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(total)
+                Text(verbatim: total).hpText(.title2, weight: .semibold).monospacedDigit().foregroundStyle(.glas(.label)).hpCounting(total).valueToCome(blank)
             }
         }
     }

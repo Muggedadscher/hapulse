@@ -274,11 +274,18 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         return .object(o)
     }
 
+    /// What takes a real home its time: statistics, histories and the music library.
+    private static func slow(_ m: JSONValue) -> Bool {
+        let type = m["type"]?.string ?? ""
+        return ["recorder/statistics_during_period", "history/history_during_period", "logbook/get_events"].contains(type)
+            || type == "call_service" && m["domain"] == "music_assistant" && m["return_response"] == true
+    }
+
     fileprivate func receive(_ text: String) async {
         guard let m = try? HAClient.decode(text) else { return }
         let id = m["id"] ?? .null
         func ok(_ result: JSONValue = .null) async { await send(["id": id, "type": "result", "success": true, "result": result]) }
-        if let statisticsDelay, m["type"] == "recorder/statistics_during_period", m["waited"] == nil {
+        if let statisticsDelay, m["waited"] == nil, Self.slow(m) {
             var again = m.object ?? [:]
             again["waited"] = true
             // on its own, the connection goes on meanwhile

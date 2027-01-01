@@ -74,7 +74,7 @@ struct LaunchOptions {
     /// `-hp-states sensor.demo_battery_soc=31,sensor.demo_battery_power=0`: these entities of the demo home have this state.
     var states: [String: String] = [:]
 
-    /// `-hp-energy-wait 4`: the demo home's statistics take so many seconds.
+    /// `-hp-energy-wait 4`: the demo home's statistics, histories, music library and Sentinel take so many seconds.
     var energyWait: Double?
 
     /// `-hp-drag off`: no card of the overview and the scenes page can be dragged (`cardsReorderable`). For the UI tests that

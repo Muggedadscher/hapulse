@@ -12,10 +12,10 @@ struct PoolPageView: View {
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
+    @Environment(AppController.self) private var app
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var window: PoolWindow?
-    @State private var runtimes = PoolRuntimeStore()
 
     var body: some View {
         let l = model.localizer
@@ -42,6 +42,7 @@ struct PoolPageView: View {
         .task(id: Request(day: PoolRuntimeStore.key(runtime), connected: connected)) {
             guard connected, runtime != nil else { return }
             await runtimes.load(session)
+            if !Task.isCancelled, !app.isDemo, runtimes.phase != .failed { LastOverview.keep(poolChart: hasRun) }
         }
         .onChange(of: runtime) { runtimes.follow(runtime) }
         .accessibilityElement(children: .contain)
@@ -59,10 +60,19 @@ struct PoolPageView: View {
         let connected: Bool
     }
 
+    private var runtimes: PoolRuntimeStore { session.poolRuntimes }
+    private var hasRun: Bool { runtimes.days.contains { $0.value > 0 } }
+
+    /// The days of the chart; before they are in, its place if it was there the last time. In the winter the pump rests for
+    /// months: no empty chart then.
+    private func chart(_ now: Date, wide: Bool) -> PoolChartCard? {
+        if runtimes.phase == .ready, hasRun { return PoolChartCard(days: runtimes.days, now: now, wide: wide, blank: false) }
+        guard runtimes.phase == .loading, app.isDemo || LastOverview.poolChart else { return nil }
+        return PoolChartCard(days: PoolRuntimeStore.blank(now: now), now: now, wide: wide, blank: true)
+    }
+
     @ViewBuilder
     private func cards(_ pool: PoolState, _ now: Date) -> some View {
-        // in the winter the pump rests for months: no empty chart then
-        let chart = runtimes.phase == .ready && runtimes.days.contains { $0.value > 0 }
         PoolTafel(pool: pool, choosing: window?.isStart == true) { window = .start(source: nil) }
         if sizeClass == .regular, !typeSize.isAccessibilitySize {
             // two columns that end on one line; what is a list gives its rows a little room
@@ -77,12 +87,12 @@ struct PoolPageView: View {
                 if session.isAdmin { PoolAdminCard(pool: pool) }
             }
             .environment(\.hpLevel, true)
-            if chart { PoolChartCard(days: runtimes.days, now: now, wide: true) }
+            chart(now, wide: true)
         } else {
             filter(pool, now)
             manual(pool)
             PoolFiguresCard(pool: pool)
-            if chart { PoolChartCard(days: runtimes.days, now: now, wide: false) }
+            chart(now, wide: false)
             if session.isAdmin { PoolAdminCard(pool: pool) }
         }
     }
@@ -310,6 +320,8 @@ struct PoolChartCard: View {
     let days: [Pool.DayRuntime]
     let now: Date
     let wide: Bool
+    /// The days' names stand there, their values are still to come.
+    let blank: Bool
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     /// today until another day is touched
@@ -322,7 +334,7 @@ struct PoolChartCard: View {
         if days.indices.contains(index) {
             let day = days[index]
             // a day Home Assistant knows nothing about is not one without a run
-            let value = day.hasData ? text.runtime(day.value) : "—"
+            let value = blank ? "8:00" : day.hasData ? text.runtime(day.value) : "—"
             HPSection(HPCardHead(l.t("pool.chart.title"), icon: "lucide.chart-column")) {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -332,12 +344,14 @@ struct PoolChartCard: View {
                             .hpText(.figure)
                             .monospacedDigit()
                             .hpCounting(value)
+                            .valueToCome(blank)
                     }
                     .accessibilityHidden(true)
                     HPColumnChart(days.map { .init(value: $0.value, label: text.dayShort($0)) },
                                   selected: Binding(get: { index }, set: { chosen = days.indices.contains($0) ? days[$0].start : nil }),
                                   tone: .teal, height: wide ? 130 : 112, spacing: wide ? 16 : 7, label: l.t("pool.chart.title"),
-                                  valueText: "\(text.day(day, now: now)): \(value) h") { session.feel(.tick) }
+                                  valueText: blank ? l.t("common.loading") : "\(text.day(day, now: now)): \(value) h") { session.feel(.tick) }
+                        .allowsHitTesting(!blank)
                         .accessibilityIdentifier("hp.pool.chart")
                 }
             }
