@@ -1327,7 +1327,9 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
   Lauf und 30 % Pause. Bei reduzierter Bewegung stehen die Formen still.
 - **Kaltstart und langsame Verbindung:** Hat Home Assistant noch nicht geantwortet oder fehlt der Code der Seite, zeigt jede Seite
   und Unterseite ihren echten Titel und Zurück-Knopf und darunter ihre Karten in Grau. Eine neue Seite bekommt ihre Form in
-  beiden Listen (Web `app/PageWaiting.tsx`, App `PagePlaceholder.swift`).
+  beiden Listen (Web `app/PageWaiting.tsx`, App `PagePlaceholder.swift`), gebaut aus den Teilen der echten Karte (Tafel,
+  Spaltenregel, Kachelraster), nicht aus geschätzten Maßen: Kopf und Spalten stehen danach auf 2 pt genau dort. In der App
+  prüft das `testPagesBeforeTheHome`.
 - **Nichts Falsches zeigen, solange etwas fehlt:** lieber grau als eine halbe Wahrheit (Klingeln ohne „Geöffnet von …“, „0-mal“).
 - **Ein Kreis bleibt** nur, wo jemand etwas ausgelöst hat und auf das Ergebnis wartet (Anmelden, Einrichten, Finger
   anlernen) und im Livebild.
