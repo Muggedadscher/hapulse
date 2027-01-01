@@ -119,7 +119,7 @@ struct DevicesPage: View {
                 results(all.matches(filter), l)
             }
         } else {
-            PagePlaceholder(.devices)
+            PagePlaceholder(.devices, columns: columns, wide: columns > 1)
         }
     }
 

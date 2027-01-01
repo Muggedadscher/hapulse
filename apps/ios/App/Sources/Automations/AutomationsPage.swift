@@ -81,7 +81,7 @@ struct AutomationsPage: View {
                 results(Automations.matches(items, filter), today, words)
             }
         } else {
-            PagePlaceholder(.automations)
+            PagePlaceholder(.automations, columns: maxColumns, wide: fitting(Automations.span(Automations.hero)) > 1)
         }
     }
 

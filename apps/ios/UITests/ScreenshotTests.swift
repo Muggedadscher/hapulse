@@ -1355,19 +1355,72 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Every page right after the start, before the home has answered: grey shapes, no spinner and no "not set up"; then
-    /// the page itself.
+    /// the page itself, its head where the grey one stood and its sections as wide, so in as many columns.
     @MainActor
     func testPagesBeforeTheHome() throws {
         let app = XCUIApplication()
-        let waits = app.descendants(matching: .any)["hp.page.waits"].firstMatch
-        for page in ["rooms", "room", "security", "energy", "devices", "scenes", "automations", "system", "pool", "music", "nvr"] {
-            app.launchArguments = ["-hp-scene", page, "-hp-locale", "de", "-hp-scheme", page == "energy" ? "dark" : "light", "-hp-start-wait", "8"]
-                + (page == "room" ? ["-hp-room", "living_room"] : page == "nvr" ? ["-hp-nvr", "calm"] : [])
+        let any = app.descendants(matching: .any)
+        let waits = any["hp.page.waits"].firstMatch
+        struct Page {
+            let name: String
+            /// the finished page's head, and its sections as a pattern
+            let head: String?, sections: String?
+            var extra: [String] = []
+        }
+        let pages = [
+            Page(name: "rooms", head: nil, sections: nil),
+            Page(name: "room", head: "hp.room.glance", sections: nil, extra: ["-hp-room", "living_room"]),
+            Page(name: "security", head: "hp.securityPage.security_hero", sections: nil),
+            Page(name: "energy", head: "hp.energyPage.hero", sections: nil),
+            Page(name: "devices", head: "hp.devices.tafel", sections: #"hp\.devices\.section\.[^.]+"#),
+            Page(name: "scenes", head: "hp.scenesPage.hero", sections: #"hp\.scenesPage\.section\.[^.]+"#),
+            Page(name: "automations", head: "hp.automations.tafel", sections: #"hp\.automations\.section\.[^.]+"#),
+            Page(name: "system", head: "hp.system.tafel", sections: #"hp\.system\.monitor"#),
+            Page(name: "pool", head: "hp.pool.tafel", sections: nil),
+            Page(name: "music", head: "hp.musicPage.head", sections: #"hp\.musicPage\.zones"#),
+            Page(name: "nvr", head: "hp.nvr.tafel", sections: nil, extra: ["-hp-nvr", "calm"]),
+            Page(name: "door", head: "hp.door.hero", sections: nil, extra: ["-hp-door", "on", "-hp-doorbell", "on", "-hp-nvr", "busy"]),
+        ]
+        func widths(_ pattern: String) -> [CGFloat] {
+            any.matching(NSPredicate(format: "identifier MATCHES %@", pattern)).allElementsBoundByIndex.map { $0.frame.width }
+        }
+        for page in pages {
+            app.launchArguments = ["-hp-scene", page.name, "-hp-locale", "de", "-hp-scheme", page.name == "energy" ? "dark" : "light"] + page.extra
+            if page.name == "door" {
+                // whether there is a picture of the door is known from the last time
+                app.launch()
+                XCTAssertTrue(any["hp.door.live"].firstMatch.waitForExistence(timeout: 30), "door: no picture")
+                app.terminate()
+            }
+            app.launchArguments += ["-hp-start-wait", "12"]
             app.launch()
-            XCTAssertTrue(waits.waitForExistence(timeout: 7), "\(page): no grey shapes")
-            XCTAssertEqual(app.activityIndicators.count, 0, "\(page): a spinner")
-            try save(app, "start-\(page)-de")
-            XCTAssertTrue(waits.waitForNonExistence(timeout: 30), "\(page): still grey")
+            XCTAssertTrue(waits.waitForExistence(timeout: 7), "\(page.name): no grey shapes")
+            XCTAssertEqual(app.activityIndicators.count, 0, "\(page.name): a spinner")
+            try save(app, "start-\(page.name)-de")
+            let phone = app.frame.width < 600
+            // NVR keeps its own head; the phone's rooms are a list of iOS
+            let rows = page.name == "rooms" && phone
+            let grey = rows ? app.cells.firstMatch : any[page.name == "nvr" ? "hp.nvr.tafel" : "hp.page.waits.head"].firstMatch
+            XCTAssertTrue(grey.exists, "\(page.name): no grey head")
+            let was = grey.frame, wide = page.sections == nil ? [] : widths(#"hp\.page\.waits\.section"#)
+            XCTAssertTrue(waits.exists, "\(page.name): the home was there before the measurement")
+            XCTAssertTrue(waits.waitForNonExistence(timeout: 30), "\(page.name): still grey")
+            let head = rows ? app.cells.firstMatch : any[page.head ?? "hp.scene.rooms"].firstMatch
+            XCTAssertTrue(head.waitForExistence(timeout: 20), "\(page.name): no page")
+            settle()
+            try save(app, "start-\(page.name)-ready-de")
+            let now = head.frame
+            XCTAssertLessThan(max(abs(now.minX - was.minX), abs(now.minY - was.minY)), 2, "\(page.name): the head moved from \(was) to \(now)")
+            if page.name != "room" { // its measures are as wide as their text
+                XCTAssertLessThan(abs(now.width - was.width), 2, "\(page.name): the head was \(was.width) wide, is \(now.width)")
+            }
+            // on the iPad the columns end on one line, which makes a head higher; a name may take a second line
+            if phone { XCTAssertLessThan(abs(now.height - was.height), 24, "\(page.name): the head was \(was.height) high, is \(now.height)") }
+            if let sections = page.sections {
+                let before = try XCTUnwrap(wide.min(), "\(page.name): no grey sections")
+                let after = try XCTUnwrap(widths(sections).min(), "\(page.name): no sections")
+                XCTAssertLessThan(abs(after - before), 2, "\(page.name): sections were \(before) wide, are \(after)")
+            }
             app.terminate()
         }
     }

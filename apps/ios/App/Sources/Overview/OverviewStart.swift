@@ -15,6 +15,7 @@ enum LastOverview {
     private static let none = "none"
     /// The pool page had its runtime chart, so it keeps its place while the days load. In the winter there is none.
     private static let poolChartKey = "hp.start.poolChart"
+    private static let doorCameraKey = "hp.start.doorCamera"
     /// by how many columns fit (upright, landscape): how many there were
     private static let columnsKey = "hp.start.columns"
     /// the main room's name, until 12/2026
@@ -35,6 +36,10 @@ enum LastOverview {
 
     static var poolChart: Bool { UserDefaults.standard.bool(forKey: poolChartKey) }
     static func keep(poolChart: Bool) { UserDefaults.standard.set(poolChart, forKey: poolChartKey) }
+
+    /// The front door's page had a picture.
+    static var doorCamera: Bool { UserDefaults.standard.bool(forKey: doorCameraKey) }
+    static func keep(doorCamera: Bool) { UserDefaults.standard.set(doorCamera, forKey: doorCameraKey) }
 
     static var events: Bool { !UserDefaults.standard.bool(forKey: noEventsKey) }
     static func keep(events: Bool) { UserDefaults.standard.set(!events, forKey: noEventsKey) }
@@ -60,6 +65,7 @@ enum LastOverview {
         UserDefaults.standard.removeObject(forKey: changeKey)
         UserDefaults.standard.removeObject(forKey: columnsKey)
         UserDefaults.standard.removeObject(forKey: poolChartKey)
+        UserDefaults.standard.removeObject(forKey: doorCameraKey)
     }
 }
 

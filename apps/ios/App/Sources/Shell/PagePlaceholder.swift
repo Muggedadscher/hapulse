@@ -2,292 +2,544 @@ import HAPulseKit
 import HAPulseUI
 import SwiftUI
 
-/// A page while the home is on its way, for instance after a cold start: the cards, rows and tiles this page has, in grey.
-/// Only the page's title is real. The overview has its own (`OverviewPlaceholder`), and a page that knows its labels keeps
-/// them and greys only the values (`valueToCome`). The web has the same pages (`PageWaiting.tsx`).
+/// A page while the home is on its way, for instance after a cold start: the cards, rows and tiles this page has, in grey, as
+/// large and in as many columns as they come. Only the page's title is real. The overview has its own
+/// (`OverviewPlaceholder`), and a page that knows its labels keeps them and greys only the values (`valueToCome`; energy, NVR
+/// once the home is there). The web has the same pages (`PageWaiting.tsx`).
 struct PagePlaceholder: View {
-    enum Page { case rooms, room, devices, scenes, automations, system, security, energy, pool, door, music, nvr, everyone }
-
-    private enum Card: Equatable {
-        /// circle, two lines, then so many figures and the page's one large button
-        case tafel(figures: Int, button: Bool = false)
-        case rings
-        case list(Int)
-        case chart
-        case picture
-        case gauge
-        case tiles(Int)
-    }
+    enum Page { case rooms, room, devices, scenes, automations, system, security, energy, pool, door, music, everyone }
 
     let page: Page
+    /// At most so many columns, by the page's own rule.
+    let columns: Int
+    /// The head's parts stand side by side, or the cover beside the controls.
+    let wide: Bool
+    /// The head's columns (music).
+    let span: Int
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(_ page: Page) { self.page = page }
+    init(_ page: Page, columns: Int = .max, wide: Bool = false, span: Int = 1) {
+        self.page = page
+        self.columns = columns
+        self.wide = wide
+        self.span = span
+    }
 
-    private var regular: Bool { sizeClass == .regular }
+    private var large: Bool { typeSize.isAccessibilitySize }
+    private var regular: Bool { sizeClass == .regular && !large }
+    private var label: String { model.localizer.t("common.loading") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .waits(model.localizer.t("common.loading"))
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("hp.page.waits")
     }
 
     @ViewBuilder private var content: some View {
         switch page {
-        case .rooms: rooms
+        case .rooms: rooms.greyPart(.head, label)
         case .room: room
-        case .devices: grid([.tafel(figures: 4), .list(4), .list(3), .list(5)], first: 2, columns: 4)
-        case .automations: grid([.tafel(figures: 4), .list(4), .list(3), .list(3)], first: 2, columns: 4)
-        case .scenes: grid([.tafel(figures: 3), .tiles(4), .tiles(4), .list(3)], first: 1, columns: 3)
-        case .system: grid([.rings, .list(5), .list(4), .list(4)], first: 1, columns: 2)
-        case .security: grid([.tafel(figures: 6), .list(3), .picture, .list(3)], first: 1, columns: 2)
-        case .energy: grid([.tafel(figures: 4), .chart, .chart, .list(4)], first: 1, columns: 2)
-        case .pool: grid([.tafel(figures: 0), .gauge, .list(2), .list(4)], first: regular ? 2 : 1, columns: 2)
-        case .door: grid([.tafel(figures: 2, button: true), .list(5), .list(2)], first: regular ? 2 : 1, columns: 2)
+        case .devices: devices
+        case .automations: automations
+        case .scenes: scenes
+        case .system: system
+        case .security: security
+        case .energy: energy
+        case .pool: pool
+        case .door: door
         case .music: music
-        case .nvr: grid([.tafel(figures: 4), .picture, .picture, .chart], first: 2, columns: 2)
         case .everyone: everyone
         }
     }
 
-    // MARK: Pages
+    // MARK: Rooms
 
-    @ViewBuilder private var rooms: some View {
-        if regular {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
-                ForEach(0..<9, id: \.self) { i in roomCard(i) }
-            }
-        } else {
-            GreyRows(count: 8, minHeight: 60)
-        }
-    }
-
-    private func roomCard(_ i: Int) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            GreyLine(GreyRows.names[i % 4] * 0.8, 15).padding(.top, 3)
-            Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                HPGrey(Circle()).hpSymbolFrame(26)
-                VStack(alignment: .leading, spacing: 7) {
-                    GreyLine(96, 9)
-                    GreyLine(68, 9)
+    /// The iPad's cards; the phone's list is `RoomsListPlaceholder`.
+    private var rooms: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
+            ForEach(0..<9, id: \.self) { i in
+                VStack(alignment: .leading, spacing: 8) {
+                    GreyText(.headline, GreyRows.names[i % 4] * 0.8)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 8) {
+                        HPGrey(Circle()).hpSymbolFrame(26)
+                        VStack(alignment: .leading, spacing: 0) {
+                            GreyText(.footnote, 96)
+                            GreyText(.footnote, 68)
+                        }
+                    }
                 }
+                .padding(EdgeInsets(top: 13, leading: 16, bottom: 12, trailing: 12))
+                .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+                .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
         }
-        .padding(EdgeInsets(top: 13, leading: 16, bottom: 12, trailing: 12))
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
-        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     @ViewBuilder private var room: some View {
-        HStack(spacing: 10) {
-            GreyLine(88, 15)
-            GreyLine(64, 15)
+        HStack(spacing: 8) {
+            HPGrey(Capsule()).frame(width: 104, height: 44)
+            HPGrey(Capsule()).frame(width: 84, height: 44)
         }
-        ForEach([4, 2, 4], id: \.self) { count in
-            VStack(alignment: .leading, spacing: 6) {
-                GreyHead()
-                tiles(count, wide: regular)
+        .greyPart(.head, label)
+        if regular {
+            // placed like the real tiles: sections side by side, every row from edge to edge
+            RoomGridLayout {
+                ForEach(0..<3, id: \.self) { s in
+                    let id = "waits.\(s)"
+                    GreyHead().roomGrid(id)
+                    ForEach(0..<[4, 2, 4][s], id: \.self) { i in
+                        GreyTile(index: i).roomGrid(id, s == 1 ? .stepper : .tile)
+                    }
+                }
+            }
+            .environment(\.hpLevel, true)
+        } else {
+            ForEach(0..<3, id: \.self) { s in
+                headed { HPTileGrid { ForEach(0..<[4, 2, 4][s], id: \.self) { GreyTile(index: $0) } } }
             }
         }
     }
+
+    // MARK: Lists
+
+    @ViewBuilder private var devices: some View {
+        HPCard {
+            VStack(alignment: .leading, spacing: 12) {
+                GreyTitle(circle: 48)
+                listFigures
+            }
+        }
+        .greyPart(.head, label)
+        grid([], columns: columns) {
+            ForEach([4, 3, 5, 2], id: \.self) { rows in
+                list(rows, minHeight: 52, sub: true, head: 36, spacing: 4)
+            }
+        }
+    }
+
+    private var automations: some View {
+        grid([2], columns: columns) {
+            HPCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    if wide {
+                        HStack(alignment: .center, spacing: 28) {
+                            GreyTitle(circle: 48, third: .subhead).frame(maxWidth: 330)
+                            // the real hours: grey until the day's runs are in
+                            AutomationDay().frame(maxWidth: .infinity)
+                        }
+                    } else {
+                        GreyTitle(circle: 48, third: .subhead)
+                        AutomationDay()
+                    }
+                    listFigures
+                }
+            }
+            .greyPart(.head, label)
+            ForEach([4, 3, 5], id: \.self) { rows in
+                list(rows, minHeight: 60, sub: true, head: 36, spacing: 4)
+            }
+        }
+    }
+
+    /// The four counts in the head of devices and automations.
+    private var listFigures: some View {
+        GreyFigures(count: 4, perRow: large ? 1 : wide ? 4 : 2, value: .title2, inset: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 8))
+            .padding(.leading, -12)
+    }
+
+    private var scenes: some View {
+        grid([HomeGrid.maxColumns], columns: ScenesPage.maxColumns, narrowest: ScenesPage.minColumnWidth) {
+            HPCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    GreyTitle(circle: 56, spacing: 14, third: .subhead)
+                    GreyFigures(count: 3, perRow: large ? 1 : 3, value: .title2, inset: EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 8), ruled: false)
+                        .padding(.leading, -14)
+                }
+            }
+            .greyPart(.head, label)
+            ForEach([4, 5, 2], id: \.self) { count in
+                headed { tiles(count, minHeight: 64) }.greyPart(.section, label)
+            }
+            headed { GreyRows(count: 3, minHeight: 56, sub: true) }
+        }
+    }
+
+    private var system: some View {
+        grid([1], columns: 2) {
+            HPCard {
+                VStack(alignment: .leading, spacing: 18) {
+                    GreyTitle(circle: 48)
+                    let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+                    layout {
+                        ForEach(0..<3, id: \.self) { _ in
+                            let ring = large ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 8))
+                            ring {
+                                HPGrey(Circle().inset(by: 3.5).stroke(lineWidth: 7)).frame(width: 72, height: 72)
+                                GreyText(.footnote, 58)
+                            }
+                            .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+                        }
+                    }
+                }
+            }
+            .greyPart(.head, label)
+            list(5, minHeight: 56, sub: true)
+            list(4, minHeight: 52)
+            list(4, minHeight: 56, sub: true)
+        }
+    }
+
+    // MARK: Security
+
+    private var security: some View {
+        grid([1], columns: 2) {
+            HPCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    GreyTitle(circle: 56)
+                    HStack(spacing: 10) {
+                        HStack(spacing: -8) {
+                            ForEach(0..<3, id: \.self) { _ in
+                                HPGrey(Circle()).hpSymbolFrame(32)
+                                    .background(.glas(.card), in: Circle())
+                                    .overlay(Circle().stroke(.glas(.card), lineWidth: 2))
+                            }
+                        }
+                        GreyText(.subhead, 104)
+                    }
+                    .padding(.top, 14)
+                    GreyFigures(count: 6, perRow: large ? 1 : 2, value: .headline)
+                        .padding(.horizontal, -4)
+                        .padding(.top, 12)
+                }
+            }
+            .greyPart(.head, label)
+            headed(10) {
+                surface {
+                    ForEach(0..<5, id: \.self) { GreyRow(index: $0, minHeight: 52) }
+                }
+            }
+            headed(10) { HPGrey(RoundedRectangle(cornerRadius: 26, style: .continuous)).aspectRatio(16 / 10, contentMode: .fit) }
+            headed(10) { GreyRows(count: 3, minHeight: 60, sub: true) }
+        }
+    }
+
+    // MARK: Energy
+
+    private var energy: some View {
+        grid([1], columns: 2) {
+            HPCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    segment
+                    VStack(alignment: .leading, spacing: 2) {
+                        GreyText(.footnote, 108)
+                        GreyText(.figure, 152)
+                        GreyText(.subhead, 168).padding(.top, 2)
+                        GreyText(.footnote, 120)
+                    }
+                    .padding(.top, 14)
+                    VStack(spacing: 0) {
+                        GreyFigures(count: 4, perRow: 2, value: .title1)
+                        // an odd last one takes the row
+                        GreyFigures(count: 1, perRow: 1, value: .title1)
+                    }
+                    .padding(.horizontal, -4)
+                    .padding(.top, 12)
+                }
+            }
+            .greyPart(.head, label)
+            chart
+            chart
+            headed(10) { GreyRows(count: 4, minHeight: 52) }
+        }
+    }
+
+    private var chart: some View {
+        headed(10) {
+            HPCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    GreyText(.figure, 168)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(0..<3, id: \.self) { GreyText(.footnote, [118, 132, 96][$0]) }
+                    }
+                    HPGreyColumns(24, spacing: 3, widest: 14).frame(height: large ? 200 : 150).padding(.top, 10)
+                    GreyText(.footnote, 128)
+                }
+            }
+        }
+    }
+
+    /// A native segment.
+    private var segment: some View { HPGrey(Capsule()).frame(height: 32) }
+
+    // MARK: Pool
+
+    @ViewBuilder private var pool: some View {
+        HPCard {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 14) {
+                    GreyTitle(circle: 56, spacing: 14, third: .footnote)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        GreyText(.footnote, 36)
+                        GreyText(.title2, 62)
+                    }
+                }
+                segment
+            }
+        }
+        .greyPart(.head, label)
+        grid([], columns: 2) {
+            headed {
+                surface {
+                    HStack(spacing: 18) {
+                        HPGrey(Circle().inset(by: 5.5).stroke(lineWidth: 11)).frame(width: 128, height: 128)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HPGrey(Capsule()).frame(width: 92, height: 26)
+                            GreyText(.footnote, 116)
+                            HPGrey(Capsule()).frame(width: 124, height: 36)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(16)
+                    PoolHairline()
+                    line
+                }
+                GreyText(.footnote, 210).padding(.horizontal, 16).padding(.top, 2)
+            }
+            .greyPart(.section, label)
+            headed {
+                surface {
+                    VStack(alignment: .leading, spacing: 12) {
+                        GreyText(.body, 220)
+                        HPGrey(Capsule()).frame(height: 50)
+                    }
+                    .padding(16)
+                    PoolHairline()
+                    line
+                }
+            }
+            .greyPart(.section, label)
+            headed { GreyRows(count: 4, minHeight: 52) }
+        }
+    }
+
+    /// A name and its stepper.
+    private var line: some View {
+        HStack(spacing: 12) {
+            GreyText(.body, 120)
+            Spacer(minLength: 0)
+            HPGrey(Capsule()).frame(width: 124, height: 36)
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 60)
+    }
+
+    // MARK: Door
+
+    @ViewBuilder private var door: some View {
+        let beside = columns > 1 && LastOverview.doorCamera
+        let card = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        Group {
+            if beside {
+                DoorSplit(fraction: DoorSplit.picture) {
+                    HPGrey(Rectangle())
+                    doorWords.padding(20)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    if LastOverview.doorCamera { HPGrey(Rectangle()).aspectRatio(4 / 3, contentMode: .fit) }
+                    doorWords.padding(16)
+                }
+            }
+        }
+        .background(.glas(.card), in: card)
+        .clipShape(card)
+        .greyPart(.head, label)
+        let rows = [5, 2, 2]
+        if columns > 1 {
+            HStack(alignment: .top, spacing: 20) {
+                ForEach(0..<min(columns, 3), id: \.self) { c in
+                    VStack(alignment: .leading, spacing: 20) {
+                        list(rows[c], minHeight: 58, sub: true)
+                        if columns == 2, c == 1 { list(rows[2], minHeight: 58, sub: true) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
+            }
+        } else {
+            ForEach(0..<3, id: \.self) { list(rows[$0], minHeight: 58, sub: true) }
+        }
+    }
+
+    private var doorWords: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            GreyTitle(circle: 60)
+            HStack(spacing: 16) {
+                ForEach(0..<2, id: \.self) { _ in
+                    VStack(alignment: .leading, spacing: 2) {
+                        GreyText(.footnote, 52)
+                        GreyText(.headline, 96)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            HPGrey(Capsule()).frame(height: 50).frame(maxWidth: columns > 1 ? 360 : .infinity)
+        }
+    }
+
+    // MARK: Music
 
     @ViewBuilder private var music: some View {
-        let cover = HPGrey(RoundedRectangle(cornerRadius: 18, style: .continuous)).aspectRatio(1, contentMode: .fit)
-        HPCard {
-            if regular {
-                HStack(alignment: .center, spacing: 28) {
-                    cover.frame(maxWidth: 300)
-                    player.frame(maxWidth: .infinity)
-                }
-                .padding(.vertical, 8)
-            } else {
-                VStack(spacing: 24) {
-                    cover.padding(.horizontal, 24)
-                    player
-                }
+        if columns > 1 {
+            grid([span], columns: 2) {
+                player.greyPart(.head, label)
+                list(4, minHeight: 56, sub: true)
+                speakers
+                list(3, minHeight: 56, sub: true)
             }
-        }
-        VStack(alignment: .leading, spacing: 6) {
-            GreyHead()
-            GreyRows(count: 3, minHeight: 56)
+        } else {
+            player.greyPart(.head, label)
+            speakers
+            list(2, minHeight: 56, sub: true)
+            list(3, minHeight: 56, sub: true)
         }
     }
+
+    private var speakers: some View { headed { tiles(4, minHeight: 76) }.greyPart(.section, label) }
 
     private var player: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                GreyLine(190, 18)
-                GreyLine(120, 12)
+        let side: CGFloat = wide ? 264 : 252
+        let cover = HPGrey(RoundedRectangle(cornerRadius: 18, style: .continuous)).frame(width: side, height: side)
+        return Group {
+            if wide {
+                HStack(spacing: 26) {
+                    cover
+                    controls
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 22)
+            } else {
+                VStack(spacing: 16) {
+                    cover.frame(maxWidth: .infinity)
+                    controls
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 20)
+                .padding(.bottom, 14)
             }
-            HPGrey(Capsule()).frame(height: 5)
-            HStack(spacing: 28) {
-                HPGrey(Circle()).hpSymbolFrame(32)
-                HPGrey(Circle()).hpSymbolFrame(68)
-                HPGrey(Circle()).hpSymbolFrame(32)
-            }
-            .frame(maxWidth: .infinity)
-            HPGrey(Capsule()).frame(height: 5)
         }
+        .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GreyText(.title2, 190)
+            GreyText(.subhead, 128)
+            HPGrey(Capsule()).frame(height: 5).frame(height: 44)
+            HStack {
+                GreyText(.footnote, 30)
+                Spacer()
+                GreyText(.footnote, 30)
+            }
+            .padding(.top, -12)
+            HStack(spacing: 0) {
+                dot(22, in: 44)
+                Spacer(minLength: 0)
+                dot(28, in: 48)
+                Spacer(minLength: 0)
+                dot(68, in: 68)
+                Spacer(minLength: 0)
+                dot(28, in: 48)
+                Spacer(minLength: 0)
+                dot(22, in: 44)
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 14)
+            HPGrey(Capsule()).frame(height: 5).frame(height: 32)
+            HPGrey(Capsule()).frame(height: 44).padding(.top, 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func dot(_ size: CGFloat, in side: CGFloat) -> some View {
+        HPGrey(Circle()).frame(width: size, height: size).frame(width: side, height: side)
+    }
+
+    // MARK: Settings
+
     @ViewBuilder private var everyone: some View {
-        HPCard { GreyTitle(circle: 48) }
+        HPCard { GreyTitle(circle: 48) }.greyPart(.head, label)
         GreyRows(count: 4, minHeight: 52)
     }
 
     // MARK: Cards
 
-    /// The cards on the page's grid, the first across `first` columns where there are so many.
-    private func grid(_ cards: [Card], first: Int, columns: Int) -> some View {
-        OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: cards.indices.map { $0 == 0 ? first : 1 }) {
-            ForEach(cards.indices, id: \.self) { i in card(cards[i], wide: i == 0 && first > 1 && regular) }
-        }
+    /// The page's grid: the cards' `spans` in their order, the others one column wide.
+    private func grid(_ spans: [Int], columns: Int, narrowest: Double = HomeGrid.minColumnWidth, @ViewBuilder _ cards: () -> some View) -> some View {
+        OverviewGrid(singleColumn: large, maxColumns: columns, spans: spans, narrowest: narrowest) { cards() }
     }
 
-    @ViewBuilder private func card(_ card: Card, wide: Bool) -> some View {
-        switch card {
-        case .tafel(let figures, let button):
-            HPCard {
-                VStack(alignment: .leading, spacing: 18) {
-                    GreyTitle(circle: 52)
-                    if figures > 0 { self.figures(figures, perRow: wide || figures == 3 ? figures : 2) }
-                    if button { HPGrey(Capsule()).frame(height: 44) }
-                }
-            }
-        case .rings:
-            HPCard {
-                VStack(alignment: .leading, spacing: 18) {
-                    GreyTitle(circle: 48)
-                    HStack {
-                        ForEach(0..<3, id: \.self) { _ in
-                            HPGrey(Circle().inset(by: 4).stroke(lineWidth: 8)).frame(width: 72, height: 72).frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-            }
-        case .list(let rows):
-            headed { GreyRows(count: rows, minHeight: 52) }
-        case .chart:
-            headed {
-                HPCard {
-                    VStack(alignment: .leading, spacing: 16) {
-                        GreyLine(108, 22)
-                        HPGreyColumns(regular ? 24 : 12, spacing: 4, widest: 26).frame(height: 150)
-                    }
-                }
-            }
-        case .picture:
-            headed { HPGrey(RoundedRectangle(cornerRadius: 26, style: .continuous)).aspectRatio(16 / 10, contentMode: .fit) }
-        case .gauge:
-            headed {
-                HPCard {
-                    HStack(spacing: 20) {
-                        HPGrey(Circle().inset(by: 5.5).stroke(lineWidth: 11)).frame(width: 128, height: 128)
-                        VStack(alignment: .leading, spacing: 14) {
-                            GreyLine(92, 12)
-                            GreyLine(124, 12)
-                            GreyLine(76, 12)
-                        }
-                    }
-                }
-            }
-        case .tiles(let count):
-            headed { tiles(count, wide: false) }
-        }
-    }
-
-    private func headed(@ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func headed(_ spacing: CGFloat = 6, @ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
             GreyHead()
             content()
         }
     }
 
-    private func figures(_ count: Int, perRow: Int) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 18) {
-            ForEach(Array(stride(from: 0, to: count, by: perRow)), id: \.self) { start in
-                GridRow {
-                    ForEach(start..<min(count, start + perRow), id: \.self) { i in
-                        VStack(alignment: .leading, spacing: 9) {
-                            GreyLine([68, 54, 76, 60][i % 4], 9)
-                            GreyLine(44, 16)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-            }
+    private func list(_ rows: Int, minHeight: CGFloat, sub: Bool = false, head: CGFloat = 44, spacing: CGFloat = 6) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            GreyHead(minHeight: head)
+            GreyRows(count: rows, minHeight: minHeight, sub: sub)
+        }
+        .greyPart(.section, label)
+    }
+
+    private func tiles(_ count: Int, minHeight: CGFloat) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: large ? 1 : 2), spacing: 10) {
+            ForEach(0..<count, id: \.self) { GreyTile(index: $0, minHeight: minHeight) }
         }
     }
 
-    private func tiles(_ count: Int, wide: Bool) -> some View {
-        let columns = wide ? [GridItem(.adaptive(minimum: 170), spacing: 10)] : Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
-        return LazyVGrid(columns: columns, spacing: 10) {
-            ForEach(0..<count, id: \.self) { i in
-                HStack(spacing: 10) {
-                    HPGrey(Circle()).hpSymbolFrame(36)
-                    VStack(alignment: .leading, spacing: 9) {
-                        GreyLine([72, 58, 66, 80][i % 4], 11)
-                        GreyLine(40, 9)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 10)
-                .frame(minHeight: 76)
-                .background(.glas(.card), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
-        }
+    /// A card whose rows bring their own room.
+    private func surface(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0) { content() }
+            .padding(page == .security ? 6 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.glas(.card), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 
-/// A section's heading that is not there yet.
-struct GreyHead: View {
-    var body: some View { GreyLine(120, 18).padding(.leading, 4).frame(minHeight: 44) }
-}
-
-/// The head of a card: a circle, a small line, a large one.
-struct GreyTitle: View {
-    let circle: CGFloat
+/// The phone's list of rooms while the home is on its way, in the same list of iOS.
+struct RoomsListPlaceholder: View {
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        HStack(spacing: 12) {
-            HPGrey(Circle()).hpSymbolFrame(circle)
-            VStack(alignment: .leading, spacing: 10) {
-                GreyLine(84, 10)
-                GreyLine(164, 17)
+        PageList {
+            ForEach(0..<8, id: \.self) { i in
+                GreyRow(index: i, minHeight: 60, sub: true)
+                    .waits(model.localizer.t("common.loading"))
+                    // heard once, not per row
+                    .accessibilityHidden(i > 0)
+                    .pageListRow()
             }
         }
+        .scrollDisabled(true)
+        .accessibilityIdentifier("hp.page.waits")
     }
 }
 
-/// The rows of a list: symbol, name, value.
-struct GreyRows: View {
-    static let names: [CGFloat] = [150, 118, 176, 132]
+private enum GreyPart: String { case head, section }
 
-    let count: Int
-    let minHeight: CGFloat
-    var surface: GlasColor = .card
-    /// A second, smaller line below the name.
-    var sub = false
-
-    var body: some View {
-        HPListGroup(separatorInset: 60, surface: surface) {
-            ForEach(0..<count, id: \.self) { i in
-                HStack(spacing: 12) {
-                    HPGrey(Circle()).hpSymbolFrame(32)
-                    VStack(alignment: .leading, spacing: 8) {
-                        GreyLine(Self.names[i % 4], 12)
-                        if sub { GreyLine(Self.names[(i + 1) % 4] * 0.6, 9) }
-                    }
-                    Spacer(minLength: 8)
-                    GreyLine(40, 12)
-                }
-                .padding(.horizontal, 16)
-                .frame(minHeight: minHeight)
-            }
-        }
+private extension View {
+    /// The head says for VoiceOver that the page loads; the other parts are only there for the UI test, which compares where
+    /// they stand with the page that comes (`testPagesBeforeTheHome`).
+    func greyPart(_ part: GreyPart, _ label: String) -> some View {
+        waits(label)
+            .accessibilityIdentifier("hp.page.waits.\(part.rawValue)")
+            .accessibilityHidden(part != .head && LaunchOptions.current.startWait == nil)
     }
 }

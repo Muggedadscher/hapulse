@@ -34,7 +34,10 @@ struct DoorPage: View {
         let c = session.doorController
         Group {
             // the controller is found by the registries
-            if let c { page(DoorView(c, session), l) } else if session.loaded, session.registryFetches > 0 { none(l) } else { PageScroll { PagePlaceholder(.door) } }
+            if let c { page(DoorView(c, session), l) } else if session.loaded, session.registryFetches > 0 { none(l) } else { PageScroll { PagePlaceholder(.door, columns: columns) } }
+        }
+        .onChange(of: c == nil ? nil : camera != nil, initial: true) { _, there in
+            if let there { LastOverview.keep(doorCamera: there) }
         }
         .hpArrives(c == nil)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -201,7 +204,7 @@ private struct DoorHero: View {
         let running = door.view == .buzzing || session.door.openedAt != nil
         Group {
             if let camera, wide {
-                DoorSplit(fraction: 0.46) {
+                DoorSplit(fraction: DoorSplit.picture) {
                     LivePicture(client: camera.client, camera: camera.id, place: .door(fills: true), talks: camera.talks)
                     words(l, running).padding(20)
                 }
@@ -380,7 +383,9 @@ extension Door {
 }
 
 /// The picture on the left, the words on the right and as high as they need, at least a camera's shape.
-private struct DoorSplit: Layout {
+struct DoorSplit: Layout {
+    /// The picture's share of the width.
+    static let picture: CGFloat = 0.46
     let fraction: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

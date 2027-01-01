@@ -10,7 +10,8 @@ enum NvrAccess {
         #if DEBUG
         // `setup`: not connected until the window has saved an address, then the drawn cameras answer there
         if look == .setup { return SentinelClient.from(settings: session.settings.customization, http: http) }
-        if let demo { return demo }
+        // `-hp-start-wait`: a real address comes with the home's settings, not before
+        if let demo { return LaunchOptions.current.startWait == nil || session.ready ? demo : nil }
         #endif
         return SentinelClient.from(settings: session.settings.customization)
     }

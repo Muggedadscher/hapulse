@@ -97,9 +97,12 @@ struct RoomsPage: View {
         let rooms = Rooms.ordered(session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                   hiddenRooms: session.settings.strings("hiddenRooms"), locale: Locale(identifier: l.locale.rawValue))
         Group {
-            if rooms.isEmpty {
+            let waits = rooms.isEmpty && session.registries == nil && session.registryFetches == 0
+            if waits, sizeClass != .regular {
+                RoomsListPlaceholder()
+            } else if rooms.isEmpty {
                 PageScroll {
-                    if session.registries == nil, session.registryFetches == 0 {
+                    if waits {
                         PagePlaceholder(.rooms)
                     } else {
                         HPCard {

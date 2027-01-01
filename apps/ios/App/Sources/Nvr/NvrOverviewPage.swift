@@ -28,8 +28,12 @@ struct NvrOverviewPage: View {
             if let client {
                 content(client, l)
             } else if !session.ready {
-                // whether there is a Sentinel stands in the home's settings
-                PagePlaceholder(.nvr)
+                // whether there is a Sentinel stands in the home's settings: until then the page as it stands while
+                // Sentinel has not answered; nothing is asked yet
+                content(SentinelClient(origin: "", token: ""), l)
+                    .allowsHitTesting(false)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("hp.page.waits")
             } else if session.canSetUpSentinel {
                 welcome(l)
             } else {

@@ -166,6 +166,9 @@ struct ShellRoot: View {
         case "automations": nav.open(.automations, compact: sizeClass == .compact, more: session.nav.more)
         case "assistant": nav.open(.assistant, compact: sizeClass == .compact, more: session.nav.more)
         case "security": nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+        case "door":
+            nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+            nav.openDoor()
         case "music": nav.open(.music, compact: sizeClass == .compact, more: session.nav.more)
         case "scenes": nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
         case "system": nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)

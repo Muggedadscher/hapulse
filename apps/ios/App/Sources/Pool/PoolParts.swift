@@ -360,6 +360,8 @@ struct PoolTafel: View {
                     PoolModePicker(pool: pool, choosing: choosing, onManual: onManual)
                 }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("hp.pool.tafel")
             if !pool.reachable { PoolNote(l.t("pool.pump.unreachable")).accessibilityIdentifier("hp.pool.unreachable") }
         }
     }
