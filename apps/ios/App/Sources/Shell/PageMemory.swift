@@ -38,6 +38,13 @@ enum PageMemory {
     /// The files that are there.
     private static var names: Set<String>?
 
+    private static var written: [URL: ContinuousClock.Instant] = [:]
+
+    /// The page was kept a short while ago: taking its picture costs the main thread a moment, so not at every visit.
+    static func isFresh(_ page: String, width: CGFloat, size: DynamicTypeSize) -> Bool {
+        written[file(page, width, size)].map { ContinuousClock.now - $0 < .seconds(600) } ?? false
+    }
+
     private static func name(_ page: String) -> String { page.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "page" }
 
     private static func file(_ page: String, _ width: CGFloat, _ size: DynamicTypeSize) -> URL {
@@ -121,6 +128,7 @@ enum PageMemory {
         try? files.createDirectory(at: root, withIntermediateDirectories: true)
         try? data.write(to: file, options: .atomic)
         (last, names) = (nil, nil)
+        written[file] = .now
         let age: Set<URLResourceKey> = [.contentModificationDateKey]
         let all = (try? files.contentsOfDirectory(at: root, includingPropertiesForKeys: Array(age))) ?? []
         guard all.count > most else { return }
@@ -155,6 +163,7 @@ enum PageMemory {
 
     static func forget() {
         forgotten += 1
+        written = [:]
         (last, names) = (nil, nil)
         try? FileManager.default.removeItem(at: root)
         UserDefaults.standard.removeObject(forKey: titlesKey)
@@ -256,7 +265,7 @@ private final class KeeperView: UIView {
     private func start() {
         waiting?.cancel()
         waiting = nil
-        guard window != nil, page?.complete == true, bounds.width > 0 else { return }
+        guard window != nil, let page, page.complete, bounds.width > 0, !PageMemory.isFresh(page.id, width: bounds.width, size: size) else { return }
         waiting = Task { [weak self] in
             for _ in 0..<Self.tries {
                 try? await Task.sleep(for: Self.rest)
