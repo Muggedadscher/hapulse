@@ -38,10 +38,15 @@ export function setDemoEnergyHold(on: boolean): void {
   }
 }
 
-/** Resolves at once, or when a check lets a held load go. Called once per statistics request. */
+/** Resolves at once, or when a check lets a held load go: also the history, the activity and the music library. */
+export function demoHeld(): Promise<void> {
+  return held ?? Promise.resolve();
+}
+
+/** `demoHeld`, once per statistics request. */
 export function demoEnergyWait(): Promise<void> {
   loads++;
-  return held ?? Promise.resolve();
+  return demoHeld();
 }
 
 export function demoEnergyLoads(): number {

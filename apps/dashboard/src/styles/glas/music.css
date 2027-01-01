@@ -1087,21 +1087,6 @@
   gap: 8px;
 }
 
-:root[data-style='glas'] .g-mus-wait {
-  display: grid;
-  place-items: center;
-  min-height: 160px;
-}
-
-:root[data-style='glas'] .g-mus-wait__ring {
-  width: 24px;
-  height: 24px;
-  border: 2.5px solid var(--g-fill-2);
-  border-top-color: var(--g-label-2);
-  border-radius: 50%;
-  animation: g-spin 800ms linear infinite;
-}
-
 :root[data-style='glas'] .g-mus-failed {
   display: flex;
   flex-direction: column;

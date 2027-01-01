@@ -1,0 +1,48 @@
+/* [fork] Glas — places of what is still on its way (components/glas/waits.ts): nothing moves once it is there. */
+:root[data-style='glas'] [data-g-wait],
+:root[data-style='glas'] [data-g-wait] * {
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+
+:root[data-style='glas'] [data-g-wait] {
+  background: var(--g-fill);
+  width: fit-content;
+  clip-path: inset(2px 0 round 6px);
+}
+
+:root[data-style='glas'] .g-waits-line {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--g-fill);
+}
+
+/* a detail's history: the chart or the band of states */
+:root[data-style='glas'] .g-detail-wait:is(.entity-detail__chart, .entity-detail__timeline) {
+  border-radius: 10px;
+  background: var(--g-fill);
+}
+
+/* whole shapes breathe; never around glass */
+:root[data-style='glas'] .g-waits-shape {
+  animation: g-start-breathe 1.8s ease-in-out infinite;
+}
+
+/* said, not shown: what is loading */
+:root[data-style='glas'] .g-waits-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] .g-waits-shape {
+    animation: none;
+  }
+}

@@ -5,6 +5,8 @@
  * compares the two lists).
  */
 
+import { loadAhead } from '../chunkReload';
+
 const PAGES: Record<string, () => Promise<unknown>> = {
   '': () => import('../../pages/Home'),
   room: () => import('../../pages/Room'),
@@ -22,6 +24,9 @@ const PAGES: Record<string, () => Promise<unknown>> = {
   system: () => import('../../pages/System'),
 };
 
+/** The first page and what it loads go first. */
+const FIRST_PAGE_MS = 3000;
+
 /** Starts loading the page module of `pathname`. Never rejects: a failed load is left to the route's own `lazy()`
  *  (app/chunkReload.ts handles it there). */
 export function preloadRoute(pathname: string): Promise<void> {
@@ -31,4 +36,21 @@ export function preloadRoute(pathname: string): Promise<void> {
     () => undefined,
     () => undefined,
   );
+}
+
+/** Once the first page stands, the other pages' modules one after another while the browser has nothing to do: the first
+ *  tap on a page then shows it at once instead of leaving the old one there while its module loads. Returns the stop. */
+export function preloadPages(): () => void {
+  const left = Object.values(PAGES);
+  const idle: (fn: () => void) => void = typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn, { timeout: 5000 }) : (fn) => window.setTimeout(fn, 200);
+  let stopped = false;
+  const next = () => {
+    const load = stopped ? undefined : left.shift();
+    if (load) void loadAhead(load).then((done) => done && idle(next));
+  };
+  const timer = window.setTimeout(() => idle(next), FIRST_PAGE_MS);
+  return () => {
+    stopped = true;
+    window.clearTimeout(timer);
+  };
 }

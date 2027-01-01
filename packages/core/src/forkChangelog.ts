@@ -52,6 +52,40 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 161,
+    date: '2027-01-02',
+    title: { de: 'Seiten stehen sofort', en: 'Pages stand at once' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'improved',
+        items: [
+          {
+            de: 'Energie: Nach dem Tippen stehen alle Karten sofort an ihrem Platz, nur die Werte sind kurz grau. Beim nächsten Öffnen sind gleich die letzten Werte da',
+            en: 'Energy: after a tap all cards stand in their places at once, only the figures are grey for a moment. The next time the last figures are there right away',
+          },
+          {
+            de: 'Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek und Kameraseite „NVR“: graue Platzhalter statt Ladekreis oder Text, nichts springt mehr',
+            en: 'History of a device, runtime of the pool, music library and the “NVR” page: grey places instead of a spinner or text, nothing jumps any more',
+          },
+          {
+            de: 'Im Web lädt HAPulse die übrigen Seiten im Hintergrund, der erste Tipp reagiert dadurch sofort',
+            en: 'On the web HAPulse loads the other pages in the background, so the first tap responds at once',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Geräte im Web: kein künstlicher Ladebalken mehr bei jedem Öffnen',
+            en: 'Devices on the web: no artificial loading bar on every visit any more',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 159,
     date: '2026-12-31',
     title: { de: 'Zurück von der Anmeldeseite', en: 'Back from the sign-in page' },

@@ -94,6 +94,10 @@ export interface MusicModel {
   retry: () => void;
 }
 
+/** The library's shelves as last read (not the favorites), for the time until they are read again. */
+let keptShelves: { of: string; shelves: MusicFinds } | null = null;
+export const lastShelves = (configEntryId: string | null): MusicFinds | null => (keptShelves && keptShelves.of === configEntryId ? keptShelves.shelves : null);
+
 /** `wants`: the parts of the page that need Music Assistant and are shown. */
 export function useMusic(wants: { library: boolean; queue: boolean }): MusicModel {
   const all = useSpeakers();
@@ -174,7 +178,9 @@ export function useMusic(wants: { library: boolean; queue: boolean }): MusicMode
       if (!current) return;
       // one kind that fails (a provider that is offline) does not take the others away
       setLibraryPhase(lists.every((l) => l === null) ? 'failed' : 'ready');
-      setShelves(Object.fromEntries(MA_MEDIA_TYPES.map((kind, i) => [kind, lists[i] ?? []])) as MusicFinds);
+      const read = Object.fromEntries(MA_MEDIA_TYPES.map((kind, i) => [kind, lists[i] ?? []])) as MusicFinds;
+      if (!favorites && lists.every((l) => l !== null)) keptShelves = { of: configEntryId!, shelves: read };
+      setShelves(read);
     });
     return () => {
       current = false;

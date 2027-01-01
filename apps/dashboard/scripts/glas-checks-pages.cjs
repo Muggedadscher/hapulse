@@ -1298,6 +1298,38 @@ module.exports = function pages(h) {
             res[`${device}-energy`] = { ok: false, error: String(e.message).slice(0, 200) };
           }
           await close();
+          // the first visit: the cards stand in their places while the figures are on their way, nothing moves when they come;
+          // the second one shows the last figures at once
+          const first = await open(device, 'glas', '/', { mode, fixedTime: ENERGY_AT });
+          try {
+            const cells = () => ev(first.page, () => [...document.querySelectorAll('.energy-page .overview-grid__cell')].map((c) => {
+              const b = c.getBoundingClientRect();
+              return [c.dataset.section, ...[b.left, b.top + scrollY, b.width, b.height].map(Math.round)].join(' ');
+            }));
+            const grey = () => ev(first.page, () => document.querySelectorAll('.energy-page [data-g-wait]').length);
+            const go = async (to) => {
+              await ev(first.page, (path) => { history.pushState({}, '', path); dispatchEvent(new PopStateEvent('popstate', { state: {} })); }, to);
+              await first.page.waitForSelector(to === '/' ? '.g-energy' : '.energy-page .overview-grid__cell');
+              await sleep(500);
+            };
+            await ev(first.page, () => window.__hapulseDemo.energyHold(true));
+            await go('/energy');
+            const held = { cells: await cells(), grey: await grey() };
+            await ev(first.page, () => window.__hapulseDemo.energyHold(false));
+            await first.page.waitForFunction(() => !document.querySelector('.energy-page [data-g-wait]'), null, { timeout: 5000 });
+            await sleep(500);
+            const there = { cells: await cells(), figure: await figure(first.page) };
+            await go('/');
+            await ev(first.page, () => window.__hapulseDemo.energyHold(true));
+            await go('/energy');
+            const again = { figure: await figure(first.page), grey: await grey() };
+            const ok = held.cells.length > 4 && held.grey > 5 && JSON.stringify(held.cells) === JSON.stringify(there.cells)
+              && there.figure === FIGURES.today && again.figure === FIGURES.today && again.grey === 0;
+            res[`${device}-energy-first`] = { ok, held, there, again };
+          } catch (e) {
+            res[`${device}-energy-first`] = { ok: false, error: String(e.message).slice(0, 200) };
+          }
+          await first.close();
         }
       }
 

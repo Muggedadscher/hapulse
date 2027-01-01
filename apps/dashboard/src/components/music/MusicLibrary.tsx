@@ -15,6 +15,8 @@ import { useLongPress } from '../../lib/useLongPress';
 import { Cover, useCoverOf } from './Cover';
 import { MusicMenu } from './MusicMenu';
 import { MusicHeading, MusicMore, MusicNote } from './MusicParts';
+import { waits } from '../glas/waits';
+import { lastShelves } from './useMusic';
 import type { LoadPhase, MusicModel } from './useMusic';
 
 const LIBRARY_ORDER: readonly MAMediaType[] = ['playlist', 'album', 'artist', 'track', 'radio'];
@@ -46,9 +48,11 @@ export function MusicLibraryHead({ music }: { music: MusicModel }) {
 
 export function MusicLibrary({ music, onAll }: { music: MusicModel; onAll: OpenAll }) {
   const t = useT();
-  const { shelves, libraryPhase, favorites } = music;
+  const { libraryPhase, favorites } = music;
+  // while the first answer is on its way, what the library showed the last time
+  const shelves = music.shelves ?? (favorites ? null : lastShelves(music.configEntryId));
   if (shelves && LIBRARY_ORDER.some((k) => shelves[k].length > 0)) return <Shelves order={LIBRARY_ORDER} lists={shelves} music={music} onAll={(k) => onAll(k, false)} />;
-  if (libraryPhase === 'loading') return <Waiting />;
+  if (libraryPhase === 'loading') return <Waiting kinds={['playlist', 'album']} />;
   if (libraryPhase === 'failed') return <Failed onRetry={music.retry} />;
   return <MusicNote>{t(favorites ? 'music.library.emptySearch' : 'music.library.empty')}</MusicNote>;
 }
@@ -61,13 +65,57 @@ export function MusicFound({ music, onAll }: { music: MusicModel; onAll: OpenAll
   if (searchPhase === 'failed') return <Failed onRetry={music.retry} />;
   if (found && FOUND_ORDER.some((k) => found[k].length > 0)) return <Shelves order={FOUND_ORDER} lists={found} music={music} onAll={(k) => onAll(k, true)} />;
   // the first answer; while a longer word is searched the last one stays
-  if (foundFor !== query) return <Waiting />;
+  if (foundFor !== query) return <Waiting kinds={['artist', 'album']} />;
   return <div role="status"><MusicNote>{t('music.search.none', { query })}</MusicNote></div>;
 }
 
-function Waiting() {
-  return <div className="g-mus-wait" role="status"><span className="g-mus-wait__ring" /></div>;
+const Said = () => <p className="g-waits-said" role="status">{useT()('common.loading')}</p>;
+
+/** Shelves that are still to come: their headings and covers in grey. */
+function Waiting({ kinds }: { kinds: readonly MAMediaType[] }) {
+  return (
+    <>
+      <Said />
+      <div className="g-mus-shelves g-waits-shape" aria-hidden="true">
+        {kinds.map((kind) => (
+          <div key={kind} className="g-mus-section">
+            <div className="g-mus-heading"><span className="g-waits-line" style={{ width: 110, height: 18 }} /></div>
+            <ul className="g-mus-shelf" data-kind={kind}><GreyTiles kind={kind} count={12} /></ul>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
+
+/** All of one kind before its first page. */
+function WaitingAll({ kind }: { kind: MAMediaType }) {
+  return (
+    <>
+      <Said />
+      {kind === 'track' ? (
+        <ul className="g-mus-list g-waits-shape" aria-hidden="true">
+          {[150, 118, 176, 132, 158, 124, 170, 140].map((width) => (
+            <li key={width} className="g-mus-title">
+              <span className="g-mus-cover" />
+              <span className="g-waits-line" style={{ width }} />
+            </li>
+          ))}
+        </ul>
+      ) : <ul className="g-mus-grid g-waits-shape" data-kind={kind} aria-hidden="true"><GreyTiles kind={kind} count={12} /></ul>}
+    </>
+  );
+}
+
+const GreyTiles = ({ kind, count }: { kind: MAMediaType; count: number }) => Array.from({ length: count }, (_, i) => (
+  <li key={i} className="g-mus-tile" data-kind={kind}>
+    <span className="g-mus-tile__play">
+      <span className="g-mus-cover" />
+      <span className="g-mus-tile__name"><span {...waits(true)}>{'0'.repeat(9)}</span></span>
+      {kind !== 'artist' && <span className="g-mus-row__line"><span {...waits(true)}>{'0'.repeat(6)}</span></span>}
+    </span>
+  </li>
+));
 
 function Failed({ onRetry }: { onRetry: () => void }) {
   const t = useT();
@@ -234,6 +282,9 @@ function AllOfLibrary({ kind, music }: { kind: MAMediaType; music: MusicModel })
     void readOn(first);
   }, [readOn, show, attempt]);
 
+  // the shelf's entries are the page's first ones
+  const items = read.phase === 'loading' && !favorite ? lastShelves(configEntryId)?.[kind] ?? [] : read.items;
+
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!end.current || read.phase !== 'ready' || read.complete) return undefined;
@@ -253,8 +304,8 @@ function AllOfLibrary({ kind, music }: { kind: MAMediaType; music: MusicModel })
         <button type="button" className="g-mus-chip" aria-pressed={!favorite} onClick={() => setFavorite(false)}>{t('music.all')}</button>
         <button type="button" className="g-mus-chip" aria-pressed={favorite} onClick={() => setFavorite(true)}>{t('music.library.favorites')}</button>
       </div>
-      {read.items.length > 0 ? <Entries kind={kind} items={read.items} music={music} />
-        : read.phase === 'loading' ? <Waiting />
+      {items.length > 0 ? <Entries kind={kind} items={items} music={music} />
+        : read.phase === 'loading' ? <WaitingAll kind={kind} />
           : read.phase === 'failed' ? <Failed onRetry={() => setAttempt((n) => n + 1)} />
             : <MusicNote>{t(favorite ? 'music.library.emptySearch' : 'music.library.empty')}</MusicNote>}
       <div ref={end} />

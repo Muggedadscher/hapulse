@@ -35,6 +35,8 @@ import {
   type TabsMinState,
 } from './glasScroll';
 import { nextMenuIndex } from './menuKeys';
+import { reloadIfMissed } from '../chunkReload';
+import { preloadPages } from './routeChunks';
 import { forgetRoute, keptScrollY, noteRouteCommit, setScrollFlush } from './glasNavigate';
 import { ContextMenu } from '../../components/glas/ContextMenu';
 import { DoneCapsule } from '../../components/glas/DoneCapsule';
@@ -230,6 +232,8 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
   useLayoutEffect(() => noteRouteCommit(pathname, search), [pathname, search]);
   useEffect(() => () => forgetRoute(), []);
 
+  useEffect(() => preloadPages(), []);
+
   // The camera page (E13, K104): its own flag on the root before the first paint, so its frame never shows.
   const immersive = useGlasUiStore((s) => s.immersive);
   useLayoutEffect(() => {
@@ -259,6 +263,7 @@ function GlasRuntimeOn({ nav }: { nav: readonly GlasNavItem[] }) {
   useEffect(() => {
     if (routeRef.current === pathname) return;
     routeRef.current = pathname;
+    reloadIfMissed();
     if (hasInspector()) useUIStore.getState().closeEntityDetail();
   }, [pathname]);
 

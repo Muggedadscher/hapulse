@@ -16,6 +16,7 @@ import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useToastStore } from '../stores/toastStore';
 import { callService } from './service';
+import { demoHeld } from './demoEnergy';
 import { demoChangeQueue, demoFirstEditable, demoMusicQueue } from './demoMusic';
 
 const DOMAIN = 'music_assistant';
@@ -66,7 +67,10 @@ export interface LibraryQuery {
 /** Entries of one kind; null when they cannot be read. */
 export async function readLibrary(configEntryId: string, kind: MAMediaType, query: LibraryQuery): Promise<MAMediaItem[] | null> {
   const { offset = 0, limit, favorite } = query;
-  if (isDemo()) return demoLibraryPage(kind, { offset, limit, favorite }).items;
+  if (isDemo()) {
+    await demoHeld();
+    return demoLibraryPage(kind, { offset, limit, favorite }).items;
+  }
   try {
     const data = { config_entry_id: configEntryId, media_type: kind, limit, offset, ...(favorite ? { favorite } : {}) };
     return parseMALibraryPage(await ask('get_library', data), kind).items;

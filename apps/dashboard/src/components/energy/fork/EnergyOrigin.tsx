@@ -11,11 +11,12 @@
 import React, { useMemo, useRef } from 'react';
 import { Sun, Zap } from 'lucide-react';
 import { energyAxis, energyOriginBars, energyPageWindow, energyShares, formatNumber, hiddenTicks } from '@hapulse/core';
-import type { EnergyDashboard, EnergyOriginBar, EnergyPeriod } from '@hapulse/core';
+import type { EnergyDashboard, EnergyOriginBar, EnergyPeriod, EnergyShares } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { fmtEnergy } from '../EnergyCards';
 import { ScrubBubble, useChartScrub } from '../../glas/ChartScrub';
 import { seen } from '../../glas/seen';
+import { waits } from '../../glas/waits';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
 import './EnergyOrigin.css';
 
@@ -117,12 +118,14 @@ interface OriginChartProps {
   /** the dashed average over the finished bars with data, and its line below the chart */
   average: boolean;
   label: string;
+  /** nothing is loaded yet: no numbers at the axis, the average's line grey */
+  blank?: boolean | undefined;
 }
 
 /** Below this a bar's total is nothing (kWh). */
 const EPS = 1e-9;
 
-function OriginChart({ bars, period, average, label }: OriginChartProps) {
+function OriginChart({ bars, period, average, label, blank }: OriginChartProps) {
   const t = useT();
   const locale = useLocale();
   const n = bars.length;
@@ -149,7 +152,7 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
           <React.Fragment key={k}>
             <span className={k === 0 ? 'en-chart__rule en-chart__rule--base' : 'en-chart__rule'} style={{ bottom: `${pct(v)}%` }} />
             <span
-              className={hidden.includes(v) ? 'en-chart__tick en-chart__tick--hidden' : 'en-chart__tick'}
+              className={blank || hidden.includes(v) ? 'en-chart__tick en-chart__tick--hidden' : 'en-chart__tick'}
               style={{ bottom: `${pct(v)}%` }}
             >
               {formatNumber(v, locale, { maxDecimals: 2 })}
@@ -215,7 +218,9 @@ function OriginChart({ bars, period, average, label }: OriginChartProps) {
           </span>
         ))}
       </div>
-      {avg !== null && <p className="en-chart__foot">{t(AVG_KEY[period], { value: one(avg) })}</p>}
+      {(avg !== null || (blank && average)) && (
+        <p className="en-chart__foot"><span {...waits(blank)}>{t(AVG_KEY[period], { value: one(avg ?? 1) })}</span></p>
+      )}
     </div>
   );
 }
@@ -239,7 +244,7 @@ function partsText(rows: ShareRow[], locale: string): string {
 const percent = (v: number, locale: string): string =>
   new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(v / 100);
 
-function ShareList({ rows }: { rows: ShareRow[] }) {
+function ShareList({ rows, blank }: { rows: ShareRow[]; blank?: boolean | undefined }) {
   const locale = useLocale();
   const fmt = (v: number) => percent(v, locale);
   return (
@@ -248,18 +253,18 @@ function ShareList({ rows }: { rows: ShareRow[] }) {
         <li key={r.kind} className="en-shares__row">
           <span className={`en-dot en-dot--${r.kind}`} aria-hidden="true" />
           <span className="en-shares__label">{r.label}</span>
-          <span className="en-shares__value">{fmt(r.pct)}</span>
+          <span className="en-shares__value" {...waits(blank)}>{fmt(r.pct)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-function BigShare({ pct, text }: { pct: number; text: string }) {
+function BigShare({ pct, text, blank }: { pct: number; text: string; blank?: boolean | undefined }) {
   const locale = useLocale();
   return (
     <p className="en-big">
-      <span className="en-big__num">{percent(pct, locale)}</span>
+      <span className="en-big__num" {...waits(blank)}>{percent(pct, locale)}</span>
       <span className="en-big__unit">{text}</span>
     </p>
   );
@@ -287,20 +292,30 @@ export function CardHead({ icon, title, scope, action }: { icon: React.ReactNode
 interface CardProps {
   dashboard: EnergyDashboard;
   period: EnergyPeriod;
+  /** nothing is loaded yet: the figures' places */
+  blank?: boolean;
 }
 
+/** As long as real ones, for their places. */
+const USUAL: Pick<EnergyShares, 'home' | 'produced' | 'homePct' | 'solarPct'> = {
+  home: 1,
+  produced: 1,
+  homePct: { solar: 40, battery: 30, grid: 30, own: 70 },
+  solarPct: { home: 40, battery: 30, grid: 30, self: 70 },
+};
+
 /** "Consumption": where the home's power came from. Replaces the classic "Sources" (section `usage`). */
-export function EnergyUsageCard({ dashboard: d, period }: CardProps) {
+export function EnergyUsageCard({ dashboard: d, period, blank }: CardProps) {
   const t = useT();
   const locale = useLocale();
   const bars = useOriginBars(d, period);
-  const shares = energyShares(bars);
+  const shares = blank ? USUAL : energyShares(bars);
   const own = d.hasSolar || d.hasBattery;
   const rows: ShareRow[] = [];
   if (d.hasSolar) rows.push({ kind: 'solar', label: t('energy.usage.fromSolar'), pct: shares.homePct.solar });
   if (d.hasBattery) rows.push({ kind: 'battery', label: t('energy.usage.fromBattery'), pct: shares.homePct.battery });
   if (d.hasGrid) rows.push({ kind: 'grid', label: t('energy.usage.fromGrid'), pct: shares.homePct.grid });
-  const any = bars.some((b) => b.hasData);
+  const any = blank || bars.some((b) => b.hasData);
   const chart: ChartBar[] = bars.map((b) => ({
     ...b,
     parts: [
@@ -317,9 +332,11 @@ export function EnergyUsageCard({ dashboard: d, period }: CardProps) {
         <p className="energy-empty">{t('energy.sources.empty')}</p>
       ) : (
         <>
-          {own && shares.home > 0 && <BigShare pct={shares.homePct.own} text={t('energy.usage.own')} />}
-          {own && shares.home > 0 && <ShareList rows={rows} />}
+          {own && shares.home > 0 && <BigShare pct={shares.homePct.own} text={t('energy.usage.own')} blank={blank} />}
+          {own && shares.home > 0 && <ShareList rows={rows} blank={blank} />}
           <OriginChart
+            key={String(blank)}
+            blank={blank}
             bars={chart}
             period={period}
             average
@@ -332,11 +349,11 @@ export function EnergyUsageCard({ dashboard: d, period }: CardProps) {
 }
 
 /** "Solar": where the solar went. Replaces the classic solar card (section `solar`). */
-export function EnergySolarShareCard({ dashboard: d, period }: CardProps) {
+export function EnergySolarShareCard({ dashboard: d, period, blank }: CardProps) {
   const t = useT();
   const locale = useLocale();
   const bars = useOriginBars(d, period);
-  const shares = energyShares(bars);
+  const shares = blank ? USUAL : energyShares(bars);
   const rows: ShareRow[] = [{ kind: 'solar', label: t('energy.solarShare.toHome'), pct: shares.solarPct.home }];
   if (d.hasBattery) rows.push({ kind: 'battery', label: t('energy.solarShare.toBattery'), pct: shares.solarPct.battery });
   if (d.hasGrid) rows.push({ kind: 'grid', label: t('energy.solarShare.toGrid'), pct: shares.solarPct.grid });
@@ -354,14 +371,16 @@ export function EnergySolarShareCard({ dashboard: d, period }: CardProps) {
       <CardHead icon={<Sun size={16} strokeWidth={1.75} />} title={t('energy.solar.title')} scope={t(SCOPE_KEY[period])} />
       {shares.produced > 0 ? (
         <>
-          <BigShare pct={shares.solarPct.self} text={t('energy.solarShare.self')} />
-          <ShareList rows={rows} />
+          <BigShare pct={shares.solarPct.self} text={t('energy.solarShare.self')} blank={blank} />
+          <ShareList rows={rows} blank={blank} />
         </>
       ) : (
         <p className="energy-empty">{t('energy.solarShare.none')}</p>
       )}
-      {bars.some((b) => b.hasData) && (
+      {(blank || bars.some((b) => b.hasData)) && (
         <OriginChart
+          key={String(blank)}
+          blank={blank}
           bars={chart}
           period={period}
           average={false}

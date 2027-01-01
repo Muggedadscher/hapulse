@@ -1467,7 +1467,7 @@ module.exports = function nvr(h) {
         }
         const l = await open('phone', style, '/nvr', { sentinel: { delay: 2500 } });
         try {
-          r.error.loading = await ev(l.page, () => ((document.querySelector('.page > [role="status"]') || {}).textContent || '').trim());
+          r.error.loading = await ev(l.page, () => ((document.querySelector('.nvr-waits > [role="status"]') || {}).textContent || '').trim());
           r.error.loaded = await until(l.page, () => !!document.querySelector('.nvr-layout'));
         } finally {
           await l.close();

@@ -17,14 +17,15 @@ const COMPARE_KEY: Record<EnergyPeriod, TKey> = {
   year: 'energy.compare.year',
 };
 
-/** The comparison as text, or null while loading or without anything to compare with. */
-export function useEnergyCompareText(period: EnergyPeriod): string | null {
+/** The comparison as text, null without anything to compare with; `blank`: not known yet, the text has the usual length. */
+export function useEnergyCompareText(period: EnergyPeriod): { text: string; blank: boolean } | null {
   const t = useT();
   const locale = useLocale();
-  const change = useEnergyCompare(period);
+  const loaded = useEnergyCompare(period);
+  const change = loaded === undefined ? -18 : loaded;
   if (change === null) return null;
   const pct = new Intl.NumberFormat(locale, { style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 0 });
-  return t(COMPARE_KEY[period], { change: pct.format(change / 100).replace('-', '−') });
+  return { text: t(COMPARE_KEY[period], { change: pct.format(change / 100).replace('-', '−') }), blank: loaded === undefined };
 }
 
 export function CostIcon({ currency, size, strokeWidth }: { currency: string | null; size: number; strokeWidth: number }) {

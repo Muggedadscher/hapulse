@@ -682,3 +682,33 @@
     --stage-maxh: calc(100dvh - 268px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ---- Until Sentinel has answered (nvr/NvrWaiting.tsx): the page in its places, what is still to come in grey ---- */
+:root[data-style='glas'] .nvr-waits :is(.nvr-tafel__part, .nvr-tafel__value, .nvr-legend > span, .nvr-kv b, .nvr-note),
+:root[data-style='glas'] .nvr-waits :is(.nvr-tafel__unit, .nvr-kv em) {
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+
+:root[data-style='glas'] .nvr-waits :is(.nvr-tafel__part, .nvr-tafel__value, .nvr-legend > span, .nvr-kv b, .nvr-note) {
+  width: fit-content;
+  background: var(--g-fill);
+  clip-path: inset(2px 0 round 6px);
+}
+
+:root[data-style='glas'] .nvr-waits .nvr-tafel__badge {
+  background: var(--g-fill);
+  color: var(--g-label-3);
+}
+
+:root[data-style='glas'] .nvr-waits :is(.nvr-legend__sw, .nvr-meter > span) {
+  visibility: hidden;
+}
+
+:root[data-style='glas'] .nvr-waits .nvr-gl__ev {
+  cursor: default;
+}
+
+:root[data-style='glas'] .nvr-overview.nvr-waits .nvr-chart__bar {
+  background: var(--g-fill);
+}

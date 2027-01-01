@@ -5,8 +5,8 @@
  * days (up to today 00:00 against the same date a year earlier), so it needs no 8 760 rows. Only the electricity
  * sources are fetched (the home's consumption needs no devices, water or gas). The hour counts as finished 90 s after
  * it ends, when Home Assistant has written its row; results are shared per connection, period and hour, a failed load
- * is tried again on the next render cycle. Returns the change in whole percent, or null while loading, without data or
- * without anything to compare with.
+ * is tried again on the next render cycle. Returns the change in whole percent, null without data or without anything to
+ * compare with, undefined until that is known.
  */
 
 import { useEffect, useState } from 'react';
@@ -30,6 +30,8 @@ const slotOf = (t: number): number => Math.floor((t - ROW_LAG_MS) / HOUR);
 /** Loads by key `<period>|<slot>`, for one connection at a time (`cacheOwner`). */
 const cache = new Map<string, Promise<number | null>>();
 let cacheOwner: string | null = null;
+/** The last result of each period, there at once when the page opens again. */
+const known = new Map<EnergyPeriod, number | null>();
 
 /** Local midnight at or before `t`. */
 const midnight = (t: number): number => {
@@ -77,6 +79,7 @@ async function load(period: EnergyPeriod): Promise<number | null> {
 function loadShared(owner: string, period: EnergyPeriod, slot: number): Promise<number | null> {
   if (cacheOwner !== owner) {
     cache.clear();
+    known.clear();
     cacheOwner = owner;
   }
   const key = `${period}|${slot}`;
@@ -93,36 +96,36 @@ function loadShared(owner: string, period: EnergyPeriod, slot: number): Promise<
   return p;
 }
 
-export function useEnergyCompare(period: EnergyPeriod): number | null {
+export function useEnergyCompare(period: EnergyPeriod): number | null | undefined {
   const status = useConnectionStore((s) => s.status);
   const owner = useConnectionStore((s) => (s.demo ? 'demo' : s.url));
-  const [shown, setShown] = useState<{ key: string; value: number | null } | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [, arrived] = useState(0);
   const [tick, setTick] = useState(0);
-  const keyOf = (slot: number) => `${owner}|${period}|${slot}`;
 
   useEffect(() => {
     if (status !== 'connected') return undefined;
     let cancelled = false;
     const slot = slotOf(Date.now());
-    const key = keyOf(slot);
     const untilNext = Math.max(1000, (slot + 1) * HOUR + ROW_LAG_MS - Date.now());
     const timer = setTimeout(() => setTick((n) => n + 1), untilNext);
     loadShared(String(owner), period, slot).then(
       (value) => {
-        if (!cancelled) setShown({ key, value });
+        if (cacheOwner === String(owner)) known.set(period, value);
+        if (!cancelled) arrived((n) => n + 1);
       },
       (err: unknown) => {
         console.warn('[HAPulse] useEnergyCompare failed:', err);
+        if (!cancelled) setFailed(period);
       },
     );
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-    // keyOf reads owner and period; tick re-runs it at the next full hour
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, owner, period, tick]);
 
   // the last result of this connection and period, also while the next hour loads
-  return shown && shown.key.startsWith(`${owner}|${period}|`) ? shown.value : null;
+  if (cacheOwner === String(owner) && known.has(period)) return known.get(period);
+  return failed === period ? null : undefined;
 }

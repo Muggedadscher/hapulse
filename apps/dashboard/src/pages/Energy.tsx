@@ -139,7 +139,7 @@ function availableSections(d: EnergyDashboard, live: { now: boolean; battery: bo
 export function Energy() {
   const t = useT();
   const [period, setPeriod] = useState<EnergyPeriod>('today');
-  const { state, dashboard, prefs, currency, loadedPeriod } = useEnergy(period); // [fork] prefs, loadedPeriod
+  const { state, dashboard, prefs, currency, loadedPeriod, blank } = useEnergy(period); // [fork] prefs, loadedPeriod, blank
   const live = useEnergyLiveSections(prefs); // [fork] draft v5: cards "Now" and "Battery"
   const editMode = useUIStore((s) => s.editMode);
   const haUrl = useConnectionStore((s) => s.url);
@@ -189,36 +189,36 @@ export function Energy() {
   // [fork] both columns end on one line (as in the app)
   const pageRef = useRef<HTMLDivElement>(null);
   const shown = glasEditIds.filter((id) => !hiddenEnergySections.includes(id));
-  useLevelGrid(pageRef, !editMode, [shown.join(','), state], { most: 2, half: isHalf });
+  useLevelGrid(pageRef, !editMode, [shown.join(','), state, blank], { most: 2, half: isHalf });
   // [fork] Glas: while another period loads, the cards stay and dim instead of the loading line (as the overview's
   // energy card, plan K75, K92): the period segment keeps its focus, the arrows can go on
-  const glasStale = state === 'loading' && dashboard !== null;
+  const glasStale = state === 'loading' && dashboard !== null && !blank;
 
   function renderWidget(id: string, d: EnergyDashboard) {
     switch (id) {
       case 'hero':
-        return <EnergyTafel dashboard={d} period={period} onPeriodChange={setPeriod} currency={currency} dataPeriod={loadedPeriod} />; // [fork] dataPeriod
+        return <EnergyTafel dashboard={d} period={period} onPeriodChange={setPeriod} currency={currency} dataPeriod={loadedPeriod} blank={blank} />; // [fork] dataPeriod, blank
       case 'usage':
-        return <EnergyUsageCard dashboard={d} period={loadedPeriod} />; // [fork] draft v5: consumption by origin (the data's period)
+        return <EnergyUsageCard dashboard={d} period={loadedPeriod} blank={blank} />; // [fork] draft v5: consumption by origin (the data's period)
       case 'now': // [fork] draft v5
         return <EnergyNowCard prefs={prefs} />;
       case 'battery': // [fork] draft v5
         return <EnergyBatteryCard prefs={prefs} />;
       case 'solar':
-        return <EnergySolarShareCard dashboard={d} period={loadedPeriod} />; // [fork] draft v5: solar by destination
+        return <EnergySolarShareCard dashboard={d} period={loadedPeriod} blank={blank} />; // [fork] draft v5: solar by destination
       case 'devices':
-        return <EnergyDevicesCard dashboard={d} />;
+        return <EnergyDevicesCard dashboard={d} blank={blank} />; // [fork] blank
       case 'water':
-        return <EnergyWaterCard dashboard={d} />;
+        return <EnergyWaterCard dashboard={d} blank={blank} />; // [fork] blank
       case 'gas':
-        return <EnergyGasCard dashboard={d} />;
+        return <EnergyGasCard dashboard={d} blank={blank} />; // [fork] blank
       default:
         return null;
     }
   }
 
   // ---- Loading / not-configured / error gates ----
-  if (state === 'loading' && !glasStale) { // [fork] glasStale
+  if (state === 'loading' && !glasStale && !blank) { // [fork] glasStale; blank: the cards stand there without their figures
     return (
       <div className="page energy-page stagger-rise">
         <div className="page__header-row energy-page__header">
@@ -271,6 +271,7 @@ export function Energy() {
         <h1 className="page__title">{t('energy.title')}</h1>
         <PageHeaderActions><EditToggle /></PageHeaderActions>
       </div>
+      {blank && <p className="g-waits-said" role="status">{t('energy.loading')}</p>}{/* [fork] */}
 
       <SortableGrid
         items={visibleIds}

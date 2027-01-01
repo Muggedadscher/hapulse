@@ -10,6 +10,7 @@ import { parseNumericHistory, demoHistory, demoBatterySoc, demoBatteryDays } fro
 import type { SensorHistoryPoint } from '@hapulse/core';
 import { useConnectionStore, getLiveConnection } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
+import { demoHeld } from './demoEnergy';
 
 /**
  * Fetch numeric history for a single entity between `startMs` and `endMs`
@@ -24,6 +25,7 @@ export async function getHistory(
   const { demo } = useConnectionStore.getState();
 
   if (demo) {
+    await demoHeld(); // [fork] demoEnergy.ts
     const entity = useEntityStore.getState().entities[entityId];
     const current = entity ? parseFloat(entity.state) : NaN;
     // [fork] the demo's home battery: a charge day like draft v5 (down overnight, charging with the sun)
