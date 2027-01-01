@@ -300,6 +300,10 @@ private final class KeeperView: UIView {
         Task {
             await PageMemory.keep(image, scale: Self.scale, page: page.id, width: width, size: size, dark: dark, own: page.own, demo: demo)
             guard LaunchOptions.keepsPages else { return }
+            // the picture itself, to look for a wrong shape without a simulator (`PageShapes` runs everywhere)
+            let pictures = URL.cachesDirectory.appending(path: "hp.pages.pictures")
+            try? FileManager.default.createDirectory(at: pictures, withIntermediateDirectories: true)
+            try? UIImage(cgImage: image).pngData()?.write(to: pictures.appending(path: "\(page.id.replacing("/", with: "_"))-\(Int(width)).png"))
             // the UI test waits for it
             isAccessibilityElement = true
             accessibilityIdentifier = "hp.page.kept"

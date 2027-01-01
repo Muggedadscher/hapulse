@@ -54,14 +54,18 @@ private struct Finder {
         guard count > 0, pixels.count >= count * 4 else { return }
 
         // what is there at all, and where the card's own colour shows
-        var there = [Bool](repeating: false, count: count), plain = there, marked = there
+        var there = [Bool](repeating: false, count: count), plain = there, marked = there, faint = there, pale = there
         for i in 0..<count {
             let p = i * 4, alpha = pixels[p + 3]
             there[i] = alpha >= 90 // less is a shadow
             let far = max(Self.far(pixels[p], card.0), Self.far(pixels[p + 1], card.1), Self.far(pixels[p + 2], card.2))
             plain[i] = alpha >= 250 && far <= 3
             marked[i] = alpha < 250 || far > 8 // less is a shadow, like the one under a switch's knob
+            // or a pale button, which is even
+            if !there[i], alpha >= 6 { faint[i] = true } else if far > 3, far <= 8, alpha >= 250 { pale[i] = true }
         }
+        for i in filled(faint, pixels, 3) { there[i] = true }
+        for i in filled(pale, pixels, 0) { marked[i] = true }
         var ink = [Bool](repeating: false, count: count)
         for runs in pieces(there) {
             let box = Box(runs), wide = Double(box.width) / scale, high = Double(box.height) / scale
@@ -114,6 +118,31 @@ private struct Finder {
     }
 
     private static func far(_ a: UInt8, _ b: UInt8) -> UInt8 { max(a, b) - min(a, b) }
+
+    /// The pale buttons among what could also be a shadow: even, unlike a shadow, and filled up to its edges.
+    private func filled(_ mask: [Bool], _ pixels: [UInt8], _ channel: Int) -> [Int] {
+        let far = Int((3 * scale).rounded())
+        func like(_ i: Int, _ other: Int) -> Bool {
+            other >= 0 && other < mask.count && mask[other] && Self.far(pixels[i * 4 + channel], pixels[other * 4 + channel]) <= 1
+        }
+        var even = mask
+        for i in mask.indices where mask[i] {
+            even[i] = (like(i, i - far * width) || like(i, i + far * width)) && (like(i, i - far) || like(i, i + far))
+        }
+        var result: [Int] = []
+        for runs in pieces(even) {
+            let box = Box(runs)
+            guard points(box.width) >= 20, (20...80).contains(points(box.height)) else { continue }
+            let holes = holes(runs, box), place = Double(box.width * box.height)
+            guard Double(holes.reduce(Self.count(runs)) { $0 + Self.count($1) }) > place * 0.76 else { continue }
+            for run in runs { result += row(run) }
+            // and its words
+            for hole in holes where isWord(hole, in: place) {
+                for run in hole { result += row(Run(y: box.top + run.y - 1, from: box.left + run.from - 1, to: box.left + run.to - 1)) }
+            }
+        }
+        return result
+    }
 
     private func row(_ run: Run) -> Range<Int> { (run.y * width + run.from)..<(run.y * width + run.to) }
 
@@ -223,7 +252,8 @@ private struct Finder {
         return false
     }
 
-    /// Columns that only hang together by the lines behind them. (Bold letters can touch each other for a whole word.)
+    /// Columns that only hang together by the lines behind them, or the area under a curve. (Bold letters can touch each other for
+    /// a whole word.)
     private func isChart(_ runs: [Run], _ box: Box) -> Bool {
         guard points(box.width) > 12 else { return false }
         let high = thick(runs, box)
@@ -231,9 +261,22 @@ private struct Finder {
         for part in Self.pieces(high, box.width, box.height) {
             let place = Box(part), count = Self.count(part)
             all += count
-            if points(place.width) >= 5, Double(count) > Double(place.width * place.height) * 0.8 { solid += count }
+            if points(place.width) >= 5, Double(count) > Double(place.width * place.height) * 0.8 || stands(part, place) { solid += count }
         }
         return all > 0 && Double(solid) > Double(all) * 0.8
+    }
+
+    /// Filled from its upper edge down to one even ground.
+    private func stands(_ runs: [Run], _ box: Box) -> Bool {
+        guard points(box.width) > 40 else { return false }
+        var top = [Int](repeating: box.bottom, count: box.width), standing = 0
+        for run in runs.reversed() {
+            for x in (run.from - box.left)..<(run.to - box.left) where points(top[x] - run.y - 1) <= 2 {
+                top[x] = run.y
+                standing += 1
+            }
+        }
+        return Double(standing) > Double(Self.count(runs)) * 0.8
     }
 
     /// The box without what is no higher than a hairline.
@@ -277,7 +320,7 @@ private struct Finder {
         }
         // the words on a button and a symbol in a circle; a switch keeps its knob, and a ring stays open
         let place = Double(box.width * box.height)
-        for hole in holes where points(Box(hole).height) <= Self.word && Double(Self.count(hole)) < place * 0.2 {
+        for hole in holes where isWord(hole, in: place) {
             // with what lies in it, like the dot in a letter
             var from = 0
             for (i, run) in hole.enumerated() {
@@ -306,8 +349,8 @@ private struct Finder {
         }
     }
 
-    /// The highest word on a button.
-    private static let word = 26.0
+    /// A letter or symbol on a button, and not the knob of a switch.
+    private func isWord(_ hole: [Run], in place: Double) -> Bool { points(Box(hole).height) <= 26 && Double(Self.count(hole)) < place * 0.2 }
 
     /// What a piece closes in on all sides; counted from one pixel above and left of its box.
     private func holes(_ runs: [Run], _ box: Box) -> [[Run]] {
@@ -321,7 +364,8 @@ private struct Finder {
     /// A line of text. Never as it is drawn, so that nobody can read it.
     private mutating func line(_ box: Box) {
         let high = points(box.height)
-        guard points(box.width) * high >= 6, high > Self.hairline else { return }
+        // without the dots of an "ü", which would stick out of the bar
+        guard points(box.width) * high >= 6, high > (points(box.width) < 12 ? 3.5 : Self.hairline) else { return }
         bar(box)
     }
 

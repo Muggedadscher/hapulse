@@ -210,6 +210,46 @@ private let white: (UInt8, UInt8, UInt8) = (255, 255, 255), orange: (UInt8, UInt
         #expect(grey(shapes, 201, 61) == 0)
     }
 
+    /// The area under a curve, with lines behind it that reach further than it does.
+    @Test func anAreaKeepsItsCurve() {
+        var page = Picture(390, 300)
+        page.fill(16, 20, 358, 240, white)
+        for y in [100, 140, 179] { page.fill(40, y, 300, 1, (210, 210, 210)) }
+        for x in 0..<250 {
+            let top = 160 - abs(x - 120) / 4
+            page.fill(40 + x, top, 1, 180 - top, (215, 245, 225))
+        }
+        let shapes = page.shapes()
+        #expect(grey(shapes, 160, 175) == 255)
+        #expect(grey(shapes, 42, 165) == 255)
+        #expect(grey(shapes, 160, 145) == 0)
+        #expect(grey(shapes, 320, 170) == 0)
+        #expect(grey(shapes, 320, 140) == 128)
+    }
+
+    /// Buttons one cannot press at the moment: on a card, and on the page's ground.
+    @Test func aPaleButtonIsGreyAndAShadowIsNot() {
+        var page = Picture(390, 300)
+        page.fill(16, 20, 358, 100, white)
+        page.fill(200, 50, 120, 36, (250, 250, 250))
+        page.text(220, 62, 8)
+        func clear(_ x: Int, _ y: Int, _ w: Int, _ h: Int, _ alpha: UInt8) {
+            for py in (y * 2)..<((y + h) * 2) { for px in (x * 2)..<((x + w) * 2) {
+                let i = (py * page.width + px) * 4
+                (page.pixels[i], page.pixels[i + 1], page.pixels[i + 2], page.pixels[i + 3]) = (alpha / 2, alpha / 2, alpha / 2, alpha)
+            } }
+        }
+        clear(16, 140, 170, 40, 14)
+        page.text(40, 154, 10)
+        // below the card
+        for i in 0..<20 { clear(16, 120 + i, 358, 1, UInt8(24 - i)) }
+        let shapes = page.shapes()
+        #expect((202..<318).allSatisfy { grey(shapes, $0, 68) == 255 })
+        #expect((20..<182).allSatisfy { grey(shapes, $0, 160) == 255 })
+        #expect(grey(shapes, 300, 130) == 0)
+        #expect(grey(shapes, 300, 160) == 0)
+    }
+
     /// Strokes as thick as columns are, and a letter that is a ring.
     @Test func aLargeWordIsNotReadable() {
         var page = Picture(390, 300)
