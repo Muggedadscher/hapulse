@@ -19,7 +19,7 @@ struct DoorActivityCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("door.activity"), icon: "lucide.history", link: all.isEmpty ? nil : l.t("door.all"), action: onAll)
             if all.isEmpty, !session.door.activityLoaded {
-                GreyRows(count: 4, minHeight: 58, sub: true).waits(l.t(session.door.activityNote))
+                GreyRows(count: Self.rows, minHeight: 58, sub: true).waits(l.t(session.door.activityNote))
             } else if all.isEmpty {
                 HPCard {
                     Text(l.t(session.door.activityNote)).hpText(.subhead).foregroundStyle(.glas(.label2))

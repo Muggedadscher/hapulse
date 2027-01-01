@@ -10,6 +10,7 @@ public struct HPHourBars: View {
     let end: String
     let label: String
     let valueText: String
+    let blank: Bool
     @State private var width: CGFloat = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -18,7 +19,9 @@ public struct HPHourBars: View {
     ///   - marks: the words under 0, 6, 12 and 18 o'clock
     ///   - end: the word at the right end ("24 Uhr")
     ///   - valueText: what VoiceOver says for the chosen hour or the day
-    public init(_ values: [Int], selection: Binding<Int?>, height: CGFloat = 56, marks: [String], end: String, label: String, valueText: String) {
+    ///   - blank: the values are still on their way: grey columns
+    public init(_ values: [Int], selection: Binding<Int?>, height: CGFloat = 56, marks: [String], end: String, label: String, valueText: String,
+                blank: Bool = false) {
         self.values = values
         _selection = selection
         self.height = height
@@ -26,11 +29,16 @@ public struct HPHourBars: View {
         self.end = end
         self.label = label
         self.valueText = valueText
+        self.blank = blank
     }
 
     public var body: some View {
         VStack(spacing: 4) {
-            bars
+            if blank {
+                HPGreyColumns(values.count, spacing: 3, radius: 3).frame(height: height)
+            } else {
+                bars
+            }
             ticks
         }
         .accessibilityElement(children: .ignore)

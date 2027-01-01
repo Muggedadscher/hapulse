@@ -18,6 +18,7 @@ import { MusicHeading, MusicMore, MusicNote } from './MusicParts';
 import { waits } from '../glas/waits';
 import { lastShelves } from './useMusic';
 import type { LoadPhase, MusicModel } from './useMusic';
+import { GreyLine, Loading } from '../glas/Grey';
 
 const LIBRARY_ORDER: readonly MAMediaType[] = ['playlist', 'album', 'artist', 'track', 'radio'];
 const FOUND_ORDER: readonly MAMediaType[] = ['artist', 'album', 'track', 'playlist', 'radio'];
@@ -69,17 +70,15 @@ export function MusicFound({ music, onAll }: { music: MusicModel; onAll: OpenAll
   return <div role="status"><MusicNote>{t('music.search.none', { query })}</MusicNote></div>;
 }
 
-const Said = () => <p className="g-waits-said" role="status">{useT()('common.loading')}</p>;
-
 /** Shelves that are still to come: their headings and covers in grey. */
 function Waiting({ kinds }: { kinds: readonly MAMediaType[] }) {
   return (
     <>
-      <Said />
-      <div className="g-mus-shelves g-waits-shape" aria-hidden="true">
+      <Loading />
+      <div className="g-mus-shelves" aria-hidden="true">
         {kinds.map((kind) => (
           <div key={kind} className="g-mus-section">
-            <div className="g-mus-heading"><span className="g-waits-line" style={{ width: 110, height: 18 }} /></div>
+            <div className="g-mus-heading"><GreyLine width={110} height={18} /></div>
             <ul className="g-mus-shelf" data-kind={kind}><GreyTiles kind={kind} count={12} /></ul>
           </div>
         ))}
@@ -92,17 +91,17 @@ function Waiting({ kinds }: { kinds: readonly MAMediaType[] }) {
 function WaitingAll({ kind }: { kind: MAMediaType }) {
   return (
     <>
-      <Said />
+      <Loading />
       {kind === 'track' ? (
-        <ul className="g-mus-list g-waits-shape" aria-hidden="true">
+        <ul className="g-mus-list" aria-hidden="true">
           {[150, 118, 176, 132, 158, 124, 170, 140].map((width) => (
             <li key={width} className="g-mus-title">
-              <span className="g-mus-cover" />
-              <span className="g-waits-line" style={{ width }} />
+              <span className="g-mus-cover g-grey" />
+              <GreyLine width={width} />
             </li>
           ))}
         </ul>
-      ) : <ul className="g-mus-grid g-waits-shape" data-kind={kind} aria-hidden="true"><GreyTiles kind={kind} count={12} /></ul>}
+      ) : <ul className="g-mus-grid" data-kind={kind} aria-hidden="true"><GreyTiles kind={kind} count={12} /></ul>}
     </>
   );
 }
@@ -110,7 +109,7 @@ function WaitingAll({ kind }: { kind: MAMediaType }) {
 const GreyTiles = ({ kind, count }: { kind: MAMediaType; count: number }) => Array.from({ length: count }, (_, i) => (
   <li key={i} className="g-mus-tile" data-kind={kind}>
     <span className="g-mus-tile__play">
-      <span className="g-mus-cover" />
+      <span className="g-mus-cover g-grey" />
       <span className="g-mus-tile__name"><span {...waits(true)}>{'0'.repeat(9)}</span></span>
       {kind !== 'artist' && <span className="g-mus-row__line"><span {...waits(true)}>{'0'.repeat(6)}</span></span>}
     </span>

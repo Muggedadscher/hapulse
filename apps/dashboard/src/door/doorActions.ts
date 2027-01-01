@@ -10,6 +10,7 @@ import {
 } from '@hapulse/core';
 import type { DoorController, DoorFingerList, DoorFingerPart, HAConnection, HassEntity } from '@hapulse/core';
 import { callService, serviceErrorMessage } from '../ha/service';
+import { demoHeld } from '../ha/demoEnergy';
 import { recordDemoCall, takeDemoFailure } from '../ha/demoCalls';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
@@ -179,6 +180,7 @@ function fingerPart(raw: unknown): DoorFingerPart | null {
 /** Reads the fingers and guests from the controller (at most 50 fingers per answer). Throws when it does not answer. */
 export async function readDoorFingers(controller: DoorController): Promise<DoorFingerList> {
   const demo = isDemo();
+  if (demo) await demoHeld();
   const stem = await doorStemOf(controller);
   const parts: DoorFingerPart[] = [];
   // 200 slots are 4 answers; more would be a mistake

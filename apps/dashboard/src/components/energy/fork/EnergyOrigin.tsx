@@ -18,6 +18,7 @@ import { ScrubBubble, useChartScrub } from '../../glas/ChartScrub';
 import { seen } from '../../glas/seen';
 import { waits } from '../../glas/waits';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
+import { GreyColumns } from '../../glas/Grey';
 import './EnergyOrigin.css';
 
 export type OriginKind = 'solar' | 'battery' | 'grid';
@@ -171,7 +172,8 @@ function OriginChart({ bars, period, average, label, blank }: OriginChartProps) 
           {...handlers}
           style={{ '--en-gap': `${gap}px`, '--en-max': `${maxW}px`, '--en-r': `${radius}px` } as React.CSSProperties}
         >
-          {bars.map((bar, i) => {
+          {blank && <GreyColumns count={n} gap={gap} widest={maxW} radius={radius} />}
+          {!blank && bars.map((bar, i) => {
             // hours to come and hours without a statistics row: a 3-px stub
             if (bar.future || !bar.hasData) {
               return (

@@ -95,6 +95,14 @@
   background: var(--g-fill);
 }
 
+/* over the track of the same grey only the light is to be seen */
+:root[data-style='glas'] .heating-bar__wait {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
 :root[data-style='glas'] .heating-bar--thin .heating-bar__track {
   height: 10px;
   border-radius: 5px;
@@ -881,4 +889,16 @@
   :root[data-style='glas'] :is(.heating-sheet__list, .heating-setup__note) {
     border: 1px solid CanvasText;
   }
+}
+
+/* the days on their way (HeatingPlanSheet.tsx) */
+:root[data-style='glas'] .heating-group__wait {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+:root[data-style='glas'] .heating-group__wait > span:nth-child(2) {
+  display: flex;
+  justify-content: space-between;
 }

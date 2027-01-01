@@ -106,7 +106,7 @@ export function EnergyDevicesCard({ dashboard, blank }: { dashboard: EnergyDashb
           {dashboard.devices.map((d) => (
             <li key={d.id} className="energy-device">
               <span className="energy-device__name">{d.name}</span>
-              <span className="energy-device__bar-wrap" aria-hidden="true">
+              <span className={blank ? 'energy-device__bar-wrap g-grey' : 'energy-device__bar-wrap'} aria-hidden="true">
                 {!blank && <span // [fork] blank
                   className="energy-device__bar"
                   style={{ width: `${(d.consumed / max) * 100}%` }}

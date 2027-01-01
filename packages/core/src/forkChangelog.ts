@@ -65,8 +65,12 @@ export const FORK_RELEASES: ForkRelease[] = [
             en: 'Energy: after a tap all cards stand in their places at once, only the figures are grey for a moment. The next time the last figures are there right away',
           },
           {
-            de: 'Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek und Kameraseite „NVR“: graue Platzhalter statt Ladekreis oder Text, nichts springt mehr',
-            en: 'History of a device, runtime of the pool, music library and the “NVR” page: grey places instead of a spinner or text, nothing jumps any more',
+            de: 'Alle Seiten zeigen beim Laden graue Formen wie der spätere Inhalt, durch die ein Licht läuft, statt Ladekreis oder Text. Das gilt auch beim Start und bei langsamer Verbindung',
+            en: 'While loading every page shows grey shapes of what is to come with a light running through them, instead of a spinner or text. At the start and on a slow connection as well',
+          },
+          {
+            de: 'Auch in Karten und Fenstern: Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek, NVR, Automationen, Heizplan, Haustür und Akku',
+            en: 'In cards and windows too: history of a device, runtime of the pool, music library, NVR, automations, heating plan, front door and battery',
           },
           {
             de: 'Im Web lädt HAPulse die übrigen Seiten im Hintergrund, der erste Tipp reagiert dadurch sofort',

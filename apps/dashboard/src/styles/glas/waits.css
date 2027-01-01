@@ -1,4 +1,51 @@
-/* [fork] Glas — places of what is still on its way (components/glas/waits.ts): nothing moves once it is there. */
+/* [fork] Glas — what is still on its way (components/glas/Grey.tsx, waits.ts, app/PageWaiting.tsx), as in the native app
+   (Grey.swift): grey shapes in the places of what comes, a light runs through them; nothing moves once it is there. */
+:root[data-style='glas'] {
+  /* the light: a lighter band in both, over the grey the card's colour, in the dark the grey once more */
+  --g-shimmer: color-mix(in srgb, var(--g-card) 60%, transparent);
+}
+
+:root[data-style='glas'][data-mode='dark'],
+:root[data-style='glas'] [data-glas-scheme='dark'] {
+  --g-shimmer: var(--g-fill);
+}
+
+:root[data-style='glas'] :is(.g-grey, [data-g-wait], .nvr-waits :is(.nvr-tafel__part, .nvr-tafel__value, .nvr-legend > span, .nvr-kv b, .nvr-note, .nvr-chart__bar, .nvr-meter)) {
+  position: relative;
+  background: var(--g-fill);
+}
+
+:root[data-style='glas'] .g-grey {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* only a transform moves, on the compositor */
+:root[data-style='glas'] :is(.g-grey, [data-g-wait], .nvr-waits :is(.nvr-tafel__part, .nvr-tafel__value, .nvr-legend > span, .nvr-kv b, .nvr-note, .nvr-chart__bar, .nvr-meter))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--g-shimmer), transparent);
+  transform: translateX(-100%);
+  animation: g-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes g-shimmer {
+  70%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='glas'] :is(.g-grey, [data-g-wait], .nvr-waits :is(.nvr-tafel__part, .nvr-tafel__value, .nvr-legend > span, .nvr-kv b, .nvr-note, .nvr-chart__bar, .nvr-meter))::after {
+    animation: none;
+  }
+}
+
+/* a value: the text stands there unseen, as wide and high as the real one */
 :root[data-style='glas'] [data-g-wait],
 :root[data-style='glas'] [data-g-wait] * {
   -webkit-text-fill-color: transparent;
@@ -6,29 +53,353 @@
 }
 
 :root[data-style='glas'] [data-g-wait] {
-  background: var(--g-fill);
   width: fit-content;
   clip-path: inset(2px 0 round 6px);
 }
 
-:root[data-style='glas'] .g-waits-line {
-  display: block;
-  flex: none;
-  max-width: 100%;
-  height: 12px;
+:root[data-style='glas'] .g-grey--line {
   border-radius: 999px;
-  background: var(--g-fill);
 }
 
-/* a detail's history: the chart or the band of states */
-:root[data-style='glas'] .g-detail-wait:is(.entity-detail__chart, .entity-detail__timeline) {
-  border-radius: 10px;
-  background: var(--g-fill);
+:root[data-style='glas'] .g-grey--dot {
+  border-radius: 50%;
 }
 
-/* whole shapes breathe; never around glass */
-:root[data-style='glas'] .g-waits-shape {
-  animation: g-start-breathe 1.8s ease-in-out infinite;
+:root[data-style='glas'] .g-grey--ring {
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--g-grey-line) - 0.5px), black calc(100% - var(--g-grey-line)));
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--g-grey-line) - 0.5px), black calc(100% - var(--g-grey-line)));
+}
+
+:root[data-style='glas'] .g-grey--area {
+  width: 100%;
+}
+
+:root[data-style='glas'] .g-grey-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+:root[data-style='glas'] .g-grey-columns > span {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-grey-columns > span > .g-grey {
+  flex: 1;
+}
+
+/* ---- cards and rows ---- */
+
+:root[data-style='glas'] .g-grey-card {
+  border-radius: 26px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-grey-head {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+:root[data-style='glas'] .g-grey-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+:root[data-style='glas'] .g-grey-row + .g-grey-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 60px;
+  height: 0.5px;
+  background: var(--g-sep);
+}
+
+:root[data-style='glas'] .g-grey-words {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---- a whole page (app/PageWaiting.tsx) ---- */
+
+:root[data-style='glas'] .g-wait-body {
+  container-type: inline-size;
+}
+
+:root[data-style='glas'] .g-wait-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+:root[data-style='glas'] .g-wait-grid > * {
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-wait-stack {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+}
+
+:root[data-style='glas'] .g-grey-stack {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-wait-intro {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-top: 32px;
+}
+
+:root[data-style='glas'] .g-wait-pill {
+  height: 44px;
+  border-radius: 999px;
+}
+
+:root[data-style='glas'] .g-wait-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:root[data-style='glas'] .g-wait-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+:root[data-style='glas'] .g-wait-figures[data-three] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:root[data-style='glas'] .g-wait-glance {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+:root[data-style='glas'] .g-wait-search {
+  height: 44px;
+  margin-bottom: 20px;
+  border-radius: 999px;
+}
+
+:root[data-style='glas'] .g-wait-rings {
+  display: flex;
+  justify-content: space-around;
+}
+
+:root[data-style='glas'] .g-wait-chart {
+  position: relative;
+  height: 150px;
+}
+
+:root[data-style='glas'] .g-wait-picture {
+  aspect-ratio: 16 / 10;
+  border-radius: 26px;
+}
+
+:root[data-style='glas'] .g-wait-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+:root[data-style='glas'] .g-wait-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+  padding: 0 10px;
+  border-radius: 22px;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-wait-gauge {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+:root[data-style='glas'] .g-wait-player {
+  display: grid;
+  gap: 24px;
+  padding: 20px 16px;
+}
+
+:root[data-style='glas'] .g-wait-cover {
+  justify-self: center;
+  width: min(300px, 82%);
+  aspect-ratio: 1;
+  border-radius: 18px;
+}
+
+:root[data-style='glas'] .g-wait-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+/* a camera: on the phone the head stands over the picture, which reaches the screen's edges */
+:root[data-style='glas'] .g-wait-camera {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+:root[data-style='glas'] .g-wait-camera__head {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:root[data-style='glas'] .g-wait-camera__back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-fill);
+  color: var(--g-label);
+  cursor: pointer;
+}
+
+:root[data-style='glas'] .g-wait-camera__stage {
+  aspect-ratio: 4 / 3;
+}
+
+:root[data-style='glas'] .g-wait-camera__side {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  padding: 0 12px;
+}
+
+:root[data-style='glas'] .g-wait-camera__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+:root[data-style='glas'] .g-wait-camera__thumb {
+  width: 102px;
+  margin-left: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+}
+
+@media (min-width: 900px) {
+  /* the field stands in the page's head there */
+  :root[data-style='glas'] .g-wait-body > .g-wait-search {
+    display: none;
+  }
+
+  :root[data-style='glas'] .g-wait-camera {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  :root[data-style='glas'] .g-wait-camera__head {
+    position: static;
+    grid-column: 1 / -1;
+  }
+
+  :root[data-style='glas'] .g-wait-camera__stage {
+    max-height: calc(100dvh - 224px);
+    border-radius: 18px;
+  }
+
+  :root[data-style='glas'] .g-wait-camera__side {
+    padding: 12px;
+    border-radius: 26px;
+    background: var(--g-card);
+  }
+}
+
+/* in the settings' list the search field is lower, its margins are the list's gap */
+:root[data-style='glas'] .g-set-split__list > .g-wait-search {
+  flex: none;
+  height: 36px;
+  margin-bottom: -12px;
+}
+
+:root[data-style='glas'] .g-set-sub__title > .g-grey {
+  margin: auto;
+}
+
+:root[data-style='glas'] .room-page .g-set-sub__title > .g-grey {
+  margin: 14px auto;
+}
+
+@container (min-width: 600px) {
+  :root[data-style='glas'] .g-wait-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-style='glas'] .g-wait-grid[data-first='wide'] > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-style='glas'] .g-wait-grid[data-first='wide'] > :first-child .g-wait-figures {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  }
+
+  :root[data-style='glas'] .g-wait-tiles[data-wide] {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  :root[data-style='glas'] .g-wait-grid > .g-wait-player {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  :root[data-style='glas'] .g-wait-grid > .g-wait-player + .g-grey-stack {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@container (min-width: 900px) {
+  :root[data-style='glas'] .g-wait-grid > :is(.g-wait-player, .g-wait-player + .g-grey-stack) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+  }
+
+  :root[data-style='glas'] .g-wait-grid:is([data-columns='3'], [data-columns='4']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1240px) {
+  :root[data-style='glas'] .g-wait-grid[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* said, not shown: what is loading */
@@ -39,10 +410,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] .g-waits-shape {
-    animation: none;
-  }
 }

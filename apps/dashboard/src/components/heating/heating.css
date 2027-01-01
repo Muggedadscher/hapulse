@@ -743,8 +743,8 @@
   outline: none;
 }
 
-/* the bar keeps its place while the periods load (or cannot be read) */
-.heating-strip__bar--waiting {
+/* the bar keeps its place when the periods cannot be read */
+.heating-strip__bar--empty {
   visibility: hidden;
 }
 

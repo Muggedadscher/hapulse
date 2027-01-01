@@ -6,7 +6,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router'; // [fork] useNavigationType
 import { Guard } from './Guard';
 import { AppLayout } from './AppLayout';
-import { useT } from '../i18n/useT';
+import { PageWaiting } from './PageWaiting'; // [fork]
 import { useConnectionStore } from '../stores/connectionStore'; // [fork]
 import { useEntityStore } from '../stores/entityStore'; // [fork]
 import { PageErrorBoundary } from './PageErrorBoundary'; // [fork]
@@ -55,31 +55,13 @@ function ScrollToTop() {
 }
 
 /** [fork] The app starts on the overview with the real frame around it; whoever goes to another page before the home has
- *  answered, or opens one before its devices are here, waits there instead of reading that there are none. */
+ *  answered, or opens one before its devices are here, waits there (in grey) instead of reading that there are none. */
 function StartGate({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const link = useConnectionStore((s) => (s.demo ? 'demo' : s.status === 'connected' ? 'on' : s.booted ? 'off' : 'starting'));
   const empty = useEntityStore((s) => s.registries === null || s.entityCount === 0);
   const waiting = link === 'starting' || (link === 'on' && empty);
-  return waiting && pathname !== '/' ? <PageFallback /> : children;
-}
-
-function PageFallback() {
-  const t = useT();
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '40vh',
-        color: 'var(--text-faint)',
-        fontSize: '0.875rem',
-      }}
-    >
-      {t('app.loading')}
-    </div>
-  );
+  return waiting && pathname !== '/' ? <PageWaiting /> : children;
 }
 
 export function AppRouter({ basename }: { basename?: string | undefined }) {
@@ -97,7 +79,7 @@ export function AppRouter({ basename }: { basename?: string | undefined }) {
               <AppLayout>
                 <PageErrorBoundary>
                 <StartGate>{/* [fork] */}
-                <Suspense fallback={<PageFallback />}>
+                <Suspense fallback={<PageWaiting />}>{/* [fork] PageWaiting */}
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/room/:areaId" element={<Room />} />

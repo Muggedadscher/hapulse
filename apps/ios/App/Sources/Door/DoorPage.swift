@@ -260,6 +260,8 @@ private struct DoorHero: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let kicker = kicker(l, now: now) {
                     Text(verbatim: kicker).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(2)
+                } else if !session.door.activityLoaded {
+                    Text(verbatim: l.t("door.lastOpenedAt", ["time": .text("08:08")])).hpText(.footnote).valueToCome(true)
                 }
                 Text(door.state(l)).hpText(.title2).foregroundStyle(.glas(door.ink))
                     .lineLimit(2)

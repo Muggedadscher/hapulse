@@ -8,7 +8,9 @@ import { ChevronRight, Workflow } from 'lucide-react';
 import { automationHours, automationTriggers } from '@hapulse/core';
 import type { AutomationItem, AutomationRun } from '@hapulse/core';
 import { useLocale, useT } from '../../i18n/useT';
+import { GreyRows } from '../glas/Grey';
 import { HourBars } from '../glas/HourBars';
+import { waits } from '../glas/waits';
 import { Modal } from '../ui/Modal';
 import { AutomationSwitch } from './AutomationSwitch';
 import { groupText, hourMarks, hourRangeText, secondsText, whenText } from './automationText';
@@ -22,6 +24,8 @@ interface AutomationWindowProps {
   room: string | undefined;
   /** today's, newest first */
   runs: AutomationRun[];
+  /** today's runs are still on their way */
+  blank: boolean;
   /** today's runs could not be read */
   failed: boolean;
   now: number;
@@ -30,8 +34,10 @@ interface AutomationWindowProps {
   onClose: () => void;
 }
 
-export function AutomationWindow({ item, room, runs, failed, now, request, onClose }: AutomationWindowProps) {
+export function AutomationWindow({ item, room, runs, blank, failed, now, request, onClose }: AutomationWindowProps) {
   const t = useT();
+  // it ran today: then the bars and what started it are still to come
+  const coming = blank && item.lastRun !== null && new Date(item.lastRun).toDateString() === new Date(now).toDateString();
   return (
     <Modal
       open
@@ -50,12 +56,37 @@ export function AutomationWindow({ item, room, runs, failed, now, request, onClo
           </span>
           <AutomationSwitch item={item} />
         </div>
+        {coming && <Coming />}
         {/* another automation starts without a chosen hour */}
         {runs.length > 0 && <Today key={`day ${item.id}`} runs={runs} />}
         {runs.length > 0 && <Triggers runs={runs} />}
         <Runs key={`runs ${item.id}`} item={item} runs={runs} failed={failed} now={now} />
       </div>
     </Modal>
+  );
+}
+
+/** The places of today's bars and of what started the runs. */
+function Coming() {
+  const t = useT();
+  const marks = hourMarks(t, useLocale());
+  return (
+    <>
+      <section>
+        <div className="g-list-head">
+          <h3>{t('entityDetail.today')}</h3>
+          <span {...waits(true)}>{t('automations.day.times', { count: 8 })}</span>
+        </div>
+        <div className="g-auto-window__card" data-inset>
+          <HourBars blank values={automationHours([])} selected={null} onSelect={() => undefined} marks={marks.at} end={marks.end} height={72}
+            label={t('automations.day.chartAria')} valueText={t('common.loading')} />
+        </div>
+      </section>
+      <section>
+        <div className="g-list-head"><h3>{t('automations.window.triggers')}</h3></div>
+        <div className="g-auto-window__card"><GreyRows count={1} height={60} sub bare /></div>
+      </section>
+    </>
   );
 }
 

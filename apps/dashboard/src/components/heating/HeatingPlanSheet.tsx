@@ -23,6 +23,7 @@ import { HeatingTimesPage } from './HeatingTimesPage';
 import { heatingTimesDraft } from './heatingTimes';
 import type { HeatingTimesDraft } from './heatingTimes';
 import { formatHeatingDuration, formatHeatingTime, heatingDayName, heatingDaysName, heatingTempParts, HEATING_MARK, splitMarked } from './heatingFormat';
+import { GreyLine, Loading } from '../glas/Grey';
 
 interface HeatingPlanSheetProps {
   open: boolean;
@@ -241,7 +242,16 @@ export function HeatingPlanSheet({ open, view, roomName, onClose }: HeatingPlanS
           {view.weekFailed ? (
             <div className="heating-group__none">{t('heatingPlan.noSchedule')}</div>
           ) : view.week === null ? (
-            <div className="heating-group__none">{t('heatingPlan.sheet.loading')}</div>
+            <>
+              <Loading text={t('heatingPlan.sheet.loading')} />
+              {[118, 84].map((width) => (
+                <div key={width} className="heating-group__wait" aria-hidden="true">
+                  <GreyLine width={width} height={13} />
+                  <span><GreyLine width={104} /><GreyLine width={52} /></span>
+                  <GreyLine width="100%" height={6} />
+                </div>
+              ))}
+            </>
           ) : (
             <>
               {noTimes ? (

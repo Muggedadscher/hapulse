@@ -17,6 +17,7 @@ import { lostAnswer, useAssistantStore, type ChatMessage } from '../stores/assis
 import { ProposalCard } from '../components/assistant/ProposalCard';
 import { useStateFade } from '../components/glas/StateSpan';
 import { useFollowEnd } from '../assistant/useFollowEnd';
+import { GreyLine, Loading } from '../components/glas/Grey';
 import './Page.css';
 import './Assistant.css';
 
@@ -313,7 +314,7 @@ export function Assistant() {
       </div>
 
       <div className="assistant-dock" ref={dockRef}>
-        {page.kind === 'loading' && <p className="assistant-dock__info">{t('assistant.loading')}</p>}
+        {page.kind === 'loading' && <div className="assistant-dock__info"><Loading text={t('assistant.loading')} /><GreyLine width={150} height={10} /></div>}
         {page.kind === 'problem' && (
           <p className="assistant-dock__info assistant-problem" role="status">
             {t(`assistant.problem.${page.problem}` as TKey)}

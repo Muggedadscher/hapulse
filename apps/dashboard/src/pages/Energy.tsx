@@ -25,6 +25,8 @@ import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
 import { useLevelGrid } from '../app/glas/useLevelGrid'; // [fork]
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
+import { PageWaiting } from '../app/PageWaiting'; // [fork]
+import { Loading } from '../components/glas/Grey'; // [fork]
 import './Page.css';
 import './Energy.css';
 
@@ -219,15 +221,7 @@ export function Energy() {
 
   // ---- Loading / not-configured / error gates ----
   if (state === 'loading' && !glasStale && !blank) { // [fork] glasStale; blank: the cards stand there without their figures
-    return (
-      <div className="page energy-page stagger-rise">
-        <div className="page__header-row energy-page__header">
-          <h1 className="page__title">{t('energy.title')}</h1>
-          <PageHeaderActions />
-        </div>
-        <p className="energy-page__loading">{t('energy.loading')}</p>
-      </div>
-    );
+    return <PageWaiting />; // [fork]
   }
 
   if (state === 'not-configured') {
@@ -271,7 +265,7 @@ export function Energy() {
         <h1 className="page__title">{t('energy.title')}</h1>
         <PageHeaderActions><EditToggle /></PageHeaderActions>
       </div>
-      {blank && <p className="g-waits-said" role="status">{t('energy.loading')}</p>}{/* [fork] */}
+      {blank && <Loading text={t('energy.loading')} />}{/* [fork] */}
 
       <SortableGrid
         items={visibleIds}

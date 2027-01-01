@@ -769,7 +769,7 @@ Leiste oben die Tab-Leiste unten.
 **Start der Übersicht** (Jannick, 26.12.2026, wie in der App; Web seit F134): Solange Home Assistant noch nicht
 geantwortet hat, stehen Datum und Begrüßung schon echt da (Name und Hauptraum vom letzten Mal, nur auf diesem Gerät
 gemerkt, beim Abmelden gelöscht). Wetter, Chips und Karten sind graue Formen (`fill` auf `card`) an derselben Stelle
-und atmen leicht, bei reduzierter Bewegung stehen sie still. Nie alte Werte zeigen. Leiste und Seitenleiste sind echt.
+mit dem Lichtschimmer aus §7.37, bei reduzierter Bewegung stehen sie still. Nie alte Werte zeigen. Leiste und Seitenleiste sind echt.
 `components/home/HomeStart.tsx`, `styles/glas/home-start.css`.
 
 ### 7.5 Chips (nur auf der Übersicht)
@@ -1321,12 +1321,22 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
 - **Die Seite steht sofort.** Was schon bekannt ist (Titel, Namen, Live-Werte), steht richtig da; nur was noch kommt, ist ein
   grauer Platz (`fill`, Radius 6) in der Größe des echten Werts. Danach bewegt sich nichts. Ladekreise, Ladetexte und
   Ladebalken gibt es auf Seiten nicht mehr, der Ladetext bleibt für die Sprachausgabe.
+- **Die Form des Inhalts** (Jannick, 01.01.2027, „Skeleton Loader, so wie man es kennt“): Zeilen mit Kreis und Strichen,
+  Säulen, Flächen unter einer Linie, Ringe, Bilder, nie eine leere graue Fläche. Durch alle läuft gleichzeitig derselbe
+  **Lichtschimmer**: ein helleres Band (hell 60 % `card`, dunkel noch einmal `fill`) von links nach rechts, 1,8 s, davon 70 %
+  Lauf und 30 % Pause. Bei reduzierter Bewegung stehen die Formen still.
+- **Kaltstart und langsame Verbindung:** Hat Home Assistant noch nicht geantwortet oder fehlt der Code der Seite, zeigt jede Seite
+  und Unterseite ihren echten Titel und Zurück-Knopf und darunter ihre Karten in Grau. Eine neue Seite bekommt ihre Form in
+  beiden Listen (Web `app/PageWaiting.tsx`, App `PagePlaceholder.swift`).
+- **Nichts Falsches zeigen, solange etwas fehlt:** lieber grau als eine halbe Wahrheit (Klingeln ohne „Geöffnet von …“, „0-mal“).
+- **Ein Kreis bleibt** nur, wo jemand etwas ausgelöst hat und auf das Ergebnis wartet (Anmelden, Einrichten, Finger
+  anlernen) und im Livebild.
 - **Zweites Öffnen:** die letzten Werte stehen sofort da und werden still erneuert (je Verbindung, nur solange HAPulse offen ist).
 - **Keine Karte auf Verdacht:** Was es nur manchmal gibt (Laufzeit des Pools im Winter, Ereignisse der Kameras), bekommt einen
   Platz nur, wenn es beim letzten Mal da war. „Als Nächstes“ der Musik: so viele Zeilen wie beim letzten Mal, beim ersten Mal
   so viele, wie passen.
-- Ganze Formen ohne Text (Kacheln, Diagramm) atmen, bei reduzierter Bewegung nicht.
-- Web: `components/glas/waits.ts` + `styles/glas/waits.css`, App: `Placeholder.swift` (`valueToCome`, `waits`, `GreyLine`).
+- Web: `components/glas/waits.ts` (Wert), `components/glas/Grey.tsx` (Formen), `styles/glas/waits.css`; App: `Placeholder.swift`
+  (`valueToCome`, `waits`, `GreyLine`), `HPGrey`, `HPGreyColumns`, `HPGreyArea` in HAPulseUI.
 
 ## 8. Do & Don’t
 

@@ -41,6 +41,7 @@ import { Segment } from '../glas/Segment'; // [fork]
 import { RowsMotion } from '../glas/RowsMotion'; // [fork]
 import { waits } from '../glas/waits'; // [fork]
 import { measures } from '../../lib/measures'; // [fork]
+import { GreyArea, GreyLine, Loading } from '../glas/Grey'; // [fork]
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -261,15 +262,15 @@ function ActivityList({ entries, locale, sl, domain, deviceClass, tone, t, expan
 /** [fork] The list's place: a day and its first changes in grey. */
 function ActivityWaiting() {
   return (
-    <div className="entity-detail__activity g-waits-shape" aria-hidden="true">
+    <div className="entity-detail__activity" aria-hidden="true">
       <div>
         <div className="entity-detail__activity-day"><span {...waits(true)}>{'0'.repeat(16)}</span></div>
         <ul className="entity-detail__activity-list">
           {[64, 48, 72].map((width) => (
             <li key={width} className="entity-detail__activity-row">
-              <span className="entity-detail__activity-dot entity-detail__activity-dot--unavailable" />
-              <span className="entity-detail__activity-state"><span className="g-waits-line" style={{ width }} /></span>
-              <span className="g-waits-line" style={{ width: 60 }} />
+              <span className="entity-detail__activity-dot g-grey" />
+              <span className="entity-detail__activity-state"><GreyLine width={width} /></span>
+              <GreyLine width={60} />
             </li>
           ))}
         </ul>
@@ -450,8 +451,8 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
           </div>
           {history == null ? ( // [fork] the chart's place, its time axis is known already
             <div className="entity-detail__history-view">
-              <p className="g-waits-said" role="status">{t('common.loading')}</p>
-              <div className={`g-waits-shape g-detail-wait ${measures(entity) ? 'entity-detail__chart' : 'entity-detail__timeline'}`} />
+              <Loading />
+              {measures(entity) ? <div className="entity-detail__chart"><GreyArea /></div> : <div className="entity-detail__timeline g-grey" />}
               <div className="entity-detail__ticks" aria-hidden="true">
                 {timeTicks(Date.now() - rangeH * 3_600_000, Date.now(), locale).map((tick, i) => <span key={i}>{tick}</span>)}
               </div>
@@ -499,7 +500,7 @@ export function EntityDetailModal({ entityId, onClose }: EntityDetailModalProps)
             )}
           </div>
           {visibleLogbook == null ? (
-            measures(entity) ? <div className="entity-detail__placeholder">{t('common.loading')}</div> : <ActivityWaiting /> // [fork]
+            <ActivityWaiting /> // [fork]
           ) : visibleLogbook.length === 0 ? (
             <div className="entity-detail__placeholder">{t('entityDetail.activityEmpty')}</div>
           ) : (

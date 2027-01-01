@@ -42,6 +42,8 @@ struct AutomationWindow: View {
                         if !runs.isEmpty {
                             day(runs, words)
                             triggers(runs, words)
+                        } else if store.runs == nil, !store.failed, let last = item.lastRun, Calendar.current.isDateInToday(last) {
+                            coming(words) // it ran today: the bars and what started it are still on their way
                         }
                         ran(runs, words, failed: store.failed && store.runs == nil)
                     }
@@ -68,6 +70,26 @@ struct AutomationWindow: View {
                 .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .accessibilityIdentifier("hp.automation.day")
         }
+    }
+
+    /// The places of today's bars and of what started the runs.
+    private func coming(_ words: AutomationWords) -> some View {
+        let l = words.l
+        return VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 4) {
+                DevicesHead(title: l.t("entityDetail.today"), note: "")
+                    .overlay(alignment: .trailing) { GreyLine(40, 12).padding(.trailing, 4) }
+                HPHourBars(Array(repeating: 0, count: 24), selection: .constant(nil), height: 72, marks: words.marks.at, end: words.marks.end,
+                           label: l.t("automations.day.chartAria"), valueText: l.t("common.loading"), blank: true)
+                    .padding(EdgeInsets(top: 14, leading: 16, bottom: 12, trailing: 16))
+                    .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                DevicesHead(title: l.t("automations.window.triggers"), note: "")
+                GreyRows(count: 1, minHeight: 60, surface: .group, sub: true)
+            }
+        }
+        .waits(l.t("common.loading"))
     }
 
     /// What started today's runs, with bars relative to the most frequent.

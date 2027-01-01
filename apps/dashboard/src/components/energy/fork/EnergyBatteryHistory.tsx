@@ -22,6 +22,7 @@ import type { TKey } from '../../../i18n/useT';
 import { BatteryChoice } from './EnergyBatteryControl';
 import { SocChart } from './EnergyBatterySocChart';
 import type { SocChartRange } from './EnergyBatterySocChart';
+import { GreyArea, GreyRows, Loading } from '../../glas/Grey';
 
 const DAY = 86_400_000;
 /** how far back the phases are found (one day more than shown, for the real start of the oldest phase) */
@@ -188,10 +189,14 @@ export function BatteryHistorySection({
             className="en-bat-hist__span"
           />
         </div>
-        {points === null ? (
-          <p className="en-bat-hist__empty" role="status">
-            {t(failed ? 'energy.battery.historyFailed' : 'energy.battery.historyLoading')}
-          </p>
+        {points === null && !failed ? (
+          <>
+            <Loading text={t('energy.battery.historyLoading')} />
+            <div className="en-bat-hist__wait" aria-hidden="true"><GreyArea height={118} /></div>
+            <GreyRows count={3} height={60} dot={30} sub bare value={false} />
+          </>
+        ) : points === null ? (
+          <p className="en-bat-hist__empty" role="status">{t('energy.battery.historyFailed')}</p>
         ) : chart.length === 0 ? (
           <p className="en-bat-hist__empty">{t('energy.battery.historyEmpty')}</p>
         ) : (

@@ -692,7 +692,6 @@
 
 :root[data-style='glas'] .nvr-waits :is(.nvr-tafel__part, .nvr-tafel__value, .nvr-legend > span, .nvr-kv b, .nvr-note) {
   width: fit-content;
-  background: var(--g-fill);
   clip-path: inset(2px 0 round 6px);
 }
 
@@ -709,6 +708,7 @@
   cursor: default;
 }
 
-:root[data-style='glas'] .nvr-overview.nvr-waits .nvr-chart__bar {
+:root[data-style='glas'] .nvr-overview.nvr-waits :is(.nvr-chart__bar, .nvr-meter) {
+  overflow: hidden;
   background: var(--g-fill);
 }

@@ -25,6 +25,7 @@ import { Cover, useCoverOf } from './Cover';
 import { MusicConnect } from './MusicConnect';
 import { MusicBars, MusicHeading, MusicMore, MusicNote } from './MusicParts';
 import type { MusicModel } from './useMusic';
+import { Loading } from '../glas/Grey';
 
 const STEP = 50;
 
@@ -41,8 +42,8 @@ export function MusicUpNext({ music, count, coming, onAll }: { music: MusicModel
       </MusicHeading>
       {coming > 0 ? (
         <>
-          <p className="g-waits-said" role="status">{t('common.loading')}</p>
-          <ul className="g-mus-list g-waits-shape" data-level="rows" data-level-least={2} aria-hidden="true">
+          <Loading />
+          <ul className="g-mus-list" data-level="rows" data-level-least={2} aria-hidden="true">
             {Array.from({ length: Math.min(count, coming) }, (_, i) => <li key={i} className="g-mus-title"><GreyTitle width={[150, 118, 176, 132][i % 4]!} /></li>)}
           </ul>
         </>
@@ -56,7 +57,7 @@ export function MusicUpNext({ music, count, coming, onAll }: { music: MusicModel
 /** As high as a title with its artist. */
 const GreyTitle = ({ width }: { width: number }) => (
   <>
-    <span className="g-mus-cover" />
+    <span className="g-mus-cover g-grey" />
     <span className="g-mus-row__text">
       <span className="g-mus-title__name"><span {...waits(true)} style={{ display: 'inline-block', width }}>0</span></span>
       <span className="g-mus-row__line"><span {...waits(true)} style={{ display: 'inline-block', width: width * 0.6 }}>0</span></span>

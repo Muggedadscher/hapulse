@@ -80,6 +80,7 @@ struct HeatingPlanStrip: View {
         let blocks = s.week?[HeatingWeekday(now)] ?? []
         let minute = Calendar.current.dateComponents([.hour, .minute], from: now)
         let window = s.status.phase == .window
+        let blank = s.week == nil && !store.failed
         return Button { editing = true } label: {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
@@ -92,7 +93,7 @@ struct HeatingPlanStrip: View {
                 }
                 .foregroundStyle(.glas(.label2))
                 HPDayBar(periods: blocks.map(\.minutes), now: (minute.hour ?? 0) * 60 + (minute.minute ?? 0),
-                         muted: s.status.phase == .off || window, thin: true, label: l.t("heatingPlan.title"))
+                         muted: s.status.phase == .off || window, thin: true, blank: blank, label: l.t("heatingPlan.title"))
                     .accessibilityHidden(true)
             }
             .padding(.bottom, 6)
@@ -146,7 +147,9 @@ struct HeatingPlanCard: View {
         let text = HeatingText(l)
         let today = HeatingWeekday(now)
         let blocks = s.week?[today] ?? []
-        let summary = text.today(s, now: now) ?? ""
+        let blank = s.week == nil && !store.failed
+        // while it loads as wide as most
+        let summary = blank ? l.t("heatingPlan.todayComfort", ["ranges": .text("06:00–08:30")]) : text.today(s, now: now) ?? ""
         let idle = s.status.phase == .off || s.status.phase == .window
         let minute = Calendar.current.dateComponents([.hour, .minute], from: now)
         return HPCard {
@@ -173,11 +176,11 @@ struct HeatingPlanCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(l.t("heatingPlan.today", ["day": .text(text.day(today, .long))])).hpText(.footnote).foregroundStyle(.glas(.label2))
-                        Text(summary).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label))
+                        Text(summary).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label)).valueToCome(blank)
                     }
                     .accessibilityElement(children: .combine)
                     HPDayBar(periods: blocks.map(\.minutes), now: (minute.hour ?? 0) * 60 + (minute.minute ?? 0), muted: idle,
-                             lastTick: l.t("heatingPlan.bar.lastTick"), label: summary.isEmpty ? l.t("heatingPlan.title") : summary)
+                             lastTick: l.t("heatingPlan.bar.lastTick"), blank: blank, label: blank || summary.isEmpty ? l.t("heatingPlan.title") : summary)
                         .accessibilityHidden(true) // its words stand above
                 }
                 let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))

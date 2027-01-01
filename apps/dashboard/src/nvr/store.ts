@@ -12,6 +12,7 @@ import type { SentinelClient } from './api';
 import { useNvrConfig } from './config';
 import { NvrPoller } from './poller';
 import type { NvrPollScope } from './poller';
+import { useConnectionStore } from '../stores/connectionStore';
 import { keepOverview } from '../lib/lastOverview';
 
 export type NvrStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -31,6 +32,11 @@ interface NvrState {
   /** `cameras` fetches only the camera list (room pages, counters); `full` everything. */
   refresh: (client: SentinelClient, scope?: NvrPollScope) => Promise<void>;
   reset: () => void;
+}
+
+/** How many cameras keep a place at the next start; none in the answer says nothing. */
+function keepCount(cameras: SentinelCamera[]): void {
+  if (cameras.length > 0 && !useConnectionStore.getState().demo) keepOverview({ cameras: cameras.length });
 }
 
 export const useNvrStore = create<NvrState>()((set, get) => ({
@@ -53,6 +59,7 @@ export const useNvrStore = create<NvrState>()((set, get) => ({
       if (scope === 'cameras') {
         const cameras = await client.getJson<SentinelCamera[]>(`api/cameras?${tz}`);
         if (get().key !== client.key) return;
+        keepCount(cameras);
         set({ status: 'ready', cameras, loadedAt: Date.now(), errorStatus: null });
         return;
       }
@@ -65,6 +72,7 @@ export const useNvrStore = create<NvrState>()((set, get) => ({
         client.getJson<{ buckets: number[] }>(`api/events-histogram?${tz}`).catch(() => ({ buckets: [] as number[] })),
       ]);
       if (get().key !== client.key) return; // config changed mid-flight
+      keepCount(cameras);
       keepOverview({ events: recent.length > 0 ? undefined : false });
       set({ status: 'ready', cameras, recent, stats, histogram: hist.buckets ?? [], loadedAt: Date.now(), errorStatus: null });
     } catch (e) {

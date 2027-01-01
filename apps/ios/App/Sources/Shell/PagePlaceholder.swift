@@ -9,8 +9,8 @@ struct PagePlaceholder: View {
     enum Page { case rooms, room, devices, scenes, automations, system, security, energy, pool, door, music, nvr, everyone }
 
     private enum Card: Equatable {
-        /// circle, two lines, then so many figures
-        case tafel(figures: Int)
+        /// circle, two lines, then so many figures and the page's one large button
+        case tafel(figures: Int, button: Bool = false)
         case rings
         case list(Int)
         case chart
@@ -43,10 +43,10 @@ struct PagePlaceholder: View {
         case .automations: grid([.tafel(figures: 4), .list(4), .list(3), .list(3)], first: 2, columns: 4)
         case .scenes: grid([.tafel(figures: 3), .tiles(4), .tiles(4), .list(3)], first: 1, columns: 3)
         case .system: grid([.rings, .list(5), .list(4), .list(4)], first: 1, columns: 2)
-        case .security: grid([.tafel(figures: 3), .picture, .list(3), .list(3)], first: 1, columns: 2)
-        case .energy: grid([.tafel(figures: 3), .chart, .chart, .list(4)], first: 1, columns: 2)
+        case .security: grid([.tafel(figures: 6), .list(3), .picture, .list(3)], first: 1, columns: 2)
+        case .energy: grid([.tafel(figures: 4), .chart, .chart, .list(4)], first: 1, columns: 2)
         case .pool: grid([.tafel(figures: 0), .gauge, .list(2), .list(4)], first: regular ? 2 : 1, columns: 2)
-        case .door: grid([.picture, .list(4), .list(2)], first: regular ? 2 : 1, columns: 2)
+        case .door: grid([.tafel(figures: 2, button: true), .list(5), .list(2)], first: regular ? 2 : 1, columns: 2)
         case .music: music
         case .nvr: grid([.tafel(figures: 4), .picture, .picture, .chart], first: 2, columns: 2)
         case .everyone: everyone
@@ -97,15 +97,19 @@ struct PagePlaceholder: View {
 
     @ViewBuilder private var music: some View {
         let cover = HPGrey(RoundedRectangle(cornerRadius: 18, style: .continuous)).aspectRatio(1, contentMode: .fit)
-        if regular {
-            HStack(alignment: .center, spacing: 28) {
-                cover.frame(maxWidth: 300)
-                player.frame(maxWidth: .infinity)
+        HPCard {
+            if regular {
+                HStack(alignment: .center, spacing: 28) {
+                    cover.frame(maxWidth: 300)
+                    player.frame(maxWidth: .infinity)
+                }
+                .padding(.vertical, 8)
+            } else {
+                VStack(spacing: 24) {
+                    cover.padding(.horizontal, 24)
+                    player
+                }
             }
-            .padding(.vertical, 8)
-        } else {
-            cover.padding(.horizontal, 32)
-            player
         }
         VStack(alignment: .leading, spacing: 6) {
             GreyHead()
@@ -146,11 +150,12 @@ struct PagePlaceholder: View {
 
     @ViewBuilder private func card(_ card: Card, wide: Bool) -> some View {
         switch card {
-        case .tafel(let figures):
+        case .tafel(let figures, let button):
             HPCard {
                 VStack(alignment: .leading, spacing: 18) {
                     GreyTitle(circle: 52)
                     if figures > 0 { self.figures(figures, perRow: wide || figures == 3 ? figures : 2) }
+                    if button { HPGrey(Capsule()).frame(height: 44) }
                 }
             }
         case .rings:
@@ -208,8 +213,8 @@ struct PagePlaceholder: View {
                 GridRow {
                     ForEach(start..<min(count, start + perRow), id: \.self) { i in
                         VStack(alignment: .leading, spacing: 9) {
-                            GreyLine(36, 15)
                             GreyLine([68, 54, 76, 60][i % 4], 9)
+                            GreyLine(44, 16)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

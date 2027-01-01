@@ -1,43 +1,15 @@
 /**
  * [fork] The overview while the home is on its way, as in the native app (OverviewStart.swift): the page's shape in grey
- * where the weather, the chips and the cards come; the greeting above is the real one. It breathes a little, with
- * reduced motion it stands still. Looks: styles/glas/home-start.css.
+ * where the weather, the chips and the cards come; the greeting above is the real one. A light runs through
+ * them (components/glas/Grey.tsx). Looks: styles/glas/home-start.css.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useT } from '../../i18n/useT';
+import { GreyDot, GreyHead, GreyLine, GreyRows } from '../glas/Grey';
 
 /** The words' widths in a chip; enough chips for the widest screen, the row is cut at its edge. */
 const CHIPS = Array.from({ length: 12 }, (_, i) => [53, 40, 58, 46][i % 4]!);
-
-function Bar({ width, height }: { width?: number; height: number }) {
-  return <span className="g-start__bar" style={{ width, height }} />;
-}
-
-/** The heading above a card. */
-function Head() {
-  return (
-    <div className="g-card-head g-card-head--home">
-      <span className="g-card-head__title g-start__title">
-        <Bar width={120} height={18} />
-      </span>
-    </div>
-  );
-}
-
-function Rows() {
-  return (
-    <div className="g-start__card">
-      {[150, 118, 136].map((width) => (
-        <div key={width} className="g-start__line">
-          <span className="g-start__dot g-start__dot--row" />
-          <Bar width={width} height={12} />
-          <Bar width={44} height={12} />
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /** Where the shapes still fade away over the page that has just come (`.g-start--leaving`, state.css): the
  *  place they stood at, or null. */
@@ -70,14 +42,14 @@ export function HomeStart({ leaving = null }: { leaving?: number | null }) {
       className={leaving === null ? 'g-start' : 'g-start g-start--leaving'}
       {...(leaving === null ? { role: 'status', 'aria-label': t('onboarding.connecting') } : { 'aria-hidden': true, style: { top: leaving } })}
     >
-      <div className="g-start__shapes" aria-hidden="true">
+      <div aria-hidden="true">
         <div className="g-start__chips">
           {CHIPS.map((width, i) => (
             <span key={i} className="g-start__chip">
-              <span className="g-start__dot" />
+              <GreyDot size={40} />
               <span className="g-start__words">
-                <Bar width={width} height={9} />
-                <Bar width={width - 17} height={9} />
+                <GreyLine width={width} height={9} />
+                <GreyLine width={width - 17} height={9} />
               </span>
             </span>
           ))}
@@ -86,8 +58,8 @@ export function HomeStart({ leaving = null }: { leaving?: number | null }) {
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="overview-grid__cell g-start__cell">
               <div>
-                <Head />
-                <Rows />
+                <GreyHead />
+                <GreyRows count={3} height={50} />
               </div>
             </div>
           ))}

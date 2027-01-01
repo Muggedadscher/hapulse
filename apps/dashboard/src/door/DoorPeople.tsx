@@ -34,6 +34,7 @@ import type { DoorEnrolling } from './doorFingersStore';
 import { doorDate, doorEnrolledText, doorEnrollText, doorFingerCount, doorFingerName, doorFingerToStore, doorUntilText, doorUseText } from './doorText';
 import { usePersonNames } from './useDoor';
 import { useNow } from '../lib/useNow';
+import { GreyRows, Loading } from '../components/glas/Grey';
 
 const TITLE = { size: 18, strokeWidth: 2 } as const;
 const HEAD = { size: 18, strokeWidth: 1.75 } as const;
@@ -138,7 +139,7 @@ export function DoorPeople({ c, log }: { c: DoorController; log: DoorFingerLog }
     setSubject(s);
   };
   const full = !!list && list.used >= list.slots;
-  const note = t(offline || listFailed ? 'door.fp.unreadable' : 'door.loading');
+  const unreadable = offline || listFailed;
 
   // the page is left, or the browser closes: nobody follows the enrolment any more
   useEffect(() => {
@@ -165,7 +166,9 @@ export function DoorPeople({ c, log }: { c: DoorController; log: DoorFingerLog }
       {(list === null || residents.length > 0) && (
         <SettingsGroup icon={<Fingerprint {...TITLE} />} title={t('door.fingers')}>
           {list === null
-            ? <p className="g-door-none" data-door-note>{note}</p>
+            ? unreadable
+              ? <p className="g-door-none" data-door-note>{t('door.fp.unreadable')}</p>
+              : <><Loading text={t('door.loading')} /><GreyRows count={2} height={58} sub bare /></>
             : residents.map((p) => (
               <PersonRow
                 key={p.id}
@@ -177,6 +180,9 @@ export function DoorPeople({ c, log }: { c: DoorController; log: DoorFingerLog }
               />
             ))}
         </SettingsGroup>
+      )}
+      {!list && !unreadable && (
+        <SettingsGroup icon={<Users {...TITLE} />} title={t('door.guests')}><GreyRows count={2} height={58} sub bare /></SettingsGroup>
       )}
       {list && (
         <SettingsGroup

@@ -26,7 +26,7 @@ export interface TafelHeadProps {
   badge?: React.ReactNode;
   tone: TafelTone;
   /** small line above the state */
-  kicker?: string | undefined;
+  kicker?: React.ReactNode;
   title: React.ReactNode;
   /** a line below the state */
   sub?: React.ReactNode;

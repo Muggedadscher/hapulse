@@ -9,6 +9,7 @@ public struct HPDayBar: View {
     let muted: Bool
     let thin: Bool
     let lastTick: String?
+    let blank: Bool
     let label: String
 
     /// - Parameters:
@@ -16,15 +17,17 @@ public struct HPDayBar: View {
     ///   - now: the minute of the mark; none without
     ///   - muted: the periods do not hold at the moment: grey
     ///   - lastTick: the last hour's label ("24 Uhr"); no hours without
+    ///   - blank: the periods are still on their way: a light runs through the bar
     ///   - label: what VoiceOver reads
     public init(periods: [ClosedRange<Int>], now: Int? = nil, tone: HPTone = .orange, muted: Bool = false, thin: Bool = false,
-                lastTick: String? = nil, label: String) {
+                lastTick: String? = nil, blank: Bool = false, label: String) {
         self.periods = periods
         self.now = now
         self.tone = tone
         self.muted = muted
         self.thin = thin
         self.lastTick = lastTick
+        self.blank = blank
         self.label = label
     }
 
@@ -37,7 +40,11 @@ public struct HPDayBar: View {
                 // the mark is higher than a thin bar and must not stretch it
                 let bar: CGFloat? = thin ? 6 : nil
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.glas(.fill)).frame(height: bar)
+                    if blank {
+                        HPGrey(Capsule()).frame(height: bar)
+                    } else {
+                        Capsule().fill(.glas(.fill)).frame(height: bar)
+                    }
                     ForEach(periods, id: \.self) { p in
                         Capsule()
                             .fill(muted ? AnyShapeStyle(.glas(.fill2)) : tone.fill)

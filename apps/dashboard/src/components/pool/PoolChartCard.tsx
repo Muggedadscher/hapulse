@@ -23,6 +23,7 @@ import { waits } from '../glas/waits';
 import { scheduleChipName } from '../schedule/scheduleFormat';
 import { PoolCard } from './PoolCard';
 import { POOL_ENTITIES } from './poolConfig';
+import { GREY_COLUMNS, Loading } from '../glas/Grey';
 
 const DAYS = 14;
 
@@ -118,13 +119,13 @@ function PoolChart({ bars, blank, activeIdx, setActiveIdx }: PoolChartProps) {
             onClick={() => setActiveIdx(i)}
           >
             <span className="pool-bar__track">
-              <span className="pool-bar__fill" style={{ height: `${Math.max((b.value / maxVal) * 100, b.value > 0 ? 4 : 0)}%` }} />
+              {blank ? <span className="pool-bar__wait g-grey" style={{ height: `${GREY_COLUMNS[i % GREY_COLUMNS.length]! * 100}%` }} /> : <span className="pool-bar__fill" style={{ height: `${Math.max((b.value / maxVal) * 100, b.value > 0 ? 4 : 0)}%` }} />}
             </span>
             <span className="pool-bar__label">{scheduleChipName((new Date(b.start).getDay() + 6) % 7, locale)}</span>
           </button>
         ))}
       </div>
-      {blank && <p className="g-waits-said" role="status">{t('common.loading')}</p>}
+      {blank && <Loading />}
     </PoolCard>
   );
 }

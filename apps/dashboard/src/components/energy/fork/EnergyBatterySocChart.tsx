@@ -5,6 +5,7 @@
  * leaves out the sensors' whole-percent steps, which a tall chart would show as teeth. Moved out of EnergyBattery.tsx.
  */
 
+import { GreyArea } from '../../glas/Grey';
 import { useEffect, useRef, useState } from 'react';
 import { simplifyLine } from '@hapulse/core';
 import { useLocale, useT } from '../../../i18n/useT';
@@ -53,6 +54,7 @@ export function SocChart({
   reserve,
   range,
   className,
+  waits = false,
 }: {
   points: { t: number; v: number }[];
   nowSoc: number | null;
@@ -60,6 +62,8 @@ export function SocChart({
   reserve: number | null;
   range?: SocChartRange;
   className?: string;
+  /** the readings are still to come: a grey area in the line's place, up to now */
+  waits?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -94,12 +98,12 @@ export function SocChart({
     const ms = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h).getTime();
     return { t: ms, label: hour.format(ms) };
   });
-  const last = all[all.length - 1];
+  const last = waits ? undefined : all[all.length - 1];
   const drawn = simplifyLine(all, LINE_TOLERANCE);
   const line = drawn.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`);
   // the reading under the finger or the mouse
   const { x: over, handlers } = useChartScrub();
-  const hit = over === null || cw === 0 ? undefined : nearest(all, start + (Math.min(over, cw) / cw) * (end - start));
+  const hit = waits || over === null || cw === 0 ? undefined : nearest(all, start + (Math.min(over, cw) / cw) * (end - start));
   const moment = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
@@ -152,6 +156,7 @@ export function SocChart({
           ))}
         </svg>
       )}
+      {waits && cw > 0 && <div className="en-bat__wait" style={{ width: Math.min(cw, x(now)), height: chartH }}><GreyArea /></div>}
       {hit && <ScrubBubble x={x(hit.t)} width={width} when={moment.format(hit.t)} value={pct(Math.round(hit.v))} />}
     </div>
   );

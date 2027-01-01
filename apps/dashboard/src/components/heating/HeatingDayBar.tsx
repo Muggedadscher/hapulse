@@ -18,14 +18,17 @@ interface HeatingDayBarProps {
   muted?: boolean | undefined;
   /** The thin bar of a schedule row (sheet). */
   thin?: boolean | undefined;
+  /** The periods are still on their way: the bar in grey. */
+  blank?: boolean | undefined;
   label: string;
 }
 
-export function HeatingDayBar({ blocks, nowMinute, lastTick, muted, thin, label }: HeatingDayBarProps) {
+export function HeatingDayBar({ blocks, nowMinute, lastTick, muted, thin, blank, label }: HeatingDayBarProps) {
   const pct = (m: number) => `${(Math.min(Math.max(m, 0), DAY) / DAY) * 100}%`;
   return (
     <div className={`heating-bar${thin ? ' heating-bar--thin' : ''}${muted ? ' heating-bar--muted' : ''}`}>
       <div className="heating-bar__track" role="img" aria-label={label}>
+        {blank && <span className="heating-bar__wait g-grey" aria-hidden="true" />}
         {blocks.map((b) => {
           const from = heatingMinutes(b.from);
           const to = heatingMinutes(b.to);

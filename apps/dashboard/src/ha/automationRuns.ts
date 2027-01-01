@@ -7,6 +7,7 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { demoHeld } from './demoEnergy';
 import { demoAutomationLog, followAutomationRuns, mergeAutomationRuns, parseAutomationRuns } from '@hapulse/core';
 import type { AutomationRun, HassEntity } from '@hapulse/core';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
@@ -29,7 +30,10 @@ const useRunsStore = create<AutomationDayRuns>(() => ({ runs: null, failed: fals
 let generation = 0;
 
 async function readLog(ids: string[], start: number, end: number): Promise<unknown> {
-  if (useConnectionStore.getState().demo) return demoAutomationLog(useEntityStore.getState().entities, start, end);
+  if (useConnectionStore.getState().demo) {
+    await demoHeld();
+    return demoAutomationLog(useEntityStore.getState().entities, start, end);
+  }
   const conn = getLiveConnection();
   if (!conn) throw new Error('not connected');
   return conn.sendMessage({

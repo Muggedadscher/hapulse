@@ -4,6 +4,7 @@
  * page of their own. A search or a filter turns the page into one list of results.
  */
 
+import { PageShapes } from '../app/PageWaiting'; // [fork]
 import { useMemo, useRef, useState } from 'react';
 import { Boxes, ChevronLeft, Cpu, DoorOpen, Eye, Inbox, LayoutGrid, List, ListFilter } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
@@ -143,12 +144,7 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
 
   const content = () => {
     if (state === 'loading') {
-      return (
-        <div className="devices-loading" role="status" aria-live="polite">
-          <span className="devices-loading__label">{t('devices.loading')}</span>
-          <p className="devices-loading__hint">{t('devices.loadingHint')}</p>
-        </div>
-      );
+      return <PageShapes page="devices" text={t('devices.loading')} />; // [fork]
     }
     if (devices.length === 0) {
       return (

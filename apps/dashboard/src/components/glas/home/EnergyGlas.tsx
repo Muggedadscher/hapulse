@@ -29,6 +29,8 @@ import { useEnergyStart } from '../../../ha/energyStart';
 import type { EnergyWindowData } from '../../../ha/useEnergyWindow';
 import { useConnectionStore } from '../../../stores/connectionStore';
 import { useLocale, useT, type TFunction, type TKey } from '../../../i18n/useT';
+import { waits } from '../waits';
+import { GreyColumns } from '../Grey';
 
 const PERIODS: readonly GlasEnergyPeriod[] = ['day', 'week', 'month'];
 
@@ -364,7 +366,7 @@ function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: Card
         <div className="g-energy__data">
           <div key={data.period} className={switched ? 'g-energy__fig g-energy__fig--swap' : 'g-energy__fig'}>
             <div className="g-energy__total">
-              <span className="g-energy__num" aria-hidden={blank || undefined}>{figure(dashboard.homeConsumption, locale)}</span>
+              <span className="g-energy__num" {...waits(blank)}>{figure(dashboard.homeConsumption, locale)}</span>
               <span className="g-energy__unit">
                 kWh <span className="g-energy__unit-word">{t('glas.energy.consumption')}</span>
               </span>
@@ -379,7 +381,7 @@ function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: Card
                       <span className="g-energy__dot" aria-hidden="true">
                         ·
                       </span>
-                      <span className="g-energy__compare" aria-hidden={blank || undefined}>{compare}</span>
+                      <span className="g-energy__compare" {...waits(blank)}>{compare}</span>
                     </span>
                   )}
                   {solarSource && (
@@ -389,7 +391,7 @@ function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: Card
                       </span>
                       <span className="g-energy__pv">
                         <Sun className="g-energy__sun" size={15} strokeWidth={2.25} aria-hidden="true" />
-                        <span className="g-energy__pv-value" aria-hidden={blank || undefined}>
+                        <span className="g-energy__pv-value" {...waits(blank)}>
                           {figure(dashboard.solarProduced, locale)} kWh
                         </span>{' '}
                         <span className="g-energy__pv-label">{t('home.energy.solarProduced')}</span>
@@ -491,6 +493,7 @@ function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: Card
                 })}
               </div>
 
+              {blank && <GreyColumns count={n} gap={look.gap} widest={look.maxW} radius={look.radius} />}
               {avg !== null && <span className="g-energy__avg" style={{ bottom: `${avgPct}%` }} aria-hidden="true" />}
 
               {lit !== null && litBar && (
@@ -569,7 +572,7 @@ function EnergyGlasCard({ data, blank, stale, period, switched, onPeriod }: Card
               </span>
             )}
             {(avg !== null || blank) && (
-              <span className="g-energy__avg-text" aria-hidden="true">
+              <span className="g-energy__avg-text" aria-hidden="true" {...waits(blank)}>
                 {t(data.period === 'day' ? 'glas.energy.avgHour' : 'glas.energy.avgDay', { value: one(avg ?? 1, locale) })}
               </span>
             )}

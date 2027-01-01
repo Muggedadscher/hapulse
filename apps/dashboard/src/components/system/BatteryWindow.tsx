@@ -14,6 +14,7 @@ import { Modal } from '../ui/Modal';
 import { BatteryTrendChart } from './BatteryTrendChart';
 import { BATTERY_TONE, BatteryRing } from './SystemBatteries';
 import { percentText } from './systemText';
+import { GreyArea, Loading } from '../glas/Grey';
 
 interface BatteryWindowProps {
   battery: DeviceBattery;
@@ -54,8 +55,10 @@ export function BatteryWindow({ battery, device, symbol, weeks, loaded, request,
               <BatteryTrendChart weeks={weeks} charge={battery.charge} tone={battery.level ? BATTERY_TONE[battery.level] : 'green'} />
               <p className="g-bat-window__note">{t('system.batteries.chartNote', { percent: percentText(20, locale) })}</p>
             </>
+          ) : loaded ? (
+            <p className="g-bat-window__empty">{t('system.batteries.chartEmpty')}</p>
           ) : (
-            <p className="g-bat-window__empty">{t(loaded ? 'system.batteries.chartEmpty' : 'common.loading')}</p>
+            <><Loading /><GreyArea height={190} /></>
           )}
         </section>
         {device && (
