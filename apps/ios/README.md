@@ -105,7 +105,9 @@ apps/ios/scripts/mac-check.sh --erase-sims # unter 30 GB frei die zwei Test-Simu
 ```
 
 Ergebnis, Logs, Bildschirmfotos und Ergebnis-Bundles liegen in `apps/ios/screenshots/mac/<commit>/` (nicht im Repo),
-die Zusammenfassung in `summary.txt`. Seit PR 242 ist `--parallel` der Normalfall. Ein PR, der `apps/ios`
+die Zusammenfassung in `summary.txt`. Nach einem grünen vollen Lauf leert das Skript die zwei Test-Simulatoren auf Jannicks Mac,
+sobald sie zusammen mindestens 20 GB belegen (`RESET_SIMS_GB`), nach einem roten nie. Andere Simulatoren fasst es nicht an.
+Seit PR 242 ist `--parallel` der Normalfall. Ein PR, der `apps/ios`
 ändert, wird erst gemergt, wenn sein letzter Commit den grünen Status „Mac: iOS 27“ trägt. Eine Cloud-Sitzung kann
 iOS-Code schreiben, aber nicht prüfen: den Lauf macht eine Sitzung auf dem Mac.
 
