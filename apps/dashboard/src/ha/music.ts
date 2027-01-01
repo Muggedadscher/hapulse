@@ -16,6 +16,7 @@ import { useEntityStore } from '../stores/entityStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useToastStore } from '../stores/toastStore';
 import { callService } from './service';
+import { demoHeld } from './demoEnergy';
 import { demoChangeQueue, demoFirstEditable, demoMusicQueue } from './demoMusic';
 
 const DOMAIN = 'music_assistant';
@@ -66,7 +67,10 @@ export interface LibraryQuery {
 /** Entries of one kind; null when they cannot be read. */
 export async function readLibrary(configEntryId: string, kind: MAMediaType, query: LibraryQuery): Promise<MAMediaItem[] | null> {
   const { offset = 0, limit, favorite } = query;
-  if (isDemo()) return demoLibraryPage(kind, { offset, limit, favorite }).items;
+  if (isDemo()) {
+    await demoHeld();
+    return demoLibraryPage(kind, { offset, limit, favorite }).items;
+  }
   try {
     const data = { config_entry_id: configEntryId, media_type: kind, limit, offset, ...(favorite ? { favorite } : {}) };
     return parseMALibraryPage(await ask('get_library', data), kind).items;
@@ -100,7 +104,10 @@ const codeOf = (err: unknown): unknown => (typeof err === 'object' && err !== nu
  * from 0); Home Assistant before 2026.12 refuses that field and is asked again without it.
  */
 async function readQueue(playerId: string, titles = 0, offset = 0): Promise<MAQueueSnapshot | null> {
-  if (isDemo()) return demoMusicQueue(demoPlayer(playerId), titles, offset);
+  if (isDemo()) {
+    await demoHeld();
+    return demoMusicQueue(demoPlayer(playerId), titles, offset);
+  }
   try {
     return parseMAQueue(await ask('get_queue', titles > 0 ? { limit: titles, offset } : {}, playerId), playerId);
   } catch (err) {

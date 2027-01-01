@@ -1,31 +1,7 @@
 /* [fork] Glas — the devices page and a device's window, as in the native app (docs/GLAS-DESIGN.md §7.13, §7.30): the
-   loading line, the rooms with their devices as lists (rows: system.css) or tiles, and in the window the groups of
+   loading lines, the rooms with their devices as lists (rows: system.css) or tiles, and in the window the groups of
    entities with their controls. The head is a tafel (tafel.css), the switches controls.css, the search and the lists'
    heads lists.css; layout in pages/Devices.css and components/devices/DeviceDetailsModal.css. */
-
-/* ---- Loading (O1): the label 15/20, the percentage 13/18 `label2`, the line 6 on `fill` in the prominent colour
-   (accent.css), the hint 13/18 `label2`. ---- */
-:root[data-style='glas'] .devices-loading__label {
-  color: var(--g-label);
-  font: 400 15px / 20px var(--g-font);
-}
-
-:root[data-style='glas'] .devices-loading__pct {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-  font-variant-numeric: tabular-nums;
-}
-
-:root[data-style='glas'] .devices-loading__bar {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--g-fill);
-}
-
-:root[data-style='glas'] .devices-loading__hint {
-  color: var(--g-label-2);
-  font: 400 13px / 18px var(--g-font);
-}
 
 /* ---- A device's symbol in the colour of what it does now: in a row's or a tile's circle, larger in the window's head ---- */
 :root[data-style='glas'] .g-dev-symbol {

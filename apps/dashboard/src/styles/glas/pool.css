@@ -654,3 +654,9 @@
     outline-offset: -2px;
   }
 }
+
+/* a day's bar on its way */
+:root[data-style='glas'] .pool-bar__wait {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+}

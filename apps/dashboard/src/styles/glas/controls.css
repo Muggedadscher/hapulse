@@ -809,6 +809,7 @@
 /* ---- The hours of a day (components/glas/HourBars.tsx, the app's HPHourBars): grey bars from one line, the chosen hour in
    the accent, a small line where nothing was; sideways a finger chooses, up and down the page scrolls ---- */
 :root[data-style='glas'] .g-hours__bars {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 3px;
@@ -823,7 +824,7 @@
   outline: 2px solid var(--g-focus);
 }
 
-:root[data-style='glas'] .g-hours__bars > span {
+:root[data-style='glas'] .g-hours__bars > span:not(.g-grey-columns) {
   flex: 1;
   min-width: 0;
   border-radius: 2px 2px 0 0;
@@ -878,13 +879,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style='glas'] .g-hours__bars > span {
+  :root[data-style='glas'] .g-hours__bars > span:not(.g-grey-columns) {
     transition: none;
   }
 }
 
 @media (forced-colors: active) {
-  :root[data-style='glas'] .g-hours__bars > span {
+  :root[data-style='glas'] .g-hours__bars > span:not(.g-grey-columns) {
     background: CanvasText;
   }
 

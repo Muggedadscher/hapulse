@@ -124,6 +124,14 @@ public struct SentinelTafel: Equatable, Sendable {
     }
 }
 
+extension SentinelStats {
+    /// Figures as wide as most, for the places of those still to come.
+    public static func usual(cameras: Int, now: Double) -> SentinelStats {
+        SentinelStats(cameras: cameras, recording: cameras, eventsToday: 88, segments: 88_888, bytes: 400e9, earliest: now - 14 * 86_400_000,
+                      retentionDays: 14, diskFree: 500e9, diskTotal: 1000e9, minFreeBytes: 50e9)
+    }
+}
+
 /// What is wrong with the cameras, as the cards on the overview and the security page say it (web `NvrHomeCard`): the
 /// cameras without a picture, then the recordings that hang; empty = nothing.
 public enum SentinelProblems {

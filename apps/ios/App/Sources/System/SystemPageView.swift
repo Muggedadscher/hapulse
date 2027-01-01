@@ -32,11 +32,12 @@ struct SystemPageView: View {
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("hp.scene.page.system")
                 } else {
-                    LoadingCard()
+                    PagePlaceholder(.system)
                 }
             }
         }
         .hpArrives(session.loaded)
+        .remembersPage("system", complete: session.loaded && !editing)
         .pageEditButton($editing, available: session.loaded, scope: "hp.system")
         .systemHome($home)
         .task(id: TrendRequest(ids: batteryIds, connected: connected)) {

@@ -81,7 +81,10 @@ function useSocToday(soc: string[], capacities: number[] | null): Point[] | null
         loaded.current = { key, start, until: now, raw };
         setSeries(combinedSocSeries(raw, capacities, start, now, STEP));
       },
-      (err: unknown) => console.warn('[HAPulse] battery history failed:', err),
+      (err: unknown) => {
+        console.warn('[HAPulse] battery history failed:', err);
+        if (!cancelled) setSeries((cur) => cur ?? []); // only the reading of now
+      },
     );
     // the next load in 5 minutes, or just after midnight for the new day
     const timer = window.setTimeout(() => setTick((n) => n + 1), Math.min(RELOAD, end - now + 1000));
@@ -278,7 +281,7 @@ export function EnergyBatteryCard({ prefs }: { prefs: EnergyPreferences | null }
         </button>
       )}
       <p className="en-bat__label">{t('energy.battery.today')}</p>
-      <SocChart points={series ?? []} nowSoc={soc} now={now.getTime()} reserve={details.reserve} />
+      <SocChart points={series ?? []} waits={series === null} nowSoc={soc} now={now.getTime()} reserve={details.reserve} />
       {win.key > 0 && <EnergyBatteryWindow key={win.key} open={win.open} battery={battery} onClose={() => setWin((w) => ({ ...w, open: false }))} />}
     </Card>
   );

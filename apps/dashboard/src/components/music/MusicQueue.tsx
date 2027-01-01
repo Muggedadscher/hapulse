@@ -19,16 +19,19 @@ import { useSettingsLocked } from '../../ha/managedHooks';
 import { useT } from '../../i18n/useT';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { SwipeRow } from '../glas/SwipeRow';
+import { waits } from '../glas/waits';
 import { Modal } from '../ui/Modal';
 import { Cover, useCoverOf } from './Cover';
 import { MusicConnect } from './MusicConnect';
 import { MusicBars, MusicHeading, MusicMore, MusicNote } from './MusicParts';
 import type { MusicModel } from './useMusic';
+import { Loading } from '../glas/Grey';
 
 const STEP = 50;
 
 /** `count`: how many titles the layout has room for. */
-export function MusicUpNext({ music, count, onAll }: { music: MusicModel; count: number; onAll: () => void }) {
+/** `coming`: titles that are still on their way, as grey rows. */
+export function MusicUpNext({ music, count, coming, onAll }: { music: MusicModel; count: number; coming: number; onAll: () => void }) {
   const t = useT();
   const { queue, upNext } = music.queue;
   const titles = upNext.slice(0, count);
@@ -37,12 +40,30 @@ export function MusicUpNext({ music, count, onAll }: { music: MusicModel; count:
       <MusicHeading title={t('music.queue.nextLabel')}>
         {titles.length > 0 && <MusicMore text={t('music.queue.all', { total: queue?.items ?? titles.length })} label={t('music.queue.title')} onOpen={onAll} />}
       </MusicHeading>
-      {titles.length === 0 ? <MusicNote>{t('music.queue.empty')}</MusicNote> /* only in edit mode */ : (
+      {coming > 0 ? (
+        <>
+          <Loading />
+          <ul className="g-mus-list" data-level="rows" data-level-least={2} aria-hidden="true">
+            {Array.from({ length: Math.min(count, coming) }, (_, i) => <li key={i} className="g-mus-title"><GreyTitle width={[150, 118, 176, 132][i % 4]!} /></li>)}
+          </ul>
+        </>
+      ) : titles.length === 0 ? <MusicNote>{t('music.queue.empty')}</MusicNote> /* only in edit mode */ : (
         <ul className="g-mus-list" data-level="rows" data-level-least={2}>{titles.map((item, i) => <li key={item.id ?? i} className="g-mus-title"><QueueTitle item={item} /></li>)}</ul>
       )}
     </section>
   );
 }
+
+/** As high as a title with its artist. */
+const GreyTitle = ({ width }: { width: number }) => (
+  <>
+    <span className="g-mus-cover g-grey" />
+    <span className="g-mus-row__text">
+      <span className="g-mus-title__name"><span {...waits(true)} style={{ display: 'inline-block', width }}>0</span></span>
+      <span className="g-mus-row__line"><span {...waits(true)} style={{ display: 'inline-block', width: width * 0.6 }}>0</span></span>
+    </span>
+  </>
+);
 
 /** Cover, title, artist, length. The one that plays stands in the accent, with moving bars. */
 function QueueTitle({ item, playing }: { item: MAQueueItem; playing?: boolean }) {

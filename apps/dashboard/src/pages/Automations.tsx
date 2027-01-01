@@ -215,6 +215,7 @@ export function Automations() {
       item={shownItem}
       room={registries?.areas?.find((a) => a.area_id === shownItem.areaId)?.name}
       runs={runsOf.get(shownItem.id) ?? []}
+      blank={!day.runs && !day.failed}
       failed={day.failed && !day.runs}
       now={now}
       request={shown!.request}

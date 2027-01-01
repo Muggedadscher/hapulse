@@ -52,6 +52,69 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 161,
+    date: '2027-01-02',
+    title: { de: 'Seiten stehen sofort', en: 'Pages stand at once' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'changed',
+        items: [
+          {
+            de: 'Energie: Nach dem Tippen stehen alle Karten sofort an ihrem Platz, nur die Werte sind kurz grau. Beim nächsten Öffnen sind gleich die letzten Werte da',
+            en: 'Energy: after a tap all cards stand in their places at once, only the figures are grey for a moment. The next time the last figures are there right away',
+          },
+          {
+            de: 'Alle Seiten zeigen beim Laden graue Formen wie der spätere Inhalt, durch die ein Licht läuft, statt Ladekreis oder Text. Das gilt auch beim Start und bei langsamer Verbindung',
+            en: 'While loading every page shows grey shapes of what is to come with a light running through them, instead of a spinner or text. At the start and on a slow connection as well',
+          },
+          {
+            de: 'Beim nächsten Start steht jede Seite in Grau genau so da, wie sie zuletzt aussah: dieselben Karten am selben Platz, mit dem Namen des Raums und der Haustür',
+            en: 'At the next start every page stands there in grey just as it looked the last time: the same cards in the same places, with the name of the room and the front door',
+          },
+          {
+            de: 'Auch in Karten und Fenstern: Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek, NVR, Automationen, Heizplan, Haustür und Akku',
+            en: 'In cards and windows too: history of a device, runtime of the pool, music library, NVR, automations, heating plan, front door and battery',
+          },
+          {
+            de: 'Im Web lädt HAPulse die übrigen Seiten im Hintergrund, der erste Tipp reagiert dadurch sofort',
+            en: 'On the web HAPulse loads the other pages in the background, so the first tap responds at once',
+          },
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Geräte im Web: kein künstlicher Ladebalken mehr bei jedem Öffnen',
+            en: 'Devices on the web: no artificial loading bar on every visit any more',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: 160,
+    date: '2027-01-01',
+    title: { de: 'Karten enden auch mit wenigen Karten auf einer Linie', en: 'Few cards end on one line too' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Übersicht auf breiten Bildschirmen: Gibt es nur wenige Karten, etwa ohne Kamera und Rollläden, stehen sie in weniger Spalten und enden unten auf einer Linie',
+            en: 'Overview on wide screens: with only a few cards, for example without a camera and blinds, they stand in fewer columns and end on one line',
+          },
+          {
+            de: 'Alle Seiten: Die Spalten enden auch dann gleich, wenn eine Liste nur wenige Zeilen hat, zum Beispiel „Aktivität“ auf der Seite „System“',
+            en: 'All pages: the columns also end together when a list has only a few rows, for example “Activity” on the System page',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 159,
     date: '2026-12-31',
     title: { de: 'Zurück von der Anmeldeseite', en: 'Back from the sign-in page' },

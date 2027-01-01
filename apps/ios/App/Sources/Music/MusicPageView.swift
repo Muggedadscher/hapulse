@@ -63,7 +63,8 @@ struct MusicPageView: View {
         let searching = library && !editing && (typing || !model.trimmedQuery.isEmpty)
         PageScroll {
             if !session.loaded {
-                LoadingCard()
+                PagePlaceholder(.music, columns: layout == .column ? 1 : 2, wide: layout == .portrait || layout == .side && width >= 1300,
+                                span: layout == .portrait ? 2 : 1)
             } else if look.head == nil {
                 ChipWindowEmpty(icon: "lucide.music-2", title: l.t("music.empty.title"), text: l.t("music.empty.description"))
             } else {
@@ -92,6 +93,7 @@ struct MusicPageView: View {
             }
         }
         .hpArrives(session.loaded)
+        .remembersPage("music", complete: session.loaded && !editing && !searching, own: true)
         .scrollPosition($scroll)
         .scrollDismissesKeyboard(.immediately)
         .onChange(of: searching) { scroll.scrollTo(edge: .top) }
@@ -161,23 +163,24 @@ struct MusicPageView: View {
         // while editing an empty card stands there too, with a line instead of its rows: it can be hidden all the same
         let zones = shown.contains(.zones) && (editing || !look.zones.isEmpty)
         let players = shown.contains(.otherPlayers) && (editing || !(look.players.isEmpty && look.unreachable.isEmpty))
-        // without Music Assistant there is no queue
-        let queue = shown.contains(.queue) && (editing ? session.musicAssistant != nil : !model.upNext.isEmpty)
+        // without Music Assistant there is no queue; while it is read its place stands there
+        let coming = editing ? 0 : model.titlesToCome(queuePlayer(look, shown), session)
+        let queue = shown.contains(.queue) && (editing ? session.musicAssistant != nil : coming > 0 || !model.upNext.isEmpty)
         switch layout {
         case .column:
             if shown.contains(.nowPlaying) { head(look, wide: false) }
             if zones { self.zones(look) }
             if players { self.players(look) }
-            if queue { upNext(look, 3) }
+            if queue { upNext(look, 3, coming) }
         case .portrait, .side:
             // the columns end on one line; without a queue the other players are a row across
             let across = players && !queue && zones
-            OverviewGrid(maxColumns: 2, flex: editing ? nil : flex(look, head: shown.contains(.nowPlaying), queue: queue, zones: zones, players: players, across: across)) {
+            OverviewGrid(maxColumns: 2, flex: editing ? nil : flex(look, head: shown.contains(.nowPlaying), titles: queue ? max(coming, model.upNext.count) : nil, zones: zones, players: players, across: across)) {
                 if shown.contains(.nowPlaying), look.head != nil {
                     // beside the cover the controls need their room
                     head(look, wide: layout == .portrait || width >= 1300).layoutValue(key: OverviewGrid.Span.self, value: layout == .portrait ? 2 : 1)
                 }
-                if queue { upNext(look, MusicModel.ahead) }
+                if queue { upNext(look, MusicModel.ahead, coming) }
                 if zones { self.zones(look) }
                 if players { self.players(look, across: across ? width : nil).layoutValue(key: OverviewGrid.Span.self, value: across ? 2 : 1) }
             }
@@ -186,11 +189,11 @@ struct MusicPageView: View {
     }
 
     /// What each card gives so that the columns end together, in their order.
-    private func flex(_ look: MusicLook, head: Bool, queue: Bool, zones: Bool, players: Bool, across: Bool) -> [CardFlex] {
+    private func flex(_ look: MusicLook, head: Bool, titles: Int?, zones: Bool, players: Bool, across: Bool) -> [CardFlex] {
         var out: [CardFlex] = []
         if head, look.head != nil { out.append(.stretch(28)) }
-        if queue {
-            let most = min(MusicModel.ahead, model.upNext.count)
+        if let titles {
+            let most = min(MusicModel.ahead, titles)
             out.append(.rows(least: min(2, most), most: most, spread: CardFlex.spread))
         }
         if zones { out.append(.stretch(28 * Double((look.zones.count + 1) / 2))) }
@@ -208,8 +211,8 @@ struct MusicPageView: View {
         card(.otherPlayers) { MusicPlayers(look: look, model: model, across: across) { window = .unreachable } }
     }
 
-    private func upNext(_ look: MusicLook, _ count: Int) -> some View {
-        card(.queue) { MusicUpNext(model: model, base: look.base, count: count) { window = .queue } }
+    private func upNext(_ look: MusicLook, _ count: Int, _ coming: Int) -> some View {
+        card(.queue) { MusicUpNext(model: model, base: look.base, count: count, coming: coming) { window = .queue } }
     }
 
     private func zones(_ look: MusicLook) -> some View { card(.zones) { MusicZones(look: look, model: model) } }

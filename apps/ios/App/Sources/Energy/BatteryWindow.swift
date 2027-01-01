@@ -468,8 +468,26 @@ private struct BatteryHistoryGroup: View {
                     .padding(.horizontal, -16)
                 }
             }
+        } else if store.failed {
+            note(l.t("energy.battery.historyFailed"))
         } else {
-            note(l.t(store.failed ? "energy.battery.historyFailed" : "energy.battery.historyLoading"))
+            SocPlace().frame(height: SocChart.height).padding(.bottom, 8)
+            // as its phases
+            VStack(spacing: 0) {
+                ForEach(0..<3, id: \.self) { i in
+                    HStack(spacing: 12) {
+                        HPGrey(RoundedRectangle(cornerRadius: 9, style: .continuous)).hpSymbolFrame(30)
+                        VStack(alignment: .leading, spacing: 9) {
+                            GreyLine(GreyRows.names[i] + 30, 12)
+                            GreyLine(104, 9)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 60)
+                    .overlay(alignment: .top) { HPSeparator(leading: 42) }
+                }
+            }
+            .accessibilityHidden(true)
         }
     }
 
@@ -522,6 +540,22 @@ private struct PhaseRow: View {
         .overlay(alignment: .top) { HPSeparator(leading: 58) }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("hp.battery.phase")
+    }
+}
+
+/// The place of a `SocChart` while the history loads: its area, the words of its axis below.
+struct SocPlace: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HPGrey(HPGreyArea())
+            HStack {
+                ForEach(0..<4, id: \.self) { _ in GreyLine(28, 9).frame(maxWidth: .infinity, alignment: .leading) }
+            }
+            .frame(height: 14)
+        }
+        .waits(model.localizer.t("energy.battery.historyLoading"))
     }
 }
 

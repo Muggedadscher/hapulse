@@ -59,9 +59,8 @@ struct NvrHomeCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onChange(of: sentinel.phase == .ready ? sentinel.cameras.count : 0, initial: true) { _, count in
-            if count > 0 { LastOverview.keep(cameras: count) }
-        }
+        .keepsCameras(sentinel)
+        .keepsEvents(sentinel)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr.home")
     }
@@ -87,7 +86,7 @@ struct NvrHomeCard: View {
                 if sentinel.phase == .loading {
                     // the place is kept while Sentinel has not answered: nothing below jumps
                     ForEach(0..<waiting, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.glas(.fill))
+                        HPGrey(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .frame(width: tile, height: tile * 10 / 16)
                     }
                 } else {
@@ -138,7 +137,7 @@ struct NvrHomeCard: View {
         if let camera = sentinel.cameras.first {
             NvrCameraTile(client: client, camera: camera, now: now, place: "home", pictures: 10, fills: true)
         } else {
-            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.glas(.fill))
+            HPGrey(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
     }
 }
@@ -197,7 +196,7 @@ struct NvrSecuritySection: View {
                         if let camera = sentinel.cameras.first {
                             NvrCameraTile(client: client, camera: camera, now: now, place: "security", fills: true)
                         } else {
-                            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.glas(.fill))
+                            HPGrey(RoundedRectangle(cornerRadius: 26, style: .continuous))
                         }
                     }
                 } else {

@@ -13,6 +13,7 @@ import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import { Card } from '../../ui/Card';
 import { useLocale, useT } from '../../../i18n/useT';
 import { Counting } from '../Counting';
+import { waits } from '../waits';
 import { PeriodSelector, fmtCost, fmtEnergy } from '../../energy/EnergyCards';
 import { CostIcon, useEnergyCompareText } from '../../energy/fork/energyHead';
 import { TafelGrid, TAFEL_ICON } from './Tafel';
@@ -25,9 +26,11 @@ interface EnergyTafelProps {
   currency: string | null;
   /** the period `dashboard` belongs to while the next one loads (default `period`) */
   dataPeriod?: EnergyPeriod;
+  /** nothing is loaded yet: the figures' places */
+  blank?: boolean;
 }
 
-export function EnergyTafel({ dashboard: d, period, onPeriodChange, currency, dataPeriod }: EnergyTafelProps) {
+export function EnergyTafel({ dashboard: d, period, onPeriodChange, currency, dataPeriod, blank }: EnergyTafelProps) {
   const t = useT();
   const locale = useLocale();
   const compare = useEnergyCompareText(dataPeriod ?? period);
@@ -57,22 +60,22 @@ export function EnergyTafel({ dashboard: d, period, onPeriodChange, currency, da
           {t('energy.hero.homeConsumption')}
         </span>
         <span className="g-tafel__total-value">
-          <Counting value={d.homeConsumption} format={energy} />
+          <span key={String(blank)} {...waits(blank)}><Counting value={d.homeConsumption} format={energy} /></span>
           <span className="g-tafel__total-unit">{' kWh'}</span>
         </span>
         {d.hasSolar && (
           <span className="g-tafel__pv">
             <Sun className="g-tafel__pv-sun" size={TAFEL_ICON} strokeWidth={2} aria-hidden="true" />
-            <span className="g-tafel__pv-value">
+            <span key={String(blank)} className="g-tafel__pv-value" {...waits(blank)}>
               <Counting value={d.solarProduced} format={energy} />
               {'\u00a0kWh'}
             </span>{' '}
             {t('home.energy.solarProduced')}
           </span>
         )}
-        {compare !== null && <span className="g-tafel__compare">{compare}</span>}
+        {compare && <span className="g-tafel__compare"><span {...waits(blank || compare.blank)}>{compare.text}</span></span>}
       </div>
-      <TafelGrid items={items} min={130} max={2} />
+      <TafelGrid items={items} min={130} max={2} blank={blank} />
     </Card>
   );
 }

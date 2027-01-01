@@ -37,6 +37,7 @@
 @import './push.css';
 @import './home.css';
 @import './home-start.css'; /* [fork] the overview while the home is on its way */
+@import './waits.css'; /* [fork] places of what is still on its way */
 @import './home-cards.css';
 @import './home-lists.css';
 @import './room.css'; /* [fork] the room page's tiles; after home-cards.css, whose tile parts it uses */

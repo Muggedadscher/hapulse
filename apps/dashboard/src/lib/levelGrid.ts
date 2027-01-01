@@ -27,7 +27,7 @@ export interface LevelSlot {
 export interface LevelResult {
   slots: LevelSlot[];
   height: number;
-  /** How far the shortest column ends above the line, at the worst. */
+  /** How far the shortest column misses the line, at the worst, before the last few px are closed (`CLOSE`). */
   open: number;
 }
 
@@ -305,6 +305,11 @@ function solve(cards: LevelCard[], columns: number, wideBelow: boolean, before: 
       }
     }
     const { tracks, steps } = columnsOf;
+    // a column that ends a few px above the line: its lists, rows and charts give a little more than they should
+    const end = (t: Track) => t.start + sum(t.heights) + LEVEL_GAP * (t.cards.length - 1) + (t.column < covered && wideBelow ? LEVEL_GAP + plan.top : 0);
+    const line = Math.max(0, ...tracks.map(end), ...ends);
+    const missed = line - Math.min(line, ...tracks.map(end), ...ends);
+    for (const t of tracks) t.heights = closed(line - end(t), t);
     for (const t of tracks) {
       const under = t.column < covered && wideBelow;
       const at = t.start + sum(t.heights) + LEVEL_GAP * t.cards.length;
@@ -319,7 +324,7 @@ function solve(cards: LevelCard[], columns: number, wideBelow: boolean, before: 
     }
     if (above > 0) for (const i of wide) slots[i]!.y += above;
     const bottom = Math.max(0, ...ends, covered > 0 ? above + plan.top : 0);
-    return { slots, height: bottom, open: bottom - Math.min(...ends, bottom), steps, lower };
+    return { slots, height: bottom, open: missed, steps, lower };
   };
 
   if (before) {
@@ -521,6 +526,19 @@ function share(total: number, cards: LevelCard[]): HeightRange[] {
   step(0, 0, 0, 0);
   const chosen = (best as { pick: number[] } | null)?.pick ?? pick;
   return cards.map((c, k) => c.heights[chosen[k]!]!);
+}
+
+/** Columns that end up to so many px apart look like a mistake: that much the cards give beyond their range. */
+const CLOSE = 16;
+
+/** The heights of a column that ends `lack` above the line: the lowest card that can give takes it, by at most half as
+ *  much again as it may be stretched, else all that can together; more than that stays open. */
+function closed(lack: number, { heights, ranges }: Track): number[] {
+  if (lack < 0.5 || lack > CLOSE) return heights;
+  const more = ranges.map((r) => (r[1] - r[0]) / 2), all = sum(more);
+  if (all < lack) return heights;
+  const last = more.reduce((at, m, k) => (m >= lack ? k : at), -1);
+  return heights.map((h, k) => h + (last < 0 ? (lack * more[k]!) / all : k === last ? lack : 0));
 }
 
 /** `total` for all together, each gives by how much it can. */

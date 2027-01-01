@@ -1,7 +1,7 @@
 /** [fork] The start of the overview: what it keeps on this device, and which starts show it. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EnergyPreferences } from '@hapulse/core';
-import { startsAtHome } from '../src/app/startsAtHome';
+import { startsInFrame } from '../src/app/startsInFrame';
 import { forgetOverview, keepOverview, lastOverview } from '../src/lib/lastOverview';
 import { blankEnergyWindow } from '../src/ha/useEnergyWindow';
 import { useConnectionStore } from '../src/stores/connectionStore';
@@ -29,6 +29,8 @@ describe('lastOverview', () => {
     expect(lastOverview()).toEqual({ name: undefined, cameras: 2, change: null });
     keepOverview({ change: -18 });
     expect(lastOverview().change).toBe(-18);
+    keepOverview({ doorCamera: true });
+    expect(lastOverview().doorCamera).toBe(true);
     forgetOverview();
     expect(lastOverview()).toEqual({});
   });
@@ -59,16 +61,17 @@ describe('the energy card before its values', () => {
   });
 });
 
-describe('startsAtHome', () => {
-  const at = (pathname: string, search = '', basename?: string) => startsAtHome(basename, { pathname, search });
+describe('startsInFrame', () => {
+  const at = (pathname: string, search = '', basename?: string) => startsInFrame(basename, { pathname, search });
 
-  it('is the overview only, also below a base path', () => {
+  it('is every page, also below a base path', () => {
     expect(at('/')).toBe(true);
     expect(at('/', '?kiosk=1')).toBe(true);
-    expect(at('/security')).toBe(false);
+    expect(at('/security')).toBe(true);
     expect(at('/app', '', '/app/')).toBe(true);
     expect(at('/app/', '', '/app')).toBe(true);
-    expect(at('/app/pool', '', '/app')).toBe(false);
+    expect(at('/app/pool', '', '/app')).toBe(true);
+    expect(at('/app/onboarding', '', '/app')).toBe(false);
     expect(at('/', '', '/app')).toBe(false);
   });
 

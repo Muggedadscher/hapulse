@@ -301,6 +301,56 @@ public struct HPHistoryChart: View {
     }
 }
 
+/// The place of a history that is still to come: as high as `HPHistoryChart` or `HPOnOffBar`, its time axis is known already.
+public struct HPHistoryPlace: View {
+    let chart: Bool
+    let time: ClosedRange<Date>
+    let height: CGFloat
+    let locale: Locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// - Parameter chart: measured values, else the bar of states
+    public init(chart: Bool, time: ClosedRange<Date>, height: CGFloat = 120, locale: Locale) {
+        self.chart = chart
+        self.time = time
+        self.height = height
+        self.locale = locale
+    }
+
+    public var body: some View {
+        if chart {
+            let stacked = typeSize.isAccessibilitySize
+            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            layout {
+                VStack(spacing: 6) {
+                    HPGrey(HPGreyArea()).frame(height: height)
+                    HPTimeTicks(time: time, locale: locale)
+                }
+                let labels = stacked ? AnyLayout(HStackLayout()) : AnyLayout(VStackLayout(alignment: .trailing))
+                labels {
+                    label
+                    Spacer()
+                    label
+                }
+                .frame(height: stacked ? nil : height)
+            }
+            .padding(.top, 14)
+            .padding(.horizontal, 14)
+            .padding(.bottom, 10)
+            .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        } else {
+            VStack(spacing: 4) {
+                HPGrey(RoundedRectangle(cornerRadius: 10, style: .continuous)).frame(height: 36)
+                HPTimeTicks(time: time, locale: locale)
+            }
+        }
+    }
+
+    private var label: some View {
+        Text(verbatim: "21,4 °C").hpText(.caption1).hidden().overlay { HPGrey(Capsule()).padding(.vertical, 2) }
+    }
+}
+
 /// The words under a time axis, spread evenly (web: 5 ticks): the time, beyond 48 h the weekday, beyond a week the date
 /// (a weekday would not say which week). Only start and end with the accessibility text sizes, where five would overlap.
 struct HPTimeTicks: View {

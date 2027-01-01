@@ -184,7 +184,7 @@ struct AssistantPage: View {
     private func dock(_ l: Localizer) -> some View {
         VStack(spacing: 6) {
             switch page {
-            case .loading: Text(l.t("assistant.loading")).hpText(.footnote).foregroundStyle(.glas(.label2))
+            case .loading: GreyLine(150, 10).padding(.vertical, 4).waits(l.t("assistant.loading"))
             case .problem(let p): Text(l.t("assistant.problem.\(p.rawValue)")).hpText(.footnote).foregroundStyle(.glas(.redInk))
                 .accessibilityIdentifier("hp.assistant.problem")
             case .ready: EmptyView()

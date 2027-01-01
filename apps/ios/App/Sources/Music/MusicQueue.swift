@@ -9,6 +9,8 @@ struct MusicUpNext: View {
     let base: URL?
     /// how many titles the layout has room for
     let count: Int
+    /// titles that are still on their way: grey rows
+    let coming: Int
     let openAll: () -> Void
     @Environment(AppModel.self) private var app
 
@@ -24,9 +26,20 @@ struct MusicUpNext: View {
                     .buttonStyle(HPPressButtonStyle(pointer: .text))
                     .accessibilityLabel(l.t("music.queue.title"))
                     .accessibilityIdentifier("hp.musicPage.queue.all")
+                } else if coming > 0 {
+                    MusicAllLabel(text: l.t("music.queue.all", ["total": .number(Double(coming))])).valueToCome(true)
                 }
             }
-            if titles.isEmpty {
+            if coming > 0 {
+                let most = min(count, coming)
+                HPRowsThatFit(least: min(2, most), most: most) { shown in
+                    HPListGroup(separatorInset: 68, separatorGrows: false) {
+                        ForEach(0..<shown, id: \.self) { MusicGreyRow(width: [150, 118, 176, 132][$0 % 4]) }
+                    }
+                }
+                .waits(l.t("common.loading"))
+                .accessibilityIdentifier("hp.musicPage.queue.waits")
+            } else if titles.isEmpty {
                 MusicNote(text: l.t("music.queue.empty"))
             } else {
                 // on the iPad as many as the column has room for
@@ -84,6 +97,26 @@ struct MusicQueueRow: View {
         .padding(.vertical, 6)
         .frame(minHeight: 56)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A `MusicQueueRow` without its title.
+private struct MusicGreyRow: View {
+    let width: CGFloat
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HPGrey(RoundedRectangle(cornerRadius: 8, style: .continuous)).frame(width: 40, height: 40)
+            // as high as title and artist
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: " ").hpText(.body).overlay(alignment: .leading) { GreyLine(width, 12) }
+                Text(verbatim: " ").hpText(.footnote).overlay(alignment: .leading) { GreyLine(width * 0.6, 9) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .frame(minHeight: 56)
     }
 }
 

@@ -86,6 +86,7 @@ extension RoomTile.Tone {
 /// Rooms: the session's rooms in the user's order (hidden rooms left out), each with its state and temperature;
 /// a row pushes the room's page. Regular width (iPad): a grid of room cards that uses the width.
 struct RoomsPage: View {
+    @Environment(AppController.self) private var app
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -97,10 +98,14 @@ struct RoomsPage: View {
         let rooms = Rooms.ordered(session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                   hiddenRooms: session.settings.strings("hiddenRooms"), locale: Locale(identifier: l.locale.rawValue))
         Group {
-            if session.registries == nil || rooms.isEmpty {
+            let waits = rooms.isEmpty && session.registries == nil && session.registryFetches == 0
+            if waits, sizeClass != .regular {
+                // as many as the last time
+                RoomsListPlaceholder(count: PageMemory.title(PageMemory.roomCount, demo: app.isDemo).flatMap { Int($0) } ?? 8)
+            } else if rooms.isEmpty {
                 PageScroll {
-                    if session.registries == nil {
-                        LoadingCard()
+                    if waits {
+                        PagePlaceholder(.rooms)
                     } else {
                         HPCard {
                             Text(l.t("rooms.empty")).hpText(.body).foregroundStyle(.glas(.label2))
@@ -149,6 +154,10 @@ struct RoomsPage: View {
                 .accessibilityIdentifier("hp.scene.rooms")
             }
         }
+        .remembersPage("rooms", complete: !rooms.isEmpty && session.loaded)
+        .onChange(of: session.loaded ? rooms.count : 0, initial: true) { _, count in
+            if count > 0 { PageMemory.keep(title: String(count), of: PageMemory.roomCount, demo: app.isDemo) }
+        }
         .hpRefreshable()
     }
 }
@@ -167,6 +176,7 @@ func zoomRoom(_ id: String) -> String { "room-page.\(id)" }
 /// favourite's star stays in the long-press menu and the detail (the web also shows it here).
 struct RoomPage: View {
     let roomId: String
+    @Environment(AppController.self) private var app
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(SentinelOverviewStore.self) private var sentinel
@@ -218,20 +228,25 @@ struct RoomPage: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("hp.scene.room")
-            } else if session.registries != nil {
+            } else if session.registryFetches > 0 {
                 // the room was removed or renamed in Home Assistant; back is in the bar
                 ContentUnavailableView(Self.sentence(l.t("room.notFound.title"), l), systemImage: "door.left.hand.closed")
                     .accessibilityIdentifier("hp.room.missing")
             } else {
-                LoadingCard()
+                PagePlaceholder(.room)
             }
         }
         .hpArrives(room == nil)
+        .remembersPage("room.\(roomId)", complete: room != nil && session.loaded && !editing)
         .followsSentinel(every: 30)
         // no pull to refresh here: pulling a zoomed page down is iOS's way back, a quick pull closed the room instead
         // of refreshing it (iOS 27.2; `interactiveDismissDisabled` does not change that)
         .environment(\.hpRoomOnPage, roomId)
-        .pageTitle(room?.name ?? "", pushed: true)
+        // its name from the last time while it waits
+        .pageTitle(room?.name ?? (session.registryFetches > 0 ? nil : PageMemory.title("room.\(roomId)", demo: app.isDemo)) ?? "", pushed: true)
+        .onChange(of: room?.name, initial: true) { _, name in
+            if let name { PageMemory.keep(title: name, of: "room.\(roomId)", demo: app.isDemo) }
+        }
         .pageEditButton(Binding(get: { nav.roomEditing == roomId }, set: { nav.roomEditing = $0 ? roomId : nil }),
                         available: room != nil, scope: "hp.room")
         .hpPageToolbar()

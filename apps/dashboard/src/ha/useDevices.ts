@@ -3,12 +3,10 @@
  *
  * Device structure depends on the registries + hidden list (not live states), so
  * it's memoised and only rebuilt when those change — live states are read by the
- * cards/modal at render time. A short, animated "loading" phase backs the page's
- * progress bar: registries can take a while to arrive on large installs, and the
- * one-time build/first-render of many devices is non-trivial.
+ * cards/modal at render time. Loading lasts until the registries are there.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { buildDeviceModels, deviceHidden, summarizeDevices } from '@hapulse/core'; // [fork] deviceHidden
 import type { DeviceModel, DevicesSummary } from '@hapulse/core';
@@ -21,8 +19,6 @@ const EMPTY_SUMMARY: DevicesSummary = { integrations: 0, devices: 0, entities: 0
 
 export interface UseDevicesResult {
   state: 'loading' | 'ready';
-  /** 0–100 for the loading bar. */
-  progress: number;
   devices: DeviceModel[];
   summary: DevicesSummary;
   /** [fork] The devices all of whose entities the user hid; none for who may not bring them back. */
@@ -67,32 +63,8 @@ export function useDevices(showHidden = false): UseDevicesResult {
 
   const summary = useMemo(() => summarizeDevices(devices), [devices]);
 
-  const [progress, setProgress] = useState(0);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    // [fork] only the registries' arrival loads: hiding a device or showing the hidden ones keeps the list on screen
-    // Registries not loaded yet — stay at the start of the bar.
-    if (registries == null) {
-      setReady(false);
-      setProgress(0);
-      return;
-    }
-    setReady(false);
-    setProgress(12);
-    const t1 = setTimeout(() => setProgress(64), 90);
-    const t2 = setTimeout(() => setProgress(100), 240);
-    const t3 = setTimeout(() => setReady(true), 440);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
-  }, [registries]);
-
   return {
-    state: ready ? 'ready' : 'loading',
-    progress,
+    state: registries ? 'ready' : 'loading', // [fork] the list is there as soon as the registries are
     devices,
     summary: registries ? summary : EMPTY_SUMMARY,
     hidden, // [fork]

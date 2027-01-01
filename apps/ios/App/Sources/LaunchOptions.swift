@@ -74,8 +74,10 @@ struct LaunchOptions {
     /// `-hp-states sensor.demo_battery_soc=31,sensor.demo_battery_power=0`: these entities of the demo home have this state.
     var states: [String: String] = [:]
 
-    /// `-hp-energy-wait 4`: the demo home's statistics take so many seconds.
+    /// `-hp-energy-wait 4`: the demo home's statistics, histories, music library and Sentinel take so many seconds.
     var energyWait: Double?
+    /// `-hp-start-wait 8`: the demo home answers only after so many seconds; the scene's page is open at once and waits.
+    var startWait: Double?
 
     /// `-hp-drag off`: no card of the overview and the scenes page can be dragged (`cardsReorderable`). For the UI tests that
     /// open a context menu there, never for one that edits.
@@ -84,6 +86,9 @@ struct LaunchOptions {
         guard let i = args.firstIndex(of: "-hp-drag"), i + 1 < args.count else { return false }
         return args[i + 1] == "off"
     }()
+
+    /// `-hp-keep on`: the demo home's pages too are drawn the next time as they look now (`PageMemory`), for the UI test.
+    static let keepsPages = ProcessInfo.processInfo.arguments.contains("-hp-keep")
 
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
@@ -115,6 +120,7 @@ struct LaunchOptions {
                                  let pair = $0.split(separator: "=", maxSplits: 1).map(String.init)
                                  return pair.count == 2 ? (pair[0], pair[1]) : nil
                              }, uniquingKeysWith: { $1 }),
-                             energyWait: value("-hp-energy-wait").flatMap(Double.init))
+                             energyWait: value("-hp-energy-wait").flatMap(Double.init),
+                             startWait: value("-hp-start-wait").flatMap(Double.init))
     }
 }

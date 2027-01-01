@@ -40,6 +40,7 @@ import { useCameraTalks } from '../nvr/store';
 import { useToastStore } from '../stores/toastStore';
 import type { TKey } from '../i18n/useT';
 import { useDoorContact, useDoorContactId, useDoorController, useDoorStem, usePersonNames } from '../door/useDoor';
+import { keepOverview } from '../lib/lastOverview';
 import { useNow } from '../lib/useNow';
 import { useDoorActivity } from '../door/useDoorActivity';
 import type { DoorActivity } from '../door/useDoorActivity';
@@ -52,6 +53,8 @@ import {
   DoorLogSetupError, findDoorLogAutomation, resetLockout, restartDoorController, setDoorBrightness, setUpDoorLog, switchOnDoorLog,
 } from '../door/doorActions';
 import type { DoorLogSetupProblem } from '../door/doorActions';
+import { GreyRows, Loading } from '../components/glas/Grey';
+import { waits } from '../components/glas/waits';
 import './Page.css';
 import './Settings.css';
 
@@ -133,7 +136,7 @@ function DoorHero({ c, stem, cameraId, activity }: {
   const changed = lock ? Date.parse(lock.last_changed) : NaN;
   const newest = doorNewestOpening(activity.rows);
   // a line above the state that comes a moment later must not push the rest down
-  let kicker = activity.loaded ? undefined : '\u00a0';
+  let kicker: ReactNode = activity.loaded ? undefined : <span {...waits(true)}>{t('door.lastOpenedAt', { time: '08:08' })}</span>;
   if (buzzing && Number.isFinite(changed)) {
     const time = doorWhen(changed, now, locale);
     // "Zuletzt geöffnet" of this opening, not of the one before
@@ -251,7 +254,7 @@ function DoorActivityGroup({ c, stem, activity, doorbell, cameraId }: {
     <section className="settings-page__section g-set-group" data-door-section="activity">
       <div className="g-door-title">
         <SettingsTitle icon={<History {...TITLE} />}>{t('door.activity')}</SettingsTitle>
-        {rows.length > 0 && (
+        {loaded && rows.length > 0 && (
           <button type="button" className="g-door-more" aria-label={`${t('door.activity')}: ${t('door.all')}`} onClick={() => setAll(true)}>
             {t('door.all')}
             <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
@@ -259,9 +262,12 @@ function DoorActivityGroup({ c, stem, activity, doorbell, cameraId }: {
         )}
       </div>
       <Card className="settings-card">
-        {rows.length === 0
-          ? <p className="g-door-none">{loaded ? t('door.activityEmpty') : t('door.loading')}</p>
-          : <DoorActivityList rows={rows} doorbell={doorbell} cameraId={cameraId} limit={ACTIVITY_ROWS} />}
+        {/* rings alone would read as if nobody had opened */}
+        {!loaded
+          ? <><Loading text={t('door.loading')} /><GreyRows count={ACTIVITY_ROWS} height={58} sub bare /></>
+          : rows.length === 0
+            ? <p className="g-door-none">{t('door.activityEmpty')}</p>
+            : <DoorActivityList rows={rows} doorbell={doorbell} cameraId={cameraId} limit={ACTIVITY_ROWS} />}
       </Card>
       {!named && loaded && <p className="g-set-foot">{t('door.activityOnlyOpenings')}</p>}
       <Modal open={all} onClose={() => setAll(false)} title={t('door.activity')} subtitle={c.name} icon={<History size={18} strokeWidth={1.75} />}>
@@ -534,6 +540,7 @@ function DoorBody({ c }: { c: DoorController }) {
   const cfg = useNvrConfig();
   const cameraId = doorbell?.cameraId && nvrUsable(cfg) ? doorbell.cameraId : null;
   const activity = useDoorActivity(c, stem, doorbell?.id ?? null, useDoorContactId(c));
+  useEffect(() => keepOverview({ doorCamera: cameraId !== null }), [cameraId]);
   return (
     <>
       <DoorHero c={c} stem={stem} cameraId={cameraId} activity={activity} />

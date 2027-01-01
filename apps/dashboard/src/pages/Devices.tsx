@@ -4,6 +4,7 @@
  * page of their own. A search or a filter turns the page into one list of results.
  */
 
+import { PageShapes } from '../app/PageWaiting'; // [fork]
 import { useMemo, useRef, useState } from 'react';
 import { Boxes, ChevronLeft, Cpu, DoorOpen, Eye, Inbox, LayoutGrid, List, ListFilter } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
@@ -73,7 +74,7 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
   const locale = useLocale();
   const navigate = useNavigate();
   const { pathname, state: from } = useLocation();
-  const { state, progress, devices: all, summary, hidden } = useDevices(showHidden);
+  const { state, devices: all, summary, hidden } = useDevices(showHidden);
   const editMode = useUIStore((s) => s.editMode);
   const tiles = useDeviceStore((s) => s.deviceTiles);
   const setTiles = useDeviceStore((s) => s.setDeviceTiles);
@@ -143,18 +144,7 @@ function DevicesPage({ unassigned, showHidden, onShowHidden, openId, onOpen }: D
 
   const content = () => {
     if (state === 'loading') {
-      return (
-        <div className="devices-loading" role="status" aria-live="polite">
-          <div className="devices-loading__top">
-            <span className="devices-loading__label">{t('devices.loading')}</span>
-            <span className="devices-loading__pct data-font">{progress}%</span>
-          </div>
-          <div className="devices-loading__bar">
-            <div className="devices-loading__bar-fill" style={{ width: `${progress}%` }} />
-          </div>
-          <p className="devices-loading__hint">{t('devices.loadingHint')}</p>
-        </div>
-      );
+      return <PageShapes page="devices" text={t('devices.loading')} />; // [fork]
     }
     if (devices.length === 0) {
       return (

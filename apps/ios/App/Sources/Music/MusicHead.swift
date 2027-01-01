@@ -26,6 +26,7 @@ struct MusicHead: View {
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.musicPage.head")
+        .measuredHead()
     }
 
     // MARK: something plays

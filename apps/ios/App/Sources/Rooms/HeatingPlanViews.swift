@@ -80,6 +80,7 @@ struct HeatingPlanStrip: View {
         let blocks = s.week?[HeatingWeekday(now)] ?? []
         let minute = Calendar.current.dateComponents([.hour, .minute], from: now)
         let window = s.status.phase == .window
+        let blank = s.week == nil && !store.failed
         return Button { editing = true } label: {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
@@ -92,7 +93,7 @@ struct HeatingPlanStrip: View {
                 }
                 .foregroundStyle(.glas(.label2))
                 HPDayBar(periods: blocks.map(\.minutes), now: (minute.hour ?? 0) * 60 + (minute.minute ?? 0),
-                         muted: s.status.phase == .off || window, thin: true, label: l.t("heatingPlan.title"))
+                         muted: s.status.phase == .off || window, thin: true, blank: blank, label: l.t("heatingPlan.title"))
                     .accessibilityHidden(true)
             }
             .padding(.bottom, 6)
@@ -146,7 +147,9 @@ struct HeatingPlanCard: View {
         let text = HeatingText(l)
         let today = HeatingWeekday(now)
         let blocks = s.week?[today] ?? []
-        let summary = text.today(s, now: now) ?? ""
+        let blank = s.week == nil && !store.failed
+        // while it loads as wide as most
+        let summary = blank ? l.t("heatingPlan.todayComfort", ["ranges": .text("06:00–08:30")]) : text.today(s, now: now) ?? ""
         let idle = s.status.phase == .off || s.status.phase == .window
         let minute = Calendar.current.dateComponents([.hour, .minute], from: now)
         return HPCard {
@@ -173,11 +176,11 @@ struct HeatingPlanCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(l.t("heatingPlan.today", ["day": .text(text.day(today, .long))])).hpText(.footnote).foregroundStyle(.glas(.label2))
-                        Text(summary).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label))
+                        Text(summary).hpText(.footnote, weight: .semibold).foregroundStyle(.glas(.label)).valueToCome(blank)
                     }
                     .accessibilityElement(children: .combine)
                     HPDayBar(periods: blocks.map(\.minutes), now: (minute.hour ?? 0) * 60 + (minute.minute ?? 0), muted: idle,
-                             lastTick: l.t("heatingPlan.bar.lastTick"), label: summary.isEmpty ? l.t("heatingPlan.title") : summary)
+                             lastTick: l.t("heatingPlan.bar.lastTick"), blank: blank, label: blank || summary.isEmpty ? l.t("heatingPlan.title") : summary)
                         .accessibilityHidden(true) // its words stand above
                 }
                 let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
@@ -378,7 +381,20 @@ private struct HeatingPlanWindow: View {
                 }
             }
         } else {
-            Text(l.t("heatingPlan.sheet.loading")).foregroundStyle(.secondary)
+            ForEach(0..<2, id: \.self) { i in
+                // as high as a group of days
+                VStack(alignment: .leading, spacing: 12) {
+                    GreyLine(i == 0 ? 118 : 84, 13)
+                    HStack {
+                        GreyLine(104, 11)
+                        Spacer(minLength: 8)
+                        GreyLine(52, 11)
+                    }
+                    HPGrey(Capsule()).frame(height: 6)
+                }
+                .padding(.vertical, 8)
+                .waits(l.t("heatingPlan.sheet.loading"))
+            }
         }
     }
 
@@ -435,6 +451,22 @@ private struct SaveFailed: View {
     }
 }
 
+/// The page with the times while the plan loads: the days, the ring, a period below it.
+private struct PlanTimesPlace: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        PlanPage {
+            HStack(spacing: 0) {
+                ForEach(0..<7, id: \.self) { _ in HPGrey(Circle()).frame(width: 40, height: 40).frame(maxWidth: .infinity) }
+            }
+            HPGrey(Circle().inset(by: 15).stroke(lineWidth: 30)).frame(width: 260, height: 260).frame(maxWidth: .infinity)
+            GreyRows(count: 2, minHeight: 56, surface: .group)
+        }
+        .waits(model.localizer.t("heatingPlan.sheet.loading"))
+    }
+}
+
 /// The times of a plan that was just set up, as a window of their own: × leaves the room on eco.
 struct HeatingTimesSheet: View {
     let areaId: String
@@ -454,7 +486,7 @@ struct HeatingTimesSheet: View {
                 } else if store.failed {
                     ContentUnavailableView(l.t("heatingPlan.noSchedule"), systemImage: "calendar.badge.exclamationmark")
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    PlanTimesPlace()
                 }
             }
             .toolbar {

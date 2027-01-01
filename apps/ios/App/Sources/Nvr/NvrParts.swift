@@ -79,7 +79,7 @@ struct NvrTileGrid: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: max(1, columns)), spacing: gap) {
             if cameras.isEmpty {
                 ForEach(0..<waiting, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: small ? 18 : 26, style: .continuous).fill(.glas(.fill))
+                    HPGrey(RoundedRectangle(cornerRadius: small ? 18 : 26, style: .continuous))
                         .aspectRatio(16 / 10, contentMode: .fit)
                         .accessibilityHidden(true)
                 }
@@ -166,6 +166,8 @@ struct NvrEventsSection: View {
     let now: Double
     let place: String
     var titled = true
+    /// Sentinel has not answered yet: grey pictures
+    var waiting = false
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -175,6 +177,16 @@ struct NvrEventsSection: View {
             if titled { NvrHead(icon: "lucide.zap", title: model.localizer.t("nvr.events.title")) }
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 10) {
+                    if waiting {
+                        ForEach(0..<8, id: \.self) { _ in
+                            VStack(alignment: .leading, spacing: 0) {
+                                HPGrey(RoundedRectangle(cornerRadius: 16, style: .continuous)).frame(width: 150, height: 112)
+                                Text(verbatim: "08:08").hpText(.subhead).valueToCome(true).padding(.top, 6)
+                                Text(verbatim: "Person").hpText(.footnote).valueToCome(true)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
                     ForEach(events, id: \.stripID) { NvrEventItem(client: client, event: $0, several: several, now: now, place: place) }
                 }
                 .scrollTargetLayout()
@@ -187,6 +199,22 @@ struct NvrEventsSection: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr.events")
+    }
+}
+
+extension View {
+    /// Whether there are events, for their place on the cameras' page the next time.
+    func keepsEvents(_ sentinel: SentinelOverviewStore) -> some View {
+        onChange(of: sentinel.phase == .ready ? !sentinel.recent.isEmpty : nil, initial: true) { _, seen in
+            if let seen { LastOverview.keep(events: seen) }
+        }
+    }
+
+    /// How many cameras there are, for their places the next time.
+    func keepsCameras(_ sentinel: SentinelOverviewStore) -> some View {
+        onChange(of: sentinel.phase == .ready ? sentinel.cameras.count : 0, initial: true) { _, count in
+            if count > 0 { LastOverview.keep(cameras: count) }
+        }
     }
 }
 
@@ -206,7 +234,7 @@ struct NvrEventTiles: View {
                 HStack(spacing: 10) {
                     ForEach(row * columns..<(row + 1) * columns, id: \.self) { i in
                         if waiting {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.glas(.fill)).accessibilityHidden(true)
+                            HPGrey(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         } else if events.indices.contains(i) {
                             // by the event, not by its place: a new one must not show the old one's picture
                             NvrEventItem(client: client, event: events[i], several: false, now: now, place: place, fills: true).id(events[i].stripID)

@@ -46,6 +46,7 @@ struct AutomationsPage: View {
             }
         }
         .hpArrives(nav.automations.items != nil)
+        .remembersPage("automations", complete: nav.automations.items != nil && filter.isEmpty && !editing && !searching)
         .pageEditButton($editing, available: canEdit, scope: "hp.automations")
         // editing shows every card, a search its results: starting the one ends the other
         .onChange(of: editing) { _, now in
@@ -81,7 +82,7 @@ struct AutomationsPage: View {
                 results(Automations.matches(items, filter), today, words)
             }
         } else {
-            LoadingCard()
+            PagePlaceholder(.automations, columns: maxColumns, wide: fitting(Automations.span(Automations.hero)) > 1)
         }
     }
 
@@ -293,7 +294,9 @@ struct AutomationDay: View {
         let words = AutomationWords(model.localizer, session, day: nav.automations.runs.day), l = words.l
         let store = nav.automations.runs, runs = store.runs ?? []
         let hours = AutomationRuns.hours(runs, calendar: words.calendar)
-        let (left, right) = head(runs, hours, words, failed: store.failed && store.runs == nil, loaded: store.runs != nil)
+        let blank = store.runs == nil && !store.failed
+        let (left, right) = blank ? (l.t("entityDetail.today"), l.t("automations.day.ran", ["count": .number(88)])) // as wide as most
+                                  : head(runs, hours, words, failed: store.runs == nil)
         VStack(alignment: .leading, spacing: 8) {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                                                       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
@@ -306,21 +309,22 @@ struct AutomationDay: View {
                     .hpCounting(right)
                     // on its own row it may wrap: kept on one line, "419-mal ausgeführt" pushes the page off the screen
                     .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                    .valueToCome(blank)
             }
             .accessibilityHidden(true)
             HPHourBars(hours, selection: $hour, marks: words.marks.at, end: words.marks.end, label: l.t("automations.day.chartAria"),
-                       valueText: "\(left), \(right)")
+                       valueText: blank ? l.t("common.loading") : "\(left), \(right)", blank: blank)
                 .accessibilityIdentifier("hp.automations.day")
         }
         // the next day starts without a choice
         .onChange(of: store.day) { hour = nil }
     }
 
-    private func head(_ runs: [AutomationRun], _ hours: [Int], _ words: AutomationWords, failed: Bool, loaded: Bool) -> (String, String) {
+    private func head(_ runs: [AutomationRun], _ hours: [Int], _ words: AutomationWords, failed: Bool) -> (String, String) {
         let l = words.l
         guard let hour else {
             if failed { return (l.t("entityDetail.historyFailed"), "") }
-            return (l.t("entityDetail.today"), loaded ? l.t("automations.day.ran", ["count": .number(Double(runs.count))]) : "")
+            return (l.t("entityDetail.today"), l.t("automations.day.ran", ["count": .number(Double(runs.count))]))
         }
         let most = AutomationRuns.byHour(runs, calendar: words.calendar).first { $0.hour == hour }?.most
         let name = most.map { nav.automations.item($0.id)?.name ?? $0.id }

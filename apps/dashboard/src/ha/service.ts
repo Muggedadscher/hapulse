@@ -17,6 +17,7 @@ import type {
 } from '@hapulse/core';
 import type { PersistentNotification, UnsubscribeFunc } from '@hapulse/core';
 import { useConnectionStore, getLiveConnection } from '../stores/connectionStore';
+import { demoHeld } from './demoEnergy'; // [fork]
 import { useEntityStore } from '../stores/entityStore';
 import { useToastStore } from '../stores/toastStore'; // [fork]
 import { recordDemoCall, takeDemoFailure } from './demoCalls'; // [fork]
@@ -148,6 +149,7 @@ export async function getEntityHistory(entityId: string, hours: number): Promise
   const start = end - hours * 3_600_000;
   const { demo } = useConnectionStore.getState();
   if (demo) {
+    await demoHeld(); // [fork] demoEnergy.ts
     const entity = useEntityStore.getState().entities[entityId];
     return entity ? generateDemoHistory(entity, start, end) : [];
   }
@@ -161,6 +163,7 @@ export async function getEntityLogbook(entityId: string, hours: number): Promise
   const start = end - hours * 3_600_000;
   const { demo } = useConnectionStore.getState();
   if (demo) {
+    await demoHeld(); // [fork] demoEnergy.ts
     const entity = useEntityStore.getState().entities[entityId];
     return entity ? demoLogbookFromHistory(generateDemoHistory(entity, start, end)) : [];
   }

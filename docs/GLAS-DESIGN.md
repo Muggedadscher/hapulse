@@ -554,12 +554,14 @@ Anordnung der Karten erkenne und auch zu viel Leerräume“.
   sucht aus, welche Karte in welcher Spalte steht. Eine Karte über die ganze Breite beendet einen Block.
 - **Den Rest gleichen Karten aus, denen man es nicht ansieht:** Listen zeigen so viele Zeilen, wie passen („x weitere“ darunter
   oder alles hinter dem Titel), Bilder und Diagramme werden etwas höher oder niedriger, eine Zeile wächst um höchstens
-  14 px. Nie eine Karte strecken, damit sie passt.
+  14 px. Fehlen am Ende höchstens 16 px, geben dieselben Karten sie noch dazu (höchstens die Hälfte mehr als sonst), denn
+  ein so kleiner Versatz sieht nach Fehler aus. Nie eine Karte strecken, damit sie passt.
 - **Fast auf einer Linie gibt es nicht:** Fangen zwei Karten nebeneinander höchstens 24 px versetzt an, beginnen sie auf einer
   Linie, soweit die Karten darüber und darunter so viel ausgleichen können; alle Spalten dürfen dafür so viel tiefer enden. Zwei Kameras in einer Reihe haben den Abstand der
   Karten (20 px) und stehen damit genau über den zwei Spalten.
 - **Spalten:** höchstens vier, keine schmaler als 290 px; reicht die Breite für lange Wörter nicht, eine weniger. Auf dem iPad
-  hochkant und dem Wandtablet zwei.
+  hochkant und dem Wandtablet zwei. Enden sie mit so vielen, wie passen, nicht auf einer Linie, nimmt HAPulse weniger (bis
+  zwei), solange dadurch keine Karte über die ganze Breite geht. Wo nur zwei oder drei Karten übrig sind, kann ein Rest bleiben.
 - **Räume:** jede Kachelreihe reicht von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe, neben einer hohen Karte
   (Heizplan, Kamera) stehen Abschnitte, die zusammen so hoch sind. Schmalste Kachel 200, Rollladen 270, Thermostat 300,
   Karte 370. Eine einzelne Kachel im Raum bleibt bei 420.
@@ -767,7 +769,7 @@ Leiste oben die Tab-Leiste unten.
 **Start der Übersicht** (Jannick, 26.12.2026, wie in der App; Web seit F134): Solange Home Assistant noch nicht
 geantwortet hat, stehen Datum und Begrüßung schon echt da (Name und Hauptraum vom letzten Mal, nur auf diesem Gerät
 gemerkt, beim Abmelden gelöscht). Wetter, Chips und Karten sind graue Formen (`fill` auf `card`) an derselben Stelle
-und atmen leicht, bei reduzierter Bewegung stehen sie still. Nie alte Werte zeigen. Leiste und Seitenleiste sind echt.
+mit dem Lichtschimmer aus §7.37, bei reduzierter Bewegung stehen sie still. Nie alte Werte zeigen. Leiste und Seitenleiste sind echt.
 `components/home/HomeStart.tsx`, `styles/glas/home-start.css`.
 
 ### 7.5 Chips (nur auf der Übersicht)
@@ -1313,6 +1315,38 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
   Wörter vom Bildschirm fett. Beispiele grau auf `fill`, damit sie nicht wie Knöpfe aussehen.
 - **Begrüßung und „Alles fertig“:** zentriert mit Zeichen 104 vor dem Himmel der Übersicht (§7.4). Alle anderen Seiten bleiben ruhig.
 - **Bewegung:** Die neue Seite kommt aus der Richtung, in die man geht, der Knopf bleibt stehen; reduziert wird überblendet.
+
+### 7.37 Laden (F161)
+
+- **Die Seite steht sofort.** Was schon bekannt ist (Titel, Namen, Live-Werte), steht richtig da; nur was noch kommt, ist ein
+  grauer Platz (`fill`, Radius 6) in der Größe des echten Werts. Danach bewegt sich nichts. Ladekreise, Ladetexte und
+  Ladebalken gibt es auf Seiten nicht mehr, der Ladetext bleibt für die Sprachausgabe.
+- **Die Form des Inhalts** (Jannick, 01.01.2027, „Skeleton Loader, so wie man es kennt“): Zeilen mit Kreis und Strichen,
+  Säulen, Flächen unter einer Linie, Ringe, Bilder, nie eine leere graue Fläche. Durch alle läuft gleichzeitig derselbe
+  **Lichtschimmer**: ein helleres Band (hell 60 % `card`, dunkel noch einmal `fill`) von links nach rechts, 1,8 s, davon 70 %
+  Lauf und 30 % Pause. Bei reduzierter Bewegung stehen die Formen still.
+- **Kaltstart und langsame Verbindung:** Hat Home Assistant noch nicht geantwortet oder fehlt der Code der Seite, zeigt jede Seite
+  und Unterseite ihren echten Titel und Zurück-Knopf und darunter ihre Karten in Grau. Eine neue Seite bekommt ihre Form in
+  beiden Listen (Web `app/PageWaiting.tsx`, App `PagePlaceholder.swift`), gebaut aus den Teilen der echten Karte (Tafel,
+  Spaltenregel, Kachelraster), nicht aus geschätzten Maßen: Kopf und Spalten stehen danach auf 2 pt genau dort. In der App
+  prüft das `testPagesBeforeTheHome`.
+- **Wie beim letzten Öffnen** (Jannick, 01.01.2027, „lässt sich das alles nicht fixen?“): Die Formen aus den Listen sind nur für
+  das allererste Öffnen. Danach merkt sich das Gerät von jeder Seite, wie sie fertig aussah, je Breite (App auch je Schriftgröße):
+  Kartenflächen und graue Formen, keinen Text und kein Bild, dazu Raumname und Name der Haustür. Die wartende Seite wird daraus
+  gezeichnet, Anzahl, Anordnung und Höhe stimmen also. Gemerkt wird rund 3 s nachdem alles da ist, nie beim Bearbeiten oder
+  Suchen; beim Abmelden wird alles gelöscht. Hat sich das Haus seitdem geändert, stimmt das Grau einmal nicht. Web:
+  `lib/pageMemory.ts`, `app/glas/pageShapes.ts` (liest den Seitenbaum), `app/PageKept.tsx`; App: `Shell/PageMemory.swift`,
+  `PageShapes` im Kit (liest ein Bild der Seite), Test `testPagesAsTheyLookedLast`.
+  Text wird dabei immer zum Balken und ist nie lesbar; Säulen, Ringe und Schalter behalten ihre Form.
+- **Nichts Falsches zeigen, solange etwas fehlt:** lieber grau als eine halbe Wahrheit (Klingeln ohne „Geöffnet von …“, „0-mal“).
+- **Ein Kreis bleibt** nur, wo jemand etwas ausgelöst hat und auf das Ergebnis wartet (Anmelden, Einrichten, Finger
+  anlernen) und im Livebild.
+- **Zweites Öffnen:** die letzten Werte stehen sofort da und werden still erneuert (je Verbindung, nur solange HAPulse offen ist).
+- **Keine Karte auf Verdacht:** Was es nur manchmal gibt (Laufzeit des Pools im Winter, Ereignisse der Kameras), bekommt einen
+  Platz nur, wenn es beim letzten Mal da war. „Als Nächstes“ der Musik: so viele Zeilen wie beim letzten Mal, beim ersten Mal
+  so viele, wie passen.
+- Web: `components/glas/waits.ts` (Wert), `components/glas/Grey.tsx` (Formen), `styles/glas/waits.css`; App: `Placeholder.swift`
+  (`valueToCome`, `waits`, `GreyLine`), `HPGrey`, `HPGreyColumns`, `HPGreyArea` in HAPulseUI.
 
 ## 8. Do & Don’t
 

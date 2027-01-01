@@ -14,6 +14,7 @@ import { useT, useLocale } from '../../i18n/useT'; // [fork] useLocale
 import { formatNumber } from '@hapulse/core'; // [fork]
 import { Segment } from '../glas/Segment'; // [fork]
 import { seen } from '../glas/seen'; // [fork]
+import { waits } from '../glas/waits'; // [fork]
 import type { TKey } from '../../i18n/useT';
 import type { EnergyDashboard, EnergyPeriod } from '@hapulse/core';
 import './EnergyCards.css';
@@ -81,7 +82,7 @@ export function PeriodSelector({
 // Devices card
 // ---------------------------------------------------------------------------
 
-export function EnergyDevicesCard({ dashboard }: { dashboard: EnergyDashboard }) {
+export function EnergyDevicesCard({ dashboard, blank }: { dashboard: EnergyDashboard; blank?: boolean }) {
   const t = useT();
   const locale = useLocale(); // [fork] number formatting
   const max = Math.max(0.001, ...dashboard.devices.map((d) => d.consumed));
@@ -95,23 +96,23 @@ export function EnergyDevicesCard({ dashboard }: { dashboard: EnergyDashboard })
           </span>
           <span className="energy-card__title">{t('energy.devices.title')}</span>
         </div>
-        <span className="energy-card__sub data-font">{fmtEnergy(dashboard.devicesTotal, locale)} kWh</span>
+        <span className="energy-card__sub data-font" {...waits(blank)}>{fmtEnergy(dashboard.devicesTotal, locale)} kWh</span>
       </div>
 
       {dashboard.devices.length === 0 ? (
         <p className="energy-empty">{t('energy.devices.empty')}</p>
       ) : (
-        <ul className="energy-devices__list" data-level="spread" ref={seen /* [fork] the bars fill once the card is in view */}>
+        <ul key={String(blank)} className="energy-devices__list" data-level="spread" ref={seen /* [fork] the bars fill once the card is in view */}>
           {dashboard.devices.map((d) => (
             <li key={d.id} className="energy-device">
               <span className="energy-device__name">{d.name}</span>
-              <span className="energy-device__bar-wrap" aria-hidden="true">
-                <span
+              <span className={blank ? 'energy-device__bar-wrap g-grey' : 'energy-device__bar-wrap'} aria-hidden="true">
+                {!blank && <span // [fork] blank
                   className="energy-device__bar"
                   style={{ width: `${(d.consumed / max) * 100}%` }}
-                />
+                />}
               </span>
-              <span className="energy-device__value data-font">{fmtEnergy(d.consumed, locale)} kWh</span>
+              <span className="energy-device__value data-font" {...waits(blank)}>{fmtEnergy(d.consumed, locale)} kWh</span>
             </li>
           ))}
         </ul>
@@ -124,7 +125,7 @@ export function EnergyDevicesCard({ dashboard }: { dashboard: EnergyDashboard })
 // Water card
 // ---------------------------------------------------------------------------
 
-export function EnergyWaterCard({ dashboard }: { dashboard: EnergyDashboard }) {
+export function EnergyWaterCard({ dashboard, blank }: { dashboard: EnergyDashboard; blank?: boolean }) {
   const t = useT();
   const locale = useLocale(); // [fork] number formatting
   return (
@@ -136,7 +137,7 @@ export function EnergyWaterCard({ dashboard }: { dashboard: EnergyDashboard }) {
           </span>
           <span className="energy-card__title">{t('energy.water.title')}</span>
         </div>
-        <span className="energy-card__sub data-font">
+        <span className="energy-card__sub data-font" {...waits(blank)}>
           {fmtEnergy(dashboard.waterConsumed, locale)} {dashboard.waterUnit}
         </span>
       </div>
@@ -146,7 +147,7 @@ export function EnergyWaterCard({ dashboard }: { dashboard: EnergyDashboard }) {
           {dashboard.water.map((w) => (
             <li key={w.id} className="energy-kv">
               <span className="energy-kv__label">{w.id.split('.')[1]?.replace(/_/g, ' ') ?? w.id}</span>
-              <span className="energy-kv__value data-font">{fmtEnergy(w.consumed, locale)} {dashboard.waterUnit}</span>
+              <span className="energy-kv__value data-font" {...waits(blank)}>{fmtEnergy(w.consumed, locale)} {dashboard.waterUnit}</span>
             </li>
           ))}
         </ul>
@@ -159,7 +160,7 @@ export function EnergyWaterCard({ dashboard }: { dashboard: EnergyDashboard }) {
 // Gas card
 // ---------------------------------------------------------------------------
 
-export function EnergyGasCard({ dashboard }: { dashboard: EnergyDashboard }) {
+export function EnergyGasCard({ dashboard, blank }: { dashboard: EnergyDashboard; blank?: boolean }) {
   const t = useT();
   const locale = useLocale(); // [fork] number formatting
   return (
@@ -171,7 +172,7 @@ export function EnergyGasCard({ dashboard }: { dashboard: EnergyDashboard }) {
           </span>
           <span className="energy-card__title">{t('energy.gas.title')}</span>
         </div>
-        <span className="energy-card__sub data-font">
+        <span className="energy-card__sub data-font" {...waits(blank)}>
           {fmtEnergy(dashboard.gasConsumed, locale)} {dashboard.gasUnit}
         </span>
       </div>

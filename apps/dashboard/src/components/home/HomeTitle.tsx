@@ -7,6 +7,7 @@ import { useLocale, useT, type TKey } from '../../i18n/useT';
 import { lastOverview } from '../../lib/lastOverview'; // [fork]
 import { useNow } from '../../lib/useNow';
 import { WeatherLine } from '../glas/WeatherLine'; // [fork]
+import { GreyLine } from '../glas/Grey'; // [fork]
 import './home.css';
 
 const GREETING: Record<DayPart, TKey> = {
@@ -70,7 +71,7 @@ export function HomeTitle({ entities }: { entities: HassEntityMap }) {
       >
         {fit === 'short' ? greeting : full}
       </h1>
-      {loaded ? <WeatherLine /> : <span className="g-start-weather" aria-hidden="true"><span className="g-start__bar" style={{ width: 158, height: 15 }} /></span>}
+      {loaded ? <WeatherLine /> : <span className="g-start-weather" aria-hidden="true"><GreyLine width={158} height={15} /></span>}
     </div>
   );
 }

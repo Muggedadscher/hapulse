@@ -76,9 +76,10 @@ export function HeatingPlanStrip({ areaId, roomName, roomEntityIds, onSheetChang
           </span>
           <ChevronRight className="heating-strip__chev" size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
-        <div className={`heating-strip__bar${week === null ? ' heating-strip__bar--waiting' : ''}`}>
+        <div className={`heating-strip__bar${view.weekFailed ? ' heating-strip__bar--empty' : ''}`}>
           <HeatingDayBar
             thin
+            blank={week === null}
             blocks={blocks}
             nowMinute={now.getHours() * 60 + now.getMinutes()}
             muted={status.phase === 'off' || status.phase === 'window'}

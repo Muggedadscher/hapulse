@@ -42,9 +42,33 @@ export function reloadOnceForChunkError(
   return true;
 }
 
+let ahead = false;
+let missed = false;
+
+/** Loads a page's module ahead of its first tap. A failure then (the network was away for a moment) does not reload the
+ *  page under the user; Vite does not ask for a failed stylesheet again, so the next page change does (`reloadIfMissed`). */
+export async function loadAhead(load: () => Promise<unknown>): Promise<boolean> {
+  ahead = true;
+  try {
+    await load();
+  } catch {
+    missed = true;
+  } finally {
+    ahead = false;
+  }
+  return !missed;
+}
+
+export function reloadIfMissed(reload: () => unknown = reloadOnceForChunkError): void {
+  if (!missed || !navigator.onLine) return;
+  missed = false;
+  reload();
+}
+
 /** Vite fires `vite:preloadError` when a dynamic import's dependencies fail to load. */
 export function installChunkReload(): void {
   window.addEventListener('vite:preloadError', (event) => {
+    if (ahead) return;
     if (reloadOnceForChunkError()) event.preventDefault();
   });
 }

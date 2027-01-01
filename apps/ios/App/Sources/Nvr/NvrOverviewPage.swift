@@ -27,6 +27,13 @@ struct NvrOverviewPage: View {
         PageScroll {
             if let client {
                 content(client, l)
+            } else if !session.ready {
+                // whether there is a Sentinel stands in the home's settings: until then the page as it stands while
+                // Sentinel has not answered; nothing is asked yet
+                content(SentinelClient(origin: "", token: ""), l)
+                    .allowsHitTesting(false)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("hp.page.waits")
             } else if session.canSetUpSentinel {
                 welcome(l)
             } else {
@@ -37,7 +44,7 @@ struct NvrOverviewPage: View {
             }
         }
         .toolbar {
-            if client != nil || session.canSetUpSentinel {
+            if client != nil || session.ready && session.canSetUpSentinel {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         if let entry = client.flatMap({ URL(string: $0.entryURL) }) {
@@ -63,6 +70,8 @@ struct NvrOverviewPage: View {
         .refreshable { [store] in if let client { await Task { await store.refresh(client) }.value } }
         .hpArrives(store.phase == .ready)
         .followsSentinel(every: 10)
+        .keepsEvents(store)
+        .keepsCameras(store)
         .sheet(item: $sheet) { which in
             switch which {
             case .setup:
@@ -112,13 +121,13 @@ struct NvrOverviewPage: View {
 
     @ViewBuilder
     private func content(_ client: SentinelClient, _ l: Localizer) -> some View {
+        // until Sentinel has answered the page stands there without its figures and pictures
+        let blank = store.phase == .loading
         switch store.phase {
-        case .loading:
-            LoadingCard().accessibilityLabel(l.t("nvr.loading"))
         case .failed:
             problem(client, l)
-        case .ready:
-            if let stats = store.stats {
+        case .loading, .ready:
+            if let stats = blank ? .usual(cameras: LastOverview.cameras, now: Date.now.timeIntervalSince1970 * 1000) : store.stats {
                 // "vor 4 min" runs on between two answers
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     let now = max(context.date, Date.now).timeIntervalSince1970 * 1000
@@ -133,17 +142,17 @@ struct NvrOverviewPage: View {
                                 .accessibilityElement(children: .combine)
                                 .accessibilityIdentifier("hp.nvr.stale")
                             }
-                            NvrTafelCard(tafel: SentinelTafel(cameras: store.cameras, stats: stats, now: now, l))
+                            NvrTafelCard(tafel: SentinelTafel(cameras: store.cameras, stats: stats, now: now, l), blank: blank)
                         }
-                        cameras(client, now, l)
-                        if !store.recent.isEmpty {
-                            NvrEventsSection(client: client, events: store.recent, several: store.cameras.count > 1, now: now, place: "nvr")
+                        cameras(client, now, l, waiting: blank ? LastOverview.cameras : 0)
+                        if blank ? LastOverview.events : !store.recent.isEmpty {
+                            NvrEventsSection(client: client, events: store.recent, several: store.cameras.count > 1, now: now, place: "nvr", waiting: blank)
                         }
                         let layout = sizeClass == .regular && !typeSize.isAccessibilitySize
                             ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 26))
                         layout {
-                            NvrHistogramCard(buckets: store.histogram, now: now)
-                            NvrStorageCard(stats: stats, now: now)
+                            NvrHistogramCard(buckets: store.histogram, now: now, blank: blank)
+                            NvrStorageCard(stats: stats, now: now, blank: blank)
                         }
                     }
                 }
@@ -151,14 +160,15 @@ struct NvrOverviewPage: View {
         }
     }
 
-    private func cameras(_ client: SentinelClient, _ now: Double, _ l: Localizer) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func cameras(_ client: SentinelClient, _ now: Double, _ l: Localizer, waiting: Int) -> some View {
+        let count = max(waiting, store.cameras.count)
+        return VStack(alignment: .leading, spacing: 10) {
             NvrHead(icon: "lucide.cctv", title: l.t("nvr.cameras.title"))
-            if store.cameras.isEmpty {
+            if count == 0 {
                 Text(l.t("nvr.cameras.none")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(.leading, 4)
             } else {
                 NvrTileGrid(client: client, cameras: store.cameras, now: now, place: "nvr",
-                            columns: sizeClass == .regular && store.cameras.count > 1 && !typeSize.isAccessibilitySize ? 2 : 1)
+                            columns: sizeClass == .regular && count > 1 && !typeSize.isAccessibilitySize ? 2 : 1, waiting: waiting)
             }
         }
         .accessibilityElement(children: .contain)
@@ -194,6 +204,9 @@ struct NvrOverviewPage: View {
 /// four in a row on the iPad, two on the iPhone, one with the accessibility text sizes.
 private struct NvrTafelCard: View {
     let tafel: SentinelTafel
+    /// Its figures are still to come.
+    let blank: Bool
+    @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -206,6 +219,7 @@ private struct NvrTafelCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.nvr.tafel")
+        .accessibilityLabel(Text(verbatim: model.localizer.t("nvr.loading")), isEnabled: blank)
     }
 
     private func ink(_ tone: SentinelTafel.Tone) -> AnyShapeStyle {
@@ -221,9 +235,10 @@ private struct NvrTafelCard: View {
         let ok = tafel.tone == .ok
         return HStack(spacing: 12) {
             HPIcon("lucide.cctv", size: 28, strokeWidth: 1.75)
-                .foregroundStyle(ink(tafel.tone))
+                .foregroundStyle(blank ? AnyShapeStyle(.glas(.label3)) : ink(tafel.tone))
                 .hpSymbolFrame(56)
-                .background(ok ? AnyShapeStyle(.glas(.greenSoft)) : AnyShapeStyle(.glas(.redSoft)), in: Circle())
+                .background { if blank { HPGrey(Circle()) } }
+                .background(blank ? AnyShapeStyle(.clear) : ok ? AnyShapeStyle(.glas(.greenSoft)) : AnyShapeStyle(.glas(.redSoft)), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "Sentinel NVR").hpText(.footnote).foregroundStyle(.glas(.label2))
@@ -236,6 +251,7 @@ private struct NvrTafelCard: View {
                 .hpText(.title2)
                 // red words only for a problem; "alles gut" is told by the green circle
                 .foregroundStyle(ok ? AnyShapeStyle(.glas(.label)) : ink(tafel.tone))
+                .valueToCome(blank)
             }
         }
         .accessibilityElement(children: .combine)
@@ -272,6 +288,7 @@ private struct NvrTafelCard: View {
                 if let unit = f.unit { Text(verbatim: unit).hpText(.headline).foregroundStyle(.glas(.label2)) }
             }
             .lineLimit(1).minimumScaleFactor(0.7)
+            .valueToCome(blank)
         }
         .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,6 +303,8 @@ private struct NvrTafelCard: View {
 private struct NvrHistogramCard: View {
     let buckets: [Int]
     let now: Double
+    /// Grey columns: the values are still to come.
+    let blank: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -314,6 +333,8 @@ private struct NvrHistogramCard: View {
                     }
                     .frame(height: 150)
                     .hpGrowsInView()
+                    .opacity(blank ? 0 : 1)
+                    .overlay { if blank { HPGreyColumns(24, spacing: 3, widest: 14) } }
                     .hpAnimation(HPMotion.snappy, value: values)
                     .overlay(alignment: .bottom) { Rectangle().fill(.glas(.sepStrong)).frame(height: 1) }
                     marks(l)
@@ -356,6 +377,8 @@ private struct NvrHistogramCard: View {
 private struct NvrStorageCard: View {
     let stats: SentinelStats
     let now: Double
+    /// The values are still to come.
+    let blank: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -384,6 +407,7 @@ private struct NvrStorageCard: View {
                         Text(verbatim: SentinelText.storageNote(stats, fc, l)).hpText(.footnote)
                             .foregroundStyle(fc.status == .unreachable ? AnyShapeStyle(.glas(.warnInk)) : AnyShapeStyle(.glas(.label2)))
                             .fixedSize(horizontal: false, vertical: true)
+                            .valueToCome(blank)
                     }
                 }
             }
@@ -408,9 +432,11 @@ private struct NvrStorageCard: View {
                 Rectangle().fill(.glas(.label3)).frame(width: part(min(fc.reserve, stats.diskFree)))
             }
         }
+        .opacity(blank ? 0 : 1)
         .frame(height: 10)
         .hpDrawsAcross()
-        .background(.glas(.fill))
+        .id(blank)
+        .background { if blank { HPGrey(Capsule()) } else { Rectangle().fill(.glas(.fill)) } }
         .clipShape(Capsule())
         .accessibilityHidden(true)
     }
@@ -418,7 +444,7 @@ private struct NvrStorageCard: View {
     private func legend(_ name: String, _ bytes: Double, _ color: some ShapeStyle, _ l: Localizer) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(verbatim: "\(name) \(size(bytes, l))").lineLimit(1)
+            Text(verbatim: "\(name) \(size(bytes, l))").lineLimit(1).valueToCome(blank)
         }
         .hpText(.footnote).foregroundStyle(.glas(.label2))
     }
@@ -433,6 +459,7 @@ private struct NvrStorageCard: View {
             }
             .monospacedDigit()
             .multilineTextAlignment(.trailing)
+            .valueToCome(blank)
         }
         .hpText(.subhead)
         .accessibilityElement(children: .combine)

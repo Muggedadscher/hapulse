@@ -20,6 +20,7 @@ import { setHeatingPlanOn } from '../../ha/heatingPlan';
 import { useHeatingPlan } from './useHeatingPlan';
 import type { HeatingHelper, HeatingPlanView } from './useHeatingPlan';
 import { HeatingStatus } from './HeatingStatus';
+import { waits } from '../glas/waits';
 import { HeatingDayBar } from './HeatingDayBar';
 import { HeatingSwitch } from './HeatingSwitch';
 import { HeatingPlanSheet } from './HeatingPlanSheet';
@@ -133,10 +134,11 @@ export function HeatingPlanCard({ areaId, roomName, roomEntityIds }: HeatingPlan
   const blocks = week?.[today] ?? [];
   const nowMinute = now.getHours() * 60 + now.getMinutes();
   const comfortRuns = status.phase === 'comfort';
+  const blank = week === null && !view.weekFailed;
   const summary = view.weekFailed
     ? t('heatingPlan.noSchedule')
     : week === null
-      ? ''
+      ? t('heatingPlan.todayComfort', { ranges: '06:00–08:30' }) // as wide as most
       : blocks.length === 0
         ? t('heatingPlan.todayEcoOnly')
         : t('heatingPlan.todayComfort', { ranges: heatingRangesText(blocks, locale) });
@@ -164,14 +166,15 @@ export function HeatingPlanCard({ areaId, roomName, roomEntityIds }: HeatingPlan
       <div className="heating-card__today">
         <div className="heating-card__today-row">
           <span className="heating-card__today-day">{t('heatingPlan.today', { day: heatingDayName(today, locale, 'long') })}</span>
-          <span className="heating-card__today-sum">{summary}</span>
+          <span className="heating-card__today-sum"><span {...waits(blank)}>{summary}</span></span>
         </div>
         <HeatingDayBar
+          blank={blank}
           blocks={blocks}
           nowMinute={nowMinute}
           lastTick={t('heatingPlan.bar.lastTick')}
           muted={status.phase === 'off' || status.phase === 'window'}
-          label={summary || t('heatingPlan.title')}
+          label={blank ? t('heatingPlan.title') : summary}
         />
       </div>
 

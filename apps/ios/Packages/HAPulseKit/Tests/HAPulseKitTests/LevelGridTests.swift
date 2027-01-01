@@ -24,12 +24,12 @@ import Testing
         return (shown.map(\.0), shown.map(\.1))
     }
 
-    /// Nothing lies on another card, everything is inside, and every height is one the card can take.
+    /// Nothing lies on another card, everything is inside, and every height is one the card can take (the last few points excepted).
     private func check(_ cards: [Card], _ r: LevelGrid.Result, _ note: String) {
         for (i, a) in r.slots.enumerated() {
             #expect(a.column >= 0 && a.column + a.span <= a.columns, "\(note): \(i)")
             #expect(a.y + a.height <= r.height + 0.01, "\(note): \(i)")
-            #expect(cards[i].heights.contains { $0.lowerBound - 0.01 <= a.height && a.height <= $0.upperBound + 0.01 }, "\(note): \(i) \(a.height)")
+            #expect(cards[i].heights.contains { $0.lowerBound - 0.01 <= a.height && a.height <= $0.upperBound + (r.open > 0.5 && $0.upperBound > $0.lowerBound ? 16 : 0) + 0.01 }, "\(note): \(i) \(a.height)")
             for (j, b) in r.slots.enumerated() where j > i && a.columns == b.columns && a.column < b.column + b.span && b.column < a.column + a.span {
                 #expect(a.y + a.height + LevelGrid.gap <= b.y + 0.01 || b.y + b.height + LevelGrid.gap <= a.y + 0.01, "\(note): \(i) and \(j)")
             }
@@ -139,6 +139,21 @@ import Testing
         // where it does not help all stay below: one more would leave the other alone, with the whole width
         let no = [Card(height: 160), Card(height: 180), full, Card(height: 400), Card(height: 400)]
         #expect(LevelGrid.place(no, columns: 2).slots.dropFirst(3).allSatisfy { $0.y > 300 })
+    }
+
+    @Test func theLastFewPointsAreClosed() {
+        // a list whose rows are as high as they should be, 8 points short: they take that too; `open` still says it, so the page can try other columns
+        let few = LevelGrid.place([Card(height: 400), Card(heights: [364...392])], columns: 2)
+        #expect(few.slots.map(\.height) == [400, 400])
+        #expect(few.open == 8)
+        // by at most half as much again
+        #expect(LevelGrid.place([Card(height: 400), Card(heights: [380...392])], columns: 2).slots[1].height == 392)
+        // two that can only do it together
+        let both = LevelGrid.place([Card(height: 400), Card(heights: [162...174]), Card(heights: [172...192])], columns: 2)
+        for (slot, height) in zip(both.slots, [400, 179.25, 200.75]) { #expect(abs(slot.height - height) < 0.01) }
+        // 20 points are no rest, and a card that cannot give stays as it is
+        #expect(LevelGrid.place([Card(height: 400), Card(heights: [300...380])], columns: 2).slots[1].height == 380)
+        #expect(LevelGrid.place([Card(height: 400), Card(height: 392)], columns: 2).slots[1].height == 392)
     }
 
     @Test func aWideCardWaitsForCompany() {

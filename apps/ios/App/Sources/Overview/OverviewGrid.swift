@@ -69,7 +69,7 @@ struct OverviewGrid: Layout {
         }
     }
 
-    /// The columns end on one line. Do they not with as many as fit, one fewer, if no card becomes a full row by it.
+    /// The columns end on one line. Do they not with as many as fit, fewer, as long as no card becomes a full row by it.
     private func level(_ width: CGFloat, _ subviews: Subviews, _ flex: [CardFlex], _ cache: inout Cache) {
         let cards = Array(zip(subviews, flex)), spans = cache.spans
         let before = ContinuousClock.now - cache.since > .seconds(2) ? cache.before : nil
@@ -90,9 +90,10 @@ struct OverviewGrid: Layout {
         }
         var columns = cache.columns
         var best = attempt(columns)
-        if best.at.open > 8, columns > 2, !spans.contains(columns - 1) {
-            let fewer = attempt(columns - 1)
-            if fewer.at.open < best.at.open - 8 { (best, columns) = (fewer, columns - 1) }
+        for fewer in stride(from: columns - 1, to: 1, by: -1) {
+            guard best.at.open > 8, !spans.contains(fewer) else { break }
+            let next = attempt(fewer)
+            if next.at.open < best.at.open - 8 { (best, columns) = (next, fewer) }
         }
         cache.before = (columns, best.at.slots.map(\.column))
         cache.places = Array(repeating: Place(x: 0, y: 0, width: 0), count: cards.count)

@@ -37,7 +37,7 @@ struct SettingsEveryonePage: View {
                 everyone(l)
                 list(l)
             } else {
-                LoadingCard()
+                PagePlaceholder(.everyone)
             }
         }
         .hpArrives(session.canSaveSettings || asking)

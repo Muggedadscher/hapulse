@@ -11,6 +11,7 @@ import { Ring } from '../Ring';
 import { StateSpan, useStateFade } from '../StateSpan';
 import type { RingTone } from '../Ring';
 import { Counting } from '../Counting';
+import { waits } from '../waits';
 import './Tafel.css';
 
 /** A state's colour family; `none` = no state (counts, a neutral head). */
@@ -25,7 +26,7 @@ export interface TafelHeadProps {
   badge?: React.ReactNode;
   tone: TafelTone;
   /** small line above the state */
-  kicker?: string | undefined;
+  kicker?: React.ReactNode;
   title: React.ReactNode;
   /** a line below the state */
   sub?: React.ReactNode;
@@ -85,20 +86,27 @@ interface TafelGridProps {
    *  88 keeps three short counts in one row on the phone (labels may wrap) */
   min?: 88 | 130 | 140;
   max?: number;
+  /** the values are still on their way: their places */
+  blank?: boolean | undefined;
 }
 
 /** A word that changes fades, a number may count (`count`). */
-function TafelValue({ figure: f, fades }: { figure: TafelFigure; fades: boolean }) {
-  return (
-    <dd ref={useStateFade<HTMLElement>(fades ? f.value : null)} className="g-tafel__value">
+function TafelValue({ figure: f, fades, blank }: { figure: TafelFigure; fades: boolean; blank?: boolean | undefined }) {
+  const words = (
+    <>
       {f.count ? <Counting {...f.count} /> : f.value}
       {f.unit && <span className="g-tafel__unit">{` ${f.unit}`}</span>}
+    </>
+  );
+  return (
+    <dd ref={useStateFade<HTMLElement>(fades ? f.value : null)} className="g-tafel__value">
+      {blank === undefined ? words : <span key={String(blank)} {...waits(blank)}>{words}</span>}
     </dd>
   );
 }
 
 /** The figures as a description list; hairlines between the cells (tafel.css). */
-export function TafelGrid({ items, kind = 'number', min = 130, max = 4 }: TafelGridProps) {
+export function TafelGrid({ items, kind = 'number', min = 130, max = 4, blank }: TafelGridProps) {
   if (items.length === 0) return null;
   return (
     <dl
@@ -114,7 +122,7 @@ export function TafelGrid({ items, kind = 'number', min = 130, max = 4 }: TafelG
             {f.icon}
             <span className="g-tafel__label-text">{f.label}</span>
           </dt>
-          <TafelValue figure={f} fades={kind === 'text'} />
+          <TafelValue figure={f} fades={kind === 'text'} blank={blank} />
         </div>
       ))}
     </dl>

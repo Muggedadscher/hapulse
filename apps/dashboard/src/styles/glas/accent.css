@@ -19,7 +19,6 @@
 :root[data-style='glas'] .numpad-modal__dot--filled,
 :root[data-style='glas'] .numpad-key--confirm,
 :root[data-style='glas'] .icon-btn--accent,
-:root[data-style='glas'] .devices-loading__bar-fill,
 /* the app logo (PulseLogo paints its square with the accent, inline) */
 :root[data-style='glas'] .app-sidebar__header,
 :root[data-style='glas'] .dash-boot__mark,

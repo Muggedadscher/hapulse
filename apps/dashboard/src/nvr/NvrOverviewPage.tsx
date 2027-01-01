@@ -20,6 +20,7 @@ import { NvrSetupCard, NvrSetupModal } from './components/NvrSetup';
 import { NvrCameraRoomsModal } from './components/NvrCameraRoomsModal';
 import { Hero, GlassSections, HistogramCard, StorageCard } from '@sentinel-nvr/web/ui';
 import { NvrUi } from './ui';
+import { NvrWaiting } from './NvrWaiting';
 import { useSettingsLocked } from '../ha/managedHooks';
 import './nvr.css';
 
@@ -96,9 +97,7 @@ export function NvrOverviewPage() {
           />
         </div>
       ) : !stats ? (
-        <div role="status" aria-live="polite">
-          <EmptyState icon={<Cctv size={28} strokeWidth={1.75} />} title={t('nvr.loading')} />
-        </div>
+        <NvrUi client={cfg.client}><NvrWaiting cameras={cameras} /></NvrUi>
       ) : (
         <NvrUi client={cfg.client}>
           <div className="nvr-layout nvr-overview">

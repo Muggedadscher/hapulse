@@ -3,14 +3,19 @@ import HAPulseKit
 import HAPulseUI
 
 /// What the overview showed the last time, on this device only: whom it greets, which stands there at once while the home is
-/// still on its way, how many cameras there are, for their place until Sentinel answers, the energy card's comparison with
-/// yesterday, for the lines it needs, and in how many columns the cards stood. Forgotten with the sign-out.
+/// still on its way, how many cameras there are and whether they saw something, for their place until Sentinel answers, the
+/// energy card's comparison with yesterday, for the lines it needs, and in how many columns the cards stood. Forgotten with
+/// the sign-out.
 enum LastOverview {
     static let nameKey = "hp.start.name"
     static let camerasKey = "hp.start.cameras"
+    private static let noEventsKey = "hp.start.noEvents"
     /// whole percent, or `none`: there was nothing to compare with
     static let changeKey = "hp.start.change"
     private static let none = "none"
+    /// The pool page had its runtime chart, so it keeps its place while the days load. In the winter there is none.
+    private static let poolChartKey = "hp.start.poolChart"
+    private static let doorCameraKey = "hp.start.doorCamera"
     /// by how many columns fit (upright, landscape): how many there were
     private static let columnsKey = "hp.start.columns"
     /// the main room's name, until 12/2026
@@ -29,6 +34,16 @@ enum LastOverview {
         UserDefaults.standard.removeObject(forKey: roomKey)
     }
 
+    static var poolChart: Bool { UserDefaults.standard.bool(forKey: poolChartKey) }
+    static func keep(poolChart: Bool) { UserDefaults.standard.set(poolChart, forKey: poolChartKey) }
+
+    /// The front door's page had a picture.
+    static var doorCamera: Bool { UserDefaults.standard.bool(forKey: doorCameraKey) }
+    static func keep(doorCamera: Bool) { UserDefaults.standard.set(doorCamera, forKey: doorCameraKey) }
+
+    static var events: Bool { !UserDefaults.standard.bool(forKey: noEventsKey) }
+    static func keep(events: Bool) { UserDefaults.standard.set(!events, forKey: noEventsKey) }
+
     static func keep(cameras: Int) { UserDefaults.standard.set(cameras, forKey: camerasKey) }
 
     static func keep(change: Int?) { UserDefaults.standard.set(change.map { String($0) } ?? none, forKey: changeKey) }
@@ -43,40 +58,42 @@ enum LastOverview {
         UserDefaults.standard.set(kept, forKey: columnsKey)
     }
 
-    static func forget() {
+    @MainActor static func forget() {
+        PageMemory.forget()
         keep(name: nil)
         UserDefaults.standard.removeObject(forKey: camerasKey)
+        UserDefaults.standard.removeObject(forKey: noEventsKey)
         UserDefaults.standard.removeObject(forKey: changeKey)
         UserDefaults.standard.removeObject(forKey: columnsKey)
+        UserDefaults.standard.removeObject(forKey: poolChartKey)
+        UserDefaults.standard.removeObject(forKey: doorCameraKey)
     }
 }
 
 /// The overview while the home is on its way: the shape of the page in grey where the weather, the chips and the cards
-/// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
+/// come (the greeting above is the real one); as the page looked the last time once that is known (`KeptPage`). A light runs through it (`HPGrey`).
 struct OverviewPlaceholder: View {
     /// As many as the cards stood in the last time.
     let columns: Int
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.hpScene) private var hpScene
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                bar(158, 15)
-                chips
+        // the weather stands that much closer to the greeting than this
+        KeptPage(above: 22) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 14) {
+                    GreyLine(158, 15)
+                    chips
+                }
+                OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: [1, 1, 1]) {
+                    section { rows }
+                    section { rows }
+                    section { rows }
+                }
             }
-            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: [1, 1, 1]) {
-                section { rows }
-                section { rows }
-                section { rows }
-            }
-        }
-        .modifier(Breathing(on: !reduceMotion && !hpScene))
-        .allowsHitTesting(false)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.localizer.t("onboarding.connecting"))
+        } own: {}
+        .waits(model.localizer.t("onboarding.connecting"))
         .accessibilityIdentifier("hp.home.start")
     }
 
@@ -88,10 +105,10 @@ struct OverviewPlaceholder: View {
                 ForEach(0..<9, id: \.self) { i in
                     let title: CGFloat = [53, 40, 58, 46][i % 4]
                     HStack(spacing: 10) {
-                        Circle().fill(.glas(.fill)).hpSymbolFrame(40)
+                        HPGrey(Circle()).hpSymbolFrame(40)
                         VStack(alignment: .leading, spacing: 9) {
-                            bar(title, 9)
-                            bar(title - 17, 9)
+                            GreyLine(title, 9)
+                            GreyLine(title - 17, 9)
                         }
                     }
                     .padding(.leading, 8)
@@ -105,7 +122,7 @@ struct OverviewPlaceholder: View {
 
     private func section(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            bar(120, 18).padding(.leading, 4).frame(minHeight: 44)
+            GreyHead()
             content()
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,27 +134,11 @@ struct OverviewPlaceholder: View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(0..<3, id: \.self) { i in
                 HStack(spacing: 12) {
-                    Circle().fill(.glas(.fill)).hpSymbolFrame(34)
-                    bar([150, 118, 136][i], 12)
+                    HPGrey(Circle()).hpSymbolFrame(34)
+                    GreyLine([150, 118, 136][i], 12)
                     Spacer(minLength: 12)
-                    bar(44, 12)
+                    GreyLine(44, 12)
                 }
-            }
-        }
-    }
-
-    private func bar(_ width: CGFloat?, _ height: CGFloat) -> some View {
-        Capsule().fill(.glas(.fill)).frame(width: width, height: height)
-    }
-
-    private struct Breathing: ViewModifier {
-        let on: Bool
-
-        func body(content: Content) -> some View {
-            if on {
-                content.phaseAnimator([1, 0.55]) { view, opacity in view.opacity(opacity) } animation: { _ in .easeInOut(duration: 0.9) }
-            } else {
-                content
             }
         }
     }

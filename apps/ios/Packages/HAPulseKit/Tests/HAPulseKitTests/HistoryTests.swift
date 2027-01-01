@@ -142,6 +142,19 @@ struct HistoryStoreTests {
         await s.stop()
     }
 
+    /// The place kept for a history is the one it then takes: a chart or a bar.
+    @Test func whatWillComeIsKnownBefore() async throws {
+        let s = try await demo(), store = EntityHistoryStore()
+        for id in ["light.living_room_ceiling", "sensor.living_room_temperature"] {
+            await store.load(s, id, .day)
+            #expect(store.loaded?.numeric == EntityHistory.measures(try #require(s.entities[id])), "\(id)")
+        }
+        var gone = try #require(s.entities["sensor.living_room_temperature"])
+        gone.state = "unavailable"
+        #expect(EntityHistory.measures(gone))
+        await s.stop()
+    }
+
     @Test func noAnswerIsNotNoChanges() async throws {
         let s = try await demo(), store = EntityHistoryStore()
         await s.stop()

@@ -18,6 +18,7 @@ enum DoorWindow: Identifiable, Hashable {
 /// what happened, whose fingers open it, the guests, the light at the door and, for admins, the technical side. Parts
 /// appear only when Home Assistant has what they show: no camera without Sentinel, no "Tür" without a door contact.
 struct DoorPage: View {
+    @Environment(AppController.self) private var app
     @Environment(AppModel.self) private var model
     @Environment(HomeSession.self) private var session
     @Environment(WindowNav.self) private var nav
@@ -32,11 +33,22 @@ struct DoorPage: View {
     var body: some View {
         let l = model.localizer
         let c = session.doorController
+        let name = c.map { DoorView($0, session).name }
         Group {
-            if let c { page(DoorView(c, session), l) } else { none(l) }
+            // the controller is found by the registries
+            if let c { page(DoorView(c, session), l) } else if session.loaded, session.registryFetches > 0 { none(l) } else { PageScroll { PagePlaceholder(.door, columns: columns) } }
         }
+        .onChange(of: c == nil ? nil : camera != nil, initial: true) { _, there in
+            if let there { LastOverview.keep(doorCamera: there) }
+        }
+        .hpArrives(c == nil)
+        .remembersPage("door", complete: c != nil && session.loaded)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .pageTitle(c.map { DoorView($0, session).name } ?? l.t("door.title"), pushed: true)
+        // its name from the last time while it waits
+        .pageTitle(name ?? (session.loaded && session.registryFetches > 0 ? nil : PageMemory.title("door", demo: app.isDemo)) ?? l.t("door.title"), pushed: true)
+        .onChange(of: name, initial: true) { _, name in
+            if let name { PageMemory.keep(title: name, of: "door", demo: app.isDemo) }
+        }
         .lockRequests($request)
         // a window belongs to this page: another tab in front closes it
         .onChange(of: nav.selection) { window = nil }
@@ -199,7 +211,7 @@ private struct DoorHero: View {
         let running = door.view == .buzzing || session.door.openedAt != nil
         Group {
             if let camera, wide {
-                DoorSplit(fraction: 0.46) {
+                DoorSplit(fraction: DoorSplit.picture) {
                     LivePicture(client: camera.client, camera: camera.id, place: .door(fills: true), talks: camera.talks)
                     words(l, running).padding(20)
                 }
@@ -214,6 +226,7 @@ private struct DoorHero: View {
         .clipShape(shape)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.door.hero")
+        .measuredHead()
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 26, style: .continuous) }
@@ -258,6 +271,8 @@ private struct DoorHero: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let kicker = kicker(l, now: now) {
                     Text(verbatim: kicker).hpText(.footnote).foregroundStyle(.glas(.label2)).lineLimit(2)
+                } else if !session.door.activityLoaded {
+                    Text(verbatim: l.t("door.lastOpenedAt", ["time": .text("08:08")])).hpText(.footnote).valueToCome(true)
                 }
                 Text(door.state(l)).hpText(.title2).foregroundStyle(.glas(door.ink))
                     .lineLimit(2)
@@ -376,7 +391,9 @@ extension Door {
 }
 
 /// The picture on the left, the words on the right and as high as they need, at least a camera's shape.
-private struct DoorSplit: Layout {
+struct DoorSplit: Layout {
+    /// The picture's share of the width.
+    static let picture: CGFloat = 0.46
     let fraction: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

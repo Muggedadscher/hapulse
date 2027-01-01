@@ -37,6 +37,7 @@ struct DemoSentinel: SentinelHTTP {
 
     func send(_ request: URLRequest) async throws -> (status: Int, contentType: String?, body: Data) {
         guard look != .offline, let url = request.url, let c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { throw URLError(.cannotConnectToHost) }
+        if let wait = LaunchOptions.current.energyWait { try? await Task.sleep(for: .seconds(wait)) }
         func query(_ name: String) -> String? { c.queryItems?.first { $0.name == name }?.value }
         let now = Date.now.timeIntervalSince1970 * 1000
         let events = look == .calm ? [] : Self.happened

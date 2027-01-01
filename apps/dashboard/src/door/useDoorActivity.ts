@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { buildDoorActivity, DOOR_ACTIVITY_DAYS, doorbellRingsFromHistory, doorFingerLog, groupDoorActivity } from '@hapulse/core';
 import type { DoorActivityRow, DoorController, DoorFingerLog, RawLogbookRow } from '@hapulse/core';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
+import { demoHeld } from '../ha/demoEnergy';
 import { useEntityStore } from '../stores/entityStore';
 import { useDoorbellUi } from '../doorbell/doorbellStore';
 import { findDoorLogAutomation } from './doorActions';
@@ -47,11 +48,17 @@ export function useDoorActivity(controller: DoorController | null, stem: string 
   useEffect(() => {
     if (!controller) return;
     if (demo) {
-      const rows = doorDemoActivity();
-      setLockRows(rows.lockRows);
-      setContactRows(contactId ? rows.contactRows : []);
-      setLoaded(true);
-      return;
+      let shown = true;
+      void demoHeld().then(() => {
+        if (!shown) return;
+        const rows = doorDemoActivity();
+        setLockRows(rows.lockRows);
+        setContactRows(contactId ? rows.contactRows : []);
+        setLoaded(true);
+      });
+      return () => {
+        shown = false;
+      };
     }
     if (status !== 'connected') return;
     const conn = getLiveConnection();

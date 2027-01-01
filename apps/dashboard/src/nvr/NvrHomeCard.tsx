@@ -6,15 +6,14 @@
  * NvrHomeGlas so Sentinel's own UI shows the same), header and error stay.
  */
 
-import { memo, useEffect } from 'react';
+import { memo } from 'react';
 import { useNavigate } from 'react-router';
 import { Cctv, WifiOff } from 'lucide-react';
 import { sentinelRecordingState } from '@sentinel-nvr/web/api';
 import { Card } from '../components/ui/Card';
 import { HomeCardHead } from '../components/glas/home/HomeCardHead';
 import { useT } from '../i18n/useT';
-import { useConnectionStore } from '../stores/connectionStore';
-import { lastOverview, keepOverview } from '../lib/lastOverview';
+import { lastOverview } from '../lib/lastOverview';
 import { useNvrOverview, useNvrStore } from './store';
 import { GlassNvr } from '@sentinel-nvr/web/ui';
 import { NvrUi } from './ui';
@@ -49,11 +48,6 @@ export const NvrHomeCard = memo(function NvrHomeCard() {
   const t = useT();
   const navigate = useNavigate();
   const { cfg, status, cameras, recent, errorStatus } = useNvrOverview(15_000);
-  const known = status === 'ready' ? cameras.length : 0;
-  const demo = useConnectionStore((s) => s.demo);
-  useEffect(() => {
-    if (known > 0 && !demo) keepOverview({ cameras: known });
-  }, [known, demo]);
   if (!cfg) return null;
   // recording hangs (Sentinel's watchdog restarts it) outranks offline — see sentinelRecordingState
   const offline = cameras.filter((c) => sentinelRecordingState(c) === 'offline').length;

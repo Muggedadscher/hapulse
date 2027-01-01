@@ -1218,3 +1218,18 @@
   color: var(--g-label-2);
   font: 400 13px / 18px var(--g-font);
 }
+
+/* the battery's history on its way: the area in the chart's place, as high as the chart with its hours */
+:root[data-style='glas'] .en-bat-hist__wait {
+  display: flex;
+  align-items: flex-end;
+  height: 152px;
+  padding-bottom: 20px;
+}
+
+/* the same on the page's card: the axis stands, the area in the line's place */
+:root[data-style='glas'] .en-bat__wait {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

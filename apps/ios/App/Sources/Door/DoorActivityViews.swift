@@ -18,7 +18,9 @@ struct DoorActivityCard: View {
         let all = session.door.activity
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("door.activity"), icon: "lucide.history", link: all.isEmpty ? nil : l.t("door.all"), action: onAll)
-            if all.isEmpty {
+            if all.isEmpty, !session.door.activityLoaded {
+                GreyRows(count: Self.rows, minHeight: 58, sub: true).waits(l.t(session.door.activityNote))
+            } else if all.isEmpty {
                 HPCard {
                     Text(l.t(session.door.activityNote)).hpText(.subhead).foregroundStyle(.glas(.label2))
                 }
@@ -166,7 +168,9 @@ struct DoorActivityWindow: View {
                               selection: $filter, label: l.t("door.activity"))
                         .accessibilityIdentifier("hp.door.activity.filter")
                     VStack(alignment: .leading, spacing: 6) {
-                        if rows.isEmpty {
+                        if session.door.activity.isEmpty, !session.door.activityLoaded {
+                            GreyRows(count: 8, minHeight: 58, surface: .group, sub: true).waits(l.t(session.door.activityNote))
+                        } else if rows.isEmpty {
                             PoolCard {
                                 Text(l.t(session.door.activity.isEmpty ? session.door.activityNote : "door.activityEmpty")).hpText(.subhead).foregroundStyle(.glas(.label2)).padding(16)
                             }

@@ -6,6 +6,7 @@
 
 import { useRef } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
+import { GreyColumns } from './Grey';
 
 interface HourBarsProps {
   /** 24, one per hour */
@@ -20,9 +21,11 @@ interface HourBarsProps {
   label: string;
   /** the chosen hour or the day in words, for screen readers */
   valueText: string;
+  /** the runs are still on their way: grey columns */
+  blank?: boolean;
 }
 
-export function HourBars({ values, selected, onSelect, marks, end, height = 56, label, valueText }: HourBarsProps) {
+export function HourBars({ values, selected, onSelect, marks, end, height = 56, label, valueText, blank }: HourBarsProps) {
   const last = values.length - 1;
   const most = Math.max(1, ...values);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
@@ -77,7 +80,7 @@ export function HourBars({ values, selected, onSelect, marks, end, height = 56, 
         onPointerCancel={() => (drag.current = null)}
         onKeyDown={onKeyDown}
       >
-        {values.map((v, hour) => (
+        {blank ? <GreyColumns count={values.length} gap={3} radius={2} /> : values.map((v, hour) => (
           <span
             key={hour}
             data-selected={hour === selected || undefined}

@@ -125,6 +125,44 @@ erasesims() { # shutdown and erase exactly the two simulators the run uses, then
   while FREE=$(freegb); [ "$FREE" -lt "$WARN_FREE_GB" ] && [ $waited -lt 180 ]; do sleep 15; waited=$((waited + 15)); done
   note "erased  the test simulators (${(j:, :)TEST_SIMS}): $before GB free before, $FREE GB after ${waited} s (APFS may hand back more later)"
 }
+# After a green full run: erase the two test simulators once they hold RESET_SIMS_GB or more (31.12.2026: 46 GB, 38 of
+# them iOS wallpaper data). Allowed by Jannick on 31.12.2026 for exactly these two, so each needs its known udid AND its
+# name, and must be shut down; every other simulator stays. Logs, pictures and result bundles are outside of them.
+# A failed run keeps its simulators, and a problem here is only a warning: the result of the run stands.
+RESET_SIMS_GB=${RESET_SIMS_GB:-20}
+SESSION_FLAG=~/Developer/mac-zeiten/absprache/zweite-sitzung # another session works in its own simulator
+typeset -A RESET_UDIDS=("iPhone 17 Pro" 2F82E128-B3DB-47BA-8B51-BD1925DEF941
+  "iPad Pro 13-inch (M5)" F564B27B-0ADD-47FF-A42A-D3591DAA333B)
+resetsims() {
+  local name udid dirs=() size before start=$SECONDS devices=~/Library/Developer/CoreSimulator/Devices
+  for name in "${TEST_SIMS[@]}"; do
+    udid=${RESET_UDIDS[$name]:-}
+    [ -n "$udid" ] && [ "$(simulator "$name")" = "$udid" ] \
+      || { note "warning reset: $name is not the known simulator, nothing erased"; return 0; }
+    xcrun simctl list devices | grep -F "($udid)" | grep -qF "(Shutdown)" \
+      || { note "warning reset: $name is not shut down, nothing erased"; return 0; }
+    dirs+=("$devices/$udid")
+  done
+  if pgrep -x xcodebuild > /dev/null; then note "warning reset: xcodebuild is running, nothing erased"; return 0; fi
+  if [ -e "$SESSION_FLAG" ]; then note "warning reset: another session is at work, nothing erased"; return 0; fi
+  size=$(du -sk "${dirs[@]}" 2>/dev/null | awk '{ s += $1 } END { print int(s / 1048576) }')
+  if [ "$size" -lt "$RESET_SIMS_GB" ]; then note "        reset: the test simulators hold $size GB, kept"; return 0; fi
+  before=$(freegb)
+  for name in "${TEST_SIMS[@]}"; do
+    udid=${RESET_UDIDS[$name]}
+    if xcrun simctl erase "$udid"; then presetsim "$udid" "$name"; else note "warning reset: could not erase $name"; fi
+  done
+  note "        reset: the test simulators held $size GB, now $(du -sk "${dirs[@]}" 2>/dev/null \
+    | awk '{ s += $1 } END { printf "%.1f", s / 1048576 }') GB; free $before GB before, $(freegb) GB after ($((SECONDS - start)) s)"
+}
+# only our own two: other projects keep simulators on the same Mac ("LearnHarness Test")
+stopsims() {
+  local name udid
+  for name in "${TEST_SIMS[@]}"; do
+    udid=$(simulator "$name") && xcrun simctl shutdown "$udid" 2>/dev/null
+  done
+  return 0
+}
 if [ $ERASE_SIMS = 1 ] && [ "$FREE" -lt "$WARN_FREE_GB" ]; then
   if pgrep -f "xcodebuild.*test" > /dev/null; then
     note "warning disk: $FREE GB free, but a UI test is running, so the simulators stay"
@@ -212,7 +250,7 @@ uitests() { # device type name, folder name (one after the other: build and test
   local udid
   udid=$(simulator "$1") || { echo "no simulator for $1"; return 1; }
   echo "simulator $1 $udid"
-  xcrun simctl shutdown all 2>/dev/null
+  stopsims
   xcrun simctl boot "$udid" 2>/dev/null
   xcrun simctl bootstatus "$udid" -b || return 1
   rm -rf "$OUT/$2.xcresult"
@@ -244,7 +282,7 @@ parallel() {
   local phone pad
   phone=$(simulator "iPhone 17 Pro") || { note "FAILED  no iPhone simulator"; FAILED+=(iphone); return; }
   pad=$(simulator "iPad Pro 13-inch (M5)") || { note "FAILED  no iPad simulator"; FAILED+=(ipad); return; }
-  xcrun simctl shutdown all 2>/dev/null
+  stopsims
   xcrun simctl boot "$phone" 2>/dev/null; xcrun simctl boot "$pad" 2>/dev/null
   xcrun simctl bootstatus "$phone" -b > /dev/null && xcrun simctl bootstatus "$pad" -b > /dev/null \
     || { note "FAILED  boot"; FAILED+=(boot); return; }
@@ -294,6 +332,7 @@ fi
 if [ ${#FAILED[@]} -eq 0 ]; then
   note "all green; screenshots in $OUT"
   post success "Kit, generator, build and UI tests (iPhone, iPad) green"
+  [ -z "$ONLY$DEVICE" ] && resetsims # only after the full run
   exit 0
 fi
 note "failed: ${FAILED[*]}"

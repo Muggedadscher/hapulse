@@ -24,16 +24,19 @@ struct MusicLibrary: View {
     let openAll: (MusicAllPage) -> Void
     let retry: () -> Void
     @Environment(AppModel.self) private var app
+    @Environment(HomeSession.self) private var session
 
     var body: some View {
         let l = app.localizer
-        let kinds = MusicModel.kinds.filter { model.shelves[$0]?.isEmpty == false }
+        // while the first answer is on its way, what the library showed the last time
+        let shelves = model.library == .loading && !model.favorites ? session.musicShelves : model.shelves
+        let kinds = MusicModel.kinds.filter { shelves[$0]?.isEmpty == false }
         if !kinds.isEmpty {
             ForEach(kinds, id: \.self) { kind in
-                MusicShelf(kind: kind, items: model.shelves[kind] ?? [], look: look, model: model) { openAll(MusicAllPage(kind: kind)) }
+                MusicShelf(kind: kind, items: shelves[kind] ?? [], look: look, model: model) { openAll(MusicAllPage(kind: kind)) }
             }
         } else if model.library == .loading {
-            MusicWaiting()
+            MusicWaiting(kinds: [.playlist, .album])
         } else if model.library == .failed {
             MusicFailed(retry: retry)
         } else {
@@ -102,7 +105,7 @@ struct MusicFound: View {
             MusicFailed(retry: retry)
         } else if model.foundFor != model.trimmedQuery, kinds.isEmpty {
             // the first answer; while a longer word is searched the last one stays
-            MusicWaiting()
+            MusicWaiting(kinds: [.artist, .album])
         } else if kinds.isEmpty {
             MusicNote(text: l.t("music.search.none", ["query": .text(model.trimmedQuery)]))
         } else {
@@ -114,8 +117,48 @@ struct MusicFound: View {
     }
 }
 
+/// Shelves that are still to come: their headings and covers in grey.
 private struct MusicWaiting: View {
-    var body: some View { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }
+    let kinds: [MusicAssistant.Kind]
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(kinds, id: \.self) { kind in
+                VStack(alignment: .leading, spacing: 6) {
+                    GreyLine(110, 18).padding(.leading, 4).frame(minHeight: 44)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: 12) {
+                            ForEach(0..<8, id: \.self) { _ in MusicGreyTile(kind: kind).frame(width: kind == .artist ? 104 : 146) }
+                        }
+                    }
+                    .scrollClipDisabled()
+                }
+            }
+        }
+        .waits(app.localizer.t("common.loading"))
+        .accessibilityIdentifier("hp.musicPage.waits")
+    }
+}
+
+/// A `MusicTile` without its entry.
+private struct MusicGreyTile: View {
+    let kind: MusicAssistant.Kind
+
+    var body: some View {
+        let round = kind == .artist
+        VStack(alignment: round ? .center : .leading, spacing: 7) {
+            HPGrey(RoundedRectangle(cornerRadius: round ? 400 : 14, style: round ? .circular : .continuous))
+                .aspectRatio(1, contentMode: .fit)
+            // as high as the name and what stands below it
+            VStack(spacing: 0) {
+                Text(verbatim: " ").hpText(.subhead)
+                if !round { Text(verbatim: " ").hpText(.footnote) }
+            }
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: round ? .center : .leading) { GreyLine(72, 11) }
+        }
+    }
 }
 
 struct MusicNote: View {
@@ -443,10 +486,12 @@ struct MusicAllView: View {
                     HPChoicePill(l.t("music.library.favorites"), isSelected: favorites) { favorites = true }
                 }
             }
-            if !items.isEmpty {
-                if page.kind == .track { list(look) } else { grid(look) }
+            // the shelf's entries are the page's first ones
+            let shown = phase == .loading && !favorites && page.found == nil ? session.musicShelves[page.kind] ?? [] : items
+            if !shown.isEmpty {
+                if page.kind == .track { list(shown, look) } else { grid(shown, look) }
             } else if phase == .loading {
-                MusicWaiting()
+                waiting
             } else if phase == .failed {
                 MusicFailed { attempt += 1 }
             } else {
@@ -460,9 +505,37 @@ struct MusicAllView: View {
         .task(id: Source(favorites: favorites, attempt: attempt, info: session.musicAssistant)) { await start() }
     }
 
-    private func grid(_ look: MusicLook) -> some View {
+    private var columns: [GridItem] {
         let artist = page.kind == .artist
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: artist ? 104 : 146, maximum: artist ? 160 : 220), spacing: 12, alignment: .top)], spacing: 18) {
+        return [GridItem(.adaptive(minimum: artist ? 104 : 146, maximum: artist ? 160 : 220), spacing: 12, alignment: .top)]
+    }
+
+    private var waiting: some View {
+        Group {
+            if page.kind == .track {
+                VStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { i in
+                        HStack(spacing: 12) {
+                            HPGrey(RoundedRectangle(cornerRadius: 8, style: .continuous)).frame(width: 40, height: 40)
+                            GreyLine([150, 118, 176, 132][i % 4], 12)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.leading, 16)
+                        .frame(minHeight: 56)
+                    }
+                }
+                .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            } else {
+                LazyVGrid(columns: columns, spacing: 18) {
+                    ForEach(0..<12, id: \.self) { _ in MusicGreyTile(kind: page.kind) }
+                }
+            }
+        }
+        .waits(app.localizer.t("common.loading"))
+    }
+
+    private func grid(_ items: [MusicAssistant.Item], _ look: MusicLook) -> some View {
+        LazyVGrid(columns: columns, spacing: 18) {
             ForEach(items) { item in
                 MusicTile(item: item, kind: page.kind, target: look.target, base: look.base, model: model)
                     .onAppear { if item.id == items.last?.id { readOn() } }
@@ -470,7 +543,7 @@ struct MusicAllView: View {
         }
     }
 
-    private func list(_ look: MusicLook) -> some View {
+    private func list(_ items: [MusicAssistant.Item], _ look: MusicLook) -> some View {
         LazyVStack(spacing: 0) {
             ForEach(items) { item in
                 MusicTrackRow(item: item, target: look.target, base: look.base, model: model)

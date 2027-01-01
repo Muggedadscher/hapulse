@@ -184,4 +184,43 @@ import Testing
         try await eventuallyMain("currency") { s.currency == "EUR" }
         await s.stop()
     }
+
+    /// The cards stand there before the statistics are in, from the energy settings; the session keeps the figures.
+    @Test func theCardsHaveTheirPlaceFromTheStart() async throws {
+        var o = HAClient.Options()
+        o.pingInterval = .seconds(3600)
+        let now = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 15, minute: 20)))
+        for configured in [true, false] {
+            var home = try DemoHome.load()
+            if !configured { home.energyPrefs = .null }
+            let s = HomeSession(client: try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: DemoHA(home: home),
+                                                     token: { DemoHA.token }, options: o))
+            await s.start()
+            try await eventuallyMain("ready") { s.ready }
+            let store = s.energyPage
+            func phase(_ p: EnergyPagePeriod) -> EnergyPageStore.Phase { store.phase(p, start: s.energyStart, entities: s.entities.entities, now: now) }
+            func shown(_ d: EnergyDashboard) -> [String] {
+                EnergyPage.sections(d, now: false, battery: true, order: nil, hidden: [], mobileHidden: [], compact: false)
+            }
+            guard configured else {
+                #expect(s.energyStart == nil && phase(.today) == .loading)
+                _ = await store.step(s, .today, now: { now })
+                #expect(phase(.today) == .notConfigured)
+                await s.stop()
+                continue
+            }
+            guard case .ready(let blank, false) = phase(.today) else { Issue.record("no shape"); return }
+            _ = await store.step(s, .today, now: { now })
+            guard case .ready(let real, false) = phase(.today) else { Issue.record("not ready"); return }
+            #expect(blank.blank && !real.blank)
+            #expect(shown(blank.dashboard) == shown(real.dashboard))
+            #expect(blank.bars.count == real.bars.count && !blank.bars.contains(where: \.hasData))
+            #expect(Set(blank.dashboard.devices.map(\.name)) == Set(real.dashboard.devices.map(\.name)))
+            #expect((blank.change == nil) == (real.change == nil) && (blank.dashboard.cost == nil) == (real.dashboard.cost == nil))
+            // another period: the last figures stay, dimmed, no blank cards again
+            guard case .ready(let other, true) = phase(.week) else { Issue.record("no last figures"); return }
+            #expect(other == real)
+            await s.stop()
+        }
+    }
 }

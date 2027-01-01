@@ -17,6 +17,7 @@ import {
   validHeatingBlocks,
 } from '@hapulse/core';
 import type { HeatingWeek, HeatingWeekday } from '@hapulse/core';
+import { demoHeld } from './demoEnergy';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
 import { callService } from './service';
@@ -26,7 +27,10 @@ const READ_BACK_RETRY_MS = 600;
 
 /** The periods of a schedule, or null when they cannot be read (no connection, error, unexpected answer). */
 export async function getHeatingWeek(scheduleId: string): Promise<HeatingWeek | null> {
-  if (useConnectionStore.getState().demo) return demoHeatingWeek(useEntityStore.getState().entities, scheduleId);
+  if (useConnectionStore.getState().demo) {
+    await demoHeld();
+    return demoHeatingWeek(useEntityStore.getState().entities, scheduleId);
+  }
   const conn = getLiveConnection();
   if (!conn) return null;
   try {

@@ -140,17 +140,6 @@ struct FigureLine<Words: View>: View {
     }
 }
 
-extension View {
-    /// The place of a text whose value is not there yet: grey, as wide and as high as the text. The value then stands there at
-    /// once, it does not count up from a made-up one.
-    fileprivate func valueToCome(_ blank: Bool) -> some View {
-        opacity(blank ? 0 : 1)
-            .overlay { if blank { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.glas(.fill)).padding(.vertical, 2) } }
-            .accessibilityHidden(blank)
-            .id(blank)
-    }
-}
-
 /// The value axis beside the energy bars (overview and energy page): it grows with the type size up to `largest`, so the
 /// bars keep more than half the width of a phone; VoiceOver and the text beside the chart say the values in full size.
 enum ChartAxis {
@@ -221,14 +210,18 @@ private struct EnergyChart: View {
     private func plot(_ bars: [Energy.Bar], top: Double, average: Double?, height: CGFloat, lit: Int?) -> some View {
         let solar = data.prefs.hasSolar, battery = data.prefs.hasBattery
         return HStack(alignment: .bottom, spacing: look.gap) {
-            ForEach(bars.indices, id: \.self) { i in
-                column(bars[i], top: top, height: height)
-                    .hpGrow(delay: Double(i) * look.delay)
-                    .opacity(lit != nil && lit != i ? 0.35 : 1)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement()
-                    .accessibilityLabel(words.spoken(bars[i], data.period, solar: solar, battery: battery))
-                    .accessibilityHidden(bars[i].isStub || data.blank)
+            if data.blank {
+                HPGreyColumns(bars.count, spacing: look.gap, widest: look.widest, radius: look.radius)
+            } else {
+                ForEach(bars.indices, id: \.self) { i in
+                    column(bars[i], top: top, height: height)
+                        .hpGrow(delay: Double(i) * look.delay)
+                        .opacity(lit != nil && lit != i ? 0.35 : 1)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement()
+                        .accessibilityLabel(words.spoken(bars[i], data.period, solar: solar, battery: battery))
+                        .accessibilityHidden(bars[i].isStub)
+                }
             }
         }
         .frame(height: height, alignment: .bottom)
@@ -275,7 +268,7 @@ private struct EnergyChart: View {
     /// One bar: its parts from the top (solar, battery, grid), at least 1.5 % high; a stub for what is still to come.
     @ViewBuilder
     private func column(_ bar: Energy.Bar, top: Double, height: CGFloat) -> some View {
-        if bar.isStub || data.blank {
+        if bar.isStub {
             Capsule().fill(.glas(.fill)).frame(maxWidth: look.widest).frame(height: 3)
         } else if !bar.hasData {
             Color.clear.frame(height: 1)

@@ -173,6 +173,11 @@ public final class PoolRuntimeStore {
 
     public init() {}
 
+    /// The days the chart will show, without their values.
+    public static func blank(now: Date = .now, calendar: Calendar = .current) -> [Pool.DayRuntime] {
+        Pool.runtimes([], dayStarts: Pool.dayStarts(now, days: Pool.chartDays, calendar: calendar))
+    }
+
     /// Changes when the days are to be read again: the counter began a new day.
     public static func key(_ e: HAEntity?, calendar: Calendar = .current) -> String {
         guard let e else { return "" }

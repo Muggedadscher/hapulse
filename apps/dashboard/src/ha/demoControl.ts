@@ -13,7 +13,7 @@
  * empties that list (demoCalls.ts), for the calls the demo does not apply (the pool's mode, threshold and schedule);
  * `failCalls('number.set_value', n)` makes the next n calls of that service fail (the battery window's save, E5b).
  * `energyConfigured(false)` makes the demo's energy "not set up" (demoEnergy.ts) for the pages opened after it,
- * `energyHold(true)` keeps its statistics back until `energyHold(false)` (a period that loads), `energyLoads()` counts
+ * `energyHold(true)` keeps its statistics, histories, music library and queues back until `energyHold(false)` (what loads), `energyLoads()` counts
  * its statistics requests (the More menu's figure, K97), and `setUrl(url)` gives
  * the demo connection an HA address (the demo has none), so the energy page's empty state shows its link to the HA
  * energy settings (plan docs/glas/PLAN-ETAPPE-5.md K92, §7.31). `admin(false)` makes the demo user a non-admin, so a

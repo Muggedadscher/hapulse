@@ -13,7 +13,7 @@ struct AppRoot: View {
     @Environment(AppController.self) private var app
 
     /// Scenes that show the frame on the demo home (`signin` and no scene start normally).
-    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "scenes", "system", "nvr", "music", "start"]
+    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "door", "scenes", "system", "nvr", "music", "start"]
 
     var body: some View {
         Group {
@@ -112,7 +112,7 @@ struct ShellRoot: View {
             .environment(\.glasStrength, GlasStrength.effective(.clear, reduceTransparency: false,
                                                                 systemReduce: systemReduce, contrastMore: contrast == .increased))
             .onChange(of: session.loaded, initial: true) { _, loaded in
-                guard loaded, !sceneApplied else { return }
+                guard loaded || LaunchOptions.current.startWait != nil, !sceneApplied else { return }
                 sceneApplied = true
                 applyScene()
             }
@@ -156,6 +156,8 @@ struct ShellRoot: View {
         case "rooms": nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
         case "room":
             nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
+            // a room opened before the home has answered
+            if !session.loaded, let id = LaunchOptions.current.room { nav.openRoom(id) }
             pushSceneRoom()
         case "settings": nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
         case "energy": nav.open(.energy, compact: sizeClass == .compact, more: session.nav.more)
@@ -164,6 +166,9 @@ struct ShellRoot: View {
         case "automations": nav.open(.automations, compact: sizeClass == .compact, more: session.nav.more)
         case "assistant": nav.open(.assistant, compact: sizeClass == .compact, more: session.nav.more)
         case "security": nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+        case "door":
+            nav.open(.security, compact: sizeClass == .compact, more: session.nav.more)
+            nav.openDoor()
         case "music": nav.open(.music, compact: sizeClass == .compact, more: session.nav.more)
         case "scenes": nav.open(.scenes, compact: sizeClass == .compact, more: session.nav.more)
         case "system": nav.open(.system, compact: sizeClass == .compact, more: session.nav.more)

@@ -26,6 +26,8 @@ struct PageScroll<Content: View>: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity, alignment: readableWidth == nil ? .leading : .center)
+                .background { PageKeeper() }
+                .coordinateSpace(.named(RememberedPage.space))
         }
         // the page colour as the navigation container's background, so the bars above and below lie on the same
         // colour and iOS draws its soft scroll edge there (a background on the scroll view hid it)
@@ -275,6 +277,7 @@ struct OverviewPage: View {
                 }
             }
             .hpArrives(ready)
+            .remembersPage("overview", complete: ready && !editing)
             .onChange(of: part, initial: true) { dayPart = part }
         }
         .onChange(of: ready, initial: true) { _, ready in
@@ -489,15 +492,6 @@ struct OverviewPage: View {
         HPSection(HPCardHead(l.t(title), icon: icon)) {
             Text(l.t(text)).hpText(.subhead).foregroundStyle(.glas(.label2))
                 .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-
-/// Shown until the first entity list has arrived.
-struct LoadingCard: View {
-    var body: some View {
-        HPCard {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
         }
     }
 }
