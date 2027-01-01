@@ -436,11 +436,11 @@ public final class HomeSession {
     /// `states`: these entities have this state;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
     /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes;
-    /// `energyWait`: seconds until the energy card has its statistics.
+    /// `energyWait`: seconds until the energy card has its statistics. `startWait`: seconds until the home answers at all.
     public static func demo(_ locale: AppLocale, doorbell: Bool = false, ringAfter: TimeInterval? = nil, keepsRinging: Bool = false, airFilter: Bool = false,
                             overview: Bool = false, alarm: String? = nil, system: String? = nil, unavailable: [String] = [], states: [String: String] = [:],
                             cameraRooms: [String: String] = [:], door: DemoDoor.Scene? = nil, managed: Bool = false, heating: DemoHA.HeatingScene? = nil, sensors: Bool = false,
-                            twoFactor: Bool? = nil, energyWait: Double? = nil) throws -> HomeSession {
+                            twoFactor: Bool? = nil, energyWait: Double? = nil, startWait: Double? = nil) throws -> HomeSession {
         var home = try DemoHome.load().localized(locale)
         if airFilter { home = home.withAirFilter() }
         if overview { home = home.withOverview() }
@@ -449,7 +449,8 @@ public final class HomeSession {
         if sensors { home = home.withSensors(locale: locale) }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable).states(states)
-        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed, twoFactor: twoFactor)
+        let ha = DemoHA(home: doorbell ? home.withDoorbell() : home, ringAfter: ringAfter, cameraRooms: cameraRooms, managed: managed, twoFactor: twoFactor,
+                        silentFor: startWait.map { .seconds($0) })
         let client = try HAClient(baseURL: URL(string: "https://demo.invalid")!, transport: ha, token: { DemoHA.token })
         let session = HomeSession(client: client)
         session.rest = ha

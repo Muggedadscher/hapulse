@@ -64,7 +64,7 @@ enum LastOverview {
 }
 
 /// The overview while the home is on its way: the shape of the page in grey where the weather, the chips and the cards
-/// come (the greeting above is the real one). It breathes a little, with reduced motion it stands still.
+/// come (the greeting above is the real one). A light runs through it (`HPGrey`).
 struct OverviewPlaceholder: View {
     /// As many as the cards stood in the last time.
     let columns: Int
@@ -95,7 +95,7 @@ struct OverviewPlaceholder: View {
                 ForEach(0..<9, id: \.self) { i in
                     let title: CGFloat = [53, 40, 58, 46][i % 4]
                     HStack(spacing: 10) {
-                        Circle().fill(.glas(.fill)).hpSymbolFrame(40)
+                        HPGrey(Circle()).hpSymbolFrame(40)
                         VStack(alignment: .leading, spacing: 9) {
                             GreyLine(title, 9)
                             GreyLine(title - 17, 9)
@@ -112,7 +112,7 @@ struct OverviewPlaceholder: View {
 
     private func section(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            GreyLine(120, 18).padding(.leading, 4).frame(minHeight: 44)
+            GreyHead()
             content()
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,7 +124,7 @@ struct OverviewPlaceholder: View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(0..<3, id: \.self) { i in
                 HStack(spacing: 12) {
-                    Circle().fill(.glas(.fill)).hpSymbolFrame(34)
+                    HPGrey(Circle()).hpSymbolFrame(34)
                     GreyLine([150, 118, 136][i], 12)
                     Spacer(minLength: 12)
                     GreyLine(44, 12)

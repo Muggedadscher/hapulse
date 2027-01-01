@@ -20,15 +20,17 @@ public struct HPColumnChart: View {
     let spacing: CGFloat
     let label: String
     let valueText: String
+    let blank: Bool
     let onStep: () -> Void
     @State private var grown = false
 
     /// - Parameters:
     ///   - label: what the chart shows, for VoiceOver
     ///   - valueText: the chosen column in words, for VoiceOver
+    ///   - blank: the values are still to come: grey columns above the labels
     ///   - onStep: another column was chosen by hand
     public init(_ columns: [Column], selected: Binding<Int>, tone: HPTone, height: CGFloat, spacing: CGFloat, label: String, valueText: String,
-                onStep: @escaping () -> Void) {
+                blank: Bool = false, onStep: @escaping () -> Void) {
         self.columns = columns
         _selected = selected
         self.tone = tone
@@ -36,6 +38,7 @@ public struct HPColumnChart: View {
         self.spacing = spacing
         self.label = label
         self.valueText = valueText
+        self.blank = blank
         self.onStep = onStep
     }
 
@@ -56,6 +59,7 @@ public struct HPColumnChart: View {
                 }
             }
             .frame(height: height, alignment: .bottom)
+            .overlay { if blank { HPGreyColumns(columns.count, spacing: spacing, radius: 5) } }
             .overlay(alignment: .bottom) { Rectangle().fill(.glas(.sep)).frame(height: 0.5) }
             HStack(spacing: spacing) {
                 ForEach(columns.indices, id: \.self) { i in

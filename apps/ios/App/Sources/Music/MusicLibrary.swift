@@ -148,7 +148,7 @@ private struct MusicGreyTile: View {
     var body: some View {
         let round = kind == .artist
         VStack(alignment: round ? .center : .leading, spacing: 7) {
-            RoundedRectangle(cornerRadius: round ? 400 : 14, style: round ? .circular : .continuous).fill(.glas(.fill))
+            HPGrey(RoundedRectangle(cornerRadius: round ? 400 : 14, style: round ? .circular : .continuous))
                 .aspectRatio(1, contentMode: .fit)
             // as high as the name and what stands below it
             VStack(spacing: 0) {
@@ -516,7 +516,7 @@ struct MusicAllView: View {
                 VStack(spacing: 0) {
                     ForEach(0..<8, id: \.self) { i in
                         HStack(spacing: 12) {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.glas(.fill)).frame(width: 40, height: 40)
+                            HPGrey(RoundedRectangle(cornerRadius: 8, style: .continuous)).frame(width: 40, height: 40)
                             GreyLine([150, 118, 176, 132][i % 4], 12)
                             Spacer(minLength: 0)
                         }

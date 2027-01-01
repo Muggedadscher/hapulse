@@ -378,7 +378,20 @@ private struct HeatingPlanWindow: View {
                 }
             }
         } else {
-            Text(l.t("heatingPlan.sheet.loading")).foregroundStyle(.secondary)
+            ForEach(0..<2, id: \.self) { i in
+                // as high as a group of days
+                VStack(alignment: .leading, spacing: 12) {
+                    GreyLine(i == 0 ? 118 : 84, 13)
+                    HStack {
+                        GreyLine(104, 11)
+                        Spacer(minLength: 8)
+                        GreyLine(52, 11)
+                    }
+                    HPGrey(Capsule()).frame(height: 6)
+                }
+                .padding(.vertical, 8)
+                .waits(l.t("heatingPlan.sheet.loading"))
+            }
         }
     }
 
@@ -435,6 +448,22 @@ private struct SaveFailed: View {
     }
 }
 
+/// The page with the times while the plan loads: the days, the ring, a period below it.
+private struct PlanTimesPlace: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        PlanPage {
+            HStack(spacing: 0) {
+                ForEach(0..<7, id: \.self) { _ in HPGrey(Circle()).frame(width: 40, height: 40).frame(maxWidth: .infinity) }
+            }
+            HPGrey(Circle().inset(by: 15).stroke(lineWidth: 30)).frame(width: 260, height: 260).frame(maxWidth: .infinity)
+            GreyRows(count: 2, minHeight: 56, surface: .group)
+        }
+        .waits(model.localizer.t("heatingPlan.sheet.loading"))
+    }
+}
+
 /// The times of a plan that was just set up, as a window of their own: × leaves the room on eco.
 struct HeatingTimesSheet: View {
     let areaId: String
@@ -454,7 +483,7 @@ struct HeatingTimesSheet: View {
                 } else if store.failed {
                     ContentUnavailableView(l.t("heatingPlan.noSchedule"), systemImage: "calendar.badge.exclamationmark")
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    PlanTimesPlace()
                 }
             }
             .toolbar {

@@ -405,7 +405,7 @@ private struct OriginChart: View {
 
     let bars: [Column]
     let period: EnergyPagePeriod
-    /// Only stubs: the values are still to come.
+    /// Grey columns: the values are still to come.
     let blank: Bool
     let average: Bool
     let label: String
@@ -477,11 +477,15 @@ private struct OriginChart: View {
         let l = model.localizer
         return HStack(alignment: .top, spacing: 0) {
             HStack(alignment: .bottom, spacing: look.gap) {
-                ForEach(bars.indices, id: \.self) { i in
-                    column(bars[i], top: top, height: height)
-                        .hpGrow(delay: Double(i) * look.delay)
-                        .opacity(scrubbed != nil && scrubbed != i ? 0.35 : 1)
-                        .frame(maxWidth: .infinity)
+                if blank {
+                    HPGreyColumns(bars.count, spacing: look.gap, widest: look.widest, radius: look.radius)
+                } else {
+                    ForEach(bars.indices, id: \.self) { i in
+                        column(bars[i], top: top, height: height)
+                            .hpGrow(delay: Double(i) * look.delay)
+                            .opacity(scrubbed != nil && scrubbed != i ? 0.35 : 1)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
             }
             .frame(height: height, alignment: .bottom)
@@ -631,6 +635,8 @@ struct EnergyDevicesCard: View {
                             Text(verbatim: d.name).hpText(.subhead).foregroundStyle(.glas(.label))
                                 .frame(minWidth: 96, maxWidth: .infinity, maxHeight: level ? .infinity : nil, alignment: .leading)
                             Capsule().fill(.glas(.fill)).frame(height: 6)
+                                .opacity(blank ? 0 : 1)
+                                .overlay { if blank { HPGrey(Capsule()) } }
                                 .overlay(alignment: .leading) {
                                     GeometryReader { g in
                                         Capsule().fill(.accentPart(.accent)).frame(width: blank ? 0 : g.size.width * max(0, min(1, d.consumed / most)))

@@ -33,8 +33,10 @@ struct DoorPage: View {
         let l = model.localizer
         let c = session.doorController
         Group {
-            if let c { page(DoorView(c, session), l) } else { none(l) }
+            // the controller is found by the registries
+            if let c { page(DoorView(c, session), l) } else if session.loaded, session.registryFetches > 0 { none(l) } else { PageScroll { PagePlaceholder(.door) } }
         }
+        .hpArrives(c == nil)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .pageTitle(c.map { DoorView($0, session).name } ?? l.t("door.title"), pushed: true)
         .lockRequests($request)

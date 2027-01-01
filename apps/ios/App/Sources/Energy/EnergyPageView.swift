@@ -31,7 +31,7 @@ struct EnergyPageView: View {
             PageScroll {
                 switch phase(now) {
                 case .loading:
-                    note(l.t("energy.loading"))
+                    PagePlaceholder(.energy)
                 case .failed:
                     note(l.t("energy.error"))
                 case .notConfigured:

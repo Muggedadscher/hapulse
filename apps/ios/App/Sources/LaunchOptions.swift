@@ -76,6 +76,8 @@ struct LaunchOptions {
 
     /// `-hp-energy-wait 4`: the demo home's statistics, histories, music library and Sentinel take so many seconds.
     var energyWait: Double?
+    /// `-hp-start-wait 8`: the demo home answers only after so many seconds; the scene's page is open at once and waits.
+    var startWait: Double?
 
     /// `-hp-drag off`: no card of the overview and the scenes page can be dragged (`cardsReorderable`). For the UI tests that
     /// open a context menu there, never for one that edits.
@@ -115,6 +117,7 @@ struct LaunchOptions {
                                  let pair = $0.split(separator: "=", maxSplits: 1).map(String.init)
                                  return pair.count == 2 ? (pair[0], pair[1]) : nil
                              }, uniquingKeysWith: { $1 }),
-                             energyWait: value("-hp-energy-wait").flatMap(Double.init))
+                             energyWait: value("-hp-energy-wait").flatMap(Double.init),
+                             startWait: value("-hp-start-wait").flatMap(Double.init))
     }
 }

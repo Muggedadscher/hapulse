@@ -1,22 +1,22 @@
 import HAPulseUI
 import SwiftUI
 
-/// What stands where data are still to come: the shape of what follows in grey, so nothing below it jumps. Labels that
-/// are known stand there for real; a value keeps its place with `valueToCome`.
+/// What stands where data are still to come: the shape of what follows in grey, so nothing below it jumps, with a light
+/// running through it (`HPGrey`). Labels that are known stand there for real; a value keeps its place with `valueToCome`. A
+/// whole page that is still to come: `PagePlaceholder`.
 extension View {
     /// The place of a text whose value is not there yet: grey, as wide and as high as the text. The value then stands there at
     /// once, it does not count up from a made-up one.
     func valueToCome(_ blank: Bool) -> some View {
         opacity(blank ? 0 : 1)
-            .overlay { if blank { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.glas(.fill)).padding(.vertical, 2) } }
+            .overlay { if blank { HPGrey(RoundedRectangle(cornerRadius: 6, style: .continuous)).padding(.vertical, 2) } }
             .accessibilityHidden(blank)
             .id(blank)
     }
 
-    /// A shape that waits breathes a little, with reduced motion it stands still. VoiceOver hears `label` instead of it.
+    /// Grey shapes as one: nothing to tap, VoiceOver hears `label` instead of them.
     func waits(_ label: String) -> some View {
-        modifier(Breathing())
-            .allowsHitTesting(false)
+        allowsHitTesting(false)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
     }
@@ -32,18 +32,5 @@ struct GreyLine: View {
         self.height = height
     }
 
-    var body: some View { Capsule().fill(.glas(.fill)).frame(width: width, height: height) }
-}
-
-private struct Breathing: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.hpScene) private var hpScene
-
-    func body(content: Content) -> some View {
-        if reduceMotion || hpScene {
-            content
-        } else {
-            content.phaseAnimator([1, 0.55]) { view, opacity in view.opacity(opacity) } animation: { _ in .easeInOut(duration: 0.9) }
-        }
-    }
+    var body: some View { HPGrey(Capsule()).frame(width: width, height: height) }
 }

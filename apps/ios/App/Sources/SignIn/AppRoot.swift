@@ -112,7 +112,7 @@ struct ShellRoot: View {
             .environment(\.glasStrength, GlasStrength.effective(.clear, reduceTransparency: false,
                                                                 systemReduce: systemReduce, contrastMore: contrast == .increased))
             .onChange(of: session.loaded, initial: true) { _, loaded in
-                guard loaded, !sceneApplied else { return }
+                guard loaded || LaunchOptions.current.startWait != nil, !sceneApplied else { return }
                 sceneApplied = true
                 applyScene()
             }
@@ -156,6 +156,8 @@ struct ShellRoot: View {
         case "rooms": nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
         case "room":
             nav.open(.rooms, compact: sizeClass == .compact, more: session.nav.more)
+            // a room opened before the home has answered
+            if !session.loaded, let id = LaunchOptions.current.room { nav.openRoom(id) }
             pushSceneRoom()
         case "settings": nav.open(.settings, compact: sizeClass == .compact, more: session.nav.more)
         case "energy": nav.open(.energy, compact: sizeClass == .compact, more: session.nav.more)

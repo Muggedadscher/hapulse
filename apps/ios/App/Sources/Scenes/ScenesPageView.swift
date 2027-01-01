@@ -26,7 +26,7 @@ struct ScenesPageView: View {
             let now = max(context.date, Date.now)
             PageScroll {
                 if !session.loaded {
-                    LoadingCard()
+                    PagePlaceholder(.scenes)
                 } else if list.items.isEmpty {
                     ChipWindowEmpty(icon: "lucide.sparkles", title: l.t("scenes.empty.title"), text: l.t("scenes.empty.description"))
                         .accessibilityIdentifier("hp.scenesPage.empty")

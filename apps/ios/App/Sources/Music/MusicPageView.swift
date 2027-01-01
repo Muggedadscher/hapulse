@@ -63,7 +63,7 @@ struct MusicPageView: View {
         let searching = library && !editing && (typing || !model.trimmedQuery.isEmpty)
         PageScroll {
             if !session.loaded {
-                LoadingCard()
+                PagePlaceholder(.music)
             } else if look.head == nil {
                 ChipWindowEmpty(icon: "lucide.music-2", title: l.t("music.empty.title"), text: l.t("music.empty.description"))
             } else {

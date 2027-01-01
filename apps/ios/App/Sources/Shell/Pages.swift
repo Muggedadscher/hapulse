@@ -493,15 +493,6 @@ struct OverviewPage: View {
     }
 }
 
-/// Shown until the first entity list has arrived.
-struct LoadingCard: View {
-    var body: some View {
-        HPCard {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
-        }
-    }
-}
-
 /// A device tile with its context menu (web `useGlasContextMenu`: switch, favourite).
 struct DeviceTileCell: View {
     let device: ShellDevice

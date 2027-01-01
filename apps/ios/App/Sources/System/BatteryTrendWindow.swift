@@ -111,7 +111,7 @@ struct BatteryTrendWindow: View {
             Text(l.t("system.batteries.chartEmpty")).hpText(.subhead).foregroundStyle(.glas(.label2))
                 .frame(maxWidth: .infinity, minHeight: 96)
         } else {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 190)
+            HPGrey(HPGreyArea()).frame(maxWidth: .infinity, minHeight: 190, maxHeight: 190).waits(l.t("common.loading"))
         }
     }
 }

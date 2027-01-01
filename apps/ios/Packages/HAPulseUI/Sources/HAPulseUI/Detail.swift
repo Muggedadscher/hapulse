@@ -323,7 +323,7 @@ public struct HPHistoryPlace: View {
             let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
             layout {
                 VStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.glas(.fill)).frame(height: height)
+                    HPGrey(HPGreyArea()).frame(height: height)
                     HPTimeTicks(time: time, locale: locale)
                 }
                 let labels = stacked ? AnyLayout(HStackLayout()) : AnyLayout(VStackLayout(alignment: .trailing))
@@ -340,14 +340,14 @@ public struct HPHistoryPlace: View {
             .background(.glas(.group), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         } else {
             VStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.glas(.fill)).frame(height: 36)
+                HPGrey(RoundedRectangle(cornerRadius: 10, style: .continuous)).frame(height: 36)
                 HPTimeTicks(time: time, locale: locale)
             }
         }
     }
 
     private var label: some View {
-        Text(verbatim: "21,4 °C").hpText(.caption1).hidden().overlay { Capsule().fill(.glas(.fill)).padding(.vertical, 2) }
+        Text(verbatim: "21,4 °C").hpText(.caption1).hidden().overlay { HPGrey(Capsule()).padding(.vertical, 2) }
     }
 }
 

@@ -106,7 +106,7 @@ private struct MusicGreyRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.glas(.fill)).frame(width: 40, height: 40)
+            HPGrey(RoundedRectangle(cornerRadius: 8, style: .continuous)).frame(width: 40, height: 40)
             // as high as title and artist
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: " ").hpText(.body).overlay(alignment: .leading) { GreyLine(width, 12) }

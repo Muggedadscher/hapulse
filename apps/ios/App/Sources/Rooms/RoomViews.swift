@@ -97,10 +97,10 @@ struct RoomsPage: View {
         let rooms = Rooms.ordered(session.rooms, roomOrder: session.settings.strings("roomOrder"),
                                   hiddenRooms: session.settings.strings("hiddenRooms"), locale: Locale(identifier: l.locale.rawValue))
         Group {
-            if session.registries == nil || rooms.isEmpty {
+            if rooms.isEmpty {
                 PageScroll {
-                    if session.registries == nil {
-                        LoadingCard()
+                    if session.registries == nil, session.registryFetches == 0 {
+                        PagePlaceholder(.rooms)
                     } else {
                         HPCard {
                             Text(l.t("rooms.empty")).hpText(.body).foregroundStyle(.glas(.label2))
@@ -218,12 +218,12 @@ struct RoomPage: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("hp.scene.room")
-            } else if session.registries != nil {
+            } else if session.registryFetches > 0 {
                 // the room was removed or renamed in Home Assistant; back is in the bar
                 ContentUnavailableView(Self.sentence(l.t("room.notFound.title"), l), systemImage: "door.left.hand.closed")
                     .accessibilityIdentifier("hp.room.missing")
             } else {
-                LoadingCard()
+                PagePlaceholder(.room)
             }
         }
         .hpArrives(room == nil)

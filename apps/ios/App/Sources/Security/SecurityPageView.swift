@@ -34,7 +34,9 @@ struct SecurityPageView: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let now = max(context.date, Date.now)
             PageScroll {
-                if SecurityPage.isEmpty(lists, nvr: sentinel) {
+                if !session.loaded {
+                    PagePlaceholder(.security)
+                } else if SecurityPage.isEmpty(lists, nvr: sentinel) {
                     ChipWindowEmpty(icon: "lucide.shield", title: l.t("security.empty.title"), text: l.t("security.empty.description"))
                         .accessibilityIdentifier("hp.securityPage.empty")
                 } else {
@@ -58,6 +60,7 @@ struct SecurityPageView: View {
                 }
             }
         }
+        .hpArrives(session.loaded)
         .pageEditButton($editing, available: session.loaded && !SecurityPage.isEmpty(lists, nvr: sentinel), scope: "hp.securityPage")
         .followsSentinel(every: 10)
         .lockRequests($lockRequest)

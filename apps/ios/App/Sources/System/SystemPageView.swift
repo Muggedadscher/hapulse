@@ -32,7 +32,7 @@ struct SystemPageView: View {
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("hp.scene.page.system")
                 } else {
-                    LoadingCard()
+                    PagePlaceholder(.system)
                 }
             }
         }

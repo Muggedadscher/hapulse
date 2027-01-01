@@ -1354,6 +1354,24 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Every page right after the start, before the home has answered: grey shapes, no spinner and no "not set up"; then
+    /// the page itself.
+    @MainActor
+    func testPagesBeforeTheHome() throws {
+        let app = XCUIApplication()
+        let waits = app.descendants(matching: .any)["hp.page.waits"].firstMatch
+        for page in ["rooms", "room", "security", "energy", "devices", "scenes", "automations", "system", "pool", "music", "nvr"] {
+            app.launchArguments = ["-hp-scene", page, "-hp-locale", "de", "-hp-scheme", page == "energy" ? "dark" : "light", "-hp-start-wait", "8"]
+                + (page == "room" ? ["-hp-room", "living_room"] : page == "nvr" ? ["-hp-nvr", "calm"] : [])
+            app.launch()
+            XCTAssertTrue(waits.waitForExistence(timeout: 7), "\(page): no grey shapes")
+            XCTAssertEqual(app.activityIndicators.count, 0, "\(page): a spinner")
+            try save(app, "start-\(page)-de")
+            XCTAssertTrue(waits.waitForNonExistence(timeout: 30), "\(page): still grey")
+            app.terminate()
+        }
+    }
+
     /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
     /// dark and with the largest text.
     @MainActor

@@ -57,7 +57,7 @@ struct DeviceHistory: View {
                         VStack(spacing: 0) {
                             ForEach(0..<3, id: \.self) { i in
                                 HStack(spacing: 12) {
-                                    Circle().fill(.glas(.fill)).frame(width: 8, height: 8)
+                                    HPGrey(Circle()).frame(width: 8, height: 8)
                                     GreyLine([64, 48, 72][i], 12)
                                     Spacer(minLength: 8)
                                     GreyLine(60, 12)

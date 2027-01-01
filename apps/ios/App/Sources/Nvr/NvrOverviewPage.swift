@@ -27,6 +27,9 @@ struct NvrOverviewPage: View {
         PageScroll {
             if let client {
                 content(client, l)
+            } else if !session.ready {
+                // whether there is a Sentinel stands in the home's settings
+                PagePlaceholder(.nvr)
             } else if session.canSetUpSentinel {
                 welcome(l)
             } else {
@@ -37,7 +40,7 @@ struct NvrOverviewPage: View {
             }
         }
         .toolbar {
-            if client != nil || session.canSetUpSentinel {
+            if client != nil || session.ready && session.canSetUpSentinel {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         if let entry = client.flatMap({ URL(string: $0.entryURL) }) {
@@ -64,6 +67,7 @@ struct NvrOverviewPage: View {
         .hpArrives(store.phase == .ready)
         .followsSentinel(every: 10)
         .keepsEvents(store)
+        .keepsCameras(store)
         .sheet(item: $sheet) { which in
             switch which {
             case .setup:
@@ -143,7 +147,7 @@ struct NvrOverviewPage: View {
                         let layout = sizeClass == .regular && !typeSize.isAccessibilitySize
                             ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 26))
                         layout {
-                            NvrHistogramCard(buckets: store.histogram, now: now)
+                            NvrHistogramCard(buckets: store.histogram, now: now, blank: blank)
                             NvrStorageCard(stats: stats, now: now, blank: blank)
                         }
                     }
@@ -229,7 +233,8 @@ private struct NvrTafelCard: View {
             HPIcon("lucide.cctv", size: 28, strokeWidth: 1.75)
                 .foregroundStyle(blank ? AnyShapeStyle(.glas(.label3)) : ink(tafel.tone))
                 .hpSymbolFrame(56)
-                .background(blank ? AnyShapeStyle(.glas(.fill)) : ok ? AnyShapeStyle(.glas(.greenSoft)) : AnyShapeStyle(.glas(.redSoft)), in: Circle())
+                .background { if blank { HPGrey(Circle()) } }
+                .background(blank ? AnyShapeStyle(.clear) : ok ? AnyShapeStyle(.glas(.greenSoft)) : AnyShapeStyle(.glas(.redSoft)), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "Sentinel NVR").hpText(.footnote).foregroundStyle(.glas(.label2))
@@ -294,6 +299,8 @@ private struct NvrTafelCard: View {
 private struct NvrHistogramCard: View {
     let buckets: [Int]
     let now: Double
+    /// Grey columns: the values are still to come.
+    let blank: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -322,6 +329,8 @@ private struct NvrHistogramCard: View {
                     }
                     .frame(height: 150)
                     .hpGrowsInView()
+                    .opacity(blank ? 0 : 1)
+                    .overlay { if blank { HPGreyColumns(24, spacing: 3, widest: 14) } }
                     .hpAnimation(HPMotion.snappy, value: values)
                     .overlay(alignment: .bottom) { Rectangle().fill(.glas(.sepStrong)).frame(height: 1) }
                     marks(l)
@@ -423,7 +432,7 @@ private struct NvrStorageCard: View {
         .frame(height: 10)
         .hpDrawsAcross()
         .id(blank)
-        .background(.glas(.fill))
+        .background { if blank { HPGrey(Capsule()) } else { Rectangle().fill(.glas(.fill)) } }
         .clipShape(Capsule())
         .accessibilityHidden(true)
     }

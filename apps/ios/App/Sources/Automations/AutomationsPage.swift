@@ -81,7 +81,7 @@ struct AutomationsPage: View {
                 results(Automations.matches(items, filter), today, words)
             }
         } else {
-            LoadingCard()
+            PagePlaceholder(.automations)
         }
     }
 

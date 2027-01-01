@@ -13,6 +13,9 @@ extension HomeSession {
         Door.guests(door.list, now: now.timeIntervalSince1970 * 1000, locale: Locale(identifier: l.locale.rawValue))
     }
 
+    /// The fingers cannot be read: the door does not answer.
+    var doorListFails: Bool { door.listFailed || Door.lockState(doorController.flatMap { entities[$0.lock] }) == .offline }
+
     /// No slot left in the finger sensor.
     var doorFull: Bool { door.list.map { $0.used >= $0.slots } ?? false }
 }
@@ -30,8 +33,10 @@ struct DoorFingersCard: View {
         let people = session.doorResidents(l)
         VStack(alignment: .leading, spacing: 6) {
             HPCardHead(l.t("door.fingers"), icon: "lucide.fingerprint-pattern")
-            if session.door.list == nil {
+            if session.door.list == nil, session.doorListFails {
                 HPCard { DoorListNote() }
+            } else if session.door.list == nil {
+                GreyRows(count: 2, minHeight: 58, sub: true).waits(l.t("door.loading"))
             } else if !people.isEmpty {
                 HPListGroup(separatorInset: 64, surface: .card) {
                     ForEach(people) { p in
@@ -55,14 +60,12 @@ struct DoorFingersCard: View {
     }
 }
 
-/// The list is on its way, or could not be read.
+/// The list could not be read.
 private struct DoorListNote: View {
     @Environment(AppModel.self) private var model
-    @Environment(HomeSession.self) private var session
 
     var body: some View {
-        let gone = Door.lockState(session.doorController.flatMap { session.entities[$0.lock] }) == .offline
-        Text(model.localizer.t(gone || session.door.listFailed ? "door.fp.unreadable" : "door.loading")).hpText(.subhead).foregroundStyle(.glas(.label2))
+        Text(model.localizer.t("door.fp.unreadable")).hpText(.subhead).foregroundStyle(.glas(.label2))
     }
 }
 
@@ -106,6 +109,11 @@ struct DoorGuestsCard: View {
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.door.guests")
+            }
+        } else if !session.doorListFails {
+            VStack(alignment: .leading, spacing: 6) {
+                HPCardHead(l.t("door.guests"), icon: "lucide.users")
+                GreyRows(count: 2, minHeight: 58, sub: true).waits(l.t("door.loading"))
             }
         }
     }

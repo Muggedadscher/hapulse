@@ -71,14 +71,19 @@ struct NvrEventPicture: View {
     /// the whole frame (long press) instead of the thumbnail
     var large = false
     @State private var image: UIImage?
+    /// nothing came yet, neither a picture nor the word that there is none
+    @State private var waits = true
 
     var body: some View {
-        Rectangle().fill(.glas(.fill))
+        ZStack {
+            if waits { HPGrey(Rectangle()) } else { Rectangle().fill(.glas(.fill)) }
+        }
             .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
             .clipped()
             .accessibilityHidden(true)
             .task(id: "\(camera)|\(ts)") {
                 image = await NvrPictures.load(client.eventThumbURL(camera: camera, ts: ts), client)
+                waits = false
                 guard large, !Task.isCancelled, let full = await NvrPictures.load(client.eventFrameURL(camera: camera, ts: ts), client) else { return }
                 image = full
             }

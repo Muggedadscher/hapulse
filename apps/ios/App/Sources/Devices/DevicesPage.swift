@@ -119,7 +119,7 @@ struct DevicesPage: View {
                 results(all.matches(filter), l)
             }
         } else {
-            LoadingCard().accessibilityLabel(l.t("devices.loading"))
+            PagePlaceholder(.devices)
         }
     }
 

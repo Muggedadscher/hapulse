@@ -28,9 +28,12 @@ struct PoolPageView: View {
                     HPCard {
                         ChipWindowEmpty(icon: "lucide.waves", title: l.t("pool.notConfigured.title"), text: l.t("pool.notConfigured.desc"))
                     }
+                } else {
+                    PagePlaceholder(.pool)
                 }
             }
         }
+        .hpArrives(session.loaded)
         .sheet(item: $window) { open in
             switch open {
             case .details: PoolDetailsWindow { window = nil }.hpZoomTarget(open.source).hpFeedback()
@@ -350,7 +353,7 @@ struct PoolChartCard: View {
                     HPColumnChart(days.map { .init(value: $0.value, label: text.dayShort($0)) },
                                   selected: Binding(get: { index }, set: { chosen = days.indices.contains($0) ? days[$0].start : nil }),
                                   tone: .teal, height: wide ? 130 : 112, spacing: wide ? 16 : 7, label: l.t("pool.chart.title"),
-                                  valueText: blank ? l.t("common.loading") : "\(text.day(day, now: now)): \(value) h") { session.feel(.tick) }
+                                  valueText: blank ? l.t("common.loading") : "\(text.day(day, now: now)): \(value) h", blank: blank) { session.feel(.tick) }
                         .allowsHitTesting(!blank)
                         .accessibilityIdentifier("hp.pool.chart")
                 }

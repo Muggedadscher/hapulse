@@ -144,6 +144,15 @@ import Testing
         await s.stop()
     }
 
+    /// A cold start over a slow line: connected, but nothing of the home is there yet.
+    @Test func theDemoHomeCanKeepSilentAtFirst() async throws {
+        let s = try HomeSession.demo(.de, startWait: 0.5)
+        await s.start()
+        #expect(!s.loaded && s.registryFetches == 0 && s.registries == nil)
+        try await eventuallyMain("ready") { s.ready }
+        #expect(s.registries != nil && !s.rooms.isEmpty)
+    }
+
     /// The overview shows the card in its place before the statistics are in, and none where energy is not set up.
     @Test func theCardHasItsPlaceFromTheStart() async throws {
         var o = HAClient.Options()

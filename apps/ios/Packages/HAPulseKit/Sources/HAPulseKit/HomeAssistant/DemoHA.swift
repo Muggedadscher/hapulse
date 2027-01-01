@@ -19,6 +19,8 @@ public actor DemoHA: HATransport, HAConfigHTTP {
     /// Statistics take this long (`-hp-energy-wait`, tests).
     private var statisticsDelay: Duration?
     func delayStatistics(_ d: Duration) { statisticsDelay = d }
+    /// The home itself answers only from this moment on (a cold start over a slow line).
+    private let silentUntil: ContinuousClock.Instant?
     private var door: DemoDoor?
     private var music: DemoMusic
     static let musicPath = "/api/hassio_ingress/demo/"
@@ -59,8 +61,9 @@ public actor DemoHA: HATransport, HAConfigHTTP {
 
     /// - Parameter managed: an admin manages the settings for everybody ("Einstellungen für alle"), as in the real home
     public init(home: DemoHome, ringAfter: TimeInterval? = nil, cameraRooms: [String: String] = [:], managed: Bool = false,
-                twoFactor: Bool? = nil) {
+                twoFactor: Bool? = nil, silentFor: Duration? = nil) {
         self.ringAfter = ringAfter
+        silentUntil = silentFor.map { ContinuousClock.now + $0 }
         self.twoFactor = twoFactor
         if managed {
             let admin: JSONValue = .object(["id": "demo", "name": "Demo"])
@@ -285,6 +288,13 @@ public actor DemoHA: HATransport, HAConfigHTTP {
         guard let m = try? HAClient.decode(text) else { return }
         let id = m["id"] ?? .null
         func ok(_ result: JSONValue = .null) async { await send(["id": id, "type": "result", "success": true, "result": result]) }
+        if let silentUntil, ContinuousClock.now < silentUntil, m["type"] != "auth", m["type"] != "ping" {
+            Task {
+                try? await Task.sleep(until: silentUntil, clock: .continuous)
+                await receive(text)
+            }
+            return
+        }
         if let statisticsDelay, m["waited"] == nil, Self.slow(m) {
             var again = m.object ?? [:]
             again["waited"] = true
