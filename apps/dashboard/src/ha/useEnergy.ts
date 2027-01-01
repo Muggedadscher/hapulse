@@ -22,6 +22,7 @@ import { getEnergyPrefs, getStatistics, getCurrency } from './energy';
 import { useEnergyStart } from './energyStart'; // [fork]
 import { useConnectionStore } from '../stores/connectionStore';
 import { useEntityStore } from '../stores/entityStore';
+import { keepOverview, lastOverview } from '../lib/lastOverview'; // [fork]
 
 export type EnergyLoadState = 'loading' | 'not-configured' | 'ready' | 'error';
 
@@ -119,6 +120,7 @@ export function useEnergy(period: EnergyPeriod): UseEnergyResult {
 
         // [fork] kept for the next time
         const own: Kept = { period, from: start, prefs: loadedPrefs!, dashboard, currency };
+        if (currency && !useConnectionStore.getState().demo) keepOverview({ currency });
         if (keptOwner !== owner) kept.clear();
         keptOwner = owner;
         kept.set(period, own);
@@ -145,7 +147,7 @@ export function useEnergy(period: EnergyPeriod): UseEnergyResult {
       return { state: 'ready', dashboard: own.dashboard, prefs: own.prefs, currency: own.currency, loadedPeriod: period, blank: false, reload };
     }
     if (ended.state === 'loading' && !ended.last && blank) {
-      return { state: 'loading', ...blank, currency: null, loadedPeriod: period, blank: true, reload };
+      return { state: 'loading', ...blank, currency: lastOverview().currency ?? null, loadedPeriod: period, blank: true, reload };
     }
   }
   const last = ended.last;
