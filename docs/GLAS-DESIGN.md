@@ -1337,6 +1337,7 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
   Suchen; beim Abmelden wird alles gelöscht. Hat sich das Haus seitdem geändert, stimmt das Grau einmal nicht. Web:
   `lib/pageMemory.ts`, `app/glas/pageShapes.ts` (liest den Seitenbaum), `app/PageKept.tsx`; App: `Shell/PageMemory.swift`,
   `PageShapes` im Kit (liest ein Bild der Seite), Test `testPagesAsTheyLookedLast`.
+  Text wird dabei immer zum Balken und ist nie lesbar; Säulen, Ringe und Schalter behalten ihre Form.
 - **Nichts Falsches zeigen, solange etwas fehlt:** lieber grau als eine halbe Wahrheit (Klingeln ohne „Geöffnet von …“, „0-mal“).
 - **Ein Kreis bleibt** nur, wo jemand etwas ausgelöst hat und auf das Ergebnis wartet (Anmelden, Einrichten, Finger
   anlernen) und im Livebild.

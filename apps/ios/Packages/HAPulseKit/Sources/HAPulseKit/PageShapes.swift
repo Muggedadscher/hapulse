@@ -54,11 +54,13 @@ private struct Finder {
         guard count > 0, pixels.count >= count * 4 else { return }
 
         // what is there at all, and where the card's own colour shows
-        var there = [Bool](repeating: false, count: count), plain = there
+        var there = [Bool](repeating: false, count: count), plain = there, marked = there
         for i in 0..<count {
             let p = i * 4, alpha = pixels[p + 3]
             there[i] = alpha >= 90 // less is a shadow
-            plain[i] = alpha >= 250 && Self.near(pixels[p], card.0) && Self.near(pixels[p + 1], card.1) && Self.near(pixels[p + 2], card.2)
+            let far = max(Self.far(pixels[p], card.0), Self.far(pixels[p + 1], card.1), Self.far(pixels[p + 2], card.2))
+            plain[i] = alpha >= 250 && far <= 3
+            marked[i] = alpha < 250 || far > 8 // less is a shadow, like the one under a switch's knob
         }
         var ink = [Bool](repeating: false, count: count)
         for runs in pieces(there) {
@@ -77,21 +79,41 @@ private struct Finder {
                 continue
             }
             for run in runs { for i in row(run) { surface[i] = pixels[i * 4 + 3] } }
-            inner(runs, box) { ink[$0] = !plain[$0] }
+            inner(runs, box) { ink[$0] = marked[$0] }
         }
-        // what is no letter stands for itself, however close a text is to it: else the two would be one shape, in which the
-        // text could still be read (the ring around an active scene's symbol)
+        // What is no letter stands for itself, however close a text is to it: else the two would be one shape, in which the text
+        // could still be read (the ring around an active scene's symbol), and a chart's columns would be one block.
+        var texts: [Box] = [], others: [(runs: [Run], box: Box, holes: [[Run]])] = []
         for runs in pieces(ink) {
             let box = Box(runs), holes = holes(runs, box)
-            guard isShape(runs, box, holes) else { continue }
-            shape(runs, box, holes)
-            for run in runs { for i in row(run) { ink[i] = false } }
+            if isShape(runs, box, holes) {
+                others.append((runs, box, holes))
+            } else if isChart(runs, box) {
+                others.append((runs, box, [])) // between two columns is no hole
+            } else {
+                texts.append(box)
+            }
+        }
+        // an "l" is as solid as a column, and a large "O" is a ring: beside a letter they are letters
+        var at = 0
+        while at < texts.count {
+            let text = texts[at]
+            others.removeAll { other in
+                guard isLetter(other.box, beside: text) else { return false }
+                texts.append(other.box)
+                return true
+            }
+            at += 1
+        }
+        for other in others {
+            shape(other.runs, other.box, other.holes)
+            for run in other.runs { for i in row(run) { ink[i] = false } }
         }
         // what is left is text and small symbols
-        for runs in pieces(joined(ink)) { line(runs, Box(runs)) }
+        for runs in pieces(joined(ink)) { line(Box(runs)) }
     }
 
-    private static func near(_ a: UInt8, _ b: UInt8) -> Bool { max(a, b) - min(a, b) <= 3 }
+    private static func far(_ a: UInt8, _ b: UInt8) -> UInt8 { max(a, b) - min(a, b) }
 
     private func row(_ run: Run) -> Range<Int> { (run.y * width + run.from)..<(run.y * width + run.to) }
 
@@ -186,23 +208,95 @@ private struct Finder {
 
     private static func count(_ runs: [Run]) -> Int { runs.reduce(0) { $0 + $1.to - $1.from } }
 
-    /// A hairline, a curve, a column of a chart, something filled or a ring.
+    /// A line no thicker than this only parts things.
+    private static let hairline = 1.6
+
+    /// A hairline, a dash, a curve, a column, something filled or a ring.
     private func isShape(_ runs: [Run], _ box: Box, _ holes: [[Run]]) -> Bool {
-        let wide = points(box.width), high = points(box.height), place = Double(box.width * box.height)
-        let share = Double(Self.count(runs)) / place
-        if wide >= 5, high >= 8, share > 0.85 { return true }
-        // bold letters can touch each other for a whole word: long alone is not enough
-        if wide > 60, high <= 1.6 || high > 90 { return true }
-        return wide >= 20 && high >= 20 && (share > 0.7 || holes.contains { Double(Self.count($0)) > place / 2 })
+        let wide = points(box.width), high = points(box.height), place = Double(box.width * box.height), count = Double(Self.count(runs))
+        if count > place * 0.8, high <= Self.hairline ? wide >= 2.5 : wide >= 5 { return true }
+        if wide > 60, high > 90 || count < place * 0.12 { return true }
+        if wide >= 20, high >= 20 {
+            let enclosed = holes.map { Double(Self.count($0)) }
+            if count + enclosed.reduce(0, +) > place * 0.76 || enclosed.contains(where: { $0 > place / 2 }) { return true }
+        }
+        return false
+    }
+
+    /// Columns that only hang together by the lines behind them. (Bold letters can touch each other for a whole word.)
+    private func isChart(_ runs: [Run], _ box: Box) -> Bool {
+        guard points(box.width) > 12 else { return false }
+        let high = thick(runs, box)
+        var all = 0, solid = 0
+        for part in Self.pieces(high, box.width, box.height) {
+            let place = Box(part), count = Self.count(part)
+            all += count
+            if points(place.width) >= 5, Double(count) > Double(place.width * place.height) * 0.8 { solid += count }
+        }
+        return all > 0 && Double(solid) > Double(all) * 0.8
+    }
+
+    /// The box without what is no higher than a hairline.
+    private func thick(_ runs: [Run], _ box: Box) -> [Bool] {
+        let thin = Int((Self.hairline * scale).rounded())
+        var mask = [Bool](repeating: false, count: box.width * box.height)
+        for run in runs { for x in run.from..<run.to { mask[(run.y - box.top) * box.width + x - box.left] = true } }
+        for x in 0..<box.width {
+            var y = 0
+            while y < box.height {
+                guard mask[y * box.width + x] else { y += 1; continue }
+                let from = y
+                while y < box.height, mask[y * box.width + x] { y += 1 }
+                if y - from <= thin { for i in from..<y { mask[i * box.width + x] = false } }
+            }
+        }
+        return mask
+    }
+
+    /// In one line with a letter, no higher than letters are and as close to it as they are to each other.
+    private func isLetter(_ box: Box, beside text: Box) -> Bool {
+        let high = points(text.height)
+        guard high >= 6, points(box.height) <= high * 1.5 else { return false }
+        let gap = points(max(box.left - text.right, text.left - box.right))
+        let shared = min(box.bottom, text.bottom) - max(box.top, text.top)
+        return gap <= max(Self.gap, high * 0.35) && Double(shared) > Double(box.height) * 0.6
     }
 
     private mutating func shape(_ runs: [Run], _ box: Box, _ holes: [[Run]]) {
-        // a hairline between rows is paler
-        let value: UInt8 = points(box.height) <= 1.6 ? 128 : 255
-        for run in runs { for i in row(run) { grey[i] = value } }
-        // the words on a button, and a symbol in a circle
-        for hole in holes where points(Box(hole).height) <= Self.word {
-            for run in hole { for x in run.from..<run.to { grey[(box.top + run.y - 1) * width + box.left + x - 1] = 255 } }
+        // a hairline between rows is paler, and so are the lines behind a chart
+        let high = thick(runs, box)
+        for run in runs {
+            let long = points(run.to - run.from) >= 2.5
+            for x in run.from..<run.to { grey[run.y * width + x] = long && !high[(run.y - box.top) * box.width + x - box.left] ? 128 : 255 }
+        }
+        // the words on a button and a symbol in a circle; a switch keeps its knob, and a ring stays open
+        let place = Double(box.width * box.height)
+        for hole in holes where points(Box(hole).height) <= Self.word && Double(Self.count(hole)) < place * 0.2 {
+            // with what lies in it, like the dot in a letter
+            var from = 0
+            for (i, run) in hole.enumerated() {
+                if i == 0 || hole[i - 1].y != run.y { from = run.from }
+                for x in from..<run.to { grey[(box.top + run.y - 1) * width + box.left + x - 1] = 255 }
+            }
+        }
+        withoutShadow(runs, box)
+    }
+
+    /// The knob of a switch throws a shadow over its lower edge. What is filled ends below as it begins above, if it does so at
+    /// all: then what hangs out is the shadow.
+    private mutating func withoutShadow(_ runs: [Run], _ box: Box) {
+        guard points(box.width) >= 20, (20...60).contains(points(box.height)) else { return }
+        var sides = [(from: Int, to: Int)](repeating: (Int.max, 0), count: box.height)
+        for run in runs { sides[run.y - box.top] = (min(sides[run.y - box.top].from, run.from), max(sides[run.y - box.top].to, run.to)) }
+        func uneven(_ bottom: Int) -> Int {
+            (0..<(bottom / 2)).reduce(0) { $0 + abs(sides[$1].from - sides[bottom - 1 - $1].from) + abs(sides[$1].to - sides[bottom - 1 - $1].to) }
+        }
+        let most = Int(8 * scale), all = uneven(box.height)
+        guard let best = ((box.height - most)..<box.height).min(by: { uneven($0) < uneven($1) }),
+              uneven(best) * 3 < all, points(uneven(best)) < Double(best) else { return }
+        for y in (best / 2)..<box.height {
+            let side = y < best ? sides[best - 1 - y] : (from: box.right, to: box.right)
+            for x in sides[y].from..<max(sides[y].from, sides[y].to) where x < side.from || x >= side.to { grey[(box.top + y) * width + x] = 0 }
         }
     }
 
@@ -219,15 +313,10 @@ private struct Finder {
     }
 
     /// A line of text. Never as it is drawn, so that nobody can read it.
-    private mutating func line(_ runs: [Run], _ box: Box) {
-        let wide = points(box.width), high = points(box.height)
-        guard wide * high >= 6, high > 1.6 else { return }
-        if high <= 44 || wide <= 60 {
-            bar(box)
-        } else {
-            // large letters, or several lines that touch each other: without the gaps
-            for run in runs { for i in row(run) { grey[i] = 255 } }
-        }
+    private mutating func line(_ box: Box) {
+        let high = points(box.height)
+        guard points(box.width) * high >= 6, high > Self.hairline else { return }
+        bar(box)
     }
 
     /// A text or a small symbol: as high as its letters, with round ends.
