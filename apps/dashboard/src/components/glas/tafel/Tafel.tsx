@@ -92,12 +92,15 @@ interface TafelGridProps {
 
 /** A word that changes fades, a number may count (`count`). */
 function TafelValue({ figure: f, fades, blank }: { figure: TafelFigure; fades: boolean; blank?: boolean | undefined }) {
+  const words = (
+    <>
+      {f.count ? <Counting {...f.count} /> : f.value}
+      {f.unit && <span className="g-tafel__unit">{` ${f.unit}`}</span>}
+    </>
+  );
   return (
     <dd ref={useStateFade<HTMLElement>(fades ? f.value : null)} className="g-tafel__value">
-      <span key={String(blank)} {...waits(blank)}>
-        {f.count ? <Counting {...f.count} /> : f.value}
-        {f.unit && <span className="g-tafel__unit">{` ${f.unit}`}</span>}
-      </span>
+      {blank === undefined ? words : <span key={String(blank)} {...waits(blank)}>{words}</span>}
     </dd>
   );
 }
