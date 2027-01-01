@@ -40,6 +40,7 @@ import { useCameraTalks } from '../nvr/store';
 import { useToastStore } from '../stores/toastStore';
 import type { TKey } from '../i18n/useT';
 import { useDoorContact, useDoorContactId, useDoorController, useDoorStem, usePersonNames } from '../door/useDoor';
+import { keepOverview } from '../lib/lastOverview';
 import { useNow } from '../lib/useNow';
 import { useDoorActivity } from '../door/useDoorActivity';
 import type { DoorActivity } from '../door/useDoorActivity';
@@ -539,6 +540,7 @@ function DoorBody({ c }: { c: DoorController }) {
   const cfg = useNvrConfig();
   const cameraId = doorbell?.cameraId && nvrUsable(cfg) ? doorbell.cameraId : null;
   const activity = useDoorActivity(c, stem, doorbell?.id ?? null, useDoorContactId(c));
+  useEffect(() => keepOverview({ doorCamera: cameraId !== null }), [cameraId]);
   return (
     <>
       <DoorHero c={c} stem={stem} cameraId={cameraId} activity={activity} />

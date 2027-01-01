@@ -1,3 +1,4 @@
+import HAPulseKit
 import HAPulseUI
 import SwiftUI
 

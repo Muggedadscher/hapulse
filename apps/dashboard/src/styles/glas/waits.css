@@ -61,6 +61,11 @@
   border-radius: 999px;
 }
 
+:root[data-style='glas'] .g-grey--text {
+  height: 1lh;
+  clip-path: inset(20% 0 round 999px);
+}
+
 :root[data-style='glas'] .g-grey--dot {
   border-radius: 50%;
 }
@@ -150,6 +155,10 @@
   min-width: 0;
 }
 
+:root[data-style='glas'] .g-wait-col {
+  display: contents;
+}
+
 :root[data-style='glas'] .g-wait-stack {
   display: grid;
   gap: 18px;
@@ -174,37 +183,24 @@
   border-radius: 999px;
 }
 
-:root[data-style='glas'] .g-wait-title {
+/* drawn as high as a segment, which is 44 to touch */
+:root[data-style='glas'] .g-wait-seg {
+  padding: 6px 0;
+}
+
+/* a figure with its unit stands on a taller line */
+:root[data-style='glas'] .g-wait-seg ~ .g-tafel__grid > .g-tafel__cell:not(:last-child) > .g-tafel__value {
+  min-height: 38px;
+}
+
+:root[data-style='glas'] .g-wait-seg > .g-wait-pill {
+  height: 32px;
+}
+
+:root[data-style='glas'] .g-wait-room {
   display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-:root[data-style='glas'] .g-wait-figures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 12px;
-}
-
-:root[data-style='glas'] .g-wait-figures[data-three] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-:root[data-style='glas'] .g-wait-glance {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-:root[data-style='glas'] .g-wait-search {
-  height: 44px;
-  margin-bottom: 20px;
-  border-radius: 999px;
-}
-
-:root[data-style='glas'] .g-wait-rings {
-  display: flex;
-  justify-content: space-around;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 :root[data-style='glas'] .g-wait-chart {
@@ -240,23 +236,74 @@
 }
 
 :root[data-style='glas'] .g-wait-player {
-  display: grid;
-  gap: 24px;
-  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 18px 14px;
 }
 
 :root[data-style='glas'] .g-wait-cover {
-  justify-self: center;
-  width: min(300px, 82%);
-  aspect-ratio: 1;
+  align-self: center;
+  width: 252px;
+  height: 252px;
   border-radius: 18px;
+}
+
+:root[data-style='glas'] .g-wait-controls {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-style='glas'] .g-wait-controls > span {
+  display: flex;
+}
+
+:root[data-style='glas'] .g-wait-controls__title {
+  font: 700 22px / 28px var(--g-font);
+}
+
+:root[data-style='glas'] .g-wait-controls__under {
+  font: 400 15px / 20px var(--g-font);
+}
+
+:root[data-style='glas'] .g-wait-controls__time {
+  height: 48px;
+  padding-top: 15px;
+}
+
+:root[data-style='glas'] .g-wait-controls__volume {
+  align-items: center;
+  height: 44px;
+  padding-bottom: 12px;
 }
 
 :root[data-style='glas'] .g-wait-buttons {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 28px;
+  justify-content: space-between;
+  height: 90px;
+  padding: 8px 11px 14px;
+}
+
+:root[data-style='glas'] .g-wait-step {
+  width: 124px;
+  height: 36px;
+  border-radius: 999px;
+}
+
+:root[data-style='glas'] .g-wait-today {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+:root[data-style='glas'] .g-wait-people {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:root[data-style='glas'] .g-wait-people > .g-grey--dot + .g-grey--dot {
+  margin-left: -18px;
 }
 
 /* a camera: on the phone the head stands over the picture, which reaches the screen's edges */
@@ -314,11 +361,6 @@
 }
 
 @media (min-width: 900px) {
-  /* the field stands in the page's head there */
-  :root[data-style='glas'] .g-wait-body > .g-wait-search {
-    display: none;
-  }
-
   :root[data-style='glas'] .g-wait-camera {
     grid-template-columns: minmax(0, 1fr) 360px;
   }
@@ -340,11 +382,22 @@
   }
 }
 
+/* the titles of the settings' groups and the front door's are lower */
+:root[data-style='glas'] .settings-page .g-grey-head {
+  min-height: 25px;
+  margin-bottom: 8px;
+}
+
+:root[data-style='glas'] .g-set-split__list .g-tafel__value {
+  font-size: 24px;
+}
+
 /* in the settings' list the search field is lower, its margins are the list's gap */
 :root[data-style='glas'] .g-set-split__list > .g-wait-search {
   flex: none;
   height: 36px;
-  margin-bottom: -12px;
+  margin: 4px 0 -8px;
+  border-radius: 10px;
 }
 
 :root[data-style='glas'] .g-set-sub__title > .g-grey {
@@ -360,22 +413,38 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  :root[data-style='glas'] .g-wait-col {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    min-width: 0;
+  }
+
   :root[data-style='glas'] .g-wait-grid[data-first='wide'] > :first-child {
     grid-column: 1 / -1;
   }
 
-  :root[data-style='glas'] .g-wait-grid[data-first='wide'] > :first-child .g-wait-figures {
-    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  }
-
-  :root[data-style='glas'] .g-wait-tiles[data-wide] {
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  }
-
   :root[data-style='glas'] .g-wait-grid > .g-wait-player {
-    grid-template-columns: 240px minmax(0, 1fr);
+    flex-direction: row;
     grid-column: 1 / -1;
     align-items: center;
+    gap: 26px;
+    padding: 22px 24px;
+  }
+
+  :root[data-style='glas'] .g-wait-player > .g-wait-cover {
+    align-self: auto;
+    width: 264px;
+    height: 264px;
+  }
+
+  /* the queue, then the speakers beside it */
+  :root[data-style='glas'] .g-wait-rooms {
+    order: 1;
+  }
+
+  :root[data-style='glas'] .g-wait-rooms ~ :last-child {
+    order: 2;
   }
 
   :root[data-style='glas'] .g-wait-grid > .g-wait-player + .g-grey-stack {
@@ -393,6 +462,21 @@
 
   :root[data-style='glas'] .g-wait-grid:is([data-columns='3'], [data-columns='4']) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 900px) and (max-width: 1299px) {
+  :root[data-style='glas'] .g-wait-grid > .g-wait-player {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px 18px 14px;
+  }
+
+  :root[data-style='glas'] .g-wait-player > .g-wait-cover {
+    align-self: center;
+    width: 252px;
+    height: 252px;
   }
 }
 

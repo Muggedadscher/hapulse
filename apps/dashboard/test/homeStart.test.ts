@@ -29,6 +29,8 @@ describe('lastOverview', () => {
     expect(lastOverview()).toEqual({ name: undefined, cameras: 2, change: null });
     keepOverview({ change: -18 });
     expect(lastOverview().change).toBe(-18);
+    keepOverview({ doorCamera: true });
+    expect(lastOverview().doorCamera).toBe(true);
     forgetOverview();
     expect(lastOverview()).toEqual({});
   });

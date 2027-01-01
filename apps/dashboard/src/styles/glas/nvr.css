@@ -712,3 +712,9 @@
   overflow: hidden;
   background: var(--g-fill);
 }
+
+/* a camera's place has the shape of its picture on this page */
+:root[data-style='glas'] .nvr-waits .nvr-gl-page .nvr-gl__wait {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}

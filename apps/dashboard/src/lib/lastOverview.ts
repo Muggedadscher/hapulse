@@ -1,8 +1,8 @@
 /**
  * [fork] What the overview showed the last time, on this device only: whom it greets, which stands there at once while the
  * home is still on its way, how many cameras there are and whether they saw something, for their place until Sentinel answers, the energy card's
- * comparison with yesterday, for the lines it needs, the currency of its costs, and whether the pool page had its chart
- * (as in the native app). Forgotten with the sign-out.
+ * comparison with yesterday, for the lines it needs, the currency of its costs, whether the pool page had its chart
+ * and the front door's page a picture (as in the native app). Forgotten with the sign-out.
  */
 
 const KEY = 'hapulse:start';
@@ -17,6 +17,8 @@ export interface LastOverview {
   /** the pump ran on one of the last days */
   poolChart?: boolean | undefined;
   currency?: string | undefined;
+  /** the front door's page had a picture */
+  doorCamera?: boolean | undefined;
 }
 
 export function lastOverview(): LastOverview {
@@ -32,6 +34,7 @@ export function lastOverview(): LastOverview {
       change: typeof change === 'number' || change === null ? change : undefined,
       poolChart: stored?.['poolChart'] === true || undefined,
       currency: text(stored?.['currency']),
+      doorCamera: stored?.['doorCamera'] === true || undefined,
     };
   } catch {
     return {};

@@ -37,6 +37,11 @@ export const GreyLine = ({ width, height = 12 }: { width?: number | string; heig
   <span className="g-grey g-grey--line" style={{ width, height }} aria-hidden="true" />
 );
 
+/** A line of text that is as high as its place's own font makes it. */
+export const GreyText = ({ width }: { width: number | string }) => (
+  <span className="g-grey g-grey--text" style={{ width }} aria-hidden="true" />
+);
+
 /** A symbol or a picture of a person. */
 export const GreyDot = ({ size = 34 }: { size?: number }) => (
   <span className="g-grey g-grey--dot" style={{ width: size, height: size }} aria-hidden="true" />
