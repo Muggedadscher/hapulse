@@ -266,8 +266,14 @@ private struct Finder {
         // a hairline between rows is paler, and so are the lines behind a chart
         let high = thick(runs, box)
         for run in runs {
-            let long = points(run.to - run.from) >= 2.5
-            for x in run.from..<run.to { grey[run.y * width + x] = long && !high[(run.y - box.top) * box.width + x - box.left] ? 128 : 255 }
+            let start = (run.y - box.top) * box.width - box.left
+            var x = run.from
+            while x < run.to {
+                let from = x, isHigh = high[start + x]
+                while x < run.to, high[start + x] == isHigh { x += 1 }
+                let value: UInt8 = isHigh || points(x - from) < 2 ? 255 : 128
+                for i in from..<x { grey[run.y * width + i] = value }
+            }
         }
         // the words on a button and a symbol in a circle; a switch keeps its knob, and a ring stays open
         let place = Double(box.width * box.height)
