@@ -554,12 +554,14 @@ Anordnung der Karten erkenne und auch zu viel Leerräume“.
   sucht aus, welche Karte in welcher Spalte steht. Eine Karte über die ganze Breite beendet einen Block.
 - **Den Rest gleichen Karten aus, denen man es nicht ansieht:** Listen zeigen so viele Zeilen, wie passen („x weitere“ darunter
   oder alles hinter dem Titel), Bilder und Diagramme werden etwas höher oder niedriger, eine Zeile wächst um höchstens
-  14 px. Nie eine Karte strecken, damit sie passt.
+  14 px. Fehlen am Ende höchstens 16 px, geben dieselben Karten sie noch dazu (höchstens die Hälfte mehr als sonst), denn
+  ein so kleiner Versatz sieht nach Fehler aus. Nie eine Karte strecken, damit sie passt.
 - **Fast auf einer Linie gibt es nicht:** Fangen zwei Karten nebeneinander höchstens 24 px versetzt an, beginnen sie auf einer
   Linie, soweit die Karten darüber und darunter so viel ausgleichen können; alle Spalten dürfen dafür so viel tiefer enden. Zwei Kameras in einer Reihe haben den Abstand der
   Karten (20 px) und stehen damit genau über den zwei Spalten.
 - **Spalten:** höchstens vier, keine schmaler als 290 px; reicht die Breite für lange Wörter nicht, eine weniger. Auf dem iPad
-  hochkant und dem Wandtablet zwei.
+  hochkant und dem Wandtablet zwei. Enden sie mit so vielen, wie passen, nicht auf einer Linie, nimmt HAPulse weniger (bis
+  zwei), solange dadurch keine Karte über die ganze Breite geht. Wo nur zwei oder drei Karten übrig sind, kann ein Rest bleiben.
 - **Räume:** jede Kachelreihe reicht von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe, neben einer hohen Karte
   (Heizplan, Kamera) stehen Abschnitte, die zusammen so hoch sind. Schmalste Kachel 200, Rollladen 270, Thermostat 300,
   Karte 370. Eine einzelne Kachel im Raum bleibt bei 420.
@@ -1313,6 +1315,17 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
   Wörter vom Bildschirm fett. Beispiele grau auf `fill`, damit sie nicht wie Knöpfe aussehen.
 - **Begrüßung und „Alles fertig“:** zentriert mit Zeichen 104 vor dem Himmel der Übersicht (§7.4). Alle anderen Seiten bleiben ruhig.
 - **Bewegung:** Die neue Seite kommt aus der Richtung, in die man geht, der Knopf bleibt stehen; reduziert wird überblendet.
+
+### 7.37 Laden (F161)
+
+- **Die Seite steht sofort.** Was schon bekannt ist (Titel, Namen, Live-Werte), steht richtig da; nur was noch kommt, ist ein
+  grauer Platz (`fill`, Radius 6) in der Größe des echten Werts. Danach bewegt sich nichts. Ladekreise, Ladetexte und
+  Ladebalken gibt es auf Seiten nicht mehr, der Ladetext bleibt für die Sprachausgabe.
+- **Zweites Öffnen:** die letzten Werte stehen sofort da und werden still erneuert (je Verbindung, nur solange HAPulse offen ist).
+- **Keine Karte auf Verdacht:** Was es nur manchmal gibt (Laufzeit des Pools im Winter), bekommt einen Platz nur, wenn es
+  beim letzten Mal da war.
+- Ganze Formen ohne Text (Kacheln, Diagramm) atmen, bei reduzierter Bewegung nicht.
+- Web: `components/glas/waits.ts` + `styles/glas/waits.css`, App: `Placeholder.swift` (`valueToCome`, `waits`, `GreyLine`).
 
 ## 8. Do & Don’t
 

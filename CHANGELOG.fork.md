@@ -6,6 +6,35 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F161 — 2027-01-02
+
+**Seiten stehen sofort** · _Pages stand at once_
+
+### Geändert / Changed
+
+- Energie: Nach dem Tippen stehen alle Karten sofort an ihrem Platz, nur die Werte sind kurz grau. Beim nächsten Öffnen sind gleich die letzten Werte da  
+  _Energy: after a tap all cards stand in their places at once, only the figures are grey for a moment. The next time the last figures are there right away_
+- Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek und Kameraseite „NVR“: graue Platzhalter statt Ladekreis oder Text, nichts springt mehr  
+  _History of a device, runtime of the pool, music library and the “NVR” page: grey places instead of a spinner or text, nothing jumps any more_
+- Im Web lädt HAPulse die übrigen Seiten im Hintergrund, der erste Tipp reagiert dadurch sofort  
+  _On the web HAPulse loads the other pages in the background, so the first tap responds at once_
+
+### Behoben / Fixed
+
+- Geräte im Web: kein künstlicher Ladebalken mehr bei jedem Öffnen  
+  _Devices on the web: no artificial loading bar on every visit any more_
+
+## F160 — 2027-01-01
+
+**Karten enden auch mit wenigen Karten auf einer Linie** · _Few cards end on one line too_
+
+### Behoben / Fixed
+
+- Übersicht auf breiten Bildschirmen: Gibt es nur wenige Karten, etwa ohne Kamera und Rollläden, stehen sie in weniger Spalten und enden unten auf einer Linie  
+  _Overview on wide screens: with only a few cards, for example without a camera and blinds, they stand in fewer columns and end on one line_
+- Alle Seiten: Die Spalten enden auch dann gleich, wenn eine Liste nur wenige Zeilen hat, zum Beispiel „Aktivität“ auf der Seite „System“  
+  _All pages: the columns also end together when a list has only a few rows, for example “Activity” on the System page_
+
 ## F159 — 2026-12-31
 
 **Zurück von der Anmeldeseite** · _Back from the sign-in page_
