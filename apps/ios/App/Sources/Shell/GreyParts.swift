@@ -17,7 +17,8 @@ struct GreyText: View {
 
     var body: some View {
         Text(verbatim: "0").hpText(style).lineLimit(1).hidden()
-            .frame(width: width)
+            // leading, for a list's separators begin where the row's first text does
+            .frame(width: width, alignment: .leading)
             .overlay { HPGrey(GreyPill()) }
     }
 }

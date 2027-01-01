@@ -80,27 +80,28 @@ struct PagePlaceholder: View {
         }
     }
 
+    /// The tiles of a room's sections, as in the web (`RoomShapes`).
+    private static let roomTiles = [3, 3, 2, 2]
+
     @ViewBuilder private var room: some View {
         HStack(spacing: 8) {
-            HPGrey(Capsule()).frame(width: 104, height: 44)
-            HPGrey(Capsule()).frame(width: 84, height: 44)
+            HPGrey(Capsule()).frame(width: 110, height: 44)
+            HPGrey(Capsule()).frame(width: 90, height: 44)
         }
         .greyPart(.head, label)
         if regular {
             // placed like the real tiles: sections side by side, every row from edge to edge
             RoomGridLayout {
-                ForEach(0..<3, id: \.self) { s in
+                ForEach(0..<4, id: \.self) { s in
                     let id = "waits.\(s)"
                     GreyHead().roomGrid(id)
-                    ForEach(0..<[4, 2, 4][s], id: \.self) { i in
-                        GreyTile(index: i).roomGrid(id, s == 1 ? .stepper : .tile)
-                    }
+                    ForEach(0..<Self.roomTiles[s], id: \.self) { GreyTile(index: $0).roomGrid(id, .tile) }
                 }
             }
             .environment(\.hpLevel, true)
         } else {
-            ForEach(0..<3, id: \.self) { s in
-                headed { HPTileGrid { ForEach(0..<[4, 2, 4][s], id: \.self) { GreyTile(index: $0) } } }
+            ForEach(0..<4, id: \.self) { s in
+                headed { HPTileGrid { ForEach(0..<Self.roomTiles[s], id: \.self) { GreyTile(index: $0) } } }
             }
         }
     }
@@ -529,6 +530,18 @@ struct RoomsListPlaceholder: View {
         }
         .scrollDisabled(true)
         .accessibilityIdentifier("hp.page.waits")
+    }
+}
+
+extension View {
+    /// For `testPagesBeforeTheHome` only: a head's own frame. That of its container also holds what its picture hides at the
+    /// edges (the blurred cover, the camera's still).
+    func measuredHead() -> some View {
+        overlay {
+            if LaunchOptions.current.startWait != nil {
+                Color.clear.allowsHitTesting(false).accessibilityElement().accessibilityIdentifier("hp.page.head")
+            }
+        }
     }
 }
 

@@ -1377,12 +1377,14 @@ final class ScreenshotTests: XCTestCase {
             Page(name: "automations", head: "hp.automations.tafel", sections: #"hp\.automations\.section\.[^.]+"#),
             Page(name: "system", head: "hp.system.tafel", sections: #"hp\.system\.monitor"#),
             Page(name: "pool", head: "hp.pool.tafel", sections: nil),
-            Page(name: "music", head: "hp.musicPage.head", sections: #"hp\.musicPage\.zones"#),
+            Page(name: "music", head: "hp.page.head", sections: #"hp\.musicPage\.zones"#),
             Page(name: "nvr", head: "hp.nvr.tafel", sections: nil, extra: ["-hp-nvr", "calm"]),
-            Page(name: "door", head: "hp.door.hero", sections: nil, extra: ["-hp-door", "on", "-hp-doorbell", "on", "-hp-nvr", "busy"]),
+            Page(name: "door", head: "hp.page.head", sections: nil, extra: ["-hp-door", "on", "-hp-doorbell", "on", "-hp-nvr", "busy"]),
         ]
+        // only what is on the screen: further down the iPhone reports a section without its rows
         func widths(_ pattern: String) -> [CGFloat] {
-            any.matching(NSPredicate(format: "identifier MATCHES %@", pattern)).allElementsBoundByIndex.map { $0.frame.width }
+            let end = app.frame.maxY - 60
+            return any.matching(NSPredicate(format: "identifier MATCHES %@", pattern)).allElementsBoundByIndex.map(\.frame).filter { $0.minY < end }.map(\.width)
         }
         for page in pages {
             app.launchArguments = ["-hp-scene", page.name, "-hp-locale", "de", "-hp-scheme", page.name == "energy" ? "dark" : "light"] + page.extra

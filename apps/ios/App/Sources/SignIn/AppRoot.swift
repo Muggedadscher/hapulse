@@ -13,7 +13,7 @@ struct AppRoot: View {
     @Environment(AppController.self) private var app
 
     /// Scenes that show the frame on the demo home (`signin` and no scene start normally).
-    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "scenes", "system", "nvr", "music", "start"]
+    static let demoScenes: Set<String> = ["demo", "shell", "rooms", "room", "settings", "sheet", "chip", "notifications", "more", "energy", "pool", "poolchip", "alarmchip", "weather", "climate", "blinds", "assistant", "devices", "automations", "security", "door", "scenes", "system", "nvr", "music", "start"]
 
     var body: some View {
         Group {

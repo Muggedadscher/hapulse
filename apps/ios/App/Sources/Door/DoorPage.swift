@@ -219,6 +219,7 @@ private struct DoorHero: View {
         .clipShape(shape)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hp.door.hero")
+        .measuredHead()
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 26, style: .continuous) }
