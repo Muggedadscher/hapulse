@@ -1374,7 +1374,7 @@ final class ScreenshotTests: XCTestCase {
             Page(name: "energy", head: "hp.energyPage.hero", sections: nil),
             Page(name: "devices", head: "hp.devices.tafel", sections: #"hp\.devices\.section\.[^.]+"#),
             Page(name: "scenes", head: "hp.scenesPage.hero", sections: #"hp\.scenesPage\.section\.[^.]+"#),
-            Page(name: "automations", head: "hp.automations.tafel", sections: #"hp\.automations\.section\.[^.]+"#),
+            Page(name: "automations", head: "hp.automations.tafel", sections: #"hp\.automations\.(activity|section\.[^.]+)"#),
             Page(name: "system", head: "hp.system.tafel", sections: #"hp\.system\.monitor"#),
             Page(name: "pool", head: "hp.pool.tafel", sections: nil),
             Page(name: "music", head: "hp.page.head", sections: #"hp\.musicPage\.zones"#),
