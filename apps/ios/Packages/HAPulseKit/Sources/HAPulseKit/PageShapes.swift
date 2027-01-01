@@ -79,7 +79,16 @@ private struct Finder {
             for run in runs { for i in row(run) { surface[i] = pixels[i * 4 + 3] } }
             inner(runs, box) { ink[$0] = !plain[$0] }
         }
-        for runs in pieces(joined(ink)) { draw(runs, ink) }
+        // what is no letter stands for itself, however close a text is to it: else the two would be one shape, in which the
+        // text could still be read (the ring around an active scene's symbol)
+        for runs in pieces(ink) {
+            let box = Box(runs), holes = holes(runs, box)
+            guard isShape(runs, box, holes) else { continue }
+            shape(runs, box, holes)
+            for run in runs { for i in row(run) { ink[i] = false } }
+        }
+        // what is left is text and small symbols
+        for runs in pieces(joined(ink)) { line(runs, Box(runs)) }
     }
 
     private static func near(_ a: UInt8, _ b: UInt8) -> Bool { max(a, b) - min(a, b) <= 3 }
@@ -87,7 +96,9 @@ private struct Finder {
     private func row(_ run: Run) -> Range<Int> { (run.y * width + run.from)..<(run.y * width + run.to) }
 
     /// What hangs together, each as its runs from top to bottom.
-    private func pieces(_ mask: [Bool]) -> [[Run]] {
+    private func pieces(_ mask: [Bool]) -> [[Run]] { Self.pieces(mask, width, height) }
+
+    private static func pieces(_ mask: [Bool], _ width: Int, _ height: Int) -> [[Run]] {
         var runs: [Run] = [], parent: [Int] = []
         func root(_ of: Int) -> Int {
             var at = of
@@ -171,42 +182,51 @@ private struct Finder {
         return mask
     }
 
-    private mutating func draw(_ runs: [Run], _ ink: [Bool]) {
-        let box = Box(runs), wide = Double(box.width) / scale, high = Double(box.height) / scale
-        guard wide * high >= 6 else { return }
-        if high <= 1.6 {
-            guard wide > 30 else { return }
-            // a hairline between rows
-            for run in runs { for i in row(run) { grey[i] = max(grey[i], 128) } }
-            return
-        }
-        let covered = runs.reduce(0) { sum, run in sum + row(run).count { ink[$0] } }
-        let full = Double(covered) / Double(box.width * box.height)
-        // letters leave much of their place free; what is filled or hollow and large keeps its own outline
-        if full < 0.7, high <= 44, high <= 30 || wide >= high * 1.5 {
-            bar(box)
-        } else if full > 0.45 {
-            filled(runs, box, ink)
-        } else {
-            for run in runs { for i in row(run) where ink[i] { grey[i] = 255 } }
+    private func points(_ pixels: Int) -> Double { Double(pixels) / scale }
+
+    private static func count(_ runs: [Run]) -> Int { runs.reduce(0) { $0 + $1.to - $1.from } }
+
+    /// A hairline, a curve, a column of a chart, something filled or a ring.
+    private func isShape(_ runs: [Run], _ box: Box, _ holes: [[Run]]) -> Bool {
+        let wide = points(box.width), high = points(box.height), place = Double(box.width * box.height)
+        let share = Double(Self.count(runs)) / place
+        if wide >= 5, high >= 8, share > 0.85 { return true }
+        // bold letters can touch each other for a whole word: long alone is not enough
+        if wide > 60, high <= 1.6 || high > 90 { return true }
+        return wide >= 20 && high >= 20 && (share > 0.7 || holes.contains { Double(Self.count($0)) > place / 2 })
+    }
+
+    private mutating func shape(_ runs: [Run], _ box: Box, _ holes: [[Run]]) {
+        // a hairline between rows is paler
+        let value: UInt8 = points(box.height) <= 1.6 ? 128 : 255
+        for run in runs { for i in row(run) { grey[i] = value } }
+        // the words on a button, and a symbol in a circle
+        for hole in holes where points(Box(hole).height) <= Self.word {
+            for run in hole { for x in run.from..<run.to { grey[(box.top + run.y - 1) * width + box.left + x - 1] = 255 } }
         }
     }
 
-    /// Without the letters on it; the gaps between a chart's columns stay, they are higher than a letter.
-    private mutating func filled(_ runs: [Run], _ box: Box, _ ink: [Bool]) {
-        let letter = Int((14 * scale).rounded())
-        var place = [Bool](repeating: false, count: box.width * box.height)
-        for run in runs { for x in run.from..<run.to { place[(run.y - box.top) * box.width + x - box.left] = true } }
-        for x in 0..<box.width {
-            var open = 0 // since which row nothing is there
-            for y in 0...box.height {
-                let i = (box.top + y) * width + box.left + x
-                guard y == box.height || !place[y * box.width + x] || ink[i] else { continue }
-                // a gap ends: closed if it was low
-                if y > open, y - open <= letter { for k in open..<y { grey[(box.top + k) * width + box.left + x] = 255 } }
-                if y < box.height, ink[i], place[y * box.width + x] { grey[i] = 255 }
-                open = y + 1
-            }
+    /// The highest word on a button.
+    private static let word = 26.0
+
+    /// What a piece closes in on all sides; counted from one pixel above and left of its box.
+    private func holes(_ runs: [Run], _ box: Box) -> [[Run]] {
+        let (w, h) = (box.width + 2, box.height + 2)
+        guard points(box.width) >= 20 else { return [] }
+        var free = [Bool](repeating: true, count: w * h)
+        for run in runs { for x in run.from..<run.to { free[(run.y - box.top + 1) * w + x - box.left + 1] = false } }
+        return Self.pieces(free, w, h).filter { $0[0].y > 0 } // the first one is the outside
+    }
+
+    /// A line of text. Never as it is drawn, so that nobody can read it.
+    private mutating func line(_ runs: [Run], _ box: Box) {
+        let wide = points(box.width), high = points(box.height)
+        guard wide * high >= 6, high > 1.6 else { return }
+        if high <= 44 || wide <= 60 {
+            bar(box)
+        } else {
+            // large letters, or several lines that touch each other: without the gaps
+            for run in runs { for i in row(run) { grey[i] = 255 } }
         }
     }
 

@@ -72,6 +72,78 @@ private let white: (UInt8, UInt8, UInt8) = (255, 255, 255), orange: (UInt8, UInt
         #expect((42..<338).allSatisfy { grey(shapes, $0, 82) == 255 })
     }
 
+    /// An active scene: an orange line around the tile, closer to its name than two letters are to each other.
+    @Test func aNameBesideALineIsNotReadable() {
+        var page = Picture(390, 200)
+        page.fill(16, 20, 358, 120, white)
+        page.fill(30, 40, 170, 2, orange)
+        page.fill(30, 102, 170, 2, orange)
+        page.fill(30, 40, 2, 64, orange)
+        page.fill(198, 40, 2, 64, orange)
+        page.text(36, 60, 22)
+        page.text(36, 80, 8)
+        let shapes = page.shapes()
+        #expect(grey(shapes, 31, 50) == 255)
+        #expect((42..<180).allSatisfy { grey(shapes, $0, 66) == 255 })
+        #expect((42..<84).allSatisfy { grey(shapes, $0, 86) == 255 })
+        // the tile itself stays free
+        #expect(grey(shapes, 100, 50) == 0)
+        #expect(grey(shapes, 150, 90) == 0)
+    }
+
+    /// The ring around an active scene's symbol, higher than a line, with two lines of text right beside it.
+    @Test func aNameBesideARingIsNotReadable() {
+        var page = Picture(390, 200)
+        page.fill(16, 20, 358, 120, white)
+        for y in 0..<56 { for x in 0..<56 {
+            let d = Double((x - 28) * (x - 28) + (y - 28) * (y - 28)).squareRoot()
+            if d < 28, d > 25 || d < 22 { page.fill(30 + x, 40 + y, 1, 1, orange) }
+        } }
+        page.text(90, 50, 12)
+        page.text(90, 72, 8)
+        let shapes = page.shapes()
+        #expect((95..<165).allSatisfy { grey(shapes, $0, 56) == 255 })
+        #expect((95..<140).allSatisfy { grey(shapes, $0, 78) == 255 })
+        #expect(grey(shapes, 120, 67) == 0)
+        #expect(grey(shapes, 58, 68) == 255)
+        // between the circle and its ring
+        #expect(grey(shapes, 34, 68) == 0)
+    }
+
+    /// Bold letters that touch each other for a whole word.
+    @Test func aWordInOnePieceIsNotReadable() {
+        var page = Picture(390, 200)
+        page.fill(16, 20, 358, 120, white)
+        page.text(40, 50, 14)
+        page.fill(40, 61, 98, 1, (20, 20, 20))
+        #expect((45..<130).allSatisfy { grey(page.shapes(), $0, 56) == 255 })
+    }
+
+    /// Large figures, each higher than a line of text.
+    @Test func aLargeFigureIsNotReadable() {
+        var page = Picture(390, 300)
+        page.fill(16, 20, 358, 240, white)
+        for i in 0..<2 {
+            page.fill(40 + i * 40, 60, 4, 50, (20, 20, 20))
+            page.fill(40 + i * 40, 60, 30, 4, (20, 20, 20))
+        }
+        let shapes = page.shapes()
+        #expect(grey(shapes, 55, 90) == 255)
+        #expect(grey(shapes, 95, 90) == 255)
+    }
+
+    @Test func aRingStaysOpen() {
+        var page = Picture(390, 300)
+        page.fill(16, 20, 358, 240, white)
+        for y in 0..<50 { for x in 0..<50 {
+            let d = Double((x - 25) * (x - 25) + (y - 25) * (y - 25)).squareRoot()
+            if d < 25, d > 20 { page.fill(40 + x, 60 + y, 1, 1, orange) }
+        } }
+        let shapes = page.shapes()
+        #expect(grey(shapes, 42, 85) == 255)
+        #expect(grey(shapes, 65, 85) == 0)
+    }
+
     @Test func columnsStayApart() {
         var page = Picture(390, 300)
         page.fill(16, 20, 358, 240, white)

@@ -103,10 +103,9 @@ enum PageMemory {
         var pixels = Data(count: count * 2)
         pixels.withUnsafeMutableBytes { (to: UnsafeMutableRawBufferPointer) in
             values.withUnsafeBytes { (from: UnsafeRawBufferPointer) in
-                for i in 0..<count {
-                    to[i * 2] = from[i]
-                    to[i * 2 + 1] = from[i]
-                }
+                // the grey and the alpha are the same; both bytes at once, for the page waits for it
+                let to = to.bindMemory(to: UInt16.self), from = from.bindMemory(to: UInt8.self)
+                for i in 0..<count { to[i] = UInt16(from[i]) &* 257 }
             }
         }
         guard let source = CGDataProvider(data: pixels as CFData),
