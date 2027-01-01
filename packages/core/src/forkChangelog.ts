@@ -69,6 +69,10 @@ export const FORK_RELEASES: ForkRelease[] = [
             en: 'While loading every page shows grey shapes of what is to come with a light running through them, instead of a spinner or text. At the start and on a slow connection as well',
           },
           {
+            de: 'Beim nächsten Start steht jede Seite in Grau genau so da, wie sie zuletzt aussah: dieselben Karten am selben Platz, mit dem Namen des Raums und der Haustür',
+            en: 'At the next start every page stands there in grey just as it looked the last time: the same cards in the same places, with the name of the room and the front door',
+          },
+          {
             de: 'Auch in Karten und Fenstern: Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek, NVR, Automationen, Heizplan, Haustür und Akku',
             en: 'In cards and windows too: history of a device, runtime of the pool, music library, NVR, automations, heating plan, front door and battery',
           },

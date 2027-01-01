@@ -37,6 +37,7 @@ struct SystemPageView: View {
             }
         }
         .hpArrives(session.loaded)
+        .remembersPage("system", complete: session.loaded && !editing)
         .pageEditButton($editing, available: session.loaded, scope: "hp.system")
         .systemHome($home)
         .task(id: TrendRequest(ids: batteryIds, connected: connected)) {

@@ -34,6 +34,7 @@ struct PoolPageView: View {
             }
         }
         .hpArrives(session.loaded)
+        .remembersPage("pool", complete: session.pool != nil)
         .sheet(item: $window) { open in
             switch open {
             case .details: PoolDetailsWindow { window = nil }.hpZoomTarget(open.source).hpFeedback()

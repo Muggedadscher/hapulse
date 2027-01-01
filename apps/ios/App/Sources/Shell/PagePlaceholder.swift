@@ -32,11 +32,16 @@ struct PagePlaceholder: View {
     private var label: String { model.localizer.t("common.loading") }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) { content }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .allowsHitTesting(false)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("hp.page.waits")
+        // as it looked the last time; the shapes below are for the first time
+        KeptPage {
+            VStack(alignment: .leading, spacing: 20) { content }
+        } own: {
+            player.greyPart(.head, label)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("hp.page.waits")
     }
 
     @ViewBuilder private var content: some View {
@@ -516,11 +521,12 @@ struct PagePlaceholder: View {
 
 /// The phone's list of rooms while the home is on its way, in the same list of iOS.
 struct RoomsListPlaceholder: View {
+    let count: Int
     @Environment(AppModel.self) private var model
 
     var body: some View {
         PageList {
-            ForEach(0..<8, id: \.self) { i in
+            ForEach(0..<max(1, count), id: \.self) { i in
                 GreyRow(index: i, minHeight: 60, sub: true)
                     .waits(model.localizer.t("common.loading"))
                     // heard once, not per row

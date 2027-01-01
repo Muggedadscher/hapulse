@@ -16,6 +16,8 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
   _Energy: after a tap all cards stand in their places at once, only the figures are grey for a moment. The next time the last figures are there right away_
 - Alle Seiten zeigen beim Laden graue Formen wie der spätere Inhalt, durch die ein Licht läuft, statt Ladekreis oder Text. Das gilt auch beim Start und bei langsamer Verbindung  
   _While loading every page shows grey shapes of what is to come with a light running through them, instead of a spinner or text. At the start and on a slow connection as well_
+- Beim nächsten Start steht jede Seite in Grau genau so da, wie sie zuletzt aussah: dieselben Karten am selben Platz, mit dem Namen des Raums und der Haustür  
+  _At the next start every page stands there in grey just as it looked the last time: the same cards in the same places, with the name of the room and the front door_
 - Auch in Karten und Fenstern: Verlauf eines Geräts, Laufzeit des Pools, Musik-Bibliothek, NVR, Automationen, Heizplan, Haustür und Akku  
   _In cards and windows too: history of a device, runtime of the pool, music library, NVR, automations, heating plan, front door and battery_
 - Im Web lädt HAPulse die übrigen Seiten im Hintergrund, der erste Tipp reagiert dadurch sofort  

@@ -93,6 +93,7 @@ struct MusicPageView: View {
             }
         }
         .hpArrives(session.loaded)
+        .remembersPage("music", complete: session.loaded && !editing && !searching, own: true)
         .scrollPosition($scroll)
         .scrollDismissesKeyboard(.immediately)
         .onChange(of: searching) { scroll.scrollTo(edge: .top) }

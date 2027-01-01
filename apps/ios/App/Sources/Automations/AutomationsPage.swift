@@ -46,6 +46,7 @@ struct AutomationsPage: View {
             }
         }
         .hpArrives(nav.automations.items != nil)
+        .remembersPage("automations", complete: nav.automations.items != nil && filter.isEmpty && !editing && !searching)
         .pageEditButton($editing, available: canEdit, scope: "hp.automations")
         // editing shows every card, a search its results: starting the one ends the other
         .onChange(of: editing) { _, now in

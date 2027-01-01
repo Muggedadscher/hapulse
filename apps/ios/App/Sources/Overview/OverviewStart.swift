@@ -58,7 +58,8 @@ enum LastOverview {
         UserDefaults.standard.set(kept, forKey: columnsKey)
     }
 
-    static func forget() {
+    @MainActor static func forget() {
+        PageMemory.forget()
         keep(name: nil)
         UserDefaults.standard.removeObject(forKey: camerasKey)
         UserDefaults.standard.removeObject(forKey: noEventsKey)
@@ -70,7 +71,7 @@ enum LastOverview {
 }
 
 /// The overview while the home is on its way: the shape of the page in grey where the weather, the chips and the cards
-/// come (the greeting above is the real one). A light runs through it (`HPGrey`).
+/// come (the greeting above is the real one); as the page looked the last time once that is known (`KeptPage`). A light runs through it (`HPGrey`).
 struct OverviewPlaceholder: View {
     /// As many as the cards stood in the last time.
     let columns: Int
@@ -78,17 +79,20 @@ struct OverviewPlaceholder: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                GreyLine(158, 15)
-                chips
+        // the weather stands that much closer to the greeting than this
+        KeptPage(above: 22) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 14) {
+                    GreyLine(158, 15)
+                    chips
+                }
+                OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: [1, 1, 1]) {
+                    section { rows }
+                    section { rows }
+                    section { rows }
+                }
             }
-            OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: columns, spans: [1, 1, 1]) {
-                section { rows }
-                section { rows }
-                section { rows }
-            }
-        }
+        } own: {}
         .waits(model.localizer.t("onboarding.connecting"))
         .accessibilityIdentifier("hp.home.start")
     }

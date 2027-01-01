@@ -19,11 +19,10 @@ public struct HPGrey<S: Shape>: View {
         shape.fill(.glas(.fill))
             .overlay {
                 #if canImport(UIKit)
-                if !reduceMotion, !scene {
-                    // a lighter band in both: the card's own colour over the grey, in the dark the grey once more
-                    HPShimmer(color: scheme == .dark ? Color(GlasColor.fill.value(dark: true)) : Color(GlasColor.card.value(dark: false)).opacity(0.6))
-                        .clipShape(shape)
-                }
+                // a lighter band in both: the card's own colour over the grey, in the dark the grey once more
+                HPShimmer(color: scheme == .dark ? Color(GlasColor.fill.value(dark: true)) : Color(GlasColor.card.value(dark: false)).opacity(0.6),
+                          moves: !reduceMotion && !scene)
+                    .clipShape(shape)
                 #endif
             }
             .accessibilityHidden(true)
@@ -86,8 +85,17 @@ public struct HPGreyArea: Shape {
 }
 
 #if canImport(UIKit)
+/// Whether something is still loading: a finished page has no grey shape.
+@MainActor
+public enum HPGreyViews {
+    public static func stand(in view: UIView) -> Bool {
+        view is ShimmerView || view.subviews.contains { stand(in: $0) }
+    }
+}
+
 private struct HPShimmer: UIViewRepresentable {
     let color: Color
+    let moves: Bool
 
     func makeUIView(context: Context) -> ShimmerView {
         let view = ShimmerView()
@@ -97,6 +105,7 @@ private struct HPShimmer: UIViewRepresentable {
 
     func updateUIView(_ view: ShimmerView, context: Context) {
         view.tint(UIColor(color))
+        view.moves = moves
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: ShimmerView, context: Context) -> CGSize? {
@@ -111,6 +120,9 @@ private final class ShimmerView: UIView {
 
     private let light = CAGradientLayer()
     private var width: CGFloat = 0
+    var moves = false {
+        didSet { if moves != oldValue { run() } }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -152,7 +164,7 @@ private final class ShimmerView: UIView {
 
     private func run() {
         light.removeAllAnimations()
-        guard window != nil, width > 0 else { return }
+        guard moves, window != nil, width > 0 else { return }
         let move = CAKeyframeAnimation(keyPath: "transform.translation.x")
         move.values = [0, 2 * width, 2 * width]
         move.keyTimes = [0, NSNumber(value: Self.crossing), 1]

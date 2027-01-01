@@ -1330,6 +1330,13 @@ Für Anmelden und „Konto extra schützen“, in App und Web gleich (Jannick, 3
   beiden Listen (Web `app/PageWaiting.tsx`, App `PagePlaceholder.swift`), gebaut aus den Teilen der echten Karte (Tafel,
   Spaltenregel, Kachelraster), nicht aus geschätzten Maßen: Kopf und Spalten stehen danach auf 2 pt genau dort. In der App
   prüft das `testPagesBeforeTheHome`.
+- **Wie beim letzten Öffnen** (Jannick, 01.01.2027, „lässt sich das alles nicht fixen?“): Die Formen aus den Listen sind nur für
+  das allererste Öffnen. Danach merkt sich das Gerät von jeder Seite, wie sie fertig aussah, je Breite (App auch je Schriftgröße):
+  Kartenflächen und graue Formen, keinen Text und kein Bild, dazu Raumname und Name der Haustür. Die wartende Seite wird daraus
+  gezeichnet, Anzahl, Anordnung und Höhe stimmen also. Gemerkt wird rund 3 s nachdem alles da ist, nie beim Bearbeiten oder
+  Suchen; beim Abmelden wird alles gelöscht. Hat sich das Haus seitdem geändert, stimmt das Grau einmal nicht. Web:
+  `lib/pageMemory.ts`, `app/glas/pageShapes.ts` (liest den Seitenbaum), `app/PageKept.tsx`; App: `Shell/PageMemory.swift`,
+  `PageShapes` im Kit (liest ein Bild der Seite), Test `testPagesAsTheyLookedLast`.
 - **Nichts Falsches zeigen, solange etwas fehlt:** lieber grau als eine halbe Wahrheit (Klingeln ohne „Geöffnet von …“, „0-mal“).
 - **Ein Kreis bleibt** nur, wo jemand etwas ausgelöst hat und auf das Ergebnis wartet (Anmelden, Einrichten, Finger
   anlernen) und im Livebild.

@@ -1427,6 +1427,109 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// A page that was open before waits in its own shape (`PageMemory`): the cards stand in grey where they stood the last
+    /// time, a room and the front door have their name at once. After the sign-out nothing of it is left.
+    @MainActor
+    func testPagesAsTheyLookedLast() throws {
+        let app = XCUIApplication()
+        let any = app.descendants(matching: .any)
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        struct Page {
+            let name: String
+            let ready: String
+            var title: String?
+            var extra: [String] = []
+        }
+        var pages = [
+            Page(name: "shell", ready: "hp.chip.lights"),
+            Page(name: "room", ready: "hp.room.glance", title: "Wohnzimmer", extra: ["-hp-room", "living_room"]),
+            Page(name: "security", ready: "hp.securityPage.security_hero"),
+            Page(name: "energy", ready: "hp.energyPage.hero"),
+            Page(name: "devices", ready: "hp.devices.tafel"),
+            Page(name: "scenes", ready: "hp.scenesPage.hero"),
+            Page(name: "automations", ready: "hp.automations.tafel"),
+            Page(name: "system", ready: "hp.system.tafel"),
+            Page(name: "pool", ready: "hp.pool.tafel"),
+            Page(name: "music", ready: "hp.page.head"),
+            Page(name: "door", ready: "hp.door.live", title: "Gartentor", extra: ["-hp-door", "on", "-hp-doorbell", "on", "-hp-nvr", "busy"]),
+        ]
+        // the phone's rooms are a list of iOS, which only remembers how many there were
+        if !phone { pages.append(Page(name: "rooms", ready: "hp.scene.rooms")) }
+        let wait = ["-hp-start-wait", "12"]
+        func start(_ page: Page, _ more: [String] = []) {
+            app.launchArguments = ["-hp-scene", page.name, "-hp-locale", "de", "-hp-scheme", "light", "-hp-keep"] + page.extra + more
+            app.launch()
+        }
+        for page in pages {
+            // the head's own frame is there only in this test (`measuredHead`)
+            start(page, ["-hp-start-wait", "1"])
+            XCTAssertTrue(any[page.ready].firstMatch.waitForExistence(timeout: 30), "\(page.name): no page")
+            XCTAssertTrue(any["hp.page.kept"].firstMatch.waitForExistence(timeout: 60), "\(page.name): not kept")
+            app.terminate()
+
+            start(page, wait)
+            let grey = any[page.name == "shell" ? "hp.home.start" : "hp.page.waits.kept"].firstMatch
+            XCTAssertTrue(grey.waitForExistence(timeout: 7), "\(page.name): does not wait as it looked the last time")
+            if let title = page.title {
+                XCTAssertTrue(app.navigationBars.staticTexts[title].firstMatch.exists || app.staticTexts[title].firstMatch.exists, "\(page.name): no name")
+            }
+            let before = XCUIScreen.main.screenshot()
+            XCTAssertTrue(grey.exists, "\(page.name): the home was there before the picture")
+            try keep(before, "kept-\(page.name)-de")
+            XCTAssertTrue(grey.waitForNonExistence(timeout: 30), "\(page.name): still grey")
+            XCTAssertTrue(any[page.ready].firstMatch.waitForExistence(timeout: 20), "\(page.name): no page")
+            settle()
+            let after = XCUIScreen.main.screenshot()
+            try keep(after, "kept-\(page.name)-ready-de")
+            let other = try XCTUnwrap(Self.groundMoved(before, after), "\(page.name): no pictures to compare")
+            print("KEPT \(page.name): \(other)")
+            // what remains: a headline's letters against its bar
+            XCTAssertLessThan(other, 0.06, "\(page.name): the cards stand elsewhere than before")
+            app.terminate()
+        }
+
+        // signed out: the next one on this device starts with the general shapes
+        app.launchArguments = ["-hp-scene", "settings", "-hp-locale", "de", "-hp-scheme", "light", "-hp-keep"]
+        app.launch()
+        let signOut = any["hp.session.signout"]
+        if !signOut.waitForExistence(timeout: 5) { any["hp.settings.account"].firstMatch.tap() }
+        XCTAssertTrue(signOut.waitForExistence(timeout: 10), "sign-out button missing")
+        for _ in 0..<8 where !signOut.isHittable { app.swipeUp() }
+        signOut.tap()
+        XCTAssertTrue(any["hp.scene.signin"].waitForExistence(timeout: 20), "no sign-in page after signing out")
+        app.terminate()
+        start(pages[1], wait)
+        XCTAssertTrue(any["hp.page.waits"].firstMatch.waitForExistence(timeout: 7), "no grey shapes")
+        XCTAssertFalse(any["hp.page.waits.kept"].firstMatch.exists, "the page was still known after signing out")
+        XCTAssertFalse(app.staticTexts["Wohnzimmer"].firstMatch.exists, "the room's name was still known after signing out")
+        app.terminate()
+    }
+
+    /// How much of the screen between the bars is the page's ground in one picture and something else in the other.
+    @MainActor
+    private static func groundMoved(_ a: XCUIScreenshot, _ b: XCUIScreenshot) -> Double? {
+        func ground(_ shot: XCUIScreenshot) -> [Bool]? {
+            guard let image = upright(shot.image).cgImage else { return nil }
+            let (width, height) = (image.width, image.height)
+            var bytes = [UInt8](repeating: 0, count: width * height * 4)
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            var all: [Bool] = []
+            for y in stride(from: height / 6, to: height * 7 / 8, by: 6) {
+                for x in stride(from: 0, to: width, by: 6) {
+                    let at = (y * width + x) * 4
+                    // a card is white, the ground is not
+                    all.append(abs(Int(bytes[at]) - 242) < 4 && abs(Int(bytes[at + 1]) - 242) < 4 && abs(Int(bytes[at + 2]) - 247) < 4)
+                }
+            }
+            return all
+        }
+        guard let first = ground(a), let second = ground(b), first.count == second.count, !first.isEmpty else { return nil }
+        return Double(zip(first, second).count { $0 != $1 }) / Double(first.count)
+    }
+
     /// The energy card with the demo's statistics: the three periods, the value of a tapped bar, the battery line; then
     /// dark and with the largest text.
     @MainActor

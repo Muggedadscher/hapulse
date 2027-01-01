@@ -41,6 +41,7 @@ struct EnergyPageView: View {
                 }
             }
             .hpArrives(ready)
+            .remembersPage("energy", complete: ready && !editing)
         }
         .sheet(item: $openBattery) { open in
             // the window steers the battery: a refused command shows its notice over the sheet

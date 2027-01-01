@@ -61,6 +61,7 @@ struct SecurityPageView: View {
             }
         }
         .hpArrives(session.loaded)
+        .remembersPage("security", complete: session.loaded && !editing)
         .pageEditButton($editing, available: session.loaded && !SecurityPage.isEmpty(lists, nvr: sentinel), scope: "hp.securityPage")
         .followsSentinel(every: 10)
         .lockRequests($lockRequest)

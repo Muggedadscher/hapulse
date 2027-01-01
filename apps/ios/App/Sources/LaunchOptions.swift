@@ -87,6 +87,9 @@ struct LaunchOptions {
         return args[i + 1] == "off"
     }()
 
+    /// `-hp-keep on`: the demo home's pages too are drawn the next time as they look now (`PageMemory`), for the UI test.
+    static let keepsPages = ProcessInfo.processInfo.arguments.contains("-hp-keep")
+
     static var current: LaunchOptions { parse(ProcessInfo.processInfo.arguments) }
 
     static func parse(_ args: [String]) -> LaunchOptions {
