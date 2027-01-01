@@ -12,7 +12,7 @@ export const GREY_COLUMNS = [0.42, 0.64, 0.5, 0.78, 0.58, 0.34, 0.7];
 /** The widths of names in a list. */
 export const GREY_NAMES = [150, 118, 176, 132];
 /** The height of an area below its line, from left to right; the app has the same (`HPGreyArea`). */
-const GREY_AREA = [0.44, 0.52, 0.7, 0.62, 0.48, 0.58, 0.8, 0.72, 0.6];
+export const GREY_AREA = [0.44, 0.52, 0.7, 0.62, 0.48, 0.58, 0.8, 0.72, 0.6];
 
 const areaPath = (() => {
   const points: string[] = [];

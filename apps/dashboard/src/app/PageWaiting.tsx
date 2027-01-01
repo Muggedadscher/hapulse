@@ -1,7 +1,8 @@
 /**
  * [fork] A page before the home has answered or its code is here (a cold start, a slow connection), as in the native app
  * (PagePlaceholder.swift): the cards, rows and tiles this page has, in grey, inside the real frame. Only the title is real,
- * and the way back. The overview has its own shapes (components/home/HomeStart.tsx). Looks: styles/glas/waits.css.
+ * and the way back. Whoever had the page open before sees it in grey as it looked then, with its name (app/PageKept.tsx);
+ * the shapes here are for the first time. The overview has its own shapes (components/home/HomeStart.tsx). Looks: styles/glas/waits.css.
  */
 
 import { Children, lazy, Suspense, useRef, type CSSProperties, type ReactNode } from 'react';
@@ -13,6 +14,9 @@ import { HomeStart } from '../components/home/HomeStart';
 import { GREY_NAMES, GreyColumns, GreyDot, GreyHead, GreyLine, GreyRing, GreyRows, GreyText, Loading } from '../components/glas/Grey';
 import { leaveSubPage } from './glas/subPage';
 import { lastOverview } from '../lib/lastOverview';
+import { keptTitle } from '../lib/pageMemory';
+import { useConnectionStore } from '../stores/connectionStore';
+import { Kept, pageKey } from './PageKept';
 import { useRoomGrid } from './glas/useRoomGrid';
 import { useGlasImmersive } from './glas/useGlasImmersive';
 import '../pages/Page.css';
@@ -36,6 +40,8 @@ export function PageWaiting() {
   const { pathname, state } = useLocation();
   const [page = '', ...rest] = pathname.split('/').filter(Boolean);
   const below = rest.length > 0;
+  const demo = useConnectionStore((s) => s.demo);
+  const name = below ? keptTitle(pageKey(pathname), demo) : undefined;
   if (page === 'nvr' && below) return <Camera onBack={() => leaveSubPage(navigate, state, pathname)} />;
   if (page === '') {
     return (
@@ -56,7 +62,7 @@ export function PageWaiting() {
           <button type="button" className="g-back g-set-sub__back" aria-label={t('common.back')} onClick={() => leaveSubPage(navigate, state, page === 'room' ? '/' : pathname)}>
             <ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true" />
           </button>
-          <h1 className="g-set-sub__title" aria-hidden="true"><GreyLine width={120} height={15} /></h1>
+          <h1 className="g-set-sub__title" aria-hidden={!name}>{name ?? <GreyLine width={120} height={15} />}</h1>
           {page === 'room' && <PageHeaderActions />}
         </div>
       ) : (
@@ -74,18 +80,23 @@ export function PageWaiting() {
 /** A settings page on a wide screen: list and page. */
 function Settings() {
   const t = useT();
+  const { pathname } = useLocation();
   return (
     <div className="page settings-page g-set-split" data-page-waiting="settings">
       <div className="g-set-split__list">
         <div className="page__header-row"><h1 className="page__title">{t('settings.title')}</h1><PageHeaderActions /></div>
         <Loading />
-        <Search />
-        <SettingsList row={48} />
+        <Kept path={pathname} column>
+          <Search />
+          <SettingsList row={48} />
+        </Kept>
       </div>
       <div className="g-set-split__page" aria-hidden="true">
-        <div className="g-set-split__title"><GreyLine width={120} height={15} /></div>
-        <List rows={4} />
-        <List rows={3} />
+        <Kept path={pathname} column>
+          <div className="g-set-split__title"><GreyLine width={120} height={15} /></div>
+          <List rows={4} />
+          <List rows={3} />
+        </Kept>
       </div>
     </div>
   );
@@ -103,12 +114,15 @@ const SettingsList = ({ row }: { row?: number }) => (
 /** What stands below a page's own head. */
 export const PageShapes = ({ page, text }: { page: string; text?: string }) => <Body text={text}>{SHAPES[page]?.()}</Body>;
 
-const Body = ({ text, children }: { text?: string | undefined; children: ReactNode }) => (
-  <>
-    <Loading text={text} />
-    <div className="g-wait-body" aria-hidden="true">{children}</div>
-  </>
-);
+const Body = ({ text, children }: { text?: string | undefined; children: ReactNode }) => {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <Loading text={text} />
+      <div className="g-wait-body" aria-hidden="true"><Kept path={pathname}>{children}</Kept></div>
+    </>
+  );
+};
 
 /** The page below another one: a room, the front door, a list. */
 function belowOf(page: string, name: string): ReactNode {

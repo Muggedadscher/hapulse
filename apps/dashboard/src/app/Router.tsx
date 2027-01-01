@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 're
 import { Guard } from './Guard';
 import { AppLayout } from './AppLayout';
 import { PageWaiting } from './PageWaiting'; // [fork]
+import { PageMemory } from './PageKept'; // [fork]
 import { useConnectionStore } from '../stores/connectionStore'; // [fork]
 import { useEntityStore } from '../stores/entityStore'; // [fork]
 import { PageErrorBoundary } from './PageErrorBoundary'; // [fork]
@@ -61,7 +62,7 @@ function StartGate({ children }: { children: React.ReactNode }) {
   const link = useConnectionStore((s) => (s.demo ? 'demo' : s.status === 'connected' ? 'on' : s.booted ? 'off' : 'starting'));
   const empty = useEntityStore((s) => s.registries === null || s.entityCount === 0);
   const waiting = link === 'starting' || (link === 'on' && empty);
-  return waiting && pathname !== '/' ? <PageWaiting /> : children;
+  return waiting && pathname !== '/' ? <PageWaiting /> : <>{children}{link !== 'off' && !empty && <PageMemory />}</>;
 }
 
 export function AppRouter({ basename }: { basename?: string | undefined }) {

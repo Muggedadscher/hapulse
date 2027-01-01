@@ -138,6 +138,32 @@
   min-width: 0;
 }
 
+/* ---- a page as it looked the last time (app/PageKept.tsx): every place is kept, one light per card ---- */
+
+:root[data-style='glas'] .g-kept {
+  position: relative;
+}
+
+:root[data-style='glas'] :is(.g-kept__card, .g-kept__rest) {
+  position: absolute;
+}
+
+:root[data-style='glas'] .g-kept__card {
+  overflow: hidden;
+  background: var(--g-card);
+}
+
+:root[data-style='glas'] .g-kept .g-grey {
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-style='glas'] .g-kept i {
+  position: absolute;
+  height: 0.5px;
+  background: var(--g-sep);
+}
+
 /* ---- a whole page (app/PageWaiting.tsx) ---- */
 
 :root[data-style='glas'] .g-wait-body {
@@ -393,7 +419,13 @@
 }
 
 /* in the settings' list the search field is lower, its margins are the list's gap */
-:root[data-style='glas'] .g-set-split__list > .g-wait-search {
+:root[data-style='glas'] .g-set-split__list > div:not(.g-kept) {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+:root[data-style='glas'] .g-set-split__list .g-wait-search {
   flex: none;
   height: 36px;
   margin: 4px 0 -8px;

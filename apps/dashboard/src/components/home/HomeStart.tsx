@@ -1,11 +1,12 @@
 /**
  * [fork] The overview while the home is on its way, as in the native app (OverviewStart.swift): the page's shape in grey
- * where the weather, the chips and the cards come; the greeting above is the real one. A light runs through
+ * where the weather, the chips and the cards come, as they stood here the last time; the greeting above is the real one. A light runs through
  * them (components/glas/Grey.tsx). Looks: styles/glas/home-start.css.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useT } from '../../i18n/useT';
+import { Kept } from '../../app/PageKept';
 import { GreyDot, GreyHead, GreyLine, GreyRows } from '../glas/Grey';
 
 /** The words' widths in a chip; enough chips for the widest screen, the row is cut at its edge. */
@@ -42,7 +43,7 @@ export function HomeStart({ leaving = null }: { leaving?: number | null }) {
       className={leaving === null ? 'g-start' : 'g-start g-start--leaving'}
       {...(leaving === null ? { role: 'status', 'aria-label': t('onboarding.connecting') } : { 'aria-hidden': true, style: { top: leaving } })}
     >
-      <div aria-hidden="true">
+      <div aria-hidden="true"><Kept path="/">
         <div className="g-start__chips">
           {CHIPS.map((width, i) => (
             <span key={i} className="g-start__chip">
@@ -64,7 +65,7 @@ export function HomeStart({ leaving = null }: { leaving?: number | null }) {
             </div>
           ))}
         </div>
-      </div>
+      </Kept></div>
     </div>
   );
 }

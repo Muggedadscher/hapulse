@@ -26,6 +26,7 @@ import {
 import type { HAConnection, AuthData, UnsubscribeFunc, HAUser, HassEntity, HassEntityMap } from '@hapulse/core';
 import { useEntityStore } from './entityStore';
 import { forgetOverview } from '../lib/lastOverview'; // [fork]
+import { forgetPages } from '../lib/pageMemory'; // [fork]
 import { onboardingRedirectUrl } from '../app/basename';
 import { startHASettingsSync, stopHASettingsSync } from '../ha/settingsSync';
 import { startGlobalSettings, stopGlobalSettings } from '../ha/globalSettings'; // [fork]
@@ -173,6 +174,7 @@ function loadPersistedConnection(): PersistedConnection | null {
 
 function clearPersistedConnection(): void {
   forgetOverview(); // [fork]
+  forgetPages(); // [fork]
   try {
     localStorage.removeItem(PERSIST_KEY);
   } catch {
