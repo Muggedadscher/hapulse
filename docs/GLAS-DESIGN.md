@@ -562,6 +562,9 @@ Anordnung der Karten erkenne und auch zu viel Leerräume“.
 - **Spalten:** höchstens vier, keine schmaler als 290 px; reicht die Breite für lange Wörter nicht, eine weniger. Auf dem iPad
   hochkant und dem Wandtablet zwei. Enden sie mit so vielen, wie passen, nicht auf einer Linie, nimmt HAPulse weniger (bis
   zwei), solange dadurch keine Karte über die ganze Breite geht. Wo nur zwei oder drei Karten übrig sind, kann ein Rest bleiben.
+- **Seiten mit wenigen Karten** (seit F163, heute „System“; `sparse` in App und Web): Bleibt ein Rest, zeigen Listen auch weniger Zeilen
+  als sonst, mindestens zwei (alles steht hinter dem Titel). Hilft das nicht, bekommt eine Karte die ganze Breite, zuerst der
+  Kopf, dann Systemmonitor, Batterien, Aktivität. Eine Aktivität ohne Einträge steht nicht auf der Seite.
 - **Räume:** jede Kachelreihe reicht von Rand zu Rand, kleine Abschnitte teilen sich eine Reihe, neben einer hohen Karte
   (Heizplan, Kamera) stehen Abschnitte, die zusammen so hoch sind. Schmalste Kachel 200, Rollladen 270, Thermostat 300,
   Karte 370. Eine einzelne Kachel im Raum bleibt bei 420.

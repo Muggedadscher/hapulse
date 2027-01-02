@@ -6,6 +6,17 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F163 — 2027-01-02
+
+**System endet auf einer Linie** · _System ends on one line_
+
+### Behoben / Fixed
+
+- Auf der Seite „System“ enden die Spalten auch mit wenigen Karten oder ohne Aktivität auf einer Linie  
+  _On the System page the columns end on one line with few cards or without any activity too_
+- Im Browser mit sichtbarem Rollbalken enden die Spalten auf allen Seiten jetzt genau auf einer Linie  
+  _In a browser with a visible scroll bar the columns of every page now end exactly on one line_
+
 ## F162 — 2027-01-02
 
 **Graue Seiten auch mit festem Rollbalken** · _Grey pages with a fixed scroll bar too_

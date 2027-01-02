@@ -105,7 +105,7 @@ describe('levelPlace', () => {
     // two cards for three columns: each takes a half; one alone takes the row
     expect(r.slots.map((s) => s.columns)).toEqual([3, 2, 2, 3, 1]);
     expect(r.height).toBe(310);
-    expect(levelPlace([], 3)).toEqual({ slots: [], height: 0, open: 0 });
+    expect(levelPlace([], 3)).toEqual({ slots: [], height: 0, open: 0, rest: 0 });
   });
 
   it('fills a block above a full row with the next cards', () => {
@@ -129,11 +129,27 @@ describe('levelPlace', () => {
     expect(levelPlace(no, 2).slots.slice(3).every((s) => s.y > 300)).toBe(true);
   });
 
+  it('a page with few cards: shorter lists, then a card with a row for itself', () => {
+    // "System" without any activity: batteries (56 px rows), monitor (six rows that grow)
+    const batteries = (least: number): LevelCard => ({ span: 1, heights: [2, 3, 4, 5].filter((n) => n >= least).map((n) => [52 + 56 * n, 52 + 70 * n]) });
+    const hero = card(202), monitor = card(352, 436);
+    expect(levelPlace([hero, batteries(4), monitor], 2).rest).toBeGreaterThan(40);
+    const few = levelPlace([hero, batteries(2), monitor], 2);
+    expect(few.rest).toBe(0);
+    expect(few.slots.map((s) => s.column)).toEqual([0, 0, 1]);
+    // only the two: no column can end with the other
+    expect(levelPlace([hero, monitor], 2).rest).toBeGreaterThan(100);
+    expect(levelPlace([card(202, 202, 2), monitor], 2).rest).toBe(0);
+  });
+
   it('closes the last few px, not more', () => {
     // a list whose rows are as high as they should be, 8 px short: they take that too; `open` still says it, so the page can try other columns
     const few = levelPlace([card(400), card(364, 392)], 2);
     expect(few.slots.map((s) => s.height)).toEqual([400, 400]);
     expect(few.open).toBe(8);
+    expect(few.rest).toBe(0);
+    // what stays open is what one would see
+    expect(levelPlace([card(400), card(380, 392)], 2).rest).toBe(8);
     // by at most half as much again
     expect(levelPlace([card(400), card(380, 392)], 2).slots[1].height).toBe(392);
     // two that can only do it together

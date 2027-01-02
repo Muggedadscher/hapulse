@@ -37,8 +37,8 @@ struct LaunchOptions {
     /// `-hp-door on|open|locked|offline|waiting|mismatch|timeout|bare`: how the demo home's front-door controller is
     /// (`DemoDoor.Scene`). The sign-in demo always has it, a screenshot scene only with this option.
     var door: String?
-    /// `-hp-system on|busy`: the demo home gets devices that do not answer, batteries without a value and changes around
-    /// now; `busy`: also a loaded server and two weak batteries, for the system page.
+    /// `-hp-system on|busy|few|quiet`: the demo home gets devices that do not answer, batteries without a value and changes around
+    /// now; `busy`: also a loaded server and two weak batteries, for the system page; `few`: only two changes, `quiet`: none.
     var system: String?
 
     /// `-hp-unavailable binary_sensor.bedroom_window,lock.front_door`: these devices of the demo home have no connection.

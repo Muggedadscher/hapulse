@@ -23,6 +23,8 @@ const NARROWEST = 290;
 /** While a page loads its cards still grow: only after this many ms they keep their columns, else what came first would
  *  decide where they stand and the order would be another one each time. */
 const LOADING = 2000;
+/** The fewest rows of a list where a page has too few cards to end on a line otherwise. */
+const FEWEST = 2;
 
 export interface LevelGridOptions {
   /** Columns a card takes of `columns` (4: a full row). */
@@ -37,7 +39,17 @@ export interface LevelGridOptions {
   narrowest?: number;
   /** From this window width on the page has two columns. */
   from?: number;
+  /** A page that can have few cards (app `OverviewGrid.sparse`): do they not end on a line, its lists show two rows at
+   *  least, and does that not do either, the first of these that helps takes a row for itself. */
+  sparse?: readonly string[];
 }
+
+/** How a page with few cards ends on a line: lists down to `FEWEST` rows, one card with a row for itself. */
+interface Sparse {
+  few: boolean;
+  alone: string | null;
+}
+const USUAL: Sparse = { few: false, alone: null };
 
 interface Measured {
   /** Its height without what it was given. */
@@ -45,6 +57,8 @@ interface Measured {
   heights: HeightRange[];
   /** Rows a list shows at each of `heights`; empty without a list. */
   rows: number[];
+  /** how many of `heights` come before the fewest rows the list usually shows */
+  under: number;
 }
 
 const marked = (cell: HTMLElement) => cell.querySelector<HTMLElement>('[data-level]');
@@ -53,7 +67,7 @@ const px = (value: string) => parseFloat(value) || 0;
 const idOf = (cell: HTMLElement) => cell.dataset.section ?? '';
 
 /** What a card of this height can be, from its own height, its mark and its rows' own heights. */
-export function levelHeights(own: number, kind: string | undefined, rows: readonly number[], least: number, less = 0, more = 0, rest = 0): Pick<Measured, 'heights' | 'rows'> {
+export function levelHeights(own: number, kind: string | undefined, rows: readonly number[], least: number, less = 0, more = 0, rest = 0): Omit<Measured, 'own' | 'under'> {
   if (kind === 'area') return { heights: [[own - less, own + more]], rows: [] };
   if (kind === 'spread') return { heights: [[own, own + (more || SPREAD) * rows.length]], rows: [] };
   if (kind !== 'rows' || rows.length === 0) return { heights: [[own, own]], rows: [] };
@@ -82,7 +96,7 @@ class LevelLayout {
   /** per card and width */
   private readonly known = new WeakMap<HTMLElement, Map<number, Measured>>();
   private readonly rowHeights = new WeakMap<Element, { width: number; height: number }>();
-  private before: { columns: number; at: Map<string, number> } | null = null;
+  private before: { columns: number; at: Map<string, number>; sparse: Sparse } | null = null;
   private readonly since = performance.now();
   private frame = 0;
   private width = -1;
@@ -121,6 +135,7 @@ class LevelLayout {
   /** Called before the paint, so there is no frame where a grown card covers the next one. */
   private changed(entries: ResizeObserverEntry[]): void {
     const shown = new Map(this.cells().map((cell) => [cell, getComputedStyle(cell).height]));
+    this.grid.style.overflow = 'clip'; // as in `layout`
     this.unpin();
     for (const { target } of entries) if (target !== this.grid) this.remeasure(target as HTMLElement);
     this.layout(shown, entries.some(({ target }) => target === this.grid));
@@ -145,10 +160,11 @@ class LevelLayout {
   /** The card at the width it has now. `last`: what it was, kept where only the rounding differs. */
   private read(cell: HTMLElement, width: number, last?: Measured): Measured {
     const mark = marked(cell), kind = mark?.dataset.level;
-    if (mark?.dataset.gRows) {
-      // a row left out that was never measured at this width: all rows once
-      const missing = rowsOf(mark).some((row) => (row as HTMLElement).offsetHeight === 0 && this.rowHeights.get(row)?.width !== width);
-      if (missing) delete mark.dataset.gRows;
+    if (mark && kind !== 'area' && rowsOf(mark).some((row) => this.rowHeights.get(row)?.width !== width)) {
+      // rows that were never measured at this width: all of them once, and without what they were given. Heights come in whole
+      // px, so with a part of one each of twenty rows would be a little off, and the columns some px apart (a scroll bar that goes)
+      delete mark.dataset.gRows;
+      mark.style.removeProperty('--g-give');
     }
     const rows = mark && kind !== 'area' ? this.rows(mark, width) : [];
     const shown = mark?.dataset.gRows ? Number(mark.dataset.gRows) : rows.length;
@@ -159,7 +175,9 @@ class LevelLayout {
     if (mark?.dataset.gRows) own -= rest;
     if (last && Math.abs(last.own - own) < 1.5) own = last.own;
     const number = (name: string) => px(mark?.getAttribute(name) ?? '');
-    return { own, ...levelHeights(own, kind, rows, number('data-level-least'), number('data-level-less'), number('data-level-more'), rest) };
+    const least = number('data-level-least');
+    const can = levelHeights(own, kind, rows, this.options().sparse ? Math.min(least, FEWEST) : least, number('data-level-less'), number('data-level-more'), rest);
+    return { own, ...can, under: can.rows.filter((n) => n < Math.min(least, rows.length)).length };
   }
 
   private remeasure(cell: HTMLElement): void {
@@ -189,12 +207,12 @@ class LevelLayout {
 
   // ---- placing ----
 
-  private solve(cells: HTMLElement[], columns: number, total: number, apart: ReadonlySet<number> = new Set()): Solved {
+  private solve(cells: HTMLElement[], columns: number, total: number, sparse: Sparse = USUAL, apart: ReadonlySet<number> = new Set()): Solved {
     const { span = () => 1, half, wideBelow } = this.options();
     const ids = cells.map(idOf);
-    const halves = half && levelColumns(total, NARROWEST) === 4 ? ids.map((id) => half(id)) : ids.map(() => false);
+    const halves = half && levelColumns(total, NARROWEST) === 4 ? ids.map((id) => half(id) && id !== sparse.alone) : ids.map(() => false);
     const units = levelUnits(halves, apart);
-    const spans = units.map((u) => Math.max(1, span(ids[u[0]!]!, columns)));
+    const spans = units.map((u) => (ids[u[0]!] === sparse.alone ? columns : Math.max(1, span(ids[u[0]!]!, columns))));
     const shape = levelShape(spans, columns);
     const measured: Measured[] = [];
     const heights: HeightRange[][] = [];
@@ -206,23 +224,31 @@ class LevelLayout {
     for (const [k, unit] of units.entries()) {
       const { span: wide, columns: of } = shape[k]!;
       const each = unit.map((i) => (measured[i] = this.measure(cells[i]!)));
-      const ranges = each.map((m): HeightRange[] => (wide === of ? [[m.own, m.own]] : m.heights));
+      const ranges = each.map((m): HeightRange[] => (wide === of ? [[m.own, m.own]] : sparse.few ? m.heights : m.heights.slice(m.under)));
       const both = ranges.length === 1 ? ranges[0]! : levelPair(ranges[0]!, ranges[1]!);
-      if (!both) return this.solve(cells, columns, total, new Set([...apart, unit[0]!]));
+      if (!both) return this.solve(cells, columns, total, sparse, new Set([...apart, unit[0]!]));
       heights.push(both);
     }
     const settled = performance.now() - this.since > LOADING;
     const kept = settled && this.before?.columns === columns && this.before.at.size === units.length ? units.map((u) => this.before!.at.get(ids[u[0]!]!) ?? -1) : null;
     const at = levelPlace(units.map((_, k) => ({ span: spans[k]!, heights: heights[k]! })), columns, kept, wideBelow);
-    return { units, spans, measured, at, columns };
+    return { units, spans, measured, at, columns, sparse };
   }
 
   /** `shown`: the cells' heights as they are on screen, inside a ResizeObserver callback. `free`: the number of columns may
    *  change; there only when the grid itself has another width, for a cell's new width would be a "ResizeObserver loop". */
   layout(shown?: ReadonlyMap<HTMLElement, string>, free = true): void {
+    // While all rows of a list are shown to be measured the page would be longer, and where scroll bars take room one could
+    // come for just that long: the cards would be measured narrower than they are. So nothing looks out of the grid meanwhile.
+    this.grid.style.overflow = 'clip';
+    this.arrange(shown, free);
+    this.grid.style.overflow = '';
+  }
+
+  private arrange(shown: ReadonlyMap<HTMLElement, string> | undefined, free: boolean): void {
     const { grid } = this;
     this.unpin();
-    const { most = 4, narrowest = NARROWEST } = this.options();
+    const { most = 4, narrowest = NARROWEST, sparse } = this.options();
     const total = grid.clientWidth;
     if (!this.wide.matches || total < 480) return this.clear();
     const cells = this.cells().filter((c) => c.getClientRects().length > 0);
@@ -230,15 +256,24 @@ class LevelLayout {
     if (total !== this.width) this.width = total;
     const fit = Math.min(most, Math.max(2, levelColumns(total, narrowest)));
     const columns = free || !this.before ? fit : Math.min(fit, this.before.columns);
+    // the cells no longer hold it open: the page stays as long as it was, and where it was scrolled to
+    if (!grid.hasAttribute('data-g-level')) grid.style.height = `${grid.offsetHeight}px`;
     grid.setAttribute('data-g-level', '');
 
-    let best = this.solve(cells, columns, total);
+    const fixed = !free && !!this.before;
+    let best = this.solve(cells, columns, total, fixed ? this.before!.sparse : USUAL);
     // do they not end on a line with as many columns as fit, fewer, as long as no card becomes a full row by it
-    for (let n = columns - 1; n > 1 && best.at.open > 8 && (free || !this.before) && !best.spans.includes(n); n--) {
+    for (let n = columns - 1; n > 1 && best.at.open > 8 && !fixed && !best.spans.includes(n); n--) {
       const fewer = this.solve(cells, n, total);
       if (fewer.at.open < best.at.open - 8) best = fewer;
     }
-    this.before = { columns: best.columns, at: new Map(best.units.map((u, k) => [idOf(cells[u[0]!]!), best.at.slots[k]!.column])) };
+    for (const alone of sparse && !fixed ? [null, ...sparse] : []) {
+      if (best.at.rest <= 1) break;
+      if (alone && !cells.some((c) => idOf(c) === alone)) continue;
+      const other = this.solve(cells, columns, total, { few: true, alone });
+      if (other.at.rest < best.at.rest - 1) best = other;
+    }
+    this.before = { columns: best.columns, sparse: best.sparse, at: new Map(best.units.map((u, k) => [idOf(cells[u[0]!]!), best.at.slots[k]!.column])) };
 
     for (const [k, unit] of best.units.entries()) {
       const slot = best.at.slots[k]!;
@@ -272,7 +307,7 @@ class LevelLayout {
       moved = true;
     }
     // with this number of columns they do not end on a line, or more fit: the next frame looks at all of them
-    const again = !free && (best.at.open > 8 || columns < fit);
+    const again = !free && (best.at.open > 8 || columns < fit || (!!sparse && (best.sparse.few || best.at.rest > 1)));
     if (!moved && !again) return;
     this.frame = requestAnimationFrame(() => {
       if (again) return this.layout();
@@ -332,7 +367,7 @@ class LevelLayout {
   }
 }
 
-type Solved = { units: number[][]; spans: number[]; measured: Measured[]; at: LevelResult; columns: number };
+type Solved = { units: number[][]; spans: number[]; measured: Measured[]; at: LevelResult; columns: number; sparse: Sparse };
 
 /** In percent of the grid, so a window that is dragged needs no new layout as long as the columns stay. */
 function cellWidth(span: number, of: number, parts: number): string {

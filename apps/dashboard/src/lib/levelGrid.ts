@@ -29,6 +29,8 @@ export interface LevelResult {
   height: number;
   /** How far the shortest column misses the line, at the worst, before the last few px are closed (`CLOSE`). */
   open: number;
+  /** What of it is left after that. */
+  rest: number;
 }
 
 const least = (c: LevelCard) => c.heights[0]?.[0] ?? 0;
@@ -164,6 +166,7 @@ export function levelPlace(
   };
   let y = 0;
   let open = 0;
+  let rest = 0;
   blocks.forEach((block, at) => {
     if (block.length === 0) return;
     if (y > 0) y += LEVEL_GAP;
@@ -181,8 +184,9 @@ export function levelPlace(
     });
     y += result.height;
     open = Math.max(open, result.open);
+    rest = Math.max(rest, result.rest);
   });
-  return { slots, height: y, open };
+  return { slots, height: y, open, rest };
 }
 
 // ---- one block ----
@@ -310,6 +314,7 @@ function solve(cards: LevelCard[], columns: number, wideBelow: boolean, before: 
     const line = Math.max(0, ...tracks.map(end), ...ends);
     const missed = line - Math.min(line, ...tracks.map(end), ...ends);
     for (const t of tracks) t.heights = closed(line - end(t), t);
+    const rest = line - Math.min(line, ...tracks.map(end), ...ends);
     for (const t of tracks) {
       const under = t.column < covered && wideBelow;
       const at = t.start + sum(t.heights) + LEVEL_GAP * t.cards.length;
@@ -324,7 +329,7 @@ function solve(cards: LevelCard[], columns: number, wideBelow: boolean, before: 
     }
     if (above > 0) for (const i of wide) slots[i]!.y += above;
     const bottom = Math.max(0, ...ends, covered > 0 ? above + plan.top : 0);
-    return { slots, height: bottom, open: missed, steps, lower };
+    return { slots, height: bottom, open: missed, rest, steps, lower };
   };
 
   if (before) {
@@ -418,7 +423,7 @@ function solve(cards: LevelCard[], columns: number, wideBelow: boolean, before: 
   return winner?.result ?? plain(build({ column: narrow.map(() => 0), line: 0, top: wideHeight, open: 0, cost: 0 }));
 }
 
-const plain = ({ slots, height, open }: LevelResult): LevelResult => ({ slots, height, open });
+const plain = ({ slots, height, open, rest }: LevelResult): LevelResult => ({ slots, height, open, rest });
 
 interface Built {
   /** how many cards begin nearly level with one beside them */

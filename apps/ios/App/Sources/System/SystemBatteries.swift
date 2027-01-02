@@ -20,7 +20,7 @@ struct BatteriesCard: View {
     let home: SystemHome
     let trends: BatteryTrendStore
     let onOpen: () -> Void
-    /// The fewest rows, where the card ends on a line with others (`HPRowsThatFit`).
+    /// The fewest rows it usually has, where the card ends on a line with others (`SystemPage.fewest`).
     static let least = 4
     @Environment(AppModel.self) private var model
 
@@ -32,7 +32,7 @@ struct BatteriesCard: View {
             HPCardHead(l.t("system.batteries.title"), icon: "lucide.battery-medium", action: onOpen)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.system.batteries.head")
-            HPRowsThatFit(least: min(Self.least, known.count), most: min(limit, known.count)) { n in
+            HPRowsThatFit(least: min(SystemPage.fewest, known.count), most: min(limit, known.count)) { n in
                 BatteryGroup(batteries: Array(known.prefix(n)), home: home, trends: trends) {
                     if silent > 0 {
                         Button(action: onOpen) {

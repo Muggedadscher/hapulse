@@ -76,35 +76,35 @@ struct SystemPageView: View {
         let tafel = SystemPage.tafel(entities, registries)
         let batteries = session.batteries(l, hiddenToo: editing)
         let metrics = SystemPage.metrics(entities, registries, l, now: now)
+        let most = compact ? 5 : 10
+        let level = !editing && !compact && !typeSize.isAccessibilitySize
+        // in a column of its own beside the other cards the list grows with them
+        let activity = ActivityCard.items(session, l, limit: level ? 20 : most)
         func sections(monitor: Bool) -> [String] {
-            SystemPage.sections(monitor: monitor, batteries: !batteries.isEmpty,
+            SystemPage.sections(activity: editing || !activity.isEmpty, monitor: monitor, batteries: !batteries.isEmpty,
                                 order: SystemPage.order(stored: c.strings("systemSectionOrder"), wide: !compact && !typeSize.isAccessibilitySize),
                                 hidden: c.strings("hiddenSystemSections"), mobileHidden: c.strings("mobileHiddenSystemSections"), compact: compact, editing: editing)
         }
         let rows = SystemPage.monitorRows(metrics, gauges: tafel.gauges, tafelShown: sections(monitor: true).contains("system_hero"), editing: editing)
         let shown = sections(monitor: !rows.isEmpty)
-        let most = compact ? 5 : 10
-        let level = !editing && !compact && !typeSize.isAccessibilitySize
-        // in a column of its own beside the other cards the list grows with them
-        let activity = ActivityCard.items(session, l, limit: level ? 20 : most)
         let flex = shown.map { id -> CardFlex in
             let known = batteries.count { $0.charge != nil }
             return switch id {
-            case "activity": .rows(least: min(ActivityCard.least, activity.count), most: activity.count, spread: CardFlex.spread)
+            case "activity": .list(least: ActivityCard.least, fewest: SystemPage.fewest, most: activity.count)
             case "system_monitor": .stretch(CardFlex.spread * Double(rows.count))
-            case "batteries": .rows(least: min(BatteriesCard.least, known), most: min(most, known), spread: CardFlex.spread)
+            case "batteries": .list(least: BatteriesCard.least, fewest: SystemPage.fewest, most: min(most, known))
             default: .fixed
             }
         }
         return OverviewGrid(singleColumn: typeSize.isAccessibilitySize, maxColumns: 2, spans: shown.map { _ in 1 }, flex: level ? flex : nil,
-                            halves: shown.map(SystemPage.isHalf)) {
+                            halves: shown.map(SystemPage.isHalf), sparse: SystemPage.sparse.compactMap(shown.firstIndex(of:))) {
             ForEach(shown, id: \.self) { id in
                 PageEditCard(.system, id, shown: shown, editing: editing, scope: "hp.system") {
                     switch id {
                     case "system_hero":
                         SystemTafelCard(tafel: tafel, low: batteries.filter(\.isLow).count,
                                         out: session.unavailable(l, home)) { route = $0 }
-                    case "activity": ActivityCard(items: activity, now: now, surface: .card) { route = .activity }
+                    case "activity": ActivityCard(items: activity, now: now, fewest: SystemPage.fewest, surface: .card) { route = .activity }
                     case "system_monitor": SystemMonitorCard(rows: rows)
                     case "batteries": BatteriesCard(batteries: batteries, limit: most, home: home, trends: trends) { route = .batteries }
                     default: EmptyView()

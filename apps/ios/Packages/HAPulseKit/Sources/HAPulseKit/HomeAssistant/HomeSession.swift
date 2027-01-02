@@ -432,7 +432,7 @@ public final class HomeSession {
     /// A session against the built-in demo home, its names in the app's language.
     /// `doorbell`: with the demo doorbell; `ringAfter`: it rings that long after the start; `keepsRinging`: its speakers' automation
     /// is not removed at the first try; `airFilter`: with the demo air
-    /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on` or `busy`, the home for the System page; `unavailable`: these devices have no connection;
+    /// filter; `alarm`: the alarm's state, see `withAlarm`; `system`: `on`, `busy`, `few` or `quiet`, the home for the System page; `unavailable`: these devices have no connection;
     /// `states`: these entities have this state;
     /// `cameraRooms`: Sentinel cameras (id) and their rooms; `door`: with the front-door controller;
     /// `managed`: with an admin's settings for everybody; `heating`: how setting up a heating plan goes;
@@ -446,6 +446,7 @@ public final class HomeSession {
         if overview { home = home.withOverview() }
         if let alarm { home = home.withAlarm(alarm) }
         if let system { home = home.withSystem(busy: system == "busy") }
+        if system == "quiet" || system == "few" { home = home.withChanges(system == "few" ? 2 : 0) }
         if sensors { home = home.withSensors(locale: locale) }
         if let door { home = home.withDoor(door, locale: locale) }
         home = home.unavailable(unavailable).states(states)

@@ -231,6 +231,20 @@ public struct DemoHome: Sendable {
         return home
     }
 
+    /// A home in which little changes: only the newest `count` changes are listed (`RecentActivity.list`).
+    func withChanges(_ count: Int) -> DemoHome {
+        var home = self
+        func at(_ id: String) -> Date { home.entities[id]?["last_changed"]?.string.flatMap(ISO8601.parse) ?? .distantPast }
+        let listed = home.entities.keys.filter { RecentActivity.domains.contains(String($0.prefix { $0 != "." })) }
+            .sorted { at($0) != at($1) ? at($0) > at($1) : $0 < $1 }
+        for id in listed.dropFirst(count) {
+            guard var entity = home.entities[id]?.object else { continue }
+            entity["attributes"] = .object((entity["attributes"]?.object ?? [:]).merging(["entity_category": "diagnostic"]) { $1 })
+            home.entities[id] = .object(entity)
+        }
+        return home
+    }
+
     /// Two smoke and two water sensors, all quiet, for the notifications (`-hp-sensors on`; the sign-in demo has them always,
     /// the web's demo has none).
     public func withSensors(locale: AppLocale) -> DemoHome {

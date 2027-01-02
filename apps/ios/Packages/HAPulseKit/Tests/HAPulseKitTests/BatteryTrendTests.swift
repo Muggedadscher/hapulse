@@ -55,6 +55,16 @@ import Testing
         #expect(store.weeks.count == 2, "what was read stays")
     }
 
+    @Test func aDemoHomeWithFewChanges() throws {
+        for count in [0, 2] {
+            let home = try DemoHome.load().localized(.de).withSystem().withChanges(count)
+            let entities = home.entities.map { id, e in
+                HAEntity(entityId: id, state: e["state"]?.string ?? "", attributes: e["attributes"]?.object ?? [:], context: [:], lastChangedMs: 0, lastUpdatedMs: 0)
+            }
+            #expect(RecentActivity.list(entities, Localizer(locale: .de), .init(), limit: 20).count == count)
+        }
+    }
+
     @Test func theDemoHomeOfTheSystemPage() throws {
         let home = try DemoHome.load().localized(.de).withSystem(busy: true)
         let r = Registries(areas: home.registries["areas"] ?? .null, devices: home.registries["devices"] ?? .null, entities: home.registries["entities"] ?? .null)

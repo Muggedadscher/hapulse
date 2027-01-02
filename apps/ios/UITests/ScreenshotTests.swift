@@ -3401,6 +3401,21 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(any["hp.system.battery.chart"].firstMatch.waitForExistence(timeout: 10), "no half year")
         settle()
         try save(app, "system-battery-landscape-de-light")
+
+        // no or only two changes: the columns still end on one line (`OverviewGrid.sparse`)
+        let cards = ["hp.system.tafel", "hp.activity", "hp.system.monitor", "hp.system.batteries"].map { any[$0].firstMatch }
+        for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            for demo in ["quiet", "few"] {
+                start(demo)
+                XCTAssertEqual(cards[1].exists, demo == "few", "\(demo): an activity card without a change, or none with two")
+                let frames = cards.filter(\.exists).map(\.frame), line = frames.map(\.maxY).max() ?? 0
+                for f in frames where !frames.contains(where: { $0.minY > f.minY + 1 && $0.minX < f.maxX && $0.maxX > f.minX }) {
+                    XCTAssertEqual(f.maxY, line, accuracy: 1.5, "\(demo): a column does not end on the line: \(frames)")
+                }
+                try save(app, "system-\(demo)-\(orientation == .portrait ? "portrait" : "landscape")-de-light")
+            }
+        }
     }
 
     /// The automations page (German): the tafel with a chosen hour, the lists by category, search and filter, all runs of

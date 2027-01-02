@@ -96,6 +96,9 @@ import Testing
         #expect(cards(true) == ["system_hero", "system_monitor", "batteries"])
         #expect(cards(false) == SystemPage.cards)
         #expect(cards(true, true) == SystemPage.cards)
+        // nothing has changed yet: no card with a title alone
+        #expect(SystemPage.sections(activity: false, monitor: true, batteries: true, order: nil, hidden: [], mobileHidden: [], compact: false)
+            == ["system_hero", "system_monitor", "batteries"])
     }
 
     @Test func ringsAreNotRepeatedInTheMonitor() {

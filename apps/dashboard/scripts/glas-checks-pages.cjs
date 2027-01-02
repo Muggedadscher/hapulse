@@ -659,6 +659,25 @@ module.exports = function pages(h) {
         }
       }
 
+      // few cards (the system page without changes, then without batteries too): shorter lists, at last a card with a row for
+      // itself. And a window that gets a little narrower (as when a scroll bar comes): rows are measured anew, not with what they were given
+      for (const [name, hiddenSystemSections] of [['few', ['activity']], ['two', ['activity', 'batteries']], ['all', []]]) {
+        const { page, close } = await open('desktop', 'glas', '/system', { viewport: { width: 1440, height: 1000 }, customization: { hiddenSystemSections } });
+        try {
+          for (const w of [1440, 1425]) {
+            if (w !== 1440) {
+              await page.setViewportSize({ width: w, height: 1000 });
+              await run(page, 400);
+            }
+            const got = await ev(page, levelView, '.page > .overview-grid');
+            res[`few-${name}-${w}`] = { ok: levelOk(got), ...(levelOk(got) ? {} : got) };
+          }
+        } catch (e) {
+          res[`few-${name}`] = { ok: false, error: String(e.message).slice(0, 160) };
+        }
+        await close();
+      }
+
       // heroes (GLAS-DESIGN §7.34): every page's head is a tafel — the plain card (no wash, no gradient), the symbol in
       // a circle 56, the kicker 13 without capitals, the state 22/28 700 in the ink of its state; figures: a count's
       // symbol `label2`, warn and danger in their ink at symbol and value, solar yellowInk; no value cut. Security by

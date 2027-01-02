@@ -141,11 +141,27 @@ import Testing
         #expect(LevelGrid.place(no, columns: 2).slots.dropFirst(3).allSatisfy { $0.y > 300 })
     }
 
+    @Test func aPageWithFewCards() {
+        // "System" without any activity: batteries (rows of 56 points), monitor (six rows that grow)
+        func batteries(_ least: Int) -> Card { Card(heights: (least...5).map(Double.init).map { (52 + 56 * $0)...(52 + 70 * $0) }) }
+        let hero = Card(height: 202), monitor = Card(heights: [352...436])
+        #expect(LevelGrid.place([hero, batteries(4), monitor], columns: 2).rest > 40)
+        let few = LevelGrid.place([hero, batteries(2), monitor], columns: 2)
+        #expect(few.rest == 0)
+        #expect(few.slots.map(\.column) == [0, 0, 1])
+        // only the two: no column can end with the other
+        #expect(LevelGrid.place([hero, monitor], columns: 2).rest > 100)
+        #expect(LevelGrid.place([Card(span: 2, height: 202), monitor], columns: 2).rest == 0)
+    }
+
     @Test func theLastFewPointsAreClosed() {
         // a list whose rows are as high as they should be, 8 points short: they take that too; `open` still says it, so the page can try other columns
         let few = LevelGrid.place([Card(height: 400), Card(heights: [364...392])], columns: 2)
         #expect(few.slots.map(\.height) == [400, 400])
         #expect(few.open == 8)
+        #expect(few.rest == 0)
+        // what stays open is what one would see
+        #expect(LevelGrid.place([Card(height: 400), Card(heights: [380...392])], columns: 2).rest == 8)
         // by at most half as much again
         #expect(LevelGrid.place([Card(height: 400), Card(heights: [380...392])], columns: 2).slots[1].height == 392)
         // two that can only do it together
