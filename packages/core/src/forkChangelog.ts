@@ -52,6 +52,23 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 162,
+    date: '2027-01-02',
+    title: { de: 'Graue Seiten auch mit festem Rollbalken', en: 'Grey pages with a fixed scroll bar too' },
+    app: 'web',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'An Rechnern, auf denen der Rollbalken immer zu sehen ist (üblich unter Windows), stehen beim Laden jetzt auch Übersicht, Räume, Szenen und Geräte grau so da wie beim letzten Öffnen',
+            en: 'On computers that always show the scroll bar (usual on Windows) the overview, rooms, scenes and devices now also stand there in grey as they looked the last time',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 161,
     date: '2027-01-02',
     title: { de: 'Seiten stehen sofort', en: 'Pages stand at once' },

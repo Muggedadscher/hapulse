@@ -72,8 +72,9 @@ function write(demo: boolean, stored: Stored): void {
 
 export const keptTitle = (path: string, demo = false): string | undefined => read(demo).titles[path];
 
-export const keptPage = (path: string, width: number, demo = false): KeptPage | undefined =>
-  read(demo).pages.find((page) => page.path === path && Math.abs(page.width - width) <= SAME_WIDTH);
+/** `bar`: the width of a scroll bar that takes room. The page may have had one that is not there yet, or the other way round. */
+export const keptPage = (path: string, width: number, demo = false, bar = 0): KeptPage | undefined =>
+  read(demo).pages.find((page) => page.path === path && Math.abs(page.width - width) <= SAME_WIDTH + bar);
 
 /** Keeps how a page looks now; `title`: only of a page that is called after something in the home. */
 export function keepPage(path: string, page: KeptPage, title: string | undefined, demo = false): void {

@@ -6,6 +6,15 @@ In der App: „Was ist neu“ nach einem Update und Einstellungen → Über.
 <!-- Generiert aus packages/core/src/forkChangelog.ts: `npm run build -w @hapulse/core && node packages/core/scripts/gen-fork-changelog.mjs`.
      Nicht von Hand ändern — die Datei wird überschrieben. -->
 
+## F162 — 2027-01-02
+
+**Graue Seiten auch mit festem Rollbalken** · _Grey pages with a fixed scroll bar too_
+
+### Behoben / Fixed
+
+- An Rechnern, auf denen der Rollbalken immer zu sehen ist (üblich unter Windows), stehen beim Laden jetzt auch Übersicht, Räume, Szenen und Geräte grau so da wie beim letzten Öffnen  
+  _On computers that always show the scroll bar (usual on Windows) the overview, rooms, scenes and devices now also stand there in grey as they looked the last time_
+
 ## F161 — 2027-01-02
 
 **Seiten stehen sofort** · _Pages stand at once_
