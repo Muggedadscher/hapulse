@@ -23,6 +23,16 @@ function placeIn(page: HTMLElement, el: HTMLElement): [number, number] {
   return [x, y];
 }
 
+/** What a scroll bar takes from the page's width: 0 where it lies over the page (phones, most Macs), 15 px on Windows. */
+function barWidth(): number {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;visibility:hidden;width:50px;height:50px;overflow:scroll';
+  document.body.append(box);
+  const width = box.offsetWidth - box.clientWidth;
+  box.remove();
+  return width;
+}
+
 /** `column`: of a page whose columns scroll on their own, each draws what stands in it. */
 export function Kept({ path, children, column }: { path: string; children: ReactNode; column?: boolean }) {
   const demo = useConnectionStore((s) => s.demo);
@@ -32,12 +42,13 @@ export function Kept({ path, children, column }: { path: string; children: React
   useLayoutEffect(() => {
     const page = ref.current?.closest<HTMLElement>('.page');
     if (!page) return undefined;
+    const bar = barWidth();
     let last = '';
     const look = () => {
       if (!ref.current) return;
       const width = page.getBoundingClientRect().width, [x, y] = placeIn(page, ref.current);
       if (last === (last = [width, x, y].join())) return;
-      setKept({ page: keptPage(pageKey(path), width, demo), x, y, width: ref.current.offsetWidth });
+      setKept({ page: keptPage(pageKey(path), width, demo, bar), x, y, width: ref.current.offsetWidth });
     };
     look();
     const watch = new ResizeObserver(look);

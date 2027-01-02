@@ -23,6 +23,15 @@ describe('pages as they looked the last time', () => {
     expect(keptPage('/pool', 350)).toBeUndefined();
   });
 
+  it('finds a page that had a scroll bar, or had none, and then the newest', () => {
+    keepPage('/scenes', page(933), undefined);
+    expect(keptPage('/scenes', 948)).toBeUndefined();
+    expect(keptPage('/scenes', 948, false, 15)?.width).toBe(933);
+    expect(keptPage('/scenes', 966, false, 15)).toBeUndefined();
+    keepPage('/scenes', page(948), undefined);
+    expect([933, 948].map((width) => keptPage('/scenes', width, false, 15)?.width)).toEqual([948, 948]);
+  });
+
   it('follows a new name and shows none for a page without', () => {
     keepPage('/room/a', page(350), 'Studio');
     keepPage('/room/a', page(350), 'Office');
