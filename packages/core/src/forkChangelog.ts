@@ -52,6 +52,27 @@ export interface ForkRelease {
 /** Newest first. */
 export const FORK_RELEASES: ForkRelease[] = [
   {
+    version: 163,
+    date: '2027-01-02',
+    title: { de: 'System endet auf einer Linie', en: 'System ends on one line' },
+    app: 'same',
+    sections: [
+      {
+        kind: 'fixed',
+        items: [
+          {
+            de: 'Auf der Seite „System“ enden die Spalten auch mit wenigen Karten oder ohne Aktivität auf einer Linie',
+            en: 'On the System page the columns end on one line with few cards or without any activity too',
+          },
+          {
+            de: 'Im Browser mit sichtbarem Rollbalken enden die Spalten auf allen Seiten jetzt genau auf einer Linie',
+            en: 'In a browser with a visible scroll bar the columns of every page now end exactly on one line',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 162,
     date: '2027-01-02',
     title: { de: 'Graue Seiten auch mit festem Rollbalken', en: 'Grey pages with a fixed scroll bar too' },

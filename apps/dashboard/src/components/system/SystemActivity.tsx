@@ -81,10 +81,8 @@ export function ChangeList({ items, registries, onOpen, least }: Pick<ChangeRows
   );
 }
 
-export function SystemActivityCard({ entities, registries, hidden, limit, onOpen, onAll }: SystemActivityProps & { limit: number; onAll: () => void }) {
+export function SystemActivityCard({ items, registries, onOpen, onAll }: Pick<ChangeRowsProps, 'items' | 'registries' | 'onOpen'> & { onAll: () => void }) {
   const t = useT();
-  const items = recentChanges(entities, hidden, limit);
-  if (items.length === 0) return null;
   return (
     <Card className="activity-card">
       <SystemCardTitle block="activity-card" icon={<Activity size={18} strokeWidth={2} />} title={t('home.activity.title')} onOpen={onAll} />

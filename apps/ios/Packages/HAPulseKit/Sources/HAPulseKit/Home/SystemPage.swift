@@ -8,11 +8,11 @@ public enum SystemPage {
     /// How full or busy something is, by the page's limits.
     public enum Load: String, Sendable { case ok, warning, critical }
 
-    /// The page's cards in the user's order. `monitor`, `batteries`: there is something to show. While editing nothing is
+    /// The page's cards in the user's order. `activity`, `monitor`, `batteries`: there is something to show. While editing nothing is
     /// left out for being hidden.
-    public static func sections(monitor: Bool, batteries: Bool, order: [String]?, hidden: [String], mobileHidden: [String],
+    public static func sections(activity: Bool = true, monitor: Bool, batteries: Bool, order: [String]?, hidden: [String], mobileHidden: [String],
                                 compact: Bool, editing: Bool = false) -> [String] {
-        let there = cards.filter { ($0 != "system_monitor" || monitor) && ($0 != "batteries" || batteries) }
+        let there = cards.filter { ($0 != "activity" || activity) && ($0 != "system_monitor" || monitor) && ($0 != "batteries" || batteries) }
         let ordered = RoomSections.applyStoredOrder(there, order)
         return editing ? ordered : ordered.filter { !hidden.contains($0) && !(compact && mobileHidden.contains($0)) }
     }
@@ -24,6 +24,11 @@ public enum SystemPage {
 
     /// Cards short enough to stand side by side in one of the page's two columns (`OverviewGrid.halves`).
     public static func isHalf(_ id: String) -> Bool { ["batteries", "system_monitor"].contains(id) }
+
+    /// The page can have too few cards to end on a line: then its lists show this many rows at least, and does that not do
+    /// either, the first of these that helps takes a row for itself (`OverviewGrid.sparse`).
+    public static let fewest = 2
+    public static let sparse = ["system_hero", "system_monitor", "batteries", "activity"]
 
     // MARK: Tafel
 

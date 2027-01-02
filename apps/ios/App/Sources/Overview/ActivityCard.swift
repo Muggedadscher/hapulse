@@ -9,6 +9,7 @@ struct ActivityCard: View {
     let now: Date
     /// The fewest rows, where the card ends on a line with others (`HPRowsThatFit`).
     static let least = 3
+    var fewest = ActivityCard.least
     /// The head's link ("Details"); nil = the title itself leads on.
     var link: String?
     /// `card` on the system page (see `RecentActivityList`).
@@ -28,7 +29,7 @@ struct ActivityCard: View {
             HPCardHead(l.t("home.activity.title"), icon: "lucide.activity", link: link, action: onOpen)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("hp.activity.head")
-            HPRowsThatFit(least: min(Self.least, items.count), most: items.count) { n in
+            HPRowsThatFit(least: min(fewest, items.count), most: items.count) { n in
                 RecentActivityList(items: Array(items.prefix(n)), now: now, surface: surface)
             }
         }

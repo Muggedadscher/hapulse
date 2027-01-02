@@ -30,7 +30,7 @@ import { useMinute } from '../lib/useMinute';
 import { getLiveConnection, useConnectionStore } from '../stores/connectionStore';
 import { applyStoredOrder } from '../lib/order';
 import { useGlasSectionEdit } from '../components/glas/edit/useGlasSectionEdit'; // [fork] Glas edit bar (K96)
-import { deviceBatteries, deviceSymbol, monitorRows, systemCardOrder, systemMetrics, systemTafel, unavailableReport } from '@hapulse/core'; // [fork]
+import { deviceBatteries, deviceSymbol, monitorRows, recentChanges, systemCardOrder, systemMetrics, systemTafel, unavailableReport } from '@hapulse/core'; // [fork]
 import './Page.css';
 import './System.css';
 
@@ -85,6 +85,8 @@ const SECTION_NAME_KEYS: Record<SectionId, TKey> = {
 
 // [fork] short cards that stand side by side in one of the two columns (app `SystemPage.isHalf`)
 const isHalf = (id: string) => id === 'batteries' || id === 'system_monitor';
+/** Few cards, or none that can be longer: one of them takes the row (app `SystemPage.sparse`). */
+const SPARSE: readonly SectionId[] = ['system_hero', 'system_monitor', 'batteries', 'activity'];
 
 /** [fork] The demo house has no server that says its version. */
 const DEMO_VERSION = '2026.11.2';
@@ -162,9 +164,10 @@ export function System() {
   // Section visibility
   const tafelShown = editMode || (!hiddenSystemSections.includes('system_hero') && (wide || !mobileHiddenSystemSections.includes('system_hero')));
   const rows = monitorRows(metrics, tafel.gauges, tafelShown, editMode);
+  const changes = useMemo(() => recentChanges(entities, hiddenEverywhere, limit), [entities, hiddenEverywhere, limit]);
   const sectionExists: Record<SectionId, boolean> = {
     system_hero:    true,
-    activity:       true,
+    activity:       editMode || changes.length > 0,
     system_monitor: rows.length > 0,
     batteries:      batteries.length > 0,
   };
@@ -203,7 +206,7 @@ export function System() {
   });
 
   // [fork]
-  useLevelGrid(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page], { most: 2, half: isHalf });
+  useLevelGrid(pageRef, route.page === 'cards' && !editMode, [visibleIds.join(), route.page], { most: 2, half: isHalf, sparse: SPARSE });
 
   function renderWidget(id: SectionId): React.ReactNode { // [fork]
     switch (id) {
@@ -222,10 +225,8 @@ export function System() {
       case 'activity':
         return (
           <SystemActivityCard
-            entities={entities}
+            items={changes}
             registries={registries}
-            hidden={hiddenEverywhere}
-            limit={limit}
             onOpen={openDetail}
             onAll={() => openPage(SYSTEM_ACTIVITY)}
           />

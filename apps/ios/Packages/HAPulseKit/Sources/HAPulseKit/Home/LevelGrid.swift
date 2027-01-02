@@ -74,6 +74,8 @@ public enum LevelGrid {
         public var height: Double
         /// How far the shortest column misses the line, at the worst, before the last few points are closed (`Track.close`).
         public var open: Double
+        /// What is left of that on screen, after those points: more than 1 and somebody sees it.
+        public var rest = 0.0
     }
 
     /// How wide each card will be: its columns and how many its block has. With fewer cards than columns they are wider, so no
@@ -131,7 +133,7 @@ public enum LevelGrid {
             blocks[next].removeAll { best.up.contains($0) }
             return best.result
         }
-        var y = 0.0, open = 0.0
+        var y = 0.0, open = 0.0, rest = 0.0
         for at in blocks.indices where !blocks[at].isEmpty {
             if y > 0 { y += gap }
             if columns == 1 || narrow(blocks[at]) == 0 {
@@ -150,8 +152,9 @@ public enum LevelGrid {
             }
             y += result.height
             open = max(open, result.open)
+            rest = max(rest, result.rest)
         }
-        return Result(slots: slots, height: y, open: open)
+        return Result(slots: slots, height: y, open: open, rest: rest)
     }
 
     /// The cards between two full rows, by their index. A wide card with nothing to stand beside waits for the next block
@@ -410,6 +413,7 @@ public enum LevelGrid {
             let reached = filled.tracks.map(end) + ends
             let line = max(0, reached.max() ?? 0), missed = line - min(line, reached.min() ?? line)
             for k in filled.tracks.indices { filled.tracks[k].close(line - end(filled.tracks[k])) }
+            let rest = line - min(line, (filled.tracks.map(end) + ends).min() ?? line)
             for track in filled.tracks {
                 let under = track.column < covered && wideBelow
                 let end = track.start + track.heights.reduce(0, +) + gap * Double(track.cards.count)
@@ -423,7 +427,7 @@ public enum LevelGrid {
             }
             if above > 0 { for i in wide { slots[i].y += above } }
             let bottom = max(ends.max() ?? 0, covered > 0 ? above + plan.top : 0)
-            return Built(result: Result(slots: slots, height: bottom, open: missed), steps: filled.steps, lower: lower)
+            return Built(result: Result(slots: slots, height: bottom, open: missed, rest: rest), steps: filled.steps, lower: lower)
         }
 
         /// A column of narrow cards.
